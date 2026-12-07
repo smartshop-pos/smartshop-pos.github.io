@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v7 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v8 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -446,6 +446,20 @@
     .toast { padding: 12px 16px; border-radius: 10px; color: #fff; font-weight: 700; font-size: 14px; background: #0284c7; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
     .toast.error { background: #b91c1c; }
     .toast.success { background: #0369a1; }
+    .maint-banner {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1.5px solid #fcd34d;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    input[readonly] { background: #e8f3fb; color: var(--muted); cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -480,7 +494,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v7</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v8</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -512,7 +526,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v7</span>
+            <span class="ver-pill">v8</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -635,6 +649,7 @@
            2) STORE WORKSPACE (مالك المحل & الموظف)
       ====================================================== -->
       <section id="store-workspace-view" class="hidden">
+        <div id="maint-banner" class="maint-banner hidden"></div>
         <div id="sub-screen-bar" class="sub-topbar hidden">
           <div class="sub-title" id="sub-screen-title">القسم</div>
           <button type="button" class="sub-back-btn" onclick="navigateOneStepBack()" aria-label="رجوع" title="رجوع">
@@ -1343,7 +1358,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 7;
+    const APP_VERSION_NUM = 8;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -1582,12 +1597,53 @@
       if (!prof || !prof.is_active) {
         toast('هذا الحساب غير مفعّل أو موقوف حالياً', 'error');
         await sb.auth.signOut();
+        if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
         return;
       }
+
+      // فحص حالة النظام والاشتراك والحد الأدنى لإصدار الواجهة من قاعدة البيانات
+      let sysStatus = null;
+      try {
+        const stRes = await sb.rpc('rpc_get_system_status');
+        if (!stRes.error && stRes.data) sysStatus = stRes.data;
+      } catch {}
+
+      if (prof.role !== 'super_admin' && sysStatus) {
+        if (sysStatus.store_active === false) {
+          toast('تم إيقاف اشتراك هذا المحل مؤقتاً — يرجى التواصل مع مزوّد النظام', 'error');
+          await sb.auth.signOut();
+          if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+          return;
+        }
+        if (sysStatus.store_expired === true) {
+          toast(`انتهت مدة اشتراك هذا المحل بتاريخ ${sysStatus.store_expires_at || ''} — يرجى التواصل للتجديد`, 'error');
+          await sb.auth.signOut();
+          if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+          return;
+        }
+        const minVer = Number(sysStatus.min_app_version || 1);
+        if (APP_VERSION_NUM < minVer) {
+          toast(`إصدار الواجهة قديم (v${APP_VERSION_NUM}) — الإصدار المطلوب v${minVer} على الأقل. يرجى تحديث التطبيق.`, 'error');
+          await sb.auth.signOut();
+          if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+          return;
+        }
+      }
+
       me = prof;
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
       if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+
+      const mBanner = document.getElementById('maint-banner');
+      if (mBanner) {
+        if (me.role !== 'super_admin' && sysStatus?.maintenance_mode) {
+          mBanner.textContent = '🛠️ ' + (sysStatus.maintenance_message || 'النظام في وضع الصيانة حالياً — الترحيل متوقف مؤقتاً.');
+          mBanner.classList.remove('hidden');
+        } else {
+          mBanner.classList.add('hidden');
+        }
+      }
 
       if (me.role === 'super_admin') {
         document.getElementById('super-admin-view').classList.remove('hidden');
@@ -1914,7 +1970,7 @@
           if (totEl) totEl.value = '';
         } else if (pr > 0) {
           setFormattedNumInput(totEl, roundClean(qty * pr, moneyDec));
-        } else if (tot > 0) {
+        } else if (tot > 0 && !prEl?.readOnly) {
           setFormattedNumInput(prEl, roundClean(tot / qty, moneyDec));
         }
       } else if (source === 'price') {
@@ -1939,13 +1995,14 @@
             setFormattedNumInput(qtyEl, calcQty);
           } else if (Number.isInteger(calcQty) && calcQty > 0) {
             setFormattedNumInput(qtyEl, calcQty);
-          } else if (qty >= 1 && Number.isInteger(qty)) {
+          } else if (qty >= 1 && Number.isInteger(qty) && !prEl?.readOnly) {
             // Item doesn't accept fractions & user already set an integer qty -> adjust unit price to match total
             setFormattedNumInput(prEl, roundClean(tot / qty, moneyDec));
           } else {
             if (qtyEl) qtyEl.value = '';
+            if (prEl?.readOnly) toast('هذه المادة لا تقبل الكسور ولا يمكن تعديل السعر الرسمي', 'error');
           }
-        } else if (qty > 0) {
+        } else if (qty > 0 && !prEl?.readOnly) {
           setFormattedNumInput(prEl, roundClean(tot / qty, moneyDec));
         }
       }
@@ -2071,16 +2128,32 @@
         }
         return true;
       });
-      tb.innerHTML = filtered.map(inv => `
+      const todayStr = todayIso();
+      const isOwner = me?.role === 'owner';
+      tb.innerHTML = filtered.map(inv => {
+        const canCancel = inv.status === 'posted' && (
+          isOwner || (
+            Boolean(storeCfg.employee_can_cancel)
+            && inv.invoice_date === todayStr
+            && (inv.invoice_type === 'sale' || inv.invoice_type === 'sale_return')
+          )
+        );
+        const actionHtml = inv.status !== 'posted'
+          ? '<span class="badge badge-gray">ملغاة</span>'
+          : (canCancel
+              ? `<button type="button" class="btn-outline btn-sm" onclick="reverseStoreInv(${inv.id})">إلغاء</button>`
+              : '<span class="badge badge-info">مُرحّلة</span>');
+        return `
         <tr>
           <td class="num font-bold">${inv.doc_no}</td>
           <td>${inv.invoice_type === 'sale' ? 'بيع' : inv.invoice_type === 'sale_return' ? 'مرتجع بيع' : inv.invoice_type === 'purchase' ? 'شراء' : 'مرتجع شراء'}</td>
           <td>${partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي'}</td>
           <td class="num font-bold">${inv.currency === 'SYP' ? fmt(inv.net_total, 0) + ' ل.س' : '$' + fmt(inv.net_total, 2)}</td>
           <td class="num text-xs">${inv.invoice_date}</td>
-          <td>${inv.status === 'posted' ? `<button type="button" class="btn-outline btn-sm" onclick="reverseStoreInv(${inv.id})">إلغاء</button>` : '<span class="badge badge-gray">ملغاة</span>'}</td>
+          <td>${actionHtml}</td>
         </tr>
-      `).join('') || '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد فواتير مطابقة</td></tr>';
+      `;
+      }).join('') || '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد فواتير مطابقة</td></tr>';
     }
 
     // ---------------- CASHBOX SUB-SCREENS (قبض / دفع / تصريف / كشف) ----------------
@@ -2241,31 +2314,49 @@
       lastCbStmtRows = [];
       tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">جاري تحميل كشف الصندوق...</td></tr>';
 
-      // Try native RPC rpc_get_cashbox_statement if available
+      // القراءة المباشرة من دالة القيد المزدوج rpc_get_cashbox_statement (amt_in, amt_out, memo, opening_balance, ending_balance)
       let usedRpc = false;
       try {
         const rpcRes = await sb.rpc('rpc_get_cashbox_statement', {
           p_currency: curr, p_date_from: dFrom || null, p_date_to: dTo || null
         });
         if (!rpcRes.error && rpcRes.data) {
-          const rows = Array.isArray(rpcRes.data) ? rpcRes.data : (rpcRes.data.rows || []);
-          if (Array.isArray(rows) && (rows.length > 0 || rpcRes.data.opening_balance != null || rpcRes.data.closing_balance != null)) {
+          const d = rpcRes.data;
+          const rows = Array.isArray(d) ? d : (Array.isArray(d.rows) ? d.rows : []);
+          const hasSummary = d.opening_balance != null || d.ending_balance != null || d.closing_balance != null;
+          if (rows.length > 0 || hasSummary) {
             usedRpc = true;
-            let totIn = 0, totOut = 0;
-            const mapped = rows.map(r => {
-              const inc = Number(r.in_amount ?? r.debit ?? r.cash_in ?? 0);
-              const out = Number(r.out_amount ?? r.credit ?? r.cash_out ?? 0);
-              totIn += inc; totOut += out;
-              return {
+            const openBal = Number(d.opening_balance ?? 0);
+            const displayRows = [];
+            if (Math.abs(openBal) > 0.0005) {
+              displayRows.push({
+                date: dFrom || '—',
+                ref: 'رصيد',
+                desc: 'رصيد افتتاحي مدوّر للفترة',
+                inAmt: openBal > 0 ? openBal : 0,
+                outAmt: openBal < 0 ? Math.abs(openBal) : 0,
+                bal: openBal
+              });
+            }
+            let calcIn = 0, calcOut = 0;
+            rows.forEach(r => {
+              const inc = Number(r.amt_in ?? r.in_amount ?? r.debit ?? r.cash_in ?? 0);
+              const out = Number(r.amt_out ?? r.out_amount ?? r.credit ?? r.cash_out ?? 0);
+              calcIn += inc;
+              calcOut += out;
+              displayRows.push({
                 date: String(r.entry_date ?? r.move_date ?? r.date ?? '').slice(0, 10),
                 ref: r.doc_no ?? r.ref ?? '—',
-                desc: r.description ?? r.notes ?? r.label ?? 'حركة صندوق',
-                inAmt: inc, outAmt: out,
-                bal: Number(r.running_balance ?? r.balance ?? 0)
-              };
+                desc: r.memo ?? r.description ?? r.notes ?? r.label ?? 'حركة صندوق',
+                inAmt: inc,
+                outAmt: out,
+                bal: Number(r.balance ?? r.running_balance ?? 0)
+              });
             });
-            const finalBal = Number(rpcRes.data.closing_balance ?? (mapped.length ? mapped[mapped.length - 1].bal : cashboxes[curr] || 0));
-            renderCashboxStatementRows(mapped, totIn, totOut, finalBal, curr);
+            const totIn = d.total_in != null ? Number(d.total_in) : calcIn;
+            const totOut = d.total_out != null ? Number(d.total_out) : calcOut;
+            const finalBal = Number(d.ending_balance ?? d.closing_balance ?? (displayRows.length ? displayRows[displayRows.length - 1].bal : openBal));
+            renderCashboxStatementRows(displayRows, totIn, totOut, finalBal, curr);
             return;
           }
         }
@@ -2684,12 +2775,22 @@
       `).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة</td></tr>';
     }
 
+    function applyEmployeeUiRules() {
+      const priceInp = document.getElementById('inv-price');
+      if (priceInp) {
+        const lockPrice = (me?.role === 'employee' && storeCfg.employee_can_edit_price === false);
+        priceInp.readOnly = lockPrice;
+        priceInp.title = lockPrice ? 'تعديل السعر الرسمي مقفول للموظف من إعدادات المحل' : '';
+      }
+    }
+
     async function refreshStoreData() {
-      const [ssRes, cbRes, itRes, ptRes, accRes, invRes, catRes] = await Promise.all([
+      const [ssRes, cbRes, itRes, ptRes, pbRes, accRes, invRes, catRes] = await Promise.all([
         sb.from('store_settings').select('*').eq('store_id', me.store_id).maybeSingle(),
         sb.from('cashboxes').select('*').eq('store_id', me.store_id),
         sb.from('items').select('*').eq('store_id', me.store_id).order('id', { ascending: false }),
         sb.from('parties').select('*').eq('store_id', me.store_id).order('name'),
+        sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
         sb.from('accounts').select('*').eq('store_id', me.store_id).eq('is_expense_item', true).order('code'),
         sb.from('invoices').select('*').eq('store_id', me.store_id).order('id', { ascending: false }).limit(80),
         sb.from('categories').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null }))
@@ -2698,7 +2799,22 @@
       cashboxes = { SYP: 0, USD: 0 };
       (cbRes.data || []).forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
       itemsList = itRes.data || [];
-      partiesList = ptRes.data || [];
+
+      const balMap = {};
+      if (!pbRes?.error && Array.isArray(pbRes?.data)) {
+        pbRes.data.forEach(row => {
+          balMap[row.party_id] = {
+            balance: Number(row.balance_orig ?? 0),
+            balance_usd: Number(row.balance_usd ?? 0)
+          };
+        });
+      }
+      partiesList = (ptRes.data || []).map(p => ({
+        ...p,
+        balance: balMap[p.id]?.balance ?? 0,
+        balance_usd: balMap[p.id]?.balance_usd ?? 0
+      }));
+
       expenseCats = accRes.data || [];
       invoicesList = invRes.data || [];
       categoriesList = (!catRes?.error && Array.isArray(catRes?.data)) ? catRes.data : [];
@@ -2711,6 +2827,7 @@
       const shopNameLbl = document.getElementById('st-shop-name-lbl');
       if (shopNameLbl) shopNameLbl.textContent = storeCfg.shop_name || 'SMART SHOP POS';
 
+      applyEmployeeUiRules();
       renderCategoriesUI();
       onInvTypeSwitch();
       filterInvItemSelect();
@@ -2723,6 +2840,9 @@
 
       if (activeStoreSec === 'cashbox' && activeCashboxSub === 'statement') {
         loadCashboxStatement();
+      }
+      if (activeStoreSec === 'parties' && activePartiesSub === 'statement') {
+        loadPartyStatement();
       }
 
       if (me.role === 'owner') {
@@ -2809,13 +2929,21 @@
         const bal = getPartyBalanceVal(p);
         const typeLbl = p.party_type === 'customer' ? 'زبون' : 'مورد';
         const typeCls = p.party_type === 'customer' ? 'badge-info' : 'badge-warning';
+        const sideTxt = Math.abs(bal) <= 0.005
+          ? ''
+          : (p.party_type === 'customer'
+              ? (bal > 0 ? 'لنا عنده' : 'له عندنا')
+              : (bal > 0 ? 'علينا له' : 'لنا عنده'));
+        const balHtml = Math.abs(bal) <= 0.005
+          ? fmtCurrVal(0, p.currency)
+          : `${fmtCurrVal(Math.abs(bal), p.currency)} <span class="text-xs text-muted">(${sideTxt})</span>`;
         return `
           <tr>
             <td class="font-bold">${p.name}</td>
             <td><span class="badge ${typeCls}">${typeLbl}</span></td>
             <td dir="ltr" class="text-xs">${p.phone || '-'}</td>
             <td class="num">${p.currency}</td>
-            <td class="num font-bold">${fmtCurrVal(bal, p.currency)}</td>
+            <td class="font-bold">${balHtml}</td>
             <td><button type="button" class="btn-outline btn-sm" onclick="openPartiesSub('statement', ${p.id})">📄 كشف حساب</button></td>
           </tr>
         `;
@@ -2853,6 +2981,7 @@
       if (!p) {
         document.getElementById('stmt-tot-debit').textContent = '0';
         document.getElementById('stmt-tot-credit').textContent = '0';
+        document.getElementById('stmt-lbl-bal').textContent = 'الرصيد النهائي';
         document.getElementById('stmt-final-bal').textContent = '0';
         tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشف حسابه</td></tr>';
         return;
@@ -2861,135 +2990,62 @@
       tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">جاري تحميل كشف الحساب...</td></tr>';
       const dFrom = document.getElementById('stmt-from')?.value || '';
       const dTo = document.getElementById('stmt-to')?.value || '';
-      const pCurr = p.currency || 'SYP';
-      const isCust = p.party_type === 'customer';
 
-      const [invRes, vchRes] = await Promise.all([
-        sb.from('invoices').select('*').eq('store_id', me.store_id).eq('party_id', pid).eq('status', 'posted').order('invoice_date', { ascending: true }).order('id', { ascending: true }),
-        sb.from('vouchers').select('*').eq('store_id', me.store_id).eq('party_id', pid).order('id', { ascending: true }).then(r => r).catch(() => ({ data: [], error: null }))
-      ]);
-
-      const rawMoves = [];
-
-      // 1) Process Invoices
-      (invRes.data || []).forEach(inv => {
-        const dt = String(inv.invoice_date || inv.created_at || '').slice(0, 10);
-        const rate = Number(inv.exchange_rate || storeCfg.exchange_rate || 15000);
-        const invCurr = inv.currency || pCurr;
-        const netInParty = convertAmtToCurr(Number(inv.net_total || 0), invCurr, pCurr, rate);
-
-        // Determine immediate cash paid with the invoice in party currency
-        let paidInParty = 0;
-        if (inv.paid_syp != null || inv.paid_usd != null) {
-          const pSyp = Number(inv.paid_syp || 0);
-          const pUsd = Number(inv.paid_usd || 0);
-          paidInParty = pCurr === 'USD' ? (pUsd + pSyp / rate) : (pSyp + pUsd * rate);
-        } else if (inv.paid_amount != null || inv.paid_total != null) {
-          paidInParty = convertAmtToCurr(Number(inv.paid_amount ?? inv.paid_total ?? 0), invCurr, pCurr, rate);
-        }
-
-        const t = inv.invoice_type;
-        const typeNames = { sale: 'فاتورة بيع', sale_return: 'مرتجع بيع', purchase: 'فاتورة شراء', purchase_return: 'مرتجع شراء' };
-        let debit = 0, credit = 0;
-        if (t === 'sale' || t === 'purchase_return') debit = netInParty;
-        else credit = netInParty;
-
-        rawMoves.push({
-          date: dt, sortId: Number(inv.id || 0) * 10,
-          ref: inv.doc_no || ('INV-' + inv.id),
-          desc: typeNames[t] || t,
-          debit, credit
-        });
-
-        if (paidInParty > 0.0005) {
-          let pDebit = 0, pCredit = 0;
-          if (t === 'sale' || t === 'purchase_return') pCredit = paidInParty;
-          else pDebit = paidInParty;
-          rawMoves.push({
-            date: dt, sortId: Number(inv.id || 0) * 10 + 1,
-            ref: inv.doc_no || ('INV-' + inv.id),
-            desc: (t === 'sale' || t === 'purchase_return') ? 'دفعة نقدية مع الفاتورة' : 'سداد نقدي مع الفاتورة',
-            debit: pDebit, credit: pCredit
-          });
-        }
+      // القراءة المباشرة من دالة القيد المزدوج rpc_get_party_statement لضمان المطابقة 100% مع الموقف المالي
+      const { data, error } = await sb.rpc('rpc_get_party_statement', {
+        p_party_id: pid,
+        p_date_from: dFrom || null,
+        p_date_to: dTo || null
       });
 
-      // 2) Process Party Vouchers (if vouchers table returned rows)
-      if (!vchRes?.error && Array.isArray(vchRes?.data)) {
-        vchRes.data.forEach(v => {
-          if (v.status && v.status !== 'posted') return;
-          const dt = String(v.voucher_date || v.entry_date || v.created_at || '').slice(0, 10);
-          const rate = Number(v.exchange_rate || storeCfg.exchange_rate || 15000);
-          let amtInParty = 0;
-          if (v.party_amount != null) {
-            amtInParty = Number(v.party_amount || 0);
-          } else if (v.paid_syp != null || v.paid_usd != null) {
-            const s = Number(v.paid_syp || 0);
-            const u = Number(v.paid_usd || 0);
-            amtInParty = pCurr === 'USD' ? (u + s / rate) : (s + u * rate);
-          } else if (v.amount != null) {
-            amtInParty = convertAmtToCurr(Number(v.amount || 0), v.currency || pCurr, pCurr, rate);
-          }
-          const vt = v.voucher_type || '';
-          const isReceipt = vt === 'receipt_customer' || vt === 'receipt';
-          const isPayment = vt === 'payment_supplier' || vt === 'payment';
-          let debit = 0, credit = 0;
-          if (isReceipt) credit = amtInParty;
-          else if (isPayment) debit = amtInParty;
-          else if (isCust) credit = amtInParty;
-          else debit = amtInParty;
-
-          const baseDesc = isReceipt ? 'سند قبض من زبون' : isPayment ? 'سند دفع لمورد' : 'سند قيد/صندوق';
-          rawMoves.push({
-            date: dt, sortId: 50000000 + Number(v.id || 0),
-            ref: v.doc_no || ('VCH-' + v.id),
-            desc: v.notes ? `${baseDesc} — ${v.notes}` : baseDesc,
-            debit, credit
-          });
-        });
+      if (error || !data) {
+        toast('تعذّر تحميل كشف الحساب: ' + (error?.message || 'خطأ غير متوقع'), 'error');
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">تعذّر تحميل كشف الحساب</td></tr>';
+        return;
       }
 
-      rawMoves.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.sortId - b.sortId);
+      const pCurr = data.currency || p.currency || 'SYP';
+      const isCust = (data.party_type || p.party_type) === 'customer';
+      const openingBal = Number(data.opening_balance ?? 0);
+      const totDebit = Number(data.total_debit ?? 0);
+      const totCredit = Number(data.total_credit ?? 0);
+      const endingBal = Number(data.ending_balance ?? openingBal);
+      const rpcRows = Array.isArray(data.rows) ? data.rows : [];
 
-      // Compute opening balance before dFrom and filter period rows
-      let openingBal = 0;
-      const periodRows = [];
-      rawMoves.forEach(m => {
-        const delta = isCust ? (m.debit - m.credit) : (m.credit - m.debit);
-        if (dFrom && m.date && m.date < dFrom) {
-          openingBal += delta;
-        } else if (!dTo || !m.date || m.date <= dTo) {
-          periodRows.push(m);
-        }
-      });
-
-      let running = openingBal;
-      let totDebit = 0, totCredit = 0;
       const displayRows = [];
       if (Math.abs(openingBal) > 0.0005) {
         displayRows.push({
-          date: dFrom || '—', ref: 'رصيد', desc: 'رصيد مدوّر سابق للفترة',
+          date: dFrom || '—',
+          ref: 'رصيد',
+          desc: 'رصيد مدوّر سابق للفترة',
           debit: (isCust && openingBal > 0) || (!isCust && openingBal < 0) ? Math.abs(openingBal) : 0,
           credit: (isCust && openingBal < 0) || (!isCust && openingBal > 0) ? Math.abs(openingBal) : 0,
-          balance: running
+          balance: openingBal
         });
       }
-      periodRows.forEach(m => {
-        totDebit += m.debit;
-        totCredit += m.credit;
-        running += isCust ? (m.debit - m.credit) : (m.credit - m.debit);
-        displayRows.push({ ...m, balance: running });
+
+      rpcRows.forEach(r => {
+        displayRows.push({
+          date: String(r.entry_date ?? '').slice(0, 10),
+          ref: r.doc_no || '—',
+          desc: r.memo || 'حركة حساب',
+          debit: Number(r.debit ?? 0),
+          credit: Number(r.credit ?? 0),
+          balance: Number(r.balance ?? 0)
+        });
       });
 
       lastStatementRows = displayRows;
-      const sideLabel = isCust
-        ? (running >= 0 ? 'لنا عنده' : 'له عندنا')
-        : (running >= 0 ? 'علينا له' : 'لنا عنده');
+      const sideLabel = Math.abs(endingBal) <= 0.005
+        ? 'متوازن'
+        : (isCust
+            ? (endingBal > 0 ? 'لنا عنده' : 'له عندنا')
+            : (endingBal > 0 ? 'علينا له' : 'لنا عنده'));
 
       document.getElementById('stmt-tot-debit').textContent = fmtCurrVal(totDebit, pCurr);
       document.getElementById('stmt-tot-credit').textContent = fmtCurrVal(totCredit, pCurr);
       document.getElementById('stmt-lbl-bal').textContent = `الرصيد النهائي (${sideLabel})`;
-      document.getElementById('stmt-final-bal').textContent = fmtCurrVal(Math.abs(running), pCurr);
+      document.getElementById('stmt-final-bal').textContent = fmtCurrVal(Math.abs(endingBal), pCurr);
 
       if (!displayRows.length) {
         tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجّلة لهذا الحساب خلال الفترة المحددة</td></tr>';
