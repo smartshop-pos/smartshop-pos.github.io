@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v8 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v9 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -494,7 +494,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v8</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v9</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -513,6 +513,10 @@
           <span>حفظ بيانات الدخول على هذا الجهاز تلقائياً</span>
         </label>
         <button type="submit" id="login-btn" class="btn-primary" style="width:100%;">تسجيل الدخول</button>
+        <div style="text-align:center;margin-top:10px;">
+          <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
+        </div>
+        <div id="forgot-pw-box" class="maint-banner hidden" style="margin-top:10px;display:block;text-align:right;"></div>
       </form>
     </div>
   </div>
@@ -526,7 +530,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v8</span>
+            <span class="ver-pill">v9</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -560,88 +564,209 @@
            1) SUPER ADMIN CONSOLE (مدير النظام — إدارة المحلات)
       ====================================================== -->
       <section id="super-admin-view" class="hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>🌐 لوحة إدارة المحلات المستقلة (السماوي)</span>
-            <span class="badge badge-info num" id="super-stores-count">0 محل</span>
-          </div>
-
-          <div class="grid grid-4 mb-2">
-            <div>
-              <label>اسم المحل الجديد</label>
-              <input type="text" id="sup-store-name" placeholder="مثال: بقالية النور / ألبسة الشام" />
-            </div>
-            <div>
-              <label>اسم صاحب المحل</label>
-              <input type="text" id="sup-owner-name" placeholder="اسم المالك" />
-            </div>
-            <div>
-              <label>اسم مستخدم المالك (بدون مسافات)</label>
-              <input type="text" id="sup-owner-user" dir="ltr" placeholder="مثال: shop1_owner" />
-            </div>
-            <div>
-              <label>كلمة مرور المالك (6+ أحرف)</label>
-              <input type="text" id="sup-owner-pass" dir="ltr" placeholder="123456" />
-            </div>
-          </div>
-
-          <div class="grid grid-3 mb-2">
-            <div>
-              <label>هاتف المحل (اختياري)</label>
-              <input type="text" id="sup-store-phone" dir="ltr" placeholder="09xx..." />
-            </div>
-            <div>
-              <label>تاريخ انتهاء الاشتراك (اختياري)</label>
-              <input type="date" id="sup-store-expiry" />
-            </div>
-            <div>
-              <label>ملاحظات (اختياري)</label>
-              <input type="text" id="sup-store-notes" placeholder="ملاحظة..." />
-            </div>
-          </div>
-
-          <button type="button" id="btn-sup-create-store" class="btn-primary" style="width:100%;" onclick="superCreateStore()">➕ إنشاء محل جديد مع حساب مالكه وصناديقه</button>
+        <div id="sup-sub-bar" class="sub-topbar hidden">
+          <div class="sub-title" id="sup-sub-title">إدارة المحلات</div>
+          <button type="button" class="sub-back-btn" onclick="supGoBack()" aria-label="رجوع" title="رجوع">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12H19"/><path d="M13 6L19 12L13 18"/>
+            </svg>
+          </button>
         </div>
 
-        <div class="card">
-          <div class="card-title"><span>🏪 قائمة المحلات المسجّلة في المشروع</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>الرمز</th>
-                  <th>اسم المحل</th>
-                  <th>المالك</th>
-                  <th>اسم المستخدم</th>
-                  <th>المواد</th>
-                  <th>الفواتير</th>
-                  <th>الحالة</th>
-                  <th>إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="sup-stores-tbody">
-                <tr><td colspan="8" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
-              </tbody>
-            </table>
+        <!-- الأيقونات الثلاث الرئيسية لمدير النظام -->
+        <div id="sup-hub" class="home-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+          <button type="button" class="tile-btn" onclick="openSupSub('create')">
+            <div class="tile-icon" style="font-size:32px;">➕</div>
+            <div class="tile-title">إضافة محل ومالك</div>
+            <div class="tile-sub">فتح محل مستقل وتهيئة صناديقه وحساب مالكه</div>
+          </button>
+          <button type="button" class="tile-btn" onclick="openSupSub('list')">
+            <div class="tile-icon" style="font-size:32px;">🏪</div>
+            <div class="tile-title">سجل المحلات وإدارتها</div>
+            <div class="tile-sub">استعراض المحلات وتعديل الاشتراك وكلمة المرور</div>
+            <span class="tile-alert-badge num" id="sup-hub-badge">0</span>
+          </button>
+          <button type="button" class="tile-btn" onclick="openSupSub('settings')">
+            <div class="tile-icon" style="font-size:32px;">⚙️</div>
+            <div class="tile-title">إعدادات النظام</div>
+            <div class="tile-sub">الصيانة العامة والحد الأدنى للإصدار والدعم</div>
+          </button>
+        </div>
+
+        <!-- الفرع 1: إضافة محل جديد ومالكه -->
+        <div id="sup-sec-create" class="sup-panel hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>➕ إضافة محل جديد وحساب مالكه</span>
+            </div>
+
+            <div class="grid grid-4 mb-2">
+              <div>
+                <label>اسم المحل الجديد</label>
+                <input type="text" id="sup-store-name" placeholder="مثال: بقالية النور / ألبسة الشام" />
+              </div>
+              <div>
+                <label>اسم صاحب المحل</label>
+                <input type="text" id="sup-owner-name" placeholder="اسم المالك" />
+              </div>
+              <div>
+                <label>اسم مستخدم المالك (بدون مسافات)</label>
+                <input type="text" id="sup-owner-user" dir="ltr" placeholder="مثال: shop1_owner" />
+              </div>
+              <div>
+                <label>كلمة مرور المالك (6+ أحرف)</label>
+                <input type="text" id="sup-owner-pass" dir="ltr" placeholder="123456" />
+              </div>
+            </div>
+
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>هاتف المحل (اختياري)</label>
+                <input type="text" id="sup-store-phone" dir="ltr" placeholder="09xx..." />
+              </div>
+              <div>
+                <label>تاريخ انتهاء الاشتراك (اختياري)</label>
+                <input type="date" id="sup-store-expiry" />
+              </div>
+              <div>
+                <label>ملاحظات (اختياري)</label>
+                <input type="text" id="sup-store-notes" placeholder="ملاحظة..." />
+              </div>
+            </div>
+
+            <button type="button" id="btn-sup-create-store" class="btn-primary" style="width:100%;" onclick="superCreateStore()">➕ إنشاء محل جديد مع حساب مالكه وصناديقه</button>
+
+            <div id="sup-last-created-box" class="stat-box mt-2 hidden" style="background:var(--primary-light);border-color:var(--primary);">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-bold" style="color:var(--primary-dark);">✅ تم إنشاء المحل — بيانات دخول المالك جاهزة:</span>
+                <button type="button" class="btn-primary btn-sm" onclick="copyLastCreatedStoreCreds()">📋 نسخ بيانات الدخول</button>
+              </div>
+              <div id="sup-last-created-txt" class="text-sm mt-1" style="white-space:pre-line;color:var(--text);"></div>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title"><span>🛠️ الصيانة العامة وإلزام إصدار الواجهة</span></div>
-          <div class="grid grid-3 mb-2" style="align-items:end;">
-            <div>
-              <label>رسالة الصيانة العامة</label>
-              <input type="text" id="sup-maint-msg" placeholder="النظام قيد التحديث..." />
+        <!-- الفرع 2: سجل المحلات وإدارتها + نافذة تعديل/استعادة كلمة السر -->
+        <div id="sup-sec-list" class="sup-panel hidden">
+          <div id="sup-manage-store-card" class="card hidden" style="border:2px solid var(--primary);">
+            <div class="card-title">
+              <span id="sup-edit-store-title">⚙️ إدارة محل</span>
+              <button type="button" class="btn-outline btn-sm" onclick="closeSupManageStore()">إغلاق</button>
             </div>
-            <div>
-              <label>أدنى إصدار مسموح للواجهة</label>
-              <input type="text" id="sup-min-ver" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+            <input type="hidden" id="sup-edit-store-id" value="" />
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>اسم المحل</label>
+                <input type="text" id="sup-edit-store-name" />
+              </div>
+              <div>
+                <label>هاتف المحل</label>
+                <input type="text" id="sup-edit-store-phone" dir="ltr" />
+              </div>
+              <div>
+                <label>تاريخ انتهاء الاشتراك</label>
+                <div class="flex gap-1">
+                  <input type="date" id="sup-edit-store-expiry" style="flex:1;" />
+                  <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('sup-edit-store-expiry').value=''">بلا انتهاء</button>
+                </div>
+              </div>
             </div>
-            <div>
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>اسم صاحب المحل</label>
+                <input type="text" id="sup-edit-owner-name" />
+              </div>
+              <div>
+                <label>اسم مستخدم المالك</label>
+                <input type="text" id="sup-edit-owner-user" dir="ltr" />
+              </div>
+              <div>
+                <label>🔑 إعادة تعيين كلمة مرور المالك (اتركه فارغاً للإبقاء)</label>
+                <input type="text" id="sup-edit-owner-pass" dir="ltr" placeholder="كلمة سر جديدة (6+ أحرف)" />
+              </div>
+            </div>
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>ملاحظات</label>
+                <input type="text" id="sup-edit-store-notes" />
+              </div>
+              <div>
+                <label>حالة المحل</label>
+                <select id="sup-edit-store-active">
+                  <option value="true">فعّال</option>
+                  <option value="false">موقوف</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="btn-sup-save-store" class="btn-primary" style="width:100%;" onclick="superSaveStoreChanges()">💾 حفظ تعديلات المحل وحساب المالك</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🏪 قائمة المحلات المسجّلة في المشروع</span>
+              <span class="badge badge-info num" id="super-stores-count">0 محل</span>
+            </div>
+            <div class="grid grid-2 mb-2">
+              <div>
+                <label>بحث بالاسم أو الرمز أو اسم المستخدم</label>
+                <input type="text" id="sup-list-search" placeholder="🔍 ابحث عن محل أو مالك..." oninput="renderSuperStoresTable()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+              </div>
+              <div>
+                <label>تصفية الحالة</label>
+                <select id="sup-list-filter" onchange="renderSuperStoresTable()">
+                  <option value="all">الكل</option>
+                  <option value="active">الفعّالة</option>
+                  <option value="inactive">الموقوفة</option>
+                  <option value="expired">منتهية الاشتراك</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرمز</th>
+                    <th>اسم المحل</th>
+                    <th>المالك</th>
+                    <th>اسم المستخدم</th>
+                    <th>الاشتراك</th>
+                    <th>المواد</th>
+                    <th>الفواتير</th>
+                    <th>الحالة</th>
+                    <th>إدارة</th>
+                  </tr>
+                </thead>
+                <tbody id="sup-stores-tbody">
+                  <tr><td colspan="9" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- الفرع 3: إعدادات النظام العامة -->
+        <div id="sup-sec-settings" class="sup-panel hidden">
+          <div class="card">
+            <div class="card-title"><span>🛠️ الصيانة العامة وإلزام إصدار الواجهة والدعم</span></div>
+            <div class="grid grid-3 mb-2" style="align-items:end;">
+              <div>
+                <label>رسالة الصيانة العامة</label>
+                <input type="text" id="sup-maint-msg" placeholder="النظام قيد التحديث..." />
+              </div>
+              <div>
+                <label>أدنى إصدار مسموح للواجهة</label>
+                <input type="text" id="sup-min-ver" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+              </div>
+              <div>
+                <label>هاتف الدعم الفني (للمحلات)</label>
+                <input type="text" id="sup-support-phone" dir="ltr" placeholder="09xx..." />
+              </div>
+            </div>
+            <div class="grid grid-2 mb-2">
               <button type="button" id="btn-sup-toggle-maint" class="btn-warning" style="width:100%;" onclick="superToggleMaintenance()">🔒 تفعيل وضع الصيانة العام</button>
+              <button type="button" class="btn-secondary" style="width:100%;" onclick="superSaveGlobalConfig()">💾 حفظ إعدادات النظام العامة</button>
             </div>
           </div>
-          <button type="button" class="btn-secondary" style="width:100%;" onclick="superSaveGlobalConfig()">💾 حفظ إعدادات النظام العامة</button>
         </div>
       </section>
 
@@ -1304,19 +1429,33 @@
           </div>
 
           <div class="card owner-only">
-            <div class="card-title"><span>👔 إدارة موظفي المحل</span></div>
+            <div class="card-title"><span>👔 إدارة موظفي المحل وكلمات المرور</span></div>
             <div class="mb-2">
-              <label>إضافة موظف جديد للمحل</label>
+              <label>إضافة موظف جديد للمحل (يُضاف لاحق المحل تلقائياً لمنع التكرار مع المحلات الأخرى)</label>
               <div class="flex gap-1 flex-wrap">
-                <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" />
-                <input type="text" id="emp-username" dir="ltr" placeholder="اسم المستخدم" style="flex:1;min-width:120px;" />
-                <input type="text" id="emp-password" dir="ltr" placeholder="كلمة السر" style="flex:1;min-width:110px;" />
+                <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
+                <input type="text" id="emp-username" dir="ltr" placeholder="اسم المستخدم (مثال: ahmad)" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
+                <input type="text" id="emp-password" dir="ltr" placeholder="كلمة السر (6+ أحرف)" style="flex:1;min-width:110px;" />
                 <button type="button" class="btn-secondary" onclick="createStoreEmployee()">➕ إضافة</button>
               </div>
+              <div id="emp-user-preview" class="text-xs text-muted mt-1"></div>
             </div>
+
+            <div id="emp-pw-reset-box" class="stat-box mb-2 hidden" style="border-color:var(--primary);">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="emp-pw-reset-title" class="font-bold text-sm" style="color:var(--primary-dark);">🔑 تعيين كلمة مرور جديدة لموظف</span>
+                <button type="button" class="btn-outline btn-sm" onclick="closeEmpPasswordReset()">إلغاء</button>
+              </div>
+              <input type="hidden" id="emp-pw-reset-id" value="" />
+              <div class="flex gap-1">
+                <input type="text" id="emp-pw-reset-val" dir="ltr" placeholder="أدخل كلمة المرور الجديدة (6+ أحرف)" style="flex:1;" />
+                <button type="button" class="btn-primary btn-sm" onclick="saveEmployeePasswordReset()">حفظ كلمة المرور</button>
+              </div>
+            </div>
+
             <div class="table-wrap mt-2">
               <table>
-                <thead><tr><th>الموظف</th><th>اسم المستخدم</th><th>الحالة</th><th>تبديل الحالة</th></tr></thead>
+                <thead><tr><th>الموظف</th><th>اسم المستخدم</th><th>الحالة</th><th>إدارة الحساب وكلمة السر</th></tr></thead>
                 <tbody id="st-emp-tbody"></tbody>
               </table>
             </div>
@@ -1358,7 +1497,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 8;
+    const APP_VERSION_NUM = 9;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -1655,6 +1794,7 @@
         document.getElementById('hdr-lbl-3').textContent = '🌐 وضع النظام';
         initAppHistoryGuard();
         await loadSuperAdmin();
+        applySuperRoute({ sec: 'hub', title: 'إدارة المحلات' });
       } else {
         document.getElementById('super-admin-view').classList.add('hidden');
         document.getElementById('store-workspace-view').classList.remove('hidden');
@@ -1694,39 +1834,199 @@
     }
 
     // ---------------- SUPER ADMIN FUNCTIONS ----------------
+    let activeSupSec = 'hub';
+    let lastCreatedStoreCreds = '';
+    let globalSupportPhone = '';
+
+    function showForgotPasswordHelp() {
+      const box = document.getElementById('forgot-pw-box');
+      if (!box) return;
+      const isHidden = !box.classList.contains('hidden');
+      if (isHidden) { box.classList.add('hidden'); return; }
+      const phoneTxt = globalSupportPhone ? ` (هاتف الدعم: ${globalSupportPhone})` : '';
+      box.innerHTML = `
+        <div><strong>• حساب موظف:</strong> راجع صاحب المحل لتعيين كلمة مرور جديدة لك من شاشة «إدارة الموظفين».</div>
+        <div class="mt-1"><strong>• حساب صاحب محل:</strong> تواصل مع مدير النظام${phoneTxt} لإعادة تعيين كلمة المرور فوراً.</div>
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function applySuperRoute(st) {
+      const sec = st?.sec || 'hub';
+      activeSupSec = sec;
+      const hubEl = document.getElementById('sup-hub');
+      const barEl = document.getElementById('sup-sub-bar');
+      const titleEl = document.getElementById('sup-sub-title');
+      document.querySelectorAll('.sup-panel').forEach(p => p.classList.add('hidden'));
+
+      if (sec === 'hub') {
+        hubEl?.classList.remove('hidden');
+        barEl?.classList.add('hidden');
+        if (titleEl) titleEl.textContent = 'إدارة المحلات';
+        return;
+      }
+
+      hubEl?.classList.add('hidden');
+      barEl?.classList.remove('hidden');
+      const titles = {
+        create: '➕ إضافة محل جديد وحساب مالكه',
+        list: '🏪 سجل المحلات وإدارتها',
+        settings: '⚙️ إعدادات النظام العامة'
+      };
+      if (titleEl) titleEl.textContent = st?.title || titles[sec] || 'إدارة المحلات';
+      document.getElementById('sup-sec-' + sec)?.classList.remove('hidden');
+      if (sec === 'list') renderSuperStoresTable();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSupSub(sec, fromPop = false) {
+      applySuperRoute({ sec });
+      if (!fromPop) pushAppHistoryState({ sec: 'sup_' + sec, supSec: sec });
+    }
+
+    function supGoBack() {
+      if (activeSupSec !== 'hub') {
+        if (history.state && history.state.app === 'sky' && String(history.state.sec || '').startsWith('sup_')) {
+          history.back();
+        } else {
+          applySuperRoute({ sec: 'hub' });
+        }
+      }
+    }
+
+    function copyLastCreatedStoreCreds() {
+      if (!lastCreatedStoreCreds) return;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(lastCreatedStoreCreds).then(() => toast('تم نسخ بيانات الدخول ✓', 'success')).catch(() => toast('تعذّر النسخ التلقائي', 'error'));
+      } else {
+        toast('انسخ البيانات الظاهرة يدوياً', 'info');
+      }
+    }
+
     async function loadSuperAdmin() {
       const { data, error } = await sb.rpc('rpc_super_list_stores');
       if (error) { toast(error.message, 'error'); return; }
       storesList = data?.stores || [];
       const gc = data?.global_config || {};
       globalMaintEnabled = Boolean(gc.maintenance_mode);
+      globalSupportPhone = gc.support_phone || '';
       document.getElementById('sup-maint-msg').value = gc.maintenance_message || '';
       setFormattedNumInput('sup-min-ver', gc.min_app_version || 1);
+      const spInp = document.getElementById('sup-support-phone');
+      if (spInp) spInp.value = gc.support_phone || '';
       document.getElementById('btn-sup-toggle-maint').textContent = globalMaintEnabled ? '✅ إيقاف وضع الصيانة العام' : '🔒 تفعيل وضع الصيانة العام';
 
       const activeCnt = storesList.filter(s => s.is_active).length;
       document.getElementById('super-stores-count').textContent = `${fmt(storesList.length, 0)} محل`;
+      const hubBadge = document.getElementById('sup-hub-badge');
+      if (hubBadge) hubBadge.textContent = fmt(storesList.length, 0);
       document.getElementById('hdr-val-1').textContent = fmt(storesList.length, 0);
       document.getElementById('hdr-val-2').textContent = fmt(activeCnt, 0);
       document.getElementById('hdr-val-3').textContent = globalMaintEnabled ? 'صيانة' : 'نشط';
 
+      renderSuperStoresTable();
+    }
+
+    function renderSuperStoresTable() {
       const tb = document.getElementById('sup-stores-tbody');
-      if (!storesList.length) {
-        tb.innerHTML = '<tr><td colspan="8" class="text-muted" style="text-align:center;">لم يتم إنشاء أي محل بعد — أضف أول محل من الأعلى</td></tr>';
+      if (!tb) return;
+      const q = (document.getElementById('sup-list-search')?.value || '').trim().toLowerCase();
+      const flt = document.getElementById('sup-list-filter')?.value || 'all';
+      const todayStr = todayIso();
+
+      const filtered = storesList.filter(s => {
+        const isExpired = Boolean(s.expires_at && String(s.expires_at).slice(0, 10) < todayStr);
+        if (flt === 'active' && (!s.is_active || isExpired)) return false;
+        if (flt === 'inactive' && s.is_active) return false;
+        if (flt === 'expired' && !isExpired) return false;
+        if (q) {
+          const hay = `${s.code || ''} ${s.name || ''} ${s.owner_name || ''} ${s.owner_username || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tb.innerHTML = '<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد محلات مطابقة للبحث أو التصفية</td></tr>';
         return;
       }
-      tb.innerHTML = storesList.map(s => `
-        <tr>
-          <td class="num font-bold">${s.code}</td>
-          <td class="font-bold">${s.name}</td>
-          <td>${s.owner_name}</td>
-          <td dir="ltr">${s.owner_username}</td>
-          <td class="num">${fmt(s.items_count, 0)}</td>
-          <td class="num">${fmt(s.invoices_count, 0)}</td>
-          <td><span class="badge ${s.is_active ? 'badge-info' : 'badge-danger'}">${s.is_active ? 'فعّال' : 'موقوف'}</span></td>
-          <td><button type="button" class="btn-outline btn-sm" onclick="superToggleStore(${s.id}, ${( !s.is_active ).toString()})">${s.is_active ? 'إيقاف' : 'تفعيل'}</button></td>
-        </tr>
-      `).join('');
+
+      tb.innerHTML = filtered.map(s => {
+        const isExpired = Boolean(s.expires_at && String(s.expires_at).slice(0, 10) < todayStr);
+        const expLabel = s.expires_at ? `${String(s.expires_at).slice(0, 10)}${isExpired ? ' (منتهي)' : ''}` : 'مفتوح';
+        const stBadge = !s.is_active
+          ? '<span class="badge badge-danger">موقوف</span>'
+          : (isExpired ? '<span class="badge badge-warning">منتهي</span>' : '<span class="badge badge-info">فعّال</span>');
+        return `
+          <tr>
+            <td class="num font-bold">${s.code}</td>
+            <td class="font-bold">${s.name}</td>
+            <td>${s.owner_name}</td>
+            <td dir="ltr">${s.owner_username}</td>
+            <td class="num text-xs">${expLabel}</td>
+            <td class="num">${fmt(s.items_count, 0)}</td>
+            <td class="num">${fmt(s.invoices_count, 0)}</td>
+            <td>${stBadge}</td>
+            <td class="flex gap-1">
+              <button type="button" class="btn-primary btn-sm" onclick="openSupManageStore(${s.id})">⚙️ إدارة</button>
+              <button type="button" class="btn-outline btn-sm" onclick="superToggleStore(${s.id}, ${( !s.is_active ).toString()})">${s.is_active ? 'إيقاف' : 'تفعيل'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openSupManageStore(storeId) {
+      const s = storesList.find(x => Number(x.id) === Number(storeId));
+      if (!s) return;
+      document.getElementById('sup-edit-store-id').value = String(s.id);
+      document.getElementById('sup-edit-store-title').textContent = `⚙️ إدارة المحل: ${s.name} (${s.code})`;
+      document.getElementById('sup-edit-store-name').value = s.name || '';
+      document.getElementById('sup-edit-store-phone').value = s.phone || '';
+      document.getElementById('sup-edit-store-expiry').value = s.expires_at ? String(s.expires_at).slice(0, 10) : '';
+      document.getElementById('sup-edit-owner-name').value = s.owner_name === '—' ? '' : (s.owner_name || '');
+      document.getElementById('sup-edit-owner-user').value = s.owner_username === '—' ? '' : (s.owner_username || '');
+      document.getElementById('sup-edit-owner-pass').value = '';
+      document.getElementById('sup-edit-store-notes').value = s.notes || '';
+      document.getElementById('sup-edit-store-active').value = s.is_active ? 'true' : 'false';
+      document.getElementById('sup-manage-store-card')?.classList.remove('hidden');
+      document.getElementById('sup-manage-store-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeSupManageStore() {
+      document.getElementById('sup-manage-store-card')?.classList.add('hidden');
+      document.getElementById('sup-edit-store-id').value = '';
+      document.getElementById('sup-edit-owner-pass').value = '';
+    }
+
+    async function superSaveStoreChanges() {
+      const storeId = Number(document.getElementById('sup-edit-store-id')?.value || 0);
+      if (!storeId) return;
+      const expVal = document.getElementById('sup-edit-store-expiry').value || null;
+      const newPass = document.getElementById('sup-edit-owner-pass').value.trim();
+      if (newPass && newPass.length < 6) {
+        toast('كلمة مرور المالك الجديدة يجب أن تكون 6 أحرف على الأقل', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-sup-save-store');
+      btn.disabled = true;
+      const { error } = await sb.rpc('rpc_super_update_store', {
+        p_store_id: storeId,
+        p_store_name: document.getElementById('sup-edit-store-name').value.trim() || null,
+        p_phone: document.getElementById('sup-edit-store-phone').value.trim(),
+        p_notes: document.getElementById('sup-edit-store-notes').value.trim(),
+        p_is_active: document.getElementById('sup-edit-store-active').value === 'true',
+        p_expires_at: expVal,
+        p_clear_expiry: !expVal,
+        p_owner_name: document.getElementById('sup-edit-owner-name').value.trim() || null,
+        p_owner_username: document.getElementById('sup-edit-owner-user').value.trim() || null,
+        p_owner_password: newPass || null
+      });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(newPass ? 'تم حفظ التعديلات وتحديث كلمة مرور المالك ✓' : 'تم حفظ تعديلات المحل ✓', 'success');
+      closeSupManageStore();
+      await loadSuperAdmin();
     }
 
     async function superCreateStore() {
@@ -1746,6 +2046,12 @@
       btn.disabled = false;
       if (error) { toast(error.message, 'error'); return; }
       toast(`تم إنشاء المحل "${data.store_name}" وحساب المالك (${data.owner_username}) ✓`, 'success');
+      lastCreatedStoreCreds = `المحل: ${data.store_name} (${data.store_code})
+اسم المستخدم: ${data.owner_username}
+كلمة المرور: ${ownerPass}`;
+      const box = document.getElementById('sup-last-created-box');
+      const txt = document.getElementById('sup-last-created-txt');
+      if (box && txt) { txt.textContent = lastCreatedStoreCreds; box.classList.remove('hidden'); }
       ['sup-store-name','sup-owner-name','sup-owner-user','sup-owner-pass','sup-store-phone','sup-store-notes'].forEach(id => document.getElementById(id).value = '');
       await loadSuperAdmin();
     }
@@ -1767,8 +2073,10 @@
     async function superSaveGlobalConfig() {
       const msg = document.getElementById('sup-maint-msg').value.trim();
       const ver = Math.max(1, Math.round(parseNum(document.getElementById('sup-min-ver').value) || 1));
-      const { error } = await sb.rpc('rpc_super_set_global_status', { p_maintenance_message: msg, p_min_app_version: ver });
+      const phone = (document.getElementById('sup-support-phone')?.value || '').trim();
+      const { error } = await sb.rpc('rpc_super_set_global_status', { p_maintenance_message: msg, p_min_app_version: ver, p_support_phone: phone });
       if (error) { toast(error.message, 'error'); return; }
+      globalSupportPhone = phone;
       toast('تم حفظ الإعدادات العامة', 'success');
       await loadSuperAdmin();
     }
@@ -2728,15 +3036,64 @@
       await refreshStoreData();
     }
 
+    function getAutoEmployeeUsername(rawInput) {
+      const clean = normalizeDigits(String(rawInput || '')).trim().toLowerCase().replace(/\s+/g, '');
+      if (!clean) return '';
+      if (clean.includes('@')) return clean;
+      const suffix = `.${me?.store_id || 1}`;
+      if (clean.endsWith(suffix)) return clean;
+      return `${clean}${suffix}`;
+    }
+
+    function updateEmpUsernamePreview() {
+      const prevEl = document.getElementById('emp-user-preview');
+      if (!prevEl) return;
+      const raw = document.getElementById('emp-username')?.value || '';
+      const finalUn = getAutoEmployeeUsername(raw);
+      prevEl.textContent = finalUn
+        ? `اسم الدخول المعتمد للموظف: ${finalUn} (مرتبط تلقائياً بمحل رقم ${me?.store_id || ''})`
+        : 'مثال: إذا أدخلت ahmad يُحفظ تلقائياً كـ ahmad.1 لمنع التعارض مع محلات أخرى';
+    }
+
     async function createStoreEmployee() {
       const fn = document.getElementById('emp-full-name').value.trim();
-      const un = document.getElementById('emp-username').value.trim();
+      const rawUn = document.getElementById('emp-username').value.trim();
+      const un = getAutoEmployeeUsername(rawUn);
       const pw = document.getElementById('emp-password').value.trim();
       const { error } = await sb.rpc('rpc_create_employee_user', { p_full_name: fn, p_username: un, p_password: pw });
       if (error) { toast(error.message, 'error'); return; }
-      toast('تم إنشاء حساب الموظف ✓', 'success');
+      toast(`تم إنشاء حساب الموظف (${un}) ✓`, 'success');
       ['emp-full-name','emp-username','emp-password'].forEach(id => document.getElementById(id).value = '');
+      updateEmpUsernamePreview();
       await refreshStoreData();
+    }
+
+    function openEmpPasswordReset(userId, empName) {
+      document.getElementById('emp-pw-reset-id').value = userId;
+      document.getElementById('emp-pw-reset-title').textContent = `🔑 تعيين كلمة مرور جديدة للموظف: ${empName}`;
+      document.getElementById('emp-pw-reset-val').value = '';
+      document.getElementById('emp-pw-reset-box')?.classList.remove('hidden');
+      document.getElementById('emp-pw-reset-val')?.focus();
+    }
+
+    function closeEmpPasswordReset() {
+      document.getElementById('emp-pw-reset-box')?.classList.add('hidden');
+      document.getElementById('emp-pw-reset-id').value = '';
+      document.getElementById('emp-pw-reset-val').value = '';
+    }
+
+    async function saveEmployeePasswordReset() {
+      const userId = document.getElementById('emp-pw-reset-id')?.value || '';
+      const newPw = (document.getElementById('emp-pw-reset-val')?.value || '').trim();
+      if (!userId) return;
+      if (newPw.length < 6) {
+        toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+        return;
+      }
+      const { error } = await sb.rpc('rpc_update_employee_user', { p_user_id: userId, p_new_password: newPw });
+      if (error) { toast(error.message, 'error'); return; }
+      toast('تم تحديث كلمة مرور الموظف بنجاح ✓', 'success');
+      closeEmpPasswordReset();
     }
 
     async function toggleEmployeeActive(userId, nextAct) {
@@ -2848,14 +3205,21 @@
       if (me.role === 'owner') {
         const stRes = await sb.from('user_profiles').select('*').eq('store_id', me.store_id).eq('role', 'employee');
         staffList = stRes.data || [];
-        document.getElementById('st-emp-tbody').innerHTML = staffList.map(u => `
+        updateEmpUsernamePreview();
+        document.getElementById('st-emp-tbody').innerHTML = staffList.map(u => {
+          const safeName = String(u.full_name || '').replace(/'/g, '&#39;');
+          return `
           <tr>
             <td class="font-bold">${u.full_name}</td>
             <td dir="ltr">${u.username}</td>
             <td><span class="badge ${u.is_active ? 'badge-info' : 'badge-danger'}">${u.is_active ? 'فعّال' : 'موقوف'}</span></td>
-            <td><button type="button" class="btn-outline btn-sm" onclick="toggleEmployeeActive('${u.id}', ${( !u.is_active ).toString()})">${u.is_active ? 'إيقاف' : 'تفعيل'}</button></td>
+            <td class="flex gap-1">
+              <button type="button" class="btn-outline btn-sm" onclick="openEmpPasswordReset('${u.id}', '${safeName}')">🔑 كلمة السر</button>
+              <button type="button" class="btn-outline btn-sm" onclick="toggleEmployeeActive('${u.id}', ${( !u.is_active ).toString()})">${u.is_active ? 'إيقاف' : 'تفعيل'}</button>
+            </td>
           </tr>
-        `).join('') || '<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد موظفون بعد</td></tr>';
+        `;
+        }).join('') || '<tr><td colspan="4" class="text-muted" style="text-align:center;">لا يوجد موظفون بعد</td></tr>';
         await loadStoreCockpit();
       }
     }
@@ -3262,7 +3626,8 @@
     }
 
     function navigateOneStepBack() {
-      if (!me || me.role === 'super_admin') return;
+      if (!me) return;
+      if (me.role === 'super_admin') { supGoBack(); return; }
       if (activeStoreSec !== 'home') {
         if (history.state && history.state.app === 'sky' && !history.state.exitAnchor && history.state.sec !== 'home') {
           history.back();
@@ -3316,6 +3681,12 @@
         lastBackExitTs = now;
         pushAppHistoryState({ sec: 'home', sub: 'hub', title: 'الرئيسية' }, false);
         toast('اضغط زر الرجوع مرة أخرى للخروج من التطبيق', 'info');
+        return;
+      }
+
+      if (st.app === 'sky' && me.role === 'super_admin') {
+        if (String(st.sec || '').startsWith('sup_') && st.supSec) applySuperRoute({ sec: st.supSec });
+        else applySuperRoute({ sec: 'hub' });
         return;
       }
 
