@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v9 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v10 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -460,6 +460,42 @@
       gap: 8px;
     }
     input[readonly] { background: #e8f3fb; color: var(--muted); cursor: not-allowed; }
+    .sub-warn-banner {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1.5px solid #fdba74;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sec-subhead {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 10px 0 7px;
+      padding-right: 6px;
+      border-right: 3px solid var(--primary);
+    }
+    .renew-box {
+      background: #edf7fd;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .lock-card {
+      max-width: 460px;
+      margin: 34px auto;
+      padding: 26px 20px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -494,7 +530,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v9</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v10</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -521,6 +557,24 @@
     </div>
   </div>
 
+  <!-- SUBSCRIPTION / UPDATE LOCK SCREEN -->
+  <div id="sub-lock-screen" class="container hidden">
+    <div class="card lock-card">
+      <div id="sub-lock-ico" style="font-size:48px;line-height:1;margin-bottom:10px;">⏳</div>
+      <h2 id="sub-lock-title" style="margin:0 0 8px;font-size:20px;font-weight:800;color:var(--danger);">انتهت مدة اشتراك المحل</h2>
+      <div id="sub-lock-shop" class="font-bold text-sm mb-2" style="color:var(--secondary);"></div>
+      <p id="sub-lock-msg" class="text-sm text-muted" style="margin:0 0 16px;"></p>
+      <div id="sub-lock-support-wrap" class="flex gap-2 mb-2 hidden" style="justify-content:center;flex-wrap:wrap;">
+        <a id="sub-lock-call-btn" href="#" class="btn btn-primary" style="text-decoration:none;flex:1;min-width:140px;">📞 اتصال بالدعم</a>
+        <a id="sub-lock-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-secondary" style="text-decoration:none;flex:1;min-width:140px;">💬 واتساب التجديد</a>
+      </div>
+      <div class="flex gap-2 mt-2">
+        <button type="button" class="btn-outline" style="flex:1;" onclick="location.reload()">🔄 إعادة المحاولة</button>
+        <button type="button" class="btn-danger" style="flex:1;" onclick="logoutUser()">تسجيل الخروج</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MAIN APPLICATION -->
   <div id="app-screen" class="hidden">
     <header class="topbar">
@@ -530,7 +584,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v9</span>
+            <span class="ver-pill">v10</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -606,9 +660,29 @@
                 <input type="text" id="sup-store-name" placeholder="مثال: بقالية النور / ألبسة الشام" />
               </div>
               <div>
+                <label>نوع نشاط المحل (يفتح أصناف ووحدات مناسبة)</label>
+                <select id="sup-store-biz" onchange="onSupCreateBizChange()">
+                  <option value="grocery">🛒 بقالية / سوبرماركت</option>
+                  <option value="mobile">📱 موبايلات وإكسسوارات</option>
+                  <option value="clothing">👕 ألبسة وأحذية</option>
+                  <option value="general">🏪 محل تجاري عام</option>
+                </select>
+              </div>
+              <div>
+                <label>نمط تسعير المواد مع تغيّر الصرف</label>
+                <select id="sup-store-pmode">
+                  <option value="fixed_syp">ليرة ثابتة (لا تتغير الأسعار تلقائياً)</option>
+                  <option value="linked_usd">مربوط بالدولار (تتحدث الليرة تلقائياً)</option>
+                  <option value="hybrid">مختلط (حسب كل مادة)</option>
+                </select>
+              </div>
+              <div>
                 <label>اسم صاحب المحل</label>
                 <input type="text" id="sup-owner-name" placeholder="اسم المالك" />
               </div>
+            </div>
+
+            <div class="grid grid-3 mb-2">
               <div>
                 <label>اسم مستخدم المالك (بدون مسافات)</label>
                 <input type="text" id="sup-owner-user" dir="ltr" placeholder="مثال: shop1_owner" />
@@ -617,21 +691,45 @@
                 <label>كلمة مرور المالك (6+ أحرف)</label>
                 <input type="text" id="sup-owner-pass" dir="ltr" placeholder="123456" />
               </div>
-            </div>
-
-            <div class="grid grid-3 mb-2">
               <div>
                 <label>هاتف المحل (اختياري)</label>
                 <input type="text" id="sup-store-phone" dir="ltr" placeholder="09xx..." />
               </div>
+            </div>
+
+            <div class="grid grid-4 mb-2">
               <div>
-                <label>تاريخ انتهاء الاشتراك (اختياري)</label>
+                <label>خطة الاشتراك</label>
+                <select id="sup-store-plan">
+                  <option value="monthly">شهري</option>
+                  <option value="trial">تجريبي</option>
+                  <option value="quarterly">ربع سنوي (3 أشهر)</option>
+                  <option value="yearly">سنوي</option>
+                  <option value="lifetime">مفتوح</option>
+                </select>
+              </div>
+              <div>
+                <label>تاريخ انتهاء الاشتراك</label>
                 <input type="date" id="sup-store-expiry" />
+                <div class="flex gap-1 mt-1">
+                  <button type="button" class="btn-outline btn-sm" style="flex:1;padding:3px 5px;min-height:28px;font-size:11px;" onclick="setCreateExpiryDays(7)">+7 أيام</button>
+                  <button type="button" class="btn-outline btn-sm" style="flex:1;padding:3px 5px;min-height:28px;font-size:11px;" onclick="setCreateExpiryDays(30)">+30 يوم</button>
+                  <button type="button" class="btn-outline btn-sm" style="flex:1;padding:3px 5px;min-height:28px;font-size:11px;" onclick="setCreateExpiryDays(365)">+سنة</button>
+                </div>
               </div>
               <div>
-                <label>ملاحظات (اختياري)</label>
-                <input type="text" id="sup-store-notes" placeholder="ملاحظة..." />
+                <label>أيام السماح بعد الانتهاء</label>
+                <input type="text" id="sup-store-grace" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" />
               </div>
+              <div>
+                <label>قيمة الاشتراك الشهري ($)</label>
+                <input type="text" id="sup-store-fee" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label>ملاحظات (اختياري)</label>
+              <input type="text" id="sup-store-notes" placeholder="ملاحظة..." />
             </div>
 
             <button type="button" id="btn-sup-create-store" class="btn-primary" style="width:100%;" onclick="superCreateStore()">➕ إنشاء محل جديد مع حساب مالكه وصناديقه</button>
@@ -646,7 +744,7 @@
           </div>
         </div>
 
-        <!-- الفرع 2: سجل المحلات وإدارتها + نافذة تعديل/استعادة كلمة السر -->
+        <!-- الفرع 2: سجل المحلات وإدارتها + التجديد السريع + سجل الدفعات -->
         <div id="sup-sec-list" class="sup-panel hidden">
           <div id="sup-manage-store-card" class="card hidden" style="border:2px solid var(--primary);">
             <div class="card-title">
@@ -654,14 +752,64 @@
               <button type="button" class="btn-outline btn-sm" onclick="closeSupManageStore()">إغلاق</button>
             </div>
             <input type="hidden" id="sup-edit-store-id" value="" />
+
+            <!-- شريط التجديد السريع للاشتراك -->
+            <div class="renew-box">
+              <div class="font-bold text-sm mb-2" style="color:var(--primary-dark);">🔄 تجديد الاشتراك السريع وتوثيق الدفعة</div>
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>المبلغ المقبوض ($)</label>
+                  <input type="text" id="sup-renew-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <div>
+                  <label>المبلغ المقبوض (ل.س)</label>
+                  <input type="text" id="sup-renew-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <div class="span-2-mob">
+                  <label>ملاحظة الدفعة</label>
+                  <input type="text" id="sup-renew-notes" placeholder="مثال: تجديد شهر 12..." />
+                </div>
+              </div>
+              <div class="flex gap-1 flex-wrap">
+                <button type="button" class="btn-primary btn-sm" style="flex:1;min-width:110px;" onclick="superQuickRenewStore(30, 'monthly')">✅ +30 يوم (شهري)</button>
+                <button type="button" class="btn-secondary btn-sm" style="flex:1;min-width:110px;" onclick="superQuickRenewStore(90, 'quarterly')">✅ +90 يوم (3 أشهر)</button>
+                <button type="button" class="btn-outline btn-sm" style="flex:1;min-width:110px;" onclick="superQuickRenewStore(365, 'yearly')">✅ +365 يوم (سنوي)</button>
+              </div>
+            </div>
+
             <div class="grid grid-3 mb-2">
               <div>
                 <label>اسم المحل</label>
                 <input type="text" id="sup-edit-store-name" />
               </div>
               <div>
-                <label>هاتف المحل</label>
-                <input type="text" id="sup-edit-store-phone" dir="ltr" />
+                <label>نوع النشاط</label>
+                <select id="sup-edit-store-biz">
+                  <option value="grocery">🛒 بقالية</option>
+                  <option value="mobile">📱 موبايلات</option>
+                  <option value="clothing">👕 ألبسة وأحذية</option>
+                  <option value="general">🏪 عام</option>
+                </select>
+              </div>
+              <div>
+                <label>نمط تسعير المواد</label>
+                <select id="sup-edit-store-pmode">
+                  <option value="fixed_syp">ليرة ثابتة (يدوي)</option>
+                  <option value="linked_usd">مربوط بالدولار (تلقائي)</option>
+                  <option value="hybrid">مختلط</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-4 mb-2">
+              <div>
+                <label>خطة الاشتراك</label>
+                <select id="sup-edit-store-plan">
+                  <option value="monthly">شهري</option>
+                  <option value="trial">تجريبي</option>
+                  <option value="quarterly">ربع سنوي</option>
+                  <option value="yearly">سنوي</option>
+                  <option value="lifetime">مفتوح</option>
+                </select>
               </div>
               <div>
                 <label>تاريخ انتهاء الاشتراك</label>
@@ -669,6 +817,14 @@
                   <input type="date" id="sup-edit-store-expiry" style="flex:1;" />
                   <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('sup-edit-store-expiry').value=''">بلا انتهاء</button>
                 </div>
+              </div>
+              <div>
+                <label>أيام السماح</label>
+                <input type="text" id="sup-edit-store-grace" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" />
+              </div>
+              <div>
+                <label>الاشتراك الشهري ($)</label>
+                <input type="text" id="sup-edit-store-fee" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
               </div>
             </div>
             <div class="grid grid-3 mb-2">
@@ -685,7 +841,11 @@
                 <input type="text" id="sup-edit-owner-pass" dir="ltr" placeholder="كلمة سر جديدة (6+ أحرف)" />
               </div>
             </div>
-            <div class="grid grid-2 mb-2">
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>هاتف المحل</label>
+                <input type="text" id="sup-edit-store-phone" dir="ltr" />
+              </div>
               <div>
                 <label>ملاحظات</label>
                 <input type="text" id="sup-edit-store-notes" />
@@ -716,8 +876,10 @@
                 <select id="sup-list-filter" onchange="renderSuperStoresTable()">
                   <option value="all">الكل</option>
                   <option value="active">الفعّالة</option>
-                  <option value="inactive">الموقوفة</option>
+                  <option value="grace">فترة سماح</option>
+                  <option value="soon">قاربت على الانتهاء (5 أيام)</option>
                   <option value="expired">منتهية الاشتراك</option>
+                  <option value="inactive">الموقوفة</option>
                 </select>
               </div>
             </div>
@@ -727,17 +889,33 @@
                   <tr>
                     <th>الرمز</th>
                     <th>اسم المحل</th>
+                    <th>النشاط</th>
                     <th>المالك</th>
-                    <th>اسم المستخدم</th>
                     <th>الاشتراك</th>
-                    <th>المواد</th>
-                    <th>الفواتير</th>
+                    <th>المواد / الفواتير</th>
                     <th>الحالة</th>
                     <th>إدارة</th>
                   </tr>
                 </thead>
                 <tbody id="sup-stores-tbody">
-                  <tr><td colspan="9" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                  <tr><td colspan="8" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>💳 سجل دفعات وتجديدات الاشتراكات</span>
+              <span class="badge badge-info num" id="sup-pay-total-badge">$0</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>التاريخ</th><th>المحل</th><th>المدة</th><th>المبلغ</th><th>الانتهاء الجديد</th><th>ملاحظات</th></tr>
+                </thead>
+                <tbody id="sup-payments-tbody">
+                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد دفعات تجديد مسجّلة بعد</td></tr>
                 </tbody>
               </table>
             </div>
@@ -775,6 +953,7 @@
       ====================================================== -->
       <section id="store-workspace-view" class="hidden">
         <div id="maint-banner" class="maint-banner hidden"></div>
+        <div id="sub-warn-banner" class="sub-warn-banner hidden"></div>
         <div id="sub-screen-bar" class="sub-topbar hidden">
           <div class="sub-title" id="sub-screen-title">القسم</div>
           <button type="button" class="sub-back-btn" onclick="navigateOneStepBack()" aria-label="رجوع" title="رجوع">
@@ -804,9 +983,10 @@
               </div>
             </div>
 
+            <div class="sec-subhead">وضع المحل الآن (لحظي)</div>
             <div class="report-stat-grid mb-2">
               <div class="stat-box span-2-mob">
-                <div class="stat-label">💵 النقدية (ل.س / $)</div>
+                <div class="stat-label">💵 النقدية في الصندوقين (ل.س / $)</div>
                 <div class="stat-val text-sm" id="ck-cash-box">—</div>
               </div>
               <div class="stat-box">
@@ -817,10 +997,14 @@
                 <div class="stat-label">📉 علينا للموردين ($)</div>
                 <div class="stat-val num" id="ck-supp-usd">$0.000</div>
               </div>
-              <div class="stat-box">
-                <div class="stat-label">📦 قيمة المخزون ($)</div>
+              <div class="stat-box span-2-mob">
+                <div class="stat-label">📦 قيمة البضاعة في المخزن ($)</div>
                 <div class="stat-val num" id="ck-inv-usd">$0.000</div>
               </div>
+            </div>
+
+            <div class="sec-subhead">نتيجة الفترة المحددة</div>
+            <div class="report-stat-grid mb-2">
               <div class="stat-box">
                 <div class="stat-label">🛒 صافي المبيعات ($)</div>
                 <div class="stat-val num" id="ck-sales-usd">$0.000</div>
@@ -829,8 +1013,20 @@
                 <div class="stat-label">📥 صافي المشتريات ($)</div>
                 <div class="stat-val num" id="ck-purch-usd">$0.000</div>
               </div>
+              <div class="stat-box">
+                <div class="stat-label">💸 إجمالي المصاريف ($)</div>
+                <div class="stat-val num" id="ck-exp-usd">$0.000</div>
+              </div>
+              <div class="stat-box" style="background:#e0f2fe;border-color:#7dd3fc;">
+                <div class="stat-label" style="color:var(--primary-dark);">💼 ربح الشغل الصافي ($)</div>
+                <div class="stat-val num" style="color:var(--primary-dark);" id="ck-op-profit-usd">$0.000</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">💱 أثر تغيّر الصرف ($)</div>
+                <div class="stat-val num" id="ck-fx-usd">$0.000</div>
+              </div>
               <div class="stat-box span-2-mob" style="background:var(--primary-light);border-color:var(--primary);">
-                <div class="stat-label" style="color:var(--primary-dark);">📊 صافي الربح ($)</div>
+                <div class="stat-label" style="color:var(--primary-dark);">📊 صافي النتيجة النهائية ($)</div>
                 <div class="stat-val num" style="color:var(--primary-dark);" id="ck-profit-usd">$0.000</div>
               </div>
             </div>
@@ -1215,7 +1411,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>المادة</th><th>الصنف</th><th>الباركود / المواصفة</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th>الرصيد</th></tr>
+                    <tr><th>المادة</th><th>الصنف / الوحدة</th><th>الباركود / المواصفة</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th>الرصيد</th></tr>
                   </thead>
                   <tbody id="store-items-tbody"></tbody>
                 </table>
@@ -1235,6 +1431,16 @@
               <div id="categories-chips-wrap" class="cat-chips"></div>
             </div>
 
+            <!-- فتح وإدارة وحدات القياس -->
+            <div class="card owner-only">
+              <div class="card-title"><span>📏 إدارة وحدات القياس</span></div>
+              <div class="flex gap-1">
+                <input type="text" id="new-unit-name" placeholder="اسم الوحدة الجديدة (مثال: قطعة، كغ، علبة، ليتر، جهاز...)" style="flex:1;" />
+                <button type="button" id="btn-create-unit" class="btn-primary" onclick="createStoreUnit()">➕ إضافة وحدة</button>
+              </div>
+              <div id="units-chips-wrap" class="cat-chips"></div>
+            </div>
+
             <!-- بطاقة مادة جديدة / تعديل مادة -->
             <div class="card owner-only">
               <div class="card-title">
@@ -1250,16 +1456,23 @@
                     <option value="">-- بدون صنف --</option>
                   </select>
                 </div>
+                <div>
+                  <label>وحدة القياس</label>
+                  <select id="new-it-unit" onchange="onItemUnitChosen()">
+                    <option value="">-- بدون وحدة --</option>
+                  </select>
+                </div>
                 <div><label>الباركود (اختياري)</label><input type="text" id="new-it-bar" dir="ltr" placeholder="123456" /></div>
-                <div><label>المواصفة (اختياري)</label><input type="text" id="new-it-spec" placeholder="قياس / لون / سعة" /></div>
+                <div class="span-2-mob"><label>المواصفة (اختياري)</label><input type="text" id="new-it-spec" placeholder="قياس / لون / سعة" /></div>
               </div>
               <div class="grid grid-2 mb-2">
                 <div>
                   <label>عملة التسعير</label>
                   <select id="new-it-curr">
-                    <option value="USD">دولار ($)</option>
-                    <option value="SYP">ليرة (ل.س)</option>
+                    <option value="SYP">ليرة سورية (ل.س)</option>
+                    <option value="USD">دولار أمريكي ($)</option>
                   </select>
+                  <div id="item-pmode-hint" class="text-xs text-muted mt-1"></div>
                 </div>
                 <div>
                   <label>هل تقبل الكسور في الكمية؟</label>
@@ -1283,7 +1496,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>المادة</th><th>الصنف</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th class="owner-only">تعديل</th></tr>
+                    <tr><th>المادة</th><th>الصنف / الوحدة</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th class="owner-only">تعديل</th></tr>
                   </thead>
                   <tbody id="item-cards-tbody"></tbody>
                 </table>
@@ -1412,19 +1625,24 @@
         <!-- Dedicated Store Management & Staff Settings Section (Owner Only) -->
         <div id="store-sec-manage" class="store-panel hidden">
           <div class="card owner-only">
-            <div class="card-title"><span>💱 سعر الصرف وإعدادات المحل</span></div>
+            <div class="card-title"><span>💱 سعر الصرف وسياسة تسعير المحل</span></div>
             <div class="grid grid-2 grid-1-mob mb-2">
               <div>
                 <label>سعر الصرف المعتمد (ل.س لكل 1$)</label>
-                <div class="flex gap-1">
-                  <input type="text" id="st-rate-inp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
-                  <button type="button" class="btn-primary" onclick="saveStoreRate()">اعتماد</button>
-                </div>
+                <input type="text" id="st-rate-inp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
               </div>
-              <div class="stat-box">
-                <div class="stat-label">اسم المحل المعتمد</div>
-                <div class="stat-val text-sm" id="st-shop-name-lbl">—</div>
+              <div>
+                <label>سياسة أسعار البيع عند تغيّر الصرف</label>
+                <select id="st-pricing-mode">
+                  <option value="fixed_syp">ليرة ثابتة (لا تتغير أسعار البيع تلقائياً — مثالي للبقاليات)</option>
+                  <option value="linked_usd">مربوط بالدولار (تتحدث أسعار الليرة تلقائياً — للموبايلات)</option>
+                  <option value="hybrid">مختلط (حسب عملة كل بطاقة مادة)</option>
+                </select>
               </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+              <div class="text-xs text-muted">اسم المحل: <strong id="st-shop-name-lbl">—</strong> • التقييم المحاسبي للربح والمخزون بالدولار يعمل تلقائياً في الخلفية.</div>
+              <button type="button" class="btn-primary" onclick="saveStoreRate()">💾 اعتماد سعر الصرف والسياسة</button>
             </div>
           </div>
 
@@ -1497,7 +1715,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 9;
+    const APP_VERSION_NUM = 10;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -1505,6 +1723,10 @@
     let cashboxes = { SYP: 0, USD: 0 };
     let itemsList = [];
     let categoriesList = [];
+    let unitsList = [];
+    let subPaymentsList = [];
+    let storeBusinessType = 'grocery';
+    let serverTodayStr = '';
     let partiesList = [];
     let expenseCats = [];
     let invoicesList = [];
@@ -1740,49 +1962,38 @@
         return;
       }
 
-      // فحص حالة النظام والاشتراك والحد الأدنى لإصدار الواجهة من قاعدة البيانات
-      let sysStatus = null;
-      try {
-        const stRes = await sb.rpc('rpc_get_system_status');
-        if (!stRes.error && stRes.data) sysStatus = stRes.data;
-      } catch {}
+      // فحص صارم لحالة النظام والاشتراك والحد الأدنى للإصدار من قاعدة البيانات
+      const stRes = await sb.rpc('rpc_get_system_status');
+      if (stRes.error || !stRes.data) {
+        toast('تعذّر التحقق من حالة الاشتراك — يرجى المحاولة لاحقاً', 'error');
+        await sb.auth.signOut();
+        if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+        return;
+      }
+      const sysStatus = stRes.data;
+      if (sysStatus.support_phone) {
+        globalSupportPhone = sysStatus.support_phone;
+        try { localStorage.setItem('sky_pos_support_phone', globalSupportPhone); } catch {}
+      }
+      if (sysStatus.server_today) serverTodayStr = String(sysStatus.server_today).slice(0, 10);
 
-      if (prof.role !== 'super_admin' && sysStatus) {
-        if (sysStatus.store_active === false) {
-          toast('تم إيقاف اشتراك هذا المحل مؤقتاً — يرجى التواصل مع مزوّد النظام', 'error');
+      if (prof.role !== 'super_admin') {
+        const blockReason = evaluateStoreLockReason(sysStatus);
+        if (blockReason) {
           await sb.auth.signOut();
-          if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+          showSubscriptionLockScreen(blockReason, sysStatus);
           return;
         }
-        if (sysStatus.store_expired === true) {
-          toast(`انتهت مدة اشتراك هذا المحل بتاريخ ${sysStatus.store_expires_at || ''} — يرجى التواصل للتجديد`, 'error');
-          await sb.auth.signOut();
-          if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
-          return;
-        }
-        const minVer = Number(sysStatus.min_app_version || 1);
-        if (APP_VERSION_NUM < minVer) {
-          toast(`إصدار الواجهة قديم (v${APP_VERSION_NUM}) — الإصدار المطلوب v${minVer} على الأقل. يرجى تحديث التطبيق.`, 'error');
-          await sb.auth.signOut();
-          if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
-          return;
-        }
+        storeBusinessType = sysStatus.business_type || 'grocery';
       }
 
       me = prof;
       document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('sub-lock-screen')?.classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
       if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
 
-      const mBanner = document.getElementById('maint-banner');
-      if (mBanner) {
-        if (me.role !== 'super_admin' && sysStatus?.maintenance_mode) {
-          mBanner.textContent = '🛠️ ' + (sysStatus.maintenance_message || 'النظام في وضع الصيانة حالياً — الترحيل متوقف مؤقتاً.');
-          mBanner.classList.remove('hidden');
-        } else {
-          mBanner.classList.add('hidden');
-        }
-      }
+      applySystemBanners(sysStatus);
 
       if (me.role === 'super_admin') {
         document.getElementById('super-admin-view').classList.remove('hidden');
@@ -1833,10 +2044,127 @@
       }
     }
 
+    function evaluateStoreLockReason(sysStatus) {
+      if (!sysStatus) return null;
+      const minVer = Number(sysStatus.min_app_version || 1);
+      if (APP_VERSION_NUM < minVer) {
+        return {
+          ico: '🔄',
+          title: 'يرجى تحديث إصدار التطبيق',
+          msg: `إصدارك الحالي (v${APP_VERSION_NUM}) قديم — الحد الأدنى المطلوب هو (v${minVer}). حدّث الصفحة أو التطبيق للمتابعة.`
+        };
+      }
+      const subState = sysStatus.subscription_state || (sysStatus.store_expired ? 'expired' : (sysStatus.store_active === false ? 'inactive' : 'active'));
+      if (subState === 'expired' || sysStatus.store_expired === true) {
+        return {
+          ico: '⏳',
+          title: 'انتهت مدة اشتراك المحل',
+          msg: `انتهى اشتراك هذا المحل بتاريخ ${sysStatus.store_expires_at || '—'}. يرجى التواصل مع مزوّد النظام لتجديد الاشتراك ومتابعة العمل.`
+        };
+      }
+      if (subState === 'inactive' || sysStatus.store_active === false) {
+        return {
+          ico: '🔒',
+          title: 'اشتراك المحل موقوف مؤقتاً',
+          msg: 'تم إيقاف هذا المحل مؤقتاً من قِبل الإدارة. يرجى التواصل مع مزوّد النظام لإعادة التفعيل.'
+        };
+      }
+      return null;
+    }
+
+    function showSubscriptionLockScreen(reason, sysStatus) {
+      document.getElementById('login-screen')?.classList.add('hidden');
+      document.getElementById('app-screen')?.classList.add('hidden');
+      if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+      document.getElementById('sub-lock-ico').textContent = reason.ico || '⏳';
+      document.getElementById('sub-lock-title').textContent = reason.title || 'تم إيقاف الدخول';
+      document.getElementById('sub-lock-shop').textContent = sysStatus?.store_name ? `المحل: ${sysStatus.store_name}` : '';
+      document.getElementById('sub-lock-msg').textContent = reason.msg || '';
+      const phone = (sysStatus?.support_phone || globalSupportPhone || '').trim();
+      const supWrap = document.getElementById('sub-lock-support-wrap');
+      if (phone && supWrap) {
+        const cleanDigits = normalizeDigits(phone).replace(/[^0-9+]/g, '');
+        const waDigits = cleanDigits.replace(/^\+/, '').replace(/^00/, '');
+        document.getElementById('sub-lock-call-btn').href = `tel:${cleanDigits}`;
+        document.getElementById('sub-lock-wa-btn').href = `https://wa.me/${waDigits}`;
+        supWrap.classList.remove('hidden');
+      } else {
+        supWrap?.classList.add('hidden');
+      }
+      document.getElementById('sub-lock-screen')?.classList.remove('hidden');
+    }
+
+    function applySystemBanners(sysStatus) {
+      const mBanner = document.getElementById('maint-banner');
+      if (mBanner) {
+        if (me && me.role !== 'super_admin' && sysStatus?.maintenance_mode) {
+          mBanner.textContent = '🛠️ ' + (sysStatus.maintenance_message || 'النظام في وضع الصيانة حالياً — الترحيل متوقف مؤقتاً.');
+          mBanner.classList.remove('hidden');
+        } else {
+          mBanner.classList.add('hidden');
+        }
+      }
+      const sBanner = document.getElementById('sub-warn-banner');
+      if (sBanner) {
+        const subState = sysStatus?.subscription_state || 'active';
+        const daysRem = sysStatus?.days_remaining;
+        const phoneTxt = sysStatus?.support_phone ? ` • للتجديد: ${sysStatus.support_phone}` : '';
+        if (me && me.role !== 'super_admin' && subState === 'grace') {
+          sBanner.innerHTML = `<span>⚠️ <strong>فترة سماح:</strong> انتهى الاشتراك بتاريخ ${sysStatus.store_expires_at || ''}. يرجى التجديد قبل الإيقاف التلقائي${phoneTxt}.</span>`;
+          sBanner.classList.remove('hidden');
+        } else if (me && me.role !== 'super_admin' && daysRem != null && Number(daysRem) >= 0 && Number(daysRem) <= 5) {
+          const dLbl = Number(daysRem) === 0 ? 'اليوم هو آخر يوم في الاشتراك' : `متبقي ${daysRem} يوم على انتهاء الاشتراك (${sysStatus.store_expires_at})`;
+          sBanner.innerHTML = `<span>🔔 <strong>تنبيه اشتراك:</strong> ${dLbl}${phoneTxt}</span>`;
+          sBanner.classList.remove('hidden');
+        } else {
+          sBanner.classList.add('hidden');
+        }
+      }
+    }
+
     // ---------------- SUPER ADMIN FUNCTIONS ----------------
     let activeSupSec = 'hub';
     let lastCreatedStoreCreds = '';
     let globalSupportPhone = '';
+    try { globalSupportPhone = localStorage.getItem('sky_pos_support_phone') || ''; } catch {}
+
+    const BIZ_LABELS = {
+      grocery: '🛒 بقالية',
+      mobile: '📱 موبايلات',
+      clothing: '👕 ألبسة',
+      general: '🏪 عام'
+    };
+
+    const PLAN_LABELS = {
+      trial: 'تجريبي',
+      monthly: 'شهري',
+      quarterly: 'ربع سنوي',
+      yearly: 'سنوي',
+      lifetime: 'مفتوح'
+    };
+
+    function onSupCreateBizChange() {
+      const biz = document.getElementById('sup-store-biz')?.value || 'grocery';
+      const pSel = document.getElementById('sup-store-pmode');
+      if (!pSel) return;
+      if (biz === 'grocery') pSel.value = 'fixed_syp';
+      else if (biz === 'mobile') pSel.value = 'linked_usd';
+      else pSel.value = 'hybrid';
+    }
+
+    function setCreateExpiryDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days || 30));
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const el = document.getElementById('sup-store-expiry');
+      if (el) el.value = iso;
+      const planSel = document.getElementById('sup-store-plan');
+      if (planSel) {
+        if (days <= 14) planSel.value = 'trial';
+        else if (days >= 360) planSel.value = 'yearly';
+        else planSel.value = 'monthly';
+      }
+    }
 
     function showForgotPasswordHelp() {
       const box = document.getElementById('forgot-pw-box');
@@ -1875,7 +2203,10 @@
       };
       if (titleEl) titleEl.textContent = st?.title || titles[sec] || 'إدارة المحلات';
       document.getElementById('sup-sec-' + sec)?.classList.remove('hidden');
-      if (sec === 'list') renderSuperStoresTable();
+      if (sec === 'list') {
+        renderSuperStoresTable();
+        renderSuperPaymentsTable();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1904,19 +2235,27 @@
     }
 
     async function loadSuperAdmin() {
-      const { data, error } = await sb.rpc('rpc_super_list_stores');
-      if (error) { toast(error.message, 'error'); return; }
-      storesList = data?.stores || [];
-      const gc = data?.global_config || {};
+      const [listRes, payRes] = await Promise.all([
+        sb.rpc('rpc_super_list_stores'),
+        sb.rpc('rpc_super_list_subscription_payments', { p_store_id: null, p_limit: 50 }).then(r => r).catch(() => ({ data: { rows: [] }, error: null }))
+      ]);
+      if (listRes.error) { toast(listRes.error.message, 'error'); return; }
+      const data = listRes.data || {};
+      storesList = data.stores || [];
+      subPaymentsList = (!payRes?.error && Array.isArray(payRes?.data?.rows)) ? payRes.data.rows : [];
+      if (data.server_today) serverTodayStr = String(data.server_today).slice(0, 10);
+
+      const gc = data.global_config || {};
       globalMaintEnabled = Boolean(gc.maintenance_mode);
       globalSupportPhone = gc.support_phone || '';
+      try { if (globalSupportPhone) localStorage.setItem('sky_pos_support_phone', globalSupportPhone); } catch {}
       document.getElementById('sup-maint-msg').value = gc.maintenance_message || '';
       setFormattedNumInput('sup-min-ver', gc.min_app_version || 1);
       const spInp = document.getElementById('sup-support-phone');
       if (spInp) spInp.value = gc.support_phone || '';
       document.getElementById('btn-sup-toggle-maint').textContent = globalMaintEnabled ? '✅ إيقاف وضع الصيانة العام' : '🔒 تفعيل وضع الصيانة العام';
 
-      const activeCnt = storesList.filter(s => s.is_active).length;
+      const activeCnt = storesList.filter(s => (s.subscription_state || (s.is_active ? 'active' : 'inactive')) === 'active').length;
       document.getElementById('super-stores-count').textContent = `${fmt(storesList.length, 0)} محل`;
       const hubBadge = document.getElementById('sup-hub-badge');
       if (hubBadge) hubBadge.textContent = fmt(storesList.length, 0);
@@ -1925,6 +2264,7 @@
       document.getElementById('hdr-val-3').textContent = globalMaintEnabled ? 'صيانة' : 'نشط';
 
       renderSuperStoresTable();
+      renderSuperPaymentsTable();
     }
 
     function renderSuperStoresTable() {
@@ -1932,13 +2272,16 @@
       if (!tb) return;
       const q = (document.getElementById('sup-list-search')?.value || '').trim().toLowerCase();
       const flt = document.getElementById('sup-list-filter')?.value || 'all';
-      const todayStr = todayIso();
+      const todayStr = serverTodayStr || todayIso();
 
       const filtered = storesList.filter(s => {
-        const isExpired = Boolean(s.expires_at && String(s.expires_at).slice(0, 10) < todayStr);
-        if (flt === 'active' && (!s.is_active || isExpired)) return false;
-        if (flt === 'inactive' && s.is_active) return false;
-        if (flt === 'expired' && !isExpired) return false;
+        const subSt = s.subscription_state || (!s.is_active ? 'inactive' : (s.expires_at && String(s.expires_at).slice(0, 10) < todayStr ? 'expired' : 'active'));
+        const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
+        if (flt === 'active' && subSt !== 'active') return false;
+        if (flt === 'grace' && subSt !== 'grace') return false;
+        if (flt === 'soon' && !(subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5)) return false;
+        if (flt === 'expired' && subSt !== 'expired') return false;
+        if (flt === 'inactive' && subSt !== 'inactive') return false;
         if (q) {
           const hay = `${s.code || ''} ${s.name || ''} ${s.owner_name || ''} ${s.owner_username || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1947,30 +2290,68 @@
       });
 
       if (!filtered.length) {
-        tb.innerHTML = '<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد محلات مطابقة للبحث أو التصفية</td></tr>';
+        tb.innerHTML = '<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد محلات مطابقة للبحث أو التصفية</td></tr>';
         return;
       }
 
       tb.innerHTML = filtered.map(s => {
-        const isExpired = Boolean(s.expires_at && String(s.expires_at).slice(0, 10) < todayStr);
-        const expLabel = s.expires_at ? `${String(s.expires_at).slice(0, 10)}${isExpired ? ' (منتهي)' : ''}` : 'مفتوح';
-        const stBadge = !s.is_active
+        const subSt = s.subscription_state || (!s.is_active ? 'inactive' : (s.expires_at && String(s.expires_at).slice(0, 10) < todayStr ? 'expired' : 'active'));
+        const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
+        let expLabel = s.expires_at ? String(s.expires_at).slice(0, 10) : 'مفتوح';
+        if (s.expires_at && daysRem != null) {
+          expLabel += daysRem >= 0 ? ` (${daysRem} ي)` : ` (متأخر ${Math.abs(daysRem)} ي)`;
+        }
+        if (Number(s.monthly_fee_usd || 0) > 0) expLabel += ` • $${fmt(s.monthly_fee_usd, 0)}`;
+
+        const stBadge = subSt === 'inactive'
           ? '<span class="badge badge-danger">موقوف</span>'
-          : (isExpired ? '<span class="badge badge-warning">منتهي</span>' : '<span class="badge badge-info">فعّال</span>');
+          : subSt === 'expired'
+            ? '<span class="badge badge-danger">منتهي</span>'
+            : subSt === 'grace'
+              ? '<span class="badge badge-warning">فترة سماح</span>'
+              : '<span class="badge badge-info">فعّال</span>';
+
+        const bizTxt = BIZ_LABELS[s.business_type] || '🛒 بقالية';
         return `
           <tr>
             <td class="num font-bold">${s.code}</td>
             <td class="font-bold">${s.name}</td>
-            <td>${s.owner_name}</td>
-            <td dir="ltr">${s.owner_username}</td>
+            <td class="text-xs">${bizTxt}</td>
+            <td>${s.owner_name} <span class="text-xs text-muted" dir="ltr">(${s.owner_username})</span></td>
             <td class="num text-xs">${expLabel}</td>
-            <td class="num">${fmt(s.items_count, 0)}</td>
-            <td class="num">${fmt(s.invoices_count, 0)}</td>
+            <td class="num text-xs">${fmt(s.items_count, 0)} / ${fmt(s.invoices_count, 0)}</td>
             <td>${stBadge}</td>
             <td class="flex gap-1">
-              <button type="button" class="btn-primary btn-sm" onclick="openSupManageStore(${s.id})">⚙️ إدارة</button>
+              <button type="button" class="btn-primary btn-sm" onclick="openSupManageStore(${s.id})">⚙️ إدارة وتجديد</button>
               <button type="button" class="btn-outline btn-sm" onclick="superToggleStore(${s.id}, ${( !s.is_active ).toString()})">${s.is_active ? 'إيقاف' : 'تفعيل'}</button>
             </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSuperPaymentsTable() {
+      const tb = document.getElementById('sup-payments-tbody');
+      if (!tb) return;
+      const totUsd = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+      const badge = document.getElementById('sup-pay-total-badge');
+      if (badge) badge.textContent = `$${fmt(totUsd, 2)}`;
+      if (!subPaymentsList.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد دفعات تجديد مسجّلة بعد</td></tr>';
+        return;
+      }
+      tb.innerHTML = subPaymentsList.map(p => {
+        const amtParts = [];
+        if (Number(p.amount_usd || 0) > 0) amtParts.push(`$${fmt(p.amount_usd, 2)}`);
+        if (Number(p.amount_syp || 0) > 0) amtParts.push(`${fmt(p.amount_syp, 0)} ل.س`);
+        return `
+          <tr>
+            <td class="num text-xs">${String(p.paid_date || '').slice(0, 10)}</td>
+            <td class="font-bold">${p.store_name} <span class="text-xs text-muted">(${p.store_code})</span></td>
+            <td class="num">+${fmt(p.days_added, 0)} يوم</td>
+            <td class="num font-bold">${amtParts.join(' + ') || '—'}</td>
+            <td class="num text-xs">${String(p.new_expires_at || '').slice(0, 10)}</td>
+            <td class="text-xs text-muted">${p.notes || PLAN_LABELS[p.plan] || '—'}</td>
           </tr>
         `;
       }).join('');
@@ -1982,8 +2363,16 @@
       document.getElementById('sup-edit-store-id').value = String(s.id);
       document.getElementById('sup-edit-store-title').textContent = `⚙️ إدارة المحل: ${s.name} (${s.code})`;
       document.getElementById('sup-edit-store-name').value = s.name || '';
+      document.getElementById('sup-edit-store-biz').value = s.business_type || 'grocery';
+      document.getElementById('sup-edit-store-pmode').value = s.pricing_mode || 'fixed_syp';
+      document.getElementById('sup-edit-store-plan').value = s.subscription_plan || 'monthly';
       document.getElementById('sup-edit-store-phone').value = s.phone || '';
       document.getElementById('sup-edit-store-expiry').value = s.expires_at ? String(s.expires_at).slice(0, 10) : '';
+      setFormattedNumInput('sup-edit-store-grace', s.grace_days || 0);
+      setFormattedNumInput('sup-edit-store-fee', s.monthly_fee_usd || '');
+      setFormattedNumInput('sup-renew-usd', s.monthly_fee_usd || '');
+      document.getElementById('sup-renew-syp').value = '';
+      document.getElementById('sup-renew-notes').value = '';
       document.getElementById('sup-edit-owner-name').value = s.owner_name === '—' ? '' : (s.owner_name || '');
       document.getElementById('sup-edit-owner-user').value = s.owner_username === '—' ? '' : (s.owner_username || '');
       document.getElementById('sup-edit-owner-pass').value = '';
@@ -1997,6 +2386,29 @@
       document.getElementById('sup-manage-store-card')?.classList.add('hidden');
       document.getElementById('sup-edit-store-id').value = '';
       document.getElementById('sup-edit-owner-pass').value = '';
+    }
+
+    async function superQuickRenewStore(days, plan) {
+      const storeId = Number(document.getElementById('sup-edit-store-id')?.value || 0);
+      if (!storeId) return;
+      const usd = parseNum(document.getElementById('sup-renew-usd')?.value);
+      const syp = parseNum(document.getElementById('sup-renew-syp')?.value);
+      const notes = (document.getElementById('sup-renew-notes')?.value || '').trim();
+      const { data, error } = await sb.rpc('rpc_super_renew_store_subscription', {
+        p_store_id: storeId,
+        p_days: days,
+        p_amount_usd: usd,
+        p_amount_syp: syp,
+        p_plan: plan,
+        p_notes: notes
+      });
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم تجديد الاشتراك +${days} يوم حتى ${data.new_expires_at} ✓`, 'success');
+      document.getElementById('sup-edit-store-expiry').value = String(data.new_expires_at || '').slice(0, 10);
+      document.getElementById('sup-edit-store-active').value = 'true';
+      document.getElementById('sup-renew-syp').value = '';
+      document.getElementById('sup-renew-notes').value = '';
+      await loadSuperAdmin();
     }
 
     async function superSaveStoreChanges() {
@@ -2020,7 +2432,12 @@
         p_clear_expiry: !expVal,
         p_owner_name: document.getElementById('sup-edit-owner-name').value.trim() || null,
         p_owner_username: document.getElementById('sup-edit-owner-user').value.trim() || null,
-        p_owner_password: newPass || null
+        p_owner_password: newPass || null,
+        p_business_type: document.getElementById('sup-edit-store-biz').value,
+        p_pricing_mode: document.getElementById('sup-edit-store-pmode').value,
+        p_subscription_plan: document.getElementById('sup-edit-store-plan').value,
+        p_grace_days: Math.max(0, Math.round(parseNum(document.getElementById('sup-edit-store-grace').value))),
+        p_monthly_fee_usd: Math.max(0, parseNum(document.getElementById('sup-edit-store-fee').value))
       });
       btn.disabled = false;
       if (error) { toast(error.message, 'error'); return; }
@@ -2037,22 +2454,32 @@
       const phone = document.getElementById('sup-store-phone').value.trim();
       const exp = document.getElementById('sup-store-expiry').value || null;
       const notes = document.getElementById('sup-store-notes').value.trim();
+      const biz = document.getElementById('sup-store-biz').value || 'grocery';
+      const pmode = document.getElementById('sup-store-pmode').value || null;
+      const plan = document.getElementById('sup-store-plan').value || 'monthly';
+      const grace = Math.max(0, Math.round(parseNum(document.getElementById('sup-store-grace').value)));
+      const fee = Math.max(0, parseNum(document.getElementById('sup-store-fee').value));
       const btn = document.getElementById('btn-sup-create-store');
       btn.disabled = true;
       const { data, error } = await sb.rpc('rpc_super_create_store', {
         p_store_name: storeName, p_owner_name: ownerName, p_owner_username: ownerUser,
-        p_owner_password: ownerPass, p_phone: phone, p_expires_at: exp, p_notes: notes
+        p_owner_password: ownerPass, p_phone: phone, p_expires_at: exp, p_notes: notes,
+        p_business_type: biz, p_pricing_mode: pmode, p_subscription_plan: plan,
+        p_grace_days: grace, p_monthly_fee_usd: fee
       });
       btn.disabled = false;
       if (error) { toast(error.message, 'error'); return; }
-      toast(`تم إنشاء المحل "${data.store_name}" وحساب المالك (${data.owner_username}) ✓`, 'success');
+      toast(`تم إنشاء المحل "${data.store_name}" مع افتراضيات (${BIZ_LABELS[biz] || biz}) ✓`, 'success');
       lastCreatedStoreCreds = `المحل: ${data.store_name} (${data.store_code})
 اسم المستخدم: ${data.owner_username}
 كلمة المرور: ${ownerPass}`;
       const box = document.getElementById('sup-last-created-box');
       const txt = document.getElementById('sup-last-created-txt');
       if (box && txt) { txt.textContent = lastCreatedStoreCreds; box.classList.remove('hidden'); }
-      ['sup-store-name','sup-owner-name','sup-owner-user','sup-owner-pass','sup-store-phone','sup-store-notes'].forEach(id => document.getElementById(id).value = '');
+      ['sup-store-name','sup-owner-name','sup-owner-user','sup-owner-pass','sup-store-phone','sup-store-notes','sup-store-grace','sup-store-fee'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       await loadSuperAdmin();
     }
 
@@ -2077,6 +2504,7 @@
       const { error } = await sb.rpc('rpc_super_set_global_status', { p_maintenance_message: msg, p_min_app_version: ver, p_support_phone: phone });
       if (error) { toast(error.message, 'error'); return; }
       globalSupportPhone = phone;
+      try { localStorage.setItem('sky_pos_support_phone', phone); } catch {}
       toast('تم حفظ الإعدادات العامة', 'success');
       await loadSuperAdmin();
     }
@@ -2178,6 +2606,28 @@
       return c ? c.name : '—';
     }
 
+    function getUnitNameById(unitId) {
+      if (!unitId) return '';
+      const u = unitsList.find(x => String(x.id) === String(unitId));
+      return u ? u.name : '';
+    }
+
+    function roundSypByStep(amt) {
+      const step = Math.max(1, Number(storeCfg.rounding_step || 100));
+      if (step <= 1) return Math.round(amt);
+      return Math.round(amt / step) * step;
+    }
+
+    function getEffectiveItemPricingCurrency(it) {
+      if (!it) return 'SYP';
+      const pMode = storeCfg.pricing_mode || 'fixed_syp';
+      const hasSyp = Number(it.sale_price_syp || 0) > 0;
+      const hasUsd = Number(it.sale_price_usd || 0) > 0;
+      if (pMode === 'fixed_syp' && (hasSyp || !hasUsd)) return 'SYP';
+      if (pMode === 'linked_usd' && (hasUsd || !hasSyp)) return 'USD';
+      return it.pricing_currency || 'SYP';
+    }
+
     function roundClean(num, maxDec = 4) {
       if (!Number.isFinite(num)) return 0;
       return Number(num.toFixed(maxDec));
@@ -2197,7 +2647,8 @@
       });
       sel.innerHTML = list.map(it => {
         const catTag = it.category_id ? ` (${getCategoryNameById(it.category_id)})` : '';
-        return `<option value="${it.id}">${it.name}${catTag} ${it.barcode ? '['+it.barcode+']' : ''} — رصيد: ${fmt(it.stock_qty, 2)}</option>`;
+        const unitTxt = getUnitNameById(it.unit_id);
+        return `<option value="${it.id}">${it.name}${catTag} ${it.barcode ? '['+it.barcode+']' : ''} — رصيد: ${fmt(it.stock_qty, itemAllowsDecimals(it) ? 2 : 0)}${unitTxt ? ' ' + unitTxt : ''}</option>`;
       }).join('');
       onInvItemChosen();
     }
@@ -2225,12 +2676,13 @@
       const rate = Number(storeCfg.exchange_rate || 15000);
       let price = 0;
       if (t === 'purchase' || t === 'purchase_return') {
-        price = curr === 'USD' ? Number(it.avg_cost_usd || 0) : Math.round(Number(it.avg_cost_usd || 0) * rate);
+        price = curr === 'USD' ? Number(it.avg_cost_usd || 0) : roundSypByStep(Number(it.avg_cost_usd || 0) * rate);
       } else {
         const useWh = tier === 'wholesale';
-        if (it.pricing_currency === 'USD') {
+        const effCurr = getEffectiveItemPricingCurrency(it);
+        if (effCurr === 'USD') {
           const usdP = useWh && Number(it.wholesale_price_usd || 0) > 0 ? Number(it.wholesale_price_usd) : Number(it.sale_price_usd || 0);
-          price = curr === 'USD' ? usdP : Math.round(usdP * rate);
+          price = curr === 'USD' ? usdP : roundSypByStep(usdP * rate);
         } else {
           const sypP = useWh && Number(it.wholesale_price_syp || 0) > 0 ? Number(it.wholesale_price_syp) : Number(it.sale_price_syp || 0);
           price = curr === 'SYP' ? sypP : Number((sypP / rate).toFixed(3));
@@ -2872,6 +3324,79 @@
       await refreshStoreData();
     }
 
+    function renderUnitsUI() {
+      const wrap = document.getElementById('units-chips-wrap');
+      if (wrap) {
+        wrap.innerHTML = unitsList.length
+          ? unitsList.map(u => `
+              <span class="cat-chip">
+                <span>📏 ${u.name}</span>
+                <button type="button" class="cat-chip-del" onclick="deleteStoreUnit(${u.id})" title="حذف الوحدة">✕</button>
+              </span>
+            `).join('')
+          : '<span class="text-xs text-muted">لا توجد وحدات مسجّلة بعد — أضف أول وحدة من الأعلى</span>';
+      }
+      const uSel = document.getElementById('new-it-unit');
+      if (uSel) {
+        const prev = uSel.value;
+        uSel.innerHTML = '<option value="">-- بدون وحدة --</option>' + unitsList.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+        if (prev && unitsList.some(u => String(u.id) === prev)) uSel.value = prev;
+      }
+    }
+
+    async function createStoreUnit() {
+      const inp = document.getElementById('new-unit-name');
+      const name = (inp?.value || '').trim();
+      if (!name) { toast('أدخل اسم الوحدة الجديدة', 'error'); return; }
+      const btn = document.getElementById('btn-create-unit');
+      btn.disabled = true;
+      const { error } = await sb.from('units').insert({ store_id: me.store_id, name });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم إضافة الوحدة "${name}" ✓`, 'success');
+      inp.value = '';
+      await refreshStoreData();
+    }
+
+    async function deleteStoreUnit(unitId) {
+      const { error } = await sb.from('units').delete().eq('id', unitId).eq('store_id', me.store_id);
+      if (error) { toast(error.message, 'error'); return; }
+      toast('تم حذف الوحدة ✓', 'success');
+      await refreshStoreData();
+    }
+
+    function onItemUnitChosen() {
+      const uid = Number(document.getElementById('new-it-unit')?.value || 0);
+      if (!uid) return;
+      const uName = getUnitNameById(uid).trim().toLowerCase();
+      const decSel = document.getElementById('new-it-decimals');
+      if (!decSel || !uName) return;
+      const fracPattern = /(كغ|كيلو|ليتر|لتر|متر|غرام|وزن|kg|liter|meter)/i;
+      decSel.value = fracPattern.test(uName) ? 'true' : 'false';
+    }
+
+    function applyBusinessTypeUIHints() {
+      const specInp = document.getElementById('new-it-spec');
+      if (specInp) {
+        const placeholders = {
+          grocery: 'الوزن / النكهة / الحجم (مثال: 500 غرام)',
+          mobile: 'الذاكرة / اللون / الكفالة (مثال: 128GB أسود)',
+          clothing: 'المقاس / اللون / القماش (مثال: XL كحلي)',
+          general: 'قياس / لون / مواصفة'
+        };
+        specInp.placeholder = placeholders[storeBusinessType] || placeholders.general;
+      }
+      const pHint = document.getElementById('item-pmode-hint');
+      if (pHint) {
+        const pMode = storeCfg.pricing_mode || 'fixed_syp';
+        pHint.textContent = pMode === 'fixed_syp'
+          ? 'سياسة المحل: أسعار الليرة ثابتة ولا تتغير تلقائياً مع الصرف.'
+          : pMode === 'linked_usd'
+            ? 'سياسة المحل: الأسعار بالدولار وتُحوَّل لليرة تلقائياً عند البيع.'
+            : 'سياسة المحل: مختلط — كل مادة تُحتسب حسب عملتها المختارة.';
+      }
+    }
+
     function resetItemCardForm() {
       document.getElementById('edit-item-id').value = '';
       document.getElementById('item-card-form-title').textContent = '➕ بطاقة مادة جديدة';
@@ -2883,8 +3408,13 @@
       });
       const catSel = document.getElementById('new-it-cat');
       if (catSel) catSel.value = '';
+      const unitSel = document.getElementById('new-it-unit');
+      if (unitSel) unitSel.value = '';
+      const currSel = document.getElementById('new-it-curr');
+      if (currSel) currSel.value = (storeCfg.pricing_mode === 'linked_usd') ? 'USD' : 'SYP';
       const decSel = document.getElementById('new-it-decimals');
-      if (decSel) decSel.value = 'true';
+      if (decSel) decSel.value = 'false';
+      applyBusinessTypeUIHints();
     }
 
     function startEditItemCard(itemId) {
@@ -2896,9 +3426,10 @@
       document.getElementById('btn-cancel-edit-item')?.classList.remove('hidden');
       document.getElementById('new-it-name').value = it.name || '';
       document.getElementById('new-it-cat').value = it.category_id ? String(it.category_id) : '';
+      document.getElementById('new-it-unit').value = it.unit_id ? String(it.unit_id) : '';
       document.getElementById('new-it-bar').value = it.barcode || '';
       document.getElementById('new-it-spec').value = it.specs || '';
-      document.getElementById('new-it-curr').value = it.pricing_currency || 'USD';
+      document.getElementById('new-it-curr').value = it.pricing_currency || 'SYP';
       document.getElementById('new-it-decimals').value = itemAllowsDecimals(it) ? 'true' : 'false';
       const isUsd = (it.pricing_currency === 'USD');
       setFormattedNumInput('new-it-ret', isUsd ? it.sale_price_usd : it.sale_price_syp);
@@ -2912,6 +3443,7 @@
       if (!name) { toast('أدخل اسم المادة', 'error'); return; }
       const editId = Number(document.getElementById('edit-item-id')?.value || 0);
       const catId = Number(document.getElementById('new-it-cat')?.value || 0) || null;
+      const unitId = Number(document.getElementById('new-it-unit')?.value || 0) || null;
       const curr = document.getElementById('new-it-curr').value;
       const allowDec = document.getElementById('new-it-decimals').value === 'true';
       const ret = parseNum(document.getElementById('new-it-ret').value);
@@ -2921,6 +3453,7 @@
       const payload = {
         name,
         category_id: catId,
+        unit_id: unitId,
         barcode: document.getElementById('new-it-bar').value.trim(),
         specs: document.getElementById('new-it-spec').value.trim(),
         pricing_currency: curr,
@@ -2977,15 +3510,17 @@
       });
       tb.innerHTML = list.map(it => {
         const allowDec = itemAllowsDecimals(it);
+        const uName = getUnitNameById(it.unit_id);
+        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
         return `
           <tr>
             <td class="font-bold">${it.name}</td>
-            <td>${getCategoryNameById(it.category_id)}</td>
+            <td>${catUnit}</td>
             <td class="text-xs text-muted">${[it.barcode, it.specs].filter(Boolean).join(' • ') || '-'}</td>
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmt(it.sale_price_syp, 0) + ' ل.س'}</td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmt(it.wholesale_price_syp, 0) + ' ل.س'}</td>
-            <td class="num font-bold">${fmt(it.stock_qty, allowDec ? 2 : 0)}</td>
+            <td class="num font-bold">${fmt(it.stock_qty, allowDec ? 2 : 0)}${uName ? ' ' + uName : ''}</td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
@@ -2997,10 +3532,12 @@
       const isOwner = me?.role === 'owner';
       tb.innerHTML = itemsList.map(it => {
         const allowDec = itemAllowsDecimals(it);
+        const uName = getUnitNameById(it.unit_id);
+        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
         return `
           <tr>
             <td class="font-bold">${it.name}</td>
-            <td>${getCategoryNameById(it.category_id)}</td>
+            <td>${catUnit}</td>
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmt(it.sale_price_syp, 0) + ' ل.س'}</td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmt(it.wholesale_price_syp, 0) + ' ل.س'}</td>
@@ -3030,9 +3567,10 @@
 
     async function saveStoreRate() {
       const r = parseNum(document.getElementById('st-rate-inp').value);
-      const { error } = await sb.rpc('rpc_update_exchange_rate', { p_new_rate: r });
+      const pmode = document.getElementById('st-pricing-mode')?.value || null;
+      const { error } = await sb.rpc('rpc_update_exchange_rate', { p_new_rate: r, p_pricing_mode: pmode });
       if (error) { toast(error.message, 'error'); return; }
-      toast('تم اعتماد سعر الصرف ✓', 'success');
+      toast('تم اعتماد سعر الصرف وسياسة التسعير ✓', 'success');
       await refreshStoreData();
     }
 
@@ -3115,6 +3653,17 @@
       document.getElementById('ck-inv-usd').textContent = `$${fmt(data.inv_usd, 3)}`;
       document.getElementById('ck-sales-usd').textContent = `$${fmt(data.sales_eq_usd, 3)}`;
       document.getElementById('ck-purch-usd').textContent = `$${fmt(data.purch_eq_usd, 3)}`;
+      const expEl = document.getElementById('ck-exp-usd');
+      if (expEl) expEl.textContent = `$${fmt(data.expenses_usd, 3)}`;
+      const opVal = data.operating_profit_usd != null ? data.operating_profit_usd : (Number(data.net_profit_usd || 0) - Number(data.fx_net_usd || 0));
+      const opEl = document.getElementById('ck-op-profit-usd');
+      if (opEl) opEl.textContent = `$${fmt(opVal, 3)}`;
+      const fxEl = document.getElementById('ck-fx-usd');
+      if (fxEl) {
+        const fxNum = Number(data.fx_net_usd || 0);
+        fxEl.textContent = `${fxNum >= 0 ? '+' : '-'}$${fmt(Math.abs(fxNum), 3)}`;
+        fxEl.style.color = fxNum < -0.005 ? 'var(--danger)' : 'var(--secondary)';
+      }
       document.getElementById('ck-profit-usd').textContent = `$${fmt(data.net_profit_usd, 3)}`;
 
       const aud = await sb.rpc('rpc_get_sales_price_audit', { p_date_from: f, p_date_to: t, p_only_overrides: true });
@@ -3142,7 +3691,8 @@
     }
 
     async function refreshStoreData() {
-      const [ssRes, cbRes, itRes, ptRes, pbRes, accRes, invRes, catRes] = await Promise.all([
+      const [sysRes, ssRes, cbRes, itRes, ptRes, pbRes, accRes, invRes, catRes, unitRes] = await Promise.all([
+        sb.rpc('rpc_get_system_status').then(r => r).catch(() => ({ data: null, error: null })),
         sb.from('store_settings').select('*').eq('store_id', me.store_id).maybeSingle(),
         sb.from('cashboxes').select('*').eq('store_id', me.store_id),
         sb.from('items').select('*').eq('store_id', me.store_id).order('id', { ascending: false }),
@@ -3150,8 +3700,28 @@
         sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
         sb.from('accounts').select('*').eq('store_id', me.store_id).eq('is_expense_item', true).order('code'),
         sb.from('invoices').select('*').eq('store_id', me.store_id).order('id', { ascending: false }).limit(80),
-        sb.from('categories').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null }))
+        sb.from('categories').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null })),
+        sb.from('units').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null }))
       ]);
+
+      // إعادة فحص الاشتراك أثناء العمل وإغلاق الجلسة فوراً عند انتهاء المدة أو الإيقاف
+      if (!sysRes?.error && sysRes?.data) {
+        const sysSt = sysRes.data;
+        if (sysSt.server_today) serverTodayStr = String(sysSt.server_today).slice(0, 10);
+        if (sysSt.business_type) storeBusinessType = sysSt.business_type;
+        if (sysSt.support_phone) {
+          globalSupportPhone = sysSt.support_phone;
+          try { localStorage.setItem('sky_pos_support_phone', globalSupportPhone); } catch {}
+        }
+        const lockReason = evaluateStoreLockReason(sysSt);
+        if (lockReason) {
+          await sb.auth.signOut();
+          showSubscriptionLockScreen(lockReason, sysSt);
+          return;
+        }
+        applySystemBanners(sysSt);
+      }
+
       if (ssRes.data) storeCfg = ssRes.data;
       cashboxes = { SYP: 0, USD: 0 };
       (cbRes.data || []).forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
@@ -3175,17 +3745,22 @@
       expenseCats = accRes.data || [];
       invoicesList = invRes.data || [];
       categoriesList = (!catRes?.error && Array.isArray(catRes?.data)) ? catRes.data : [];
+      unitsList = (!unitRes?.error && Array.isArray(unitRes?.data)) ? unitRes.data : [];
 
       document.getElementById('hdr-title').textContent = storeCfg.shop_name || 'SMART SHOP POS';
       document.getElementById('hdr-val-1').textContent = `${fmt(cashboxes.SYP, 0)} ل.س`;
       document.getElementById('hdr-val-2').textContent = `$${fmt(cashboxes.USD, 3)}`;
       document.getElementById('hdr-val-3').textContent = fmt(storeCfg.exchange_rate, 0);
       setFormattedNumInput('st-rate-inp', storeCfg.exchange_rate);
+      const pmSel = document.getElementById('st-pricing-mode');
+      if (pmSel && storeCfg.pricing_mode) pmSel.value = storeCfg.pricing_mode;
       const shopNameLbl = document.getElementById('st-shop-name-lbl');
       if (shopNameLbl) shopNameLbl.textContent = storeCfg.shop_name || 'SMART SHOP POS';
 
       applyEmployeeUiRules();
+      applyBusinessTypeUIHints();
       renderCategoriesUI();
+      renderUnitsUI();
       onInvTypeSwitch();
       filterInvItemSelect();
       renderInvoicesLog();
@@ -3549,7 +4124,7 @@
       const titleTxt = subKey === 'stock' ? 'موجودات المخزن' : 'بطاقات المواد والأصناف';
       document.getElementById('sub-screen-title').textContent = titleTxt;
       if (subKey === 'stock') renderStoreItemsStock();
-      else { renderCategoriesUI(); renderItemCardsTable(); }
+      else { renderCategoriesUI(); renderUnitsUI(); applyBusinessTypeUIHints(); renderItemCardsTable(); }
       if (!fromPop) pushAppHistoryState({ sec: 'items', sub: subKey, title: titleTxt });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
