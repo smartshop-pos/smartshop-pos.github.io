@@ -6419,7 +6419,10 @@
       const f = document.getElementById('ck-from')?.value || null;
       const t = document.getElementById('ck-to')?.value || null;
       const { data, error } = await sb.rpc('rpc_get_shop_financial_cockpit', { p_date_from: f, p_date_to: t });
-      if (error || !data) return;
+      if (error || !data) {
+        toast('تعذّر تحميل الموقف المالي: ' + (error?.message || 'لا توجد استجابة من السيرفر'), 'error');
+        return;
+      }
       lastOverviewData = data;
       const rate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
 
@@ -7079,7 +7082,10 @@
     async function loadFxAndClosingsPanel() {
       if (me?.role !== 'owner') return;
       const { data, error } = await sb.rpc('rpc_list_fx_and_closings', { p_limit: 40 });
-      if (error || !data) return;
+      if (error || !data) {
+        toast('تعذّر تحميل سجل الصرف والإقفالات: ' + (error?.message || 'لا توجد استجابة من السيرفر'), 'error');
+        return;
+      }
 
       const autoChk = document.getElementById('st-auto-reval-fx');
       if (autoChk) autoChk.checked = data.auto_revalue_fx !== false;
@@ -8514,9 +8520,11 @@
       const t = document.getElementById('aud-to')?.value || null;
 
       const [priceRes, adjRes] = await Promise.all([
-        sb.rpc('rpc_get_sales_price_audit', { p_date_from: f, p_date_to: t, p_only_overrides: true }).then(r => r).catch(() => ({ data: { rows: [] }, error: null })),
-        sb.rpc('rpc_list_opening_and_adjustments', { p_date_from: f, p_date_to: t, p_limit: 150 }).then(r => r).catch(() => ({ data: { vouchers: [], stock_adjustments: [] }, error: null }))
+        sb.rpc('rpc_get_sales_price_audit', { p_date_from: f, p_date_to: t, p_only_overrides: true }).then(r => r).catch(err => ({ data: { rows: [] }, error: err })),
+        sb.rpc('rpc_list_opening_and_adjustments', { p_date_from: f, p_date_to: t, p_limit: 150 }).then(r => r).catch(err => ({ data: { vouchers: [], stock_adjustments: [] }, error: err }))
       ]);
+      if (priceRes?.error) toast('تعذّر تحميل سجل تعديلات الأسعار: ' + (priceRes.error.message || ''), 'error');
+      if (adjRes?.error) toast('تعذّر تحميل سجل الافتتاحي والتسويات: ' + (adjRes.error.message || ''), 'error');
 
       // 1) Price overrides
       lastAuditPriceRows = priceRes?.data?.rows || [];
