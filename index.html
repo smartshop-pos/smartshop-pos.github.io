@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v13 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v14 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -647,6 +647,17 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 15px; font-weight: 800; color: var(--secondary);
     }
+    .inv-fx-rate-box {
+      background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: 11px;
+      padding: 9px 11px; margin-bottom: 12px;
+    }
+    .inv-fx-rate-box.warn {
+      background: #fff7ed; border-color: #fdba74;
+    }
+    .inv-fx-rate-hint {
+      font-size: 12px; font-weight: 700; color: var(--primary-dark); margin-top: 5px;
+    }
+    .inv-fx-rate-box.warn .inv-fx-rate-hint { color: #b45309; }
   </style>
 </head>
 <body>
@@ -672,7 +683,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v13</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v14</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -738,7 +749,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v13</span>
+            <span class="ver-pill">v14</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -1403,6 +1414,16 @@
                   </div>
                 </div>
 
+                <!-- حقل ذكي لسعر الصرف الفعلي على أرض الواقع (يظهر تلقائياً فقط عند الدفع بعملة مخالفة لعملة الفاتورة) -->
+                <div id="inv-pay-rate-wrap" class="inv-fx-rate-box hidden">
+                  <label id="inv-pay-rate-lbl">💱 سعر الصرف الفعلي للدفع (ل.س لكل 1$)</label>
+                  <div class="flex gap-1">
+                    <input type="text" id="inv-paid-usd-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcInv()" style="flex:1;" />
+                    <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetInvPaidRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
+                  </div>
+                  <div id="inv-pay-rate-hint" class="inv-fx-rate-hint"></div>
+                </div>
+
                 <!-- شريط المتبقي ذمة (يظهر عندما المدفوع <= الصافي) -->
                 <div id="inv-rem-bar" class="inv-rem-bar">
                   <div class="inv-rem-info">
@@ -2026,7 +2047,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 13;
+    const APP_VERSION_NUM = 14;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -3491,7 +3512,10 @@
 
       const pSyp = isDraw ? 0 : Math.max(0, parseNum(document.getElementById('inv-paid-syp')?.value));
       const pUsd = isDraw ? 0 : Math.max(0, parseNum(document.getElementById('inv-paid-usd')?.value));
-      const paidEq = curr === 'SYP' ? (pSyp + pUsd * rate) : (pUsd + pSyp / rate);
+      const crossCurrPaid = !isDraw && ((curr === 'SYP' && pUsd > 0) || (curr === 'USD' && pSyp > 0));
+      const rawPayRate = Math.max(0, parseNum(document.getElementById('inv-paid-usd-rate')?.value));
+      const payRate = (crossCurrPaid && rawPayRate > 0) ? rawPayRate : rate;
+      const paidEq = curr === 'SYP' ? (pSyp + pUsd * payRate) : (pUsd + pSyp / payRate);
 
       const tol = curr === 'SYP' ? 0.99 : 0.0049;
       let rem = 0;
@@ -3499,7 +3523,7 @@
       if (!isDraw) {
         if (paidEq > net + tol) {
           const overpaid = paidEq - net;
-          changeSyp = curr === 'SYP' ? Math.round(overpaid) : Math.round(overpaid * rate);
+          changeSyp = curr === 'SYP' ? Math.round(overpaid) : Math.round(overpaid * payRate);
           rem = 0;
         } else {
           rem = Math.max(0, net - paidEq);
@@ -3508,15 +3532,64 @@
       }
 
       return {
-        invType, isDraw, curr, rate, effectiveLines,
+        invType, isDraw, curr, rate, payRate, crossCurrPaid, effectiveLines,
         subtotal, discount, rawDisc, net,
         drawCostUsd, drawCostSyp, zeroCostNames,
         pSyp, pUsd, paidEq, rem, changeSyp
       };
     }
 
+    function resetInvPaidRateToOfficial() {
+      const official = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      setFormattedNumInput('inv-paid-usd-rate', official);
+      pendingInvReqId = null;
+      recalcInv();
+      saveInvoiceDraft();
+    }
+
+    function syncInvPayRateBox(calc) {
+      const wrap = document.getElementById('inv-pay-rate-wrap');
+      const inp = document.getElementById('inv-paid-usd-rate');
+      const lbl = document.getElementById('inv-pay-rate-lbl');
+      const hint = document.getElementById('inv-pay-rate-hint');
+      if (!wrap || !inp) return;
+
+      if (!calc.crossCurrPaid) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('warn');
+        return;
+      }
+
+      const wasHidden = wrap.classList.contains('hidden');
+      wrap.classList.remove('hidden');
+      // تعبئة تلقائية بالسعر الرسمي عند أول ظهور للحقل (دون مقاطعة المستخدم أثناء الكتابة)
+      if ((wasHidden || !inp.value.trim()) && document.activeElement !== inp) {
+        setFormattedNumInput(inp, calc.rate);
+        calc.payRate = calc.rate;
+      }
+
+      if (lbl) {
+        lbl.textContent = calc.curr === 'SYP'
+          ? '💱 سعر صرف الدولار الفعلي على أرض الواقع (ل.س لكل 1$)'
+          : '💱 سعر صرف الليرة الفعلي على أرض الواقع (ل.س لكل 1$)';
+      }
+
+      const devPct = Math.abs(calc.payRate - calc.rate) / calc.rate;
+      const isHighDev = devPct > 0.05;
+      wrap.classList.toggle('warn', isHighDev);
+
+      if (hint) {
+        const eqTxt = calc.curr === 'SYP'
+          ? `معادل $${fmt(calc.pUsd, 2)} = ${fmtSyp(Math.round(calc.pUsd * calc.payRate), 0)}`
+          : `معادل ${fmtSyp(calc.pSyp, 0)} = $${fmt(calc.pSyp / calc.payRate, 2)}`;
+        const warnTxt = isHighDev ? ` • ⚠️ يختلف بنسبة ${(devPct * 100).toFixed(1)}% عن الرسمي` : '';
+        hint.textContent = `${eqTxt} (السعر الرسمي: ${fmtSyp(calc.rate, 0)})${warnTxt}`;
+      }
+    }
+
     function recalcInv() {
       const calc = computeInvoiceTotals();
+      syncInvPayRateBox(calc);
       const fmtInv = v => calc.curr === 'SYP' ? fmtSyp(v, 0) : `$${fmt(v, 3)}`;
 
       const subEl = document.getElementById('inv-sub-lbl');
@@ -3580,6 +3653,8 @@
         const sypEl = document.getElementById('inv-paid-syp');
         if (sypEl) sypEl.value = '';
       }
+      const prEl = document.getElementById('inv-paid-usd-rate');
+      if (prEl) prEl.value = '';
       pendingInvReqId = null;
       recalcInv();
       saveInvoiceDraft();
@@ -3609,6 +3684,7 @@
           total: document.getElementById('inv-total')?.value || '',
           paidSyp: document.getElementById('inv-paid-syp')?.value || '',
           paidUsd: document.getElementById('inv-paid-usd')?.value || '',
+          paidUsdRate: document.getElementById('inv-paid-usd-rate')?.value || '',
           retReason: document.getElementById('inv-ret-reason')?.value || ''
         };
         const hasAny = Boolean(invCart.length || draft.payMode === 'owner_draw' || draft.qty || draft.total || draft.discount || draft.paidSyp || draft.paidUsd || draft.partyId || draft.retReason || draft.notes);
@@ -3658,6 +3734,7 @@
         if (d.total) document.getElementById('inv-total').value = d.total;
         if (d.paidSyp) document.getElementById('inv-paid-syp').value = d.paidSyp;
         if (d.paidUsd) document.getElementById('inv-paid-usd').value = d.paidUsd;
+        if (d.paidUsdRate && document.getElementById('inv-paid-usd-rate')) document.getElementById('inv-paid-usd-rate').value = d.paidUsdRate;
         if (d.retReason) document.getElementById('inv-ret-reason').value = d.retReason;
         setInvPayMode(d.payMode === 'owner_draw' ? 'owner_draw' : 'normal', true);
         updateInvHeaderSummary();
@@ -3681,7 +3758,7 @@
       if (currSel) currSel.value = 'SYP';
       const tierSel = document.getElementById('inv-tier');
       if (tierSel) tierSel.value = 'retail';
-      ['inv-item-q', 'inv-qty', 'inv-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-ret-reason', 'inv-notes'].forEach(id => {
+      ['inv-item-q', 'inv-qty', 'inv-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-paid-usd-rate', 'inv-ret-reason', 'inv-notes'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -3748,6 +3825,23 @@
         return;
       }
 
+      if (calc.crossCurrPaid) {
+        const rawRateInp = parseNum(document.getElementById('inv-paid-usd-rate')?.value);
+        if (rawRateInp <= 0) {
+          toast('أدخل سعر الصرف الفعلي للدفع بشكل صحيح', 'error');
+          document.getElementById('inv-paid-usd-rate')?.focus();
+          return;
+        }
+        const devPct = Math.abs(calc.payRate - calc.rate) / calc.rate;
+        if (devPct > 0.05) {
+          const pctStr = (devPct * 100).toFixed(1);
+          const ok = window.confirm(
+            `تنبيه فرق سعر صرف الدفع (${pctStr}%):\nالسعر الرسمي المعتمد: ${fmtSyp(calc.rate, 0)}\nسعر الدفع المدخل: ${fmtSyp(calc.payRate, 0)}\nسيُرحّل الفارق تلقائياً إلى حساب فروقات الصرف. هل تريد المتابعة؟`
+          );
+          if (!ok) return;
+        }
+      }
+
       if (!pendingInvReqId) pendingInvReqId = genUuid();
       const btn = document.getElementById('btn-post-inv');
       btn.disabled = true;
@@ -3760,6 +3854,7 @@
         p_discount: calc.discount,
         p_paid_syp: calc.pSyp,
         p_paid_usd: calc.pUsd,
+        p_paid_usd_rate: calc.crossCurrPaid ? calc.payRate : null,
         p_change_syp: calc.changeSyp,
         p_return_reason: retReason,
         p_notes: notes,
@@ -3819,6 +3914,7 @@
         net_total: calc.net,
         paid_syp: calc.pSyp,
         paid_usd: calc.pUsd,
+        paid_usd_rate: calc.crossCurrPaid ? calc.payRate : null,
         change_syp: calc.changeSyp,
         credit_amount: calc.rem,
         notes,
@@ -3868,6 +3964,7 @@
         net_total: Number(inv.net_total || 0),
         paid_syp: Number(inv.paid_syp || 0),
         paid_usd: Number(inv.paid_usd || 0),
+        paid_usd_rate: Number(inv.paid_usd_rate || inv.exchange_rate || 0),
         change_syp: Number(inv.change_syp || 0),
         credit_amount: Number(inv.credit_amount || 0),
         notes: inv.notes || '',
@@ -3902,6 +3999,10 @@
         }
         summaryBoxes.push({ label: 'صافي الفاتورة', value: fmtVal(inv.net_total) });
         summaryBoxes.push({ label: 'المدفوع نقداً', value: paidTxt });
+        const hasCrossCurr = (curr === 'SYP' && inv.paid_usd > 0.0005) || (curr === 'USD' && inv.paid_syp > 0.5);
+        if (hasCrossCurr && Number(inv.paid_usd_rate || 0) > 0) {
+          summaryBoxes.push({ label: 'سعر صرف الدفع', value: fmtSyp(inv.paid_usd_rate, 0) });
+        }
         if (inv.change_syp > 0.5) {
           summaryBoxes.push({ label: 'الفراطة المرجعة', value: fmtSyp(inv.change_syp, 0) });
         } else if (inv.credit_amount > 0.005) {
@@ -5644,7 +5745,7 @@
     });
 
     function initDraftAndIdempotencyWatchers() {
-      const invIds = ['inv-type','inv-party-sel','inv-curr','inv-tier','inv-notes','inv-item-sel','inv-qty','inv-price','inv-total','inv-discount','inv-paid-syp','inv-paid-usd','inv-ret-reason'];
+      const invIds = ['inv-type','inv-party-sel','inv-curr','inv-tier','inv-notes','inv-item-sel','inv-qty','inv-price','inv-total','inv-discount','inv-paid-syp','inv-paid-usd','inv-paid-usd-rate','inv-ret-reason'];
       const rcpIds = ['rcp-party-sel','rcp-syp','rcp-usd','rcp-notes'];
       const payIds = ['pay-kind','pay-exp-sel','pay-supp-sel','pay-curr','pay-amt','pay-syp','pay-usd','pay-notes'];
       const exIds = ['ex-dir','ex-from-amt','ex-to-amt','ex-notes'];
