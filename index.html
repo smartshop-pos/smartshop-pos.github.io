@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v14 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v15 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -412,60 +412,115 @@
     }
     .date-preset-btn:hover { background: #e0f2fe; border-color: var(--primary); }
 
-    /* PDF Preview Modal & Print Sheet */
+    /* PDF Preview Modal & Smart Scaled A4 Print Sheet (معيار موحّد متناسق مع الموبايل والطباعة) */
     #pdf-preview-modal {
       position: fixed; inset: 0; z-index: 10000;
-      background: rgba(11, 36, 54, 0.62);
+      background: rgba(11, 36, 54, 0.78);
       display: flex; flex-direction: column;
-      padding: 12px;
-      overflow-y: auto;
+      overflow: hidden;
+      padding: 0;
     }
     .pdf-modal-bar {
-      max-width: 820px; width: 100%; margin: 0 auto 10px;
-      background: #0c4a6e; color: #fff;
-      border-radius: 12px; padding: 8px 12px;
+      flex-shrink: 0;
+      width: 100%;
+      background: linear-gradient(135deg, #0c4a6e, #0369a1);
+      color: #fff;
+      padding: calc(8px + env(safe-area-inset-top)) 12px 9px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      position: sticky; top: 0; z-index: 2;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+      z-index: 3;
+    }
+    .pdf-modal-bar-title {
+      font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 6px;
+    }
+    .pdf-modal-actions {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    #pdf-stage {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 10px calc(24px + env(safe-area-inset-bottom));
+      direction: ltr;
+    }
+    #pdf-scale-shell {
+      position: relative;
+      margin: 0 auto;
+      direction: ltr;
     }
     #pdf-print-sheet {
-      max-width: 820px; width: 100%; margin: 0 auto;
+      width: 760px;
       background: #fff; color: #0f172a;
-      border-radius: 12px; padding: 20px 22px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+      border-radius: 10px; padding: 20px 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
       direction: rtl;
+      text-align: right;
+      transform-origin: top left;
     }
     .pdf-hdr {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
       border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 14px;
     }
-    .pdf-hdr-brand { display: flex; align-items: center; gap: 12px; }
-    .pdf-hdr-brand img { width: 56px; height: 56px; object-fit: contain; }
+    .pdf-hdr-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .pdf-hdr-brand img { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; }
     .pdf-shop-name { font-size: 20px; font-weight: 800; color: #0c4a6e; line-height: 1.25; }
     .pdf-shop-meta { font-size: 12px; color: #475569; margin-top: 2px; }
-    .pdf-doc-meta { text-align: left; font-size: 12px; color: #334155; }
-    .pdf-doc-title { font-size: 16px; font-weight: 800; color: #0284c7; margin-bottom: 3px; }
+    .pdf-doc-meta { text-align: left; font-size: 12px; color: #334155; flex-shrink: 0; max-width: 50%; }
+    .pdf-doc-title { font-size: 16.5px; font-weight: 800; color: #0284c7; margin-bottom: 3px; }
     .pdf-summary-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 9px; margin-bottom: 14px;
     }
     .pdf-sum-box {
-      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 10px;
+      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 11px;
     }
-    .pdf-sum-lbl { font-size: 11px; color: #475569; font-weight: 700; }
-    .pdf-sum-val { font-size: 15px; font-weight: 800; color: #0c4a6e; margin-top: 2px; }
-    .pdf-table { width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; font-size: 12.5px; }
+    .pdf-sum-lbl { font-size: 11.5px; color: #475569; font-weight: 700; }
+    .pdf-sum-val { font-size: 15px; font-weight: 800; color: #0c4a6e; margin-top: 2px; white-space: nowrap; }
+    .pdf-table {
+      width: 100% !important; min-width: 0 !important;
+      border-collapse: collapse !important;
+      font-size: 12.5px;
+      table-layout: auto;
+    }
     .pdf-table thead { display: table-header-group !important; }
     .pdf-table tbody { display: table-row-group !important; }
     .pdf-table tr { display: table-row !important; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
     .pdf-table th, .pdf-table td {
       display: table-cell !important;
-      padding: 7px 8px !important;
+      padding: 7px 9px !important;
       border: 1px solid #cbd5e1 !important;
       text-align: right !important;
+      vertical-align: middle;
+      line-height: 1.45;
       white-space: normal !important;
-      word-break: break-word;
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
     }
-    .pdf-table th { background: #e0f2fe !important; color: #0c4a6e !important; font-weight: 800; }
+    .pdf-table th {
+      background: #e0f2fe !important; color: #0c4a6e !important; font-weight: 800;
+      white-space: nowrap !important;
+    }
+    .pdf-table td.num, .pdf-table td.pdf-nowrap {
+      white-space: nowrap !important;
+      word-break: normal !important;
+      overflow-wrap: normal !important;
+      direction: rtl;
+      text-align: right !important;
+      width: 1%;
+    }
+    .pdf-table td.pdf-code {
+      white-space: nowrap !important;
+      word-break: normal !important;
+      direction: ltr;
+      text-align: center !important;
+      width: 1%;
+    }
+    .pdf-table td.pdf-desc {
+      min-width: 145px;
+      white-space: normal !important;
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
+    }
     .pdf-table tbody tr:nth-child(even) td { background: #f8fafc !important; }
     .pdf-table td::before { content: none !important; display: none !important; }
     .pdf-footer {
@@ -475,16 +530,24 @@
     }
     @page { size: A4; margin: 11mm; }
     @media print {
-      html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
       body > *:not(#pdf-preview-modal) { display: none !important; }
       #pdf-preview-modal {
         position: static !important; inset: auto !important; background: #fff !important;
         padding: 0 !important; overflow: visible !important; display: block !important;
       }
       .pdf-modal-bar { display: none !important; }
+      #pdf-stage {
+        overflow: visible !important; padding: 0 !important; display: block !important;
+      }
+      #pdf-scale-shell {
+        position: static !important; width: 100% !important; height: auto !important; margin: 0 !important;
+      }
       #pdf-print-sheet {
-        max-width: none !important; width: 100% !important; margin: 0 !important;
-        padding: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+        position: static !important; width: 100% !important; max-width: none !important;
+        margin: 0 !important; padding: 0 !important;
+        border-radius: 0 !important; box-shadow: none !important;
+        transform: none !important;
       }
       .pdf-table tr { page-break-inside: avoid; }
     }
@@ -683,7 +746,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v14</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v15</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -731,13 +794,18 @@
   <!-- PDF PRINT PREVIEW MODAL -->
   <div id="pdf-preview-modal" class="hidden" role="dialog" aria-modal="true" aria-label="معاينة التصدير PDF">
     <div class="pdf-modal-bar">
-      <span class="font-bold text-sm">📄 معاينة التقرير (جاهز للحفظ كـ PDF أو الطباعة)</span>
-      <div class="flex gap-1">
-        <button type="button" class="btn-primary btn-sm" onclick="triggerPdfPrint()">🖨️ حفظ PDF / طباعة</button>
+      <span class="pdf-modal-bar-title">📄 معاينة PDF</span>
+      <div class="pdf-modal-actions">
+        <button type="button" id="btn-pdf-zoom-toggle" class="btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="togglePdfPreviewZoom()">🔍 تكبير 100%</button>
+        <button type="button" class="btn-primary btn-sm" onclick="triggerPdfPrint()">🖨️ حفظ PDF</button>
         <button type="button" class="btn-outline btn-sm" style="background:#fff;color:#0c4a6e;" onclick="closePdfPreview()">✕ إغلاق</button>
       </div>
     </div>
-    <div id="pdf-print-sheet"></div>
+    <div id="pdf-stage">
+      <div id="pdf-scale-shell">
+        <div id="pdf-print-sheet"></div>
+      </div>
+    </div>
   </div>
 
   <!-- MAIN APPLICATION -->
@@ -749,7 +817,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v14</span>
+            <span class="ver-pill">v15</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -2047,7 +2115,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 14;
+    const APP_VERSION_NUM = 15;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -4015,8 +4083,8 @@
         const prStr = curr === 'USD' ? `$${fmt(ln.unit_price, 3)}` : fmtSyp(ln.unit_price, 0);
         return `
           <tr>
-            <td class="num">${idx + 1}</td>
-            <td><strong>${escapeHtml(ln.name)}</strong></td>
+            <td class="pdf-code">${idx + 1}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong></td>
             <td class="num">${escapeHtml(qtyStr)}</td>
             <td class="num">${escapeHtml(prStr)}</td>
             <td class="num"><strong>${escapeHtml(fmtVal(ln.line_total))}</strong></td>
@@ -4486,9 +4554,64 @@
       `).join('');
     }
 
+    let pdfZoomMode = 'fit'; // 'fit' | 'full'
+
+    function applyPdfPreviewScale() {
+      const modal = document.getElementById('pdf-preview-modal');
+      const stage = document.getElementById('pdf-stage');
+      const shell = document.getElementById('pdf-scale-shell');
+      const sheet = document.getElementById('pdf-print-sheet');
+      const zoomBtn = document.getElementById('btn-pdf-zoom-toggle');
+      if (!modal || modal.classList.contains('hidden') || !stage || !shell || !sheet) return;
+
+      const sheetW = 760;
+      const availW = Math.max(260, stage.clientWidth - 20);
+      const needsScale = availW < sheetW;
+
+      if (zoomBtn) {
+        zoomBtn.classList.toggle('hidden', !needsScale);
+        zoomBtn.textContent = pdfZoomMode === 'fit' ? '🔍 تكبير 100%' : '📄 عرض كامل';
+      }
+
+      if (!needsScale || pdfZoomMode === 'full') {
+        sheet.style.position = 'static';
+        sheet.style.top = '';
+        sheet.style.left = '';
+        sheet.style.transform = 'none';
+        shell.style.width = `${sheetW}px`;
+        shell.style.height = 'auto';
+        return;
+      }
+
+      const scale = Math.max(0.35, Math.min(1, availW / sheetW));
+      sheet.style.position = 'absolute';
+      sheet.style.top = '0';
+      sheet.style.left = '0';
+      sheet.style.transform = `scale(${scale})`;
+      const naturalH = sheet.offsetHeight || 900;
+      shell.style.width = `${Math.round(sheetW * scale)}px`;
+      shell.style.height = `${Math.ceil(naturalH * scale)}px`;
+    }
+
+    function togglePdfPreviewZoom() {
+      pdfZoomMode = (pdfZoomMode === 'fit') ? 'full' : 'fit';
+      applyPdfPreviewScale();
+      const stage = document.getElementById('pdf-stage');
+      if (stage) {
+        stage.scrollTop = 0;
+        stage.scrollLeft = pdfZoomMode === 'full' ? stage.scrollWidth : 0;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      const modal = document.getElementById('pdf-preview-modal');
+      if (modal && !modal.classList.contains('hidden')) applyPdfPreviewScale();
+    });
+
     function openPdfPreviewSheet({ title, subtitle, periodTxt, summaryBoxes, headers, rowsHtml }) {
       const sheet = document.getElementById('pdf-print-sheet');
       const modal = document.getElementById('pdf-preview-modal');
+      const stage = document.getElementById('pdf-stage');
       if (!sheet || !modal) return;
       const logoSrc = document.getElementById('boot-splash-img')?.src || 'icon-192.png';
       const shopName = escapeHtml(storeCfg.shop_name || 'SMART SHOP POS');
@@ -4496,7 +4619,8 @@
       const shopAddress = escapeHtml(storeCfg.shop_address || '');
       const shopFooter = escapeHtml(storeCfg.shop_footer || 'شكراً لتعاملكم معنا');
       const metaParts = [shopAddress, shopPhone ? `هاتف: ${shopPhone}` : ''].filter(Boolean).join(' • ');
-      const printedAt = new Date().toLocaleString('ar-SY', { dateStyle: 'medium', timeStyle: 'short' });
+      const nowDt = new Date();
+      const printedAt = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}-${String(nowDt.getDate()).padStart(2, '0')} ${String(nowDt.getHours()).padStart(2, '0')}:${String(nowDt.getMinutes()).padStart(2, '0')}`;
 
       sheet.innerHTML = `
         <div class="pdf-hdr">
@@ -4517,7 +4641,7 @@
           ${summaryBoxes.map(b => `
             <div class="pdf-sum-box">
               <div class="pdf-sum-lbl">${escapeHtml(b.label)}</div>
-              <div class="pdf-sum-val num">${escapeHtml(b.value)}</div>
+              <div class="pdf-sum-val">${escapeHtml(b.value)}</div>
             </div>
           `).join('')}
         </div>
@@ -4529,15 +4653,20 @@
         </table>
         <div class="pdf-footer">
           <span>${shopFooter}</span>
-          <span>تاريخ الطباعة: ${escapeHtml(printedAt)}</span>
+          <span>تاريخ الطباعة: <span class="num">${escapeHtml(printedAt)}</span></span>
         </div>
       `;
+      pdfZoomMode = 'fit';
+      document.body.style.overflow = 'hidden';
       modal.classList.remove('hidden');
-      modal.scrollTop = 0;
+      if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
+      applyPdfPreviewScale();
+      requestAnimationFrame(() => applyPdfPreviewScale());
     }
 
     function closePdfPreview() {
       document.getElementById('pdf-preview-modal')?.classList.add('hidden');
+      document.body.style.overflow = '';
     }
 
     function triggerPdfPrint() {
@@ -4552,9 +4681,9 @@
       const currLbl = lastCbStmtCurr === 'USD' ? 'صندوق الدولار الأمريكي (USD)' : 'صندوق الليرة السورية (SYP)';
       const rowsHtml = lastCbStmtRows.map(r => `
         <tr>
-          <td class="num">${escapeHtml(r.date || '—')}</td>
-          <td class="num"><strong>${escapeHtml(r.ref)}</strong></td>
-          <td>${escapeHtml(r.desc)}</td>
+          <td class="pdf-code">${escapeHtml(r.date || '—')}</td>
+          <td class="pdf-code"><strong>${escapeHtml(r.ref)}</strong></td>
+          <td class="pdf-desc">${escapeHtml(r.desc)}</td>
           <td class="num">${r.inAmt > 0.0005 ? escapeHtml(fmtCurrVal(r.inAmt, lastCbStmtCurr)) : '—'}</td>
           <td class="num">${r.outAmt > 0.0005 ? escapeHtml(fmtCurrVal(r.outAmt, lastCbStmtCurr)) : '—'}</td>
           <td class="num"><strong>${escapeHtml(fmtCurrVal(r.bal, lastCbStmtCurr))}</strong></td>
@@ -5423,9 +5552,9 @@
       const typeTag = lastStatementParty.party_type === 'customer' ? 'زبون' : 'مورد';
       const rowsHtml = lastStatementRows.map(r => `
         <tr>
-          <td class="num">${escapeHtml(r.date || '—')}</td>
-          <td class="num"><strong>${escapeHtml(r.ref)}</strong></td>
-          <td>${escapeHtml(r.desc)}</td>
+          <td class="pdf-code">${escapeHtml(r.date || '—')}</td>
+          <td class="pdf-code"><strong>${escapeHtml(r.ref)}</strong></td>
+          <td class="pdf-desc">${escapeHtml(r.desc)}</td>
           <td class="num">${r.debit > 0.0005 ? escapeHtml(fmtCurrVal(r.debit, pCurr)) : '—'}</td>
           <td class="num">${r.credit > 0.0005 ? escapeHtml(fmtCurrVal(r.credit, pCurr)) : '—'}</td>
           <td class="num"><strong>${escapeHtml(fmtCurrVal(r.balance, pCurr))}</strong></td>
