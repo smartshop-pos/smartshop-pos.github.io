@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v15 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v16 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -721,6 +721,36 @@
       font-size: 12px; font-weight: 700; color: var(--primary-dark); margin-top: 5px;
     }
     .inv-fx-rate-box.warn .inv-fx-rate-hint { color: #b45309; }
+    .audit-hub-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-top: 4px;
+    }
+    .audit-sub-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .audit-tab-btn {
+      background: #edf7fd; color: var(--secondary); border: 1.5px solid #bae0f5;
+      border-radius: 10px; padding: 8px 6px; min-height: 40px; font-size: 12.5px; font-weight: 800;
+    }
+    .audit-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .rec-diff-box {
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 12px;
+      border: 1.5px solid #bae0f5; background: #edf7fd; color: var(--secondary);
+      font-size: 13.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .rec-diff-box.over { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .rec-diff-box.short { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .info-note-box {
+      background: #f0f9ff; border: 1.5px solid #bae6fd; color: #0c4a6e;
+      border-radius: 10px; padding: 8px 11px; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 11px;
+    }
+    .warn-note-box {
+      background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412;
+      border-radius: 10px; padding: 9px 11px; font-size: 12.5px; font-weight: 700;
+      margin-bottom: 11px;
+    }
   </style>
 </head>
 <body>
@@ -746,7 +776,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v15</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v16</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -817,7 +847,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v15</span>
+            <span class="ver-pill">v16</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -1236,9 +1266,13 @@
                 <div class="stat-label">📉 علينا للموردين ($)</div>
                 <div class="stat-val num" id="ck-supp-usd">$0.000</div>
               </div>
-              <div class="stat-box span-2-mob">
+              <div class="stat-box">
                 <div class="stat-label">📦 قيمة البضاعة في المخزن ($)</div>
                 <div class="stat-val num" id="ck-inv-usd">$0.000</div>
+              </div>
+              <div class="stat-box" style="background:#f0f9ff;border-color:#7dd3fc;">
+                <div class="stat-label" style="color:var(--secondary);">🏛️ رأس مال المحل ($)</div>
+                <div class="stat-val num" style="color:var(--secondary);" id="ck-cap-usd">$0.000</div>
               </div>
             </div>
 
@@ -1269,28 +1303,18 @@
                 <div class="stat-val num" style="color:#5b21b6;" id="ck-draw-usd">$0.000</div>
                 <div class="text-xs text-muted" id="ck-draw-tot-lbl"></div>
               </div>
+              <div class="stat-box">
+                <div class="stat-label">⚖️ فروقات جرد الصندوق ($)</div>
+                <div class="stat-val num" id="ck-cash-diff-usd">$0.000</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">📦 فروقات وتالف المخزون ($)</div>
+                <div class="stat-val num" id="ck-stock-diff-usd">$0.000</div>
+              </div>
               <div class="stat-box span-2-mob" style="background:var(--primary-light);border-color:var(--primary);">
                 <div class="stat-label" style="color:var(--primary-dark);">📊 صافي النتيجة النهائية ($)</div>
                 <div class="stat-val num" style="color:var(--primary-dark);" id="ck-profit-usd">$0.000</div>
               </div>
-            </div>
-          </div>
-
-          <!-- Price Override Audit Table (Owner Only) -->
-          <div class="card owner-only">
-            <div class="card-title">
-              <span>🔍 رقابة تعديلات أسعار البيع</span>
-              <span class="badge badge-warning num" id="ck-ov-count">0 تعديل</span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>الفاتورة</th><th>الموظف</th><th>المادة</th><th>الرسمي</th><th>الفعلي</th><th>الفرق ($)</th></tr>
-                </thead>
-                <tbody id="ck-audit-tbody">
-                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة</td></tr>
-                </tbody>
-              </table>
             </div>
           </div>
         </div>
@@ -2079,6 +2103,428 @@
             </div>
           </div>
         </div>
+        <!-- Dedicated Audit, Opening Balances & Reconciliation Section (Owner Only) -->
+        <div id="store-sec-audit" class="store-panel hidden owner-only">
+          <!-- بوابة الأيقونات الثلاث: الأرصدة الافتتاحية • التسويات الجردية • الرقابة والتدقيق -->
+          <div id="audit-hub" class="audit-hub-grid">
+            <button type="button" class="sub-hub-tile" onclick="openAuditSub('opening')">
+              <div class="tile-icon" style="font-size:36px;">🏦</div>
+              <div class="tile-title">الأرصدة الافتتاحية</div>
+              <div class="tile-sub">تأسيس الصندوق • المخزن • الزبائن والموردين (مقابل رأس المال)</div>
+            </button>
+            <button type="button" class="sub-hub-tile" onclick="openAuditSub('reconcile')">
+              <div class="tile-icon" style="font-size:36px;">⚖️</div>
+              <div class="tile-title">التسويات الجردية</div>
+              <div class="tile-sub">جرد الصندوق الفعلي • جرد المخزن • إخراج تالف</div>
+            </button>
+            <button type="button" class="sub-hub-tile" onclick="openAuditSub('logs')">
+              <div class="tile-icon" style="font-size:36px;">🔍</div>
+              <div class="tile-title">الرقابة والتدقيق</div>
+              <div class="tile-sub">تعديلات الأسعار • سجل الافتتاحي والجرد والإلغاء العكسي</div>
+            </button>
+          </div>
+
+          <!-- الفرع 1: الأرصدة الافتتاحية (الصندوق / المخزن / الزبائن والموردين) -->
+          <div id="audit-sub-opening" class="hidden">
+            <div class="audit-sub-tabs">
+              <button type="button" class="audit-tab-btn active" id="opn-btn-cash" onclick="setOpeningTab('cash')">💵 الصندوق</button>
+              <button type="button" class="audit-tab-btn" id="opn-btn-stock" onclick="setOpeningTab('stock')">📦 المخزن</button>
+              <button type="button" class="audit-tab-btn" id="opn-btn-party" onclick="setOpeningTab('party')">👥 الأطراف</button>
+            </div>
+
+            <!-- تبويب 1: افتتاحي الصندوق -->
+            <div id="opn-tab-cash" class="card">
+              <div class="card-title"><span>💵 الرصيد الافتتاحي للصندوق (بداية المدة)</span></div>
+              <div class="info-note-box">يُقيّد هذا الرصيد مباشرةً على <strong>رأس مال المحل (31000)</strong> ولا يؤثر على أرباح المبيعات.</div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>عملة الصندوق</label>
+                  <select id="opn-cash-curr" onchange="updateOpeningCashHint()">
+                    <option value="SYP">صندوق الليرة السورية (SYP)</option>
+                    <option value="USD">صندوق الدولار الأمريكي (USD)</option>
+                  </select>
+                  <div id="opn-cash-cur-hint" class="party-bal-hint"></div>
+                </div>
+                <div>
+                  <label>المبلغ الافتتاحي</label>
+                  <input type="text" id="opn-cash-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+              </div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>تاريخ الرصيد</label>
+                  <input type="date" id="opn-cash-date" />
+                </div>
+                <div>
+                  <label>ملاحظة / بيان (اختياري)</label>
+                  <input type="text" id="opn-cash-notes" placeholder="مثال: رصيد نقدي عند بدء البرنامج" />
+                </div>
+              </div>
+              <button type="button" id="btn-post-opn-cash" class="btn-primary" style="width:100%;" onclick="postOpeningCash()">✅ ترحيل رصيد افتتاحي للصندوق</button>
+            </div>
+
+            <!-- تبويب 2: افتتاحي المخزن (بضاعة أول المدة — سلة متعددة بالمتوسط المرجّح) -->
+            <div id="opn-tab-stock" class="card hidden">
+              <div class="card-title">
+                <span>📦 الرصيد الافتتاحي للمخزن (بضاعة أول المدة)</span>
+                <span class="badge badge-info num" id="opn-st-cnt">0 مادة</span>
+              </div>
+              <div class="info-note-box">يُدمج الرصيد مع الموجود السابق <strong>بالمتوسط المرجّح</strong> دون استبدال، ويُقيّد على رأس المال (31000). إدخال تكلفة الوحدة إلزامي لحماية الأرباح.</div>
+
+              <div class="mb-2">
+                <label>المادة (بحث بالاسم أو الباركود أو الصنف)</label>
+                <input type="text" id="opn-st-q" placeholder="🔍 ابحث عن مادة..." oninput="filterOpeningStockSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <select id="opn-st-item" onchange="onOpeningStockItemChosen()"></select>
+                <div id="opn-st-hint" class="party-bal-hint hidden"></div>
+              </div>
+
+              <div class="grid grid-3 mb-2">
+                <div>
+                  <label>الكمية الافتتاحية</label>
+                  <input type="text" id="opn-st-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateOpeningStockPreview()" />
+                </div>
+                <div>
+                  <label>عملة التكلفة</label>
+                  <select id="opn-st-curr" onchange="updateOpeningStockPreview()">
+                    <option value="SYP">ليرة سورية (ل.س)</option>
+                    <option value="USD">دولار أمريكي ($)</option>
+                  </select>
+                </div>
+                <div class="span-2-mob">
+                  <label>تكلفة الوحدة (إلزامي)</label>
+                  <input type="text" id="opn-st-cost" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateOpeningStockPreview()" />
+                </div>
+              </div>
+
+              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addOpeningStockLine()">➕ إضافة المادة لقائمة الافتتاحي</button>
+
+              <div id="opn-st-cart-wrap" class="inv-cart-wrap hidden">
+                <div id="opn-st-cart-list" class="inv-cart-list mb-2"></div>
+                <div class="inv-fin-row net mb-2">
+                  <span class="stat-label" style="color:var(--primary-dark);">إجمالي قيمة بضاعة أول المدة</span>
+                  <span class="font-bold num" id="opn-st-tot-lbl" style="color:var(--primary-dark);">$0.00</span>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2 mt-2">
+                <div>
+                  <label>تاريخ الافتتاحي</label>
+                  <input type="date" id="opn-st-date" />
+                </div>
+                <div>
+                  <label>البيان</label>
+                  <input type="text" id="opn-st-reason" placeholder="رصيد بضاعة أول المدة" />
+                </div>
+              </div>
+              <button type="button" id="btn-post-opn-stock" class="btn-primary" style="width:100%;" onclick="postOpeningStock()">✅ ترحيل بضاعة أول المدة للمخزن</button>
+            </div>
+
+            <!-- تبويب 3: افتتاحي الزبائن والموردين -->
+            <div id="opn-tab-party" class="card hidden">
+              <div class="card-title"><span>👥 الرصيد الافتتاحي للزبائن والموردين</span></div>
+              <div class="info-note-box">تُعتمد عملة الطرف تلقائياً ويُسجّل القيد بعملته الأصلية ومقابله بالدولار ليظهر في كشف الحساب ويخضع لإعادة تقييم الليرة (FXR) بدقة.</div>
+
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>تصفية النوع</label>
+                  <select id="opn-pt-flt" onchange="populateOpeningPartySelect()">
+                    <option value="all">الكل (زبائن وموردون)</option>
+                    <option value="customer">الزبائن فقط</option>
+                    <option value="supplier">الموردون فقط</option>
+                  </select>
+                </div>
+                <div>
+                  <label>اختر الزبون أو المورد</label>
+                  <select id="opn-pt-sel" onchange="onOpeningPartyChosen()"></select>
+                </div>
+              </div>
+              <div id="opn-pt-hint" class="party-bal-hint mb-2 hidden"></div>
+
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>اتجاه الرصيد الافتتاحي</label>
+                  <select id="opn-pt-side">
+                    <option value="debit">عليه لنا (مدين)</option>
+                    <option value="credit">له علينا (دائن)</option>
+                  </select>
+                </div>
+                <div>
+                  <label id="opn-pt-amt-lbl">قيمة الرصيد الافتتاحي</label>
+                  <input type="text" id="opn-pt-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>تاريخ الرصيد</label>
+                  <input type="date" id="opn-pt-date" />
+                </div>
+                <div>
+                  <label>ملاحظة / بيان (اختياري)</label>
+                  <input type="text" id="opn-pt-notes" placeholder="مثال: رصيد مدوّر سابق" />
+                </div>
+              </div>
+              <button type="button" id="btn-post-opn-party" class="btn-primary" style="width:100%;" onclick="postOpeningParty()">✅ ترحيل الرصيد الافتتاحي للحساب</button>
+            </div>
+          </div>
+
+          <!-- الفرع 2: التسويات الجردية (جرد الصندوق الفعلي / جرد المخزن الفعلي / تالف مباشر) -->
+          <div id="audit-sub-reconcile" class="hidden">
+            <div class="audit-sub-tabs">
+              <button type="button" class="audit-tab-btn active" id="rec-btn-cash" onclick="setReconcileTab('cash')">💵 جرد الصندوق</button>
+              <button type="button" class="audit-tab-btn" id="rec-btn-stock" onclick="setReconcileTab('stock')">📦 جرد المخزن</button>
+              <button type="button" class="audit-tab-btn" id="rec-btn-damage" onclick="setReconcileTab('damage')">🗑️ تالف مباشر</button>
+            </div>
+
+            <!-- تبويب 1: جرد الصندوق الفعلي -->
+            <div id="rec-tab-cash" class="card">
+              <div class="card-title">
+                <span>💵 التسوية الجردية الفعلية للصندوق</span>
+                <button type="button" class="btn-outline btn-sm" onclick="refreshReconcileCashBook()">🔄 تحديث الدفتري</button>
+              </div>
+              <div class="info-note-box">يُرحَّل الجرد الفعلي بتاريخ اليوم حصراً، وتُقفل الصناديق لحظة الترحيل لمنع أي تضارب؛ تُسجّل الزيادة على حساب <strong>42200</strong> والعجز على <strong>52850</strong> (منفصلة عن تالف المخزون).</div>
+
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>الصندوق المراد جرده</label>
+                  <select id="rec-cash-curr" onchange="syncReconcileCashView()">
+                    <option value="SYP">صندوق الليرة السورية (SYP)</option>
+                    <option value="USD">صندوق الدولار الأمريكي (USD)</option>
+                  </select>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">الرصيد الدفتري المسجّل الآن</div>
+                  <div class="stat-val num" id="rec-cash-book-lbl">0</div>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>الرصيد الفعلي المعدود في الدرج</label>
+                  <input type="text" id="rec-cash-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="أدخل المبلغ المعدود فعلياً" oninput="recalcCashReconcile()" />
+                </div>
+                <div>
+                  <label>سبب / ملاحظة الجرد (إلزامي)</label>
+                  <input type="text" id="rec-cash-reason" placeholder="مثال: جرد يومي نهاية الدوام" />
+                </div>
+              </div>
+
+              <div id="rec-cash-diff-box" class="rec-diff-box hidden">
+                <span id="rec-cash-diff-lbl">الفرق:</span>
+                <span id="rec-cash-diff-val" class="num">0</span>
+              </div>
+
+              <button type="button" id="btn-post-rec-cash" class="btn-primary" style="width:100%;" onclick="postReconcileCashbox()">✅ اعتماد تسوية جرد الصندوق</button>
+            </div>
+
+            <!-- تبويب 2: جرد المخزن الفعلي -->
+            <div id="rec-tab-stock" class="card hidden">
+              <div class="card-title">
+                <span>📦 الجرد الفعلي للمخزن (عدّ الرفوف)</span>
+                <button type="button" class="btn-outline btn-sm" onclick="refreshReconcileStockSnapshot()">🔄 تحديث الأرصدة</button>
+              </div>
+              <div class="info-note-box">يُرحَّل بتاريخ اليوم حصراً مع التحقق من عدم تغيّر رصيد أي مادة أثناء العدّ. الزيادات تُرحّل إلى <strong>42100</strong> والعجوزات إلى <strong>52800</strong> في مستند جرد واحد.</div>
+
+              <div class="mb-2">
+                <label>اختر المادة للجرد</label>
+                <input type="text" id="rec-st-q" placeholder="🔍 بحث بالاسم أو الباركود..." oninput="filterRecStockSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <select id="rec-st-item" onchange="onRecStockItemChosen()"></select>
+              </div>
+
+              <div class="report-stat-grid mb-2">
+                <div class="stat-box">
+                  <div class="stat-label">الكمية الدفترية الآن</div>
+                  <div class="stat-val num" id="rec-st-book-lbl">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">متوسط التكلفة الحالي ($)</div>
+                  <div class="stat-val num" id="rec-st-avg-lbl">$0.000</div>
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label>الكمية الفعلية الموجودة على الرف (يسمح بالصفر 0)</label>
+                <input type="text" id="rec-st-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="أدخل الكمية المعدودة فعلياً" oninput="onRecStockActualInput()" />
+                <div id="rec-st-diff-hint" class="party-bal-hint hidden"></div>
+              </div>
+
+              <!-- حقل تكلفة الوحدة يظهر عند زيادة الجرد (وإلزامي إذا كانت تكلفة المادة صفر) -->
+              <div id="rec-st-cost-wrap" class="warn-note-box hidden">
+                <div id="rec-st-cost-msg" class="mb-2"></div>
+                <div class="grid grid-2">
+                  <div>
+                    <label>عملة التكلفة</label>
+                    <select id="rec-st-cost-curr">
+                      <option value="SYP">ليرة سورية (ل.س)</option>
+                      <option value="USD">دولار أمريكي ($)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>تكلفة الوحدة</label>
+                    <input type="text" id="rec-st-cost-val" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addRecStockLine()">➕ إضافة المادة لكشف الجرد</button>
+
+              <div id="rec-st-cart-wrap" class="inv-cart-wrap hidden">
+                <div id="rec-st-cart-list" class="inv-cart-list mb-2"></div>
+                <div class="report-stat-grid mb-2">
+                  <div class="stat-box" style="background:#dcfce7;border-color:#86efac;">
+                    <div class="stat-label" style="color:#166534;">إجمالي الزيادات (42100)</div>
+                    <div class="stat-val num" style="color:#166534;" id="rec-st-over-lbl">$0.00</div>
+                  </div>
+                  <div class="stat-box" style="background:#fee2e2;border-color:#fca5a5;">
+                    <div class="stat-label" style="color:#991b1b;">إجمالي العجوزات (52800)</div>
+                    <div class="stat-val num" style="color:#991b1b;" id="rec-st-short-lbl">$0.00</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-2 mt-2">
+                <label>سبب / بيان الجرد (إلزامي)</label>
+                <input type="text" id="rec-st-reason" placeholder="مثال: جرد شهري لمواد البقالية" />
+              </div>
+              <button type="button" id="btn-post-rec-stock" class="btn-primary" style="width:100%;" onclick="postReconcileStock()">✅ اعتماد وترحيل جرد المخزن</button>
+            </div>
+
+            <!-- تبويب 3: إخراج تالف مباشر -->
+            <div id="rec-tab-damage" class="card hidden">
+              <div class="card-title">
+                <span>🗑️ إخراج بضاعة تالفة أو منتهية الصلاحية</span>
+                <span class="badge badge-danger num" id="dmg-cnt-badge">0 مادة</span>
+              </div>
+              <div class="warn-note-box">تُخصم الكمية بالتكلفة الفعلية على حساب <strong>فروقات وتالف المخزون (52800)</strong>، ويُمنع قاطعاً نزول المخزون للسالب.</div>
+
+              <div class="mb-2">
+                <label>المادة التالفة</label>
+                <input type="text" id="dmg-q" placeholder="🔍 بحث بالاسم أو الباركود..." oninput="filterDamageSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <select id="dmg-item" onchange="onDamageItemChosen()"></select>
+                <div id="dmg-item-hint" class="party-bal-hint hidden"></div>
+              </div>
+
+              <div class="grid grid-2 mb-2" style="align-items:end;">
+                <div>
+                  <label>الكمية التالفة</label>
+                  <input type="text" id="dmg-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <button type="button" class="btn-secondary" style="width:100%;" onclick="addDamageLine()">➕ إضافة للتالف</button>
+              </div>
+
+              <div id="dmg-cart-wrap" class="inv-cart-wrap hidden">
+                <div id="dmg-cart-list" class="inv-cart-list mb-2"></div>
+                <div class="inv-fin-row mb-2" style="background:#fee2e2;border-color:#fca5a5;">
+                  <span class="stat-label" style="color:#991b1b;">إجمالي تكلفة التالف</span>
+                  <span class="font-bold num" id="dmg-tot-lbl" style="color:#991b1b;">$0.00</span>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2 mt-2">
+                <div>
+                  <label>تاريخ الإتلاف</label>
+                  <input type="date" id="dmg-date" />
+                </div>
+                <div>
+                  <label>سبب الإتلاف (إلزامي)</label>
+                  <input type="text" id="dmg-reason" placeholder="مثال: منتهي الصلاحية / مكسور" />
+                </div>
+              </div>
+              <button type="button" id="btn-post-dmg" class="btn-danger" style="width:100%;" onclick="postDamageStock()">✅ ترحيل سند إخراج التالف</button>
+            </div>
+          </div>
+
+          <!-- الفرع 3: الرقابة والتدقيق (تعديلات الأسعار + سجل الافتتاحي والتسويات + الإلغاء العكسي) -->
+          <div id="audit-sub-logs" class="hidden">
+            <div class="card">
+              <div class="report-date-bar mb-2">
+                <div>
+                  <label>من تاريخ</label>
+                  <input type="date" id="aud-from" onchange="loadAuditLogs()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                </div>
+                <div>
+                  <label>إلى تاريخ</label>
+                  <input type="date" id="aud-to" onchange="loadAuditLogs()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                </div>
+              </div>
+              <div class="date-presets" style="margin-bottom:0;">
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','today',loadAuditLogs)">اليوم</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','7d',loadAuditLogs)">آخر 7 أيام</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','month',loadAuditLogs)">هذا الشهر</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','all',loadAuditLogs)">الكل</button>
+              </div>
+            </div>
+
+            <div class="audit-sub-tabs">
+              <button type="button" class="audit-tab-btn active" id="aud-btn-prices" onclick="setAuditLogTab('prices')">🔍 تعديلات الأسعار</button>
+              <button type="button" class="audit-tab-btn" id="aud-btn-vouchers" onclick="setAuditLogTab('vouchers')">🏦 الافتتاحي والصندوق</button>
+              <button type="button" class="audit-tab-btn" id="aud-btn-stock" onclick="setAuditLogTab('stock')">📦 تسويات المخزن</button>
+            </div>
+
+            <!-- سجل 1: رقابة تعديلات أسعار البيع -->
+            <div id="aud-tab-prices" class="card">
+              <div class="card-title">
+                <span>🔍 رقابة تعديلات أسعار البيع</span>
+                <div class="flex items-center gap-1">
+                  <span class="badge badge-warning num" id="aud-ov-count">0 تعديل</span>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportPriceAuditPdf()">📄 PDF</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>الفاتورة</th><th>الموظف</th><th>المادة</th><th>الرسمي</th><th>الفعلي</th><th>الفرق ($)</th></tr>
+                  </thead>
+                  <tbody id="aud-price-tbody">
+                    <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- سجل 2: الأرصدة الافتتاحية وجرد الصندوق -->
+            <div id="aud-tab-vouchers" class="card hidden">
+              <div class="card-title">
+                <span>🏦 سجل الأرصدة الافتتاحية وجرد الصندوق</span>
+                <div class="flex items-center gap-1">
+                  <span class="badge badge-info num" id="aud-vch-count">0 مستند</span>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportOpeningVouchersPdf()">📄 PDF</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>الرقم</th><th>النوع</th><th>البيان / الطرف</th><th>المبلغ</th><th>التاريخ</th><th>الحالة / إجراء</th></tr>
+                  </thead>
+                  <tbody id="aud-vch-tbody">
+                    <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مستندات مسجّلة</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- سجل 3: افتتاحي وجرد وتالف المخزون -->
+            <div id="aud-tab-stock" class="card hidden">
+              <div class="card-title">
+                <span>📦 سجل افتتاحي وجرد وتالف المخزون</span>
+                <div class="flex items-center gap-1">
+                  <span class="badge badge-info num" id="aud-stk-count">0 مستند</span>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportStockAdjustmentsListPdf()">📄 PDF</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>الرقم</th><th>النوع</th><th>البيان</th><th>القيمة ($)</th><th>التاريخ</th><th>إجراء</th></tr>
+                  </thead>
+                  <tbody id="aud-stk-tbody">
+                    <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تسويات مخزن مسجّلة</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -2115,7 +2561,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 15;
+    const APP_VERSION_NUM = 16;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -2140,6 +2586,23 @@
     let activeCashboxSub = 'hub';  // 'hub' | 'receipt' | 'payment' | 'exchange' | 'statement'
     let activeItemsSub = 'hub';    // 'hub' | 'stock' | 'cards'
     let activePartiesSub = 'hub';  // 'hub' | 'add' | 'statement'
+    let activeAuditSub = 'hub';    // 'hub' | 'opening' | 'reconcile' | 'logs'
+    let activeOpeningTab = 'cash'; // 'cash' | 'stock' | 'party'
+    let activeReconcileTab = 'cash'; // 'cash' | 'stock' | 'damage'
+    let activeAuditLogTab = 'prices'; // 'prices' | 'vouchers' | 'stock'
+    let opnStockCart = [];
+    let recStockCart = [];
+    let dmgStockCart = [];
+    let recCashExpectedBook = 0;
+    let pendingOpnCashReqId = null;
+    let pendingOpnStockReqId = null;
+    let pendingOpnPartyReqId = null;
+    let pendingRecCashReqId = null;
+    let pendingRecStockReqId = null;
+    let pendingDmgStockReqId = null;
+    let lastAuditPriceRows = [];
+    let lastAuditVouchers = [];
+    let lastAuditStockAdjs = [];
     let invLogFilter = 'all';
     let partyDirFilter = 'all';
     let lastStatementRows = [];
@@ -2315,8 +2778,11 @@
         const el = ev.target;
         if (el && el.classList && el.classList.contains('num-fmt')) {
           const v = el.value.trim();
-          if (!v || parseNum(v) === 0) el.value = '';
-          else {
+          if (!v) {
+            el.value = '';
+          } else if (parseNum(v) === 0) {
+            el.value = el.classList.contains('allow-zero') ? '0' : '';
+          } else {
             const allowDec = el.getAttribute('inputmode') !== 'numeric';
             el.value = formatNumInputStr(String(parseNum(v)), allowDec);
           }
@@ -2484,6 +2950,14 @@
         const cbt = document.getElementById('cb-stmt-to');
         if (cbf && !cbf.value) cbf.value = monthStart;
         if (cbt && !cbt.value) cbt.value = todayIso();
+        const af = document.getElementById('aud-from');
+        const at = document.getElementById('aud-to');
+        if (af && !af.value) af.value = monthStart;
+        if (at && !at.value) at.value = serverTodayStr || todayIso();
+        ['opn-cash-date', 'opn-st-date', 'opn-pt-date', 'dmg-date'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.value) el.value = serverTodayStr || todayIso();
+        });
         const bnav4 = document.getElementById('bnav-4');
         if (bnav4) {
           if (isOwner) {
@@ -2980,7 +3454,7 @@
         ['items', '📦', 'المخزن والمواد', 'موجودات المخزن • بطاقات المواد والأصناف'],
         ['cashbox', '💵', 'الصندوق', 'قبض • دفع • تصريف عملة • كشف'],
         ['parties', '👥', 'الزبائن والموردون', 'إضافة حساب • دليل • كشف حساب'],
-        ['cockpit', '🔍', 'رقابة الأسعار', 'كشف تعديلات الأسعار في الفواتير']
+        ['audit', '🔍', 'الرقابة والتسويات', 'الأرصدة الافتتاحية • الجرد • التدقيق']
       ];
       const empTiles = [
         ['invoices', '🧾', 'المبيعات', 'فاتورة بيع جديدة • سجل المبيعات'],
@@ -4487,11 +4961,15 @@
           }
           if (amt <= 0.0005) return;
 
-          const isIn = (vt === 'receipt_customer' || vt === 'receipt');
+          if (vt === 'opening_party') return;
+          const isIn = (vt === 'receipt_customer' || vt === 'receipt' || vt === 'opening_cash' || vt === 'owner_inject' || vt === 'other_income' || vt === 'cash_overage');
           let baseDesc = vt === 'receipt_customer' ? `قبض من زبون${pName ? ' — ' + pName : ''}`
             : vt === 'payment_supplier' ? `دفع لمورد${pName ? ' — ' + pName : ''}`
             : vt === 'expense' ? `مصروف${accName ? ' — ' + accName : ''}`
             : vt === 'owner_draw' ? 'سحب شخصي للمالك'
+            : vt === 'opening_cash' ? 'رصيد افتتاحي للصندوق'
+            : vt === 'cash_overage' ? 'تسوية جرد صندوق (زيادة)'
+            : vt === 'cash_shortage' ? 'تسوية جرد صندوق (عجز)'
             : 'سند صندوق';
           if (v.notes) baseDesc += ` (${v.notes})`;
 
@@ -5123,6 +5601,8 @@
       document.getElementById('ck-cust-usd').textContent = `$${fmt(data.cust_eq_usd, 3)}`;
       document.getElementById('ck-supp-usd').textContent = `$${fmt(data.supp_eq_usd, 3)}`;
       document.getElementById('ck-inv-usd').textContent = `$${fmt(data.inv_usd, 3)}`;
+      const capEl = document.getElementById('ck-cap-usd');
+      if (capEl) capEl.textContent = `$${fmt(data.capital_usd, 3)}`;
       document.getElementById('ck-sales-usd').textContent = `$${fmt(data.sales_eq_usd, 3)}`;
       document.getElementById('ck-purch-usd').textContent = `$${fmt(data.purch_eq_usd, 3)}`;
       const expEl = document.getElementById('ck-exp-usd');
@@ -5136,6 +5616,18 @@
         fxEl.textContent = `${fxNum >= 0 ? '+' : '-'}$${fmt(Math.abs(fxNum), 3)}`;
         fxEl.style.color = fxNum < -0.005 ? 'var(--danger)' : 'var(--secondary)';
       }
+      const cdEl = document.getElementById('ck-cash-diff-usd');
+      if (cdEl) {
+        const cdNum = Number(data.cash_diff_net_usd || 0);
+        cdEl.textContent = `${cdNum >= 0 ? '+' : '-'}$${fmt(Math.abs(cdNum), 3)}`;
+        cdEl.style.color = cdNum < -0.005 ? 'var(--danger)' : (cdNum > 0.005 ? '#15803d' : 'var(--secondary)');
+      }
+      const sdEl = document.getElementById('ck-stock-diff-usd');
+      if (sdEl) {
+        const sdNum = Number(data.stock_diff_net_usd || 0);
+        sdEl.textContent = `${sdNum >= 0 ? '+' : '-'}$${fmt(Math.abs(sdNum), 3)}`;
+        sdEl.style.color = sdNum < -0.005 ? 'var(--danger)' : (sdNum > 0.005 ? '#15803d' : 'var(--secondary)');
+      }
       document.getElementById('ck-profit-usd').textContent = `$${fmt(data.net_profit_usd, 3)}`;
       const drawEl = document.getElementById('ck-draw-usd');
       const drawTotEl = document.getElementById('ck-draw-tot-lbl');
@@ -5143,20 +5635,6 @@
       const tDraw = Number(data.owner_draw_usd || 0);
       if (drawEl) drawEl.textContent = `$${fmt(pDraw, 3)}`;
       if (drawTotEl) drawTotEl.textContent = Math.abs(tDraw - pDraw) > 0.005 ? `التراكمي الكلي: $${fmt(tDraw, 2)}` : '';
-
-      const aud = await sb.rpc('rpc_get_sales_price_audit', { p_date_from: f, p_date_to: t, p_only_overrides: true });
-      const rows = aud.data?.rows || [];
-      document.getElementById('ck-ov-count').textContent = `${fmt(rows.length, 0)} تعديل`;
-      document.getElementById('ck-audit-tbody').innerHTML = rows.length ? rows.map(r => `
-        <tr>
-          <td class="num">${r.doc_no}</td>
-          <td>${r.employee_name}</td>
-          <td>${r.item_name}</td>
-          <td class="num">${fmt(r.official_price, 2)}</td>
-          <td class="num font-bold">${fmt(r.actual_price, 2)}</td>
-          <td class="num">$${fmt(r.diff_usd, 3)}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة</td></tr>';
     }
 
     function applyEmployeeUiRules() {
@@ -5262,6 +5740,10 @@
       if (activeStoreSec === 'parties' && activePartiesSub === 'statement') {
         loadPartyStatement();
       }
+      if (me?.role === 'owner') {
+        populateAuditSelectors();
+        if (activeStoreSec === 'audit' && activeAuditSub === 'logs') loadAuditLogs();
+      }
 
       if (me.role === 'owner') {
         const stRes = await sb.from('user_profiles').select('*').eq('store_id', me.store_id).eq('role', 'employee');
@@ -5332,7 +5814,11 @@
 
       if (activeStoreSec === 'cashbox' && activeCashboxSub === 'statement') loadCashboxStatement();
       if (activeStoreSec === 'parties' && activePartiesSub === 'statement') loadPartyStatement();
-      if (me?.role === 'owner' && activeStoreSec === 'cockpit') loadStoreCockpit();
+      if (me?.role === 'owner') {
+        populateAuditSelectors();
+        if (activeStoreSec === 'cockpit') loadStoreCockpit();
+        if (activeStoreSec === 'audit' && activeAuditSub === 'logs') loadAuditLogs();
+      }
     }
 
     async function refreshCurrentRoleData() {
@@ -5575,6 +6061,1068 @@
       });
     }
 
+
+    // ---------------- AUDIT, OPENING BALANCES & RECONCILIATION (الرقابة والتسويات) ----------------
+    function showAuditHub(pushHist = false) {
+      activeAuditSub = 'hub';
+      document.getElementById('audit-hub')?.classList.remove('hidden');
+      document.getElementById('audit-sub-opening')?.classList.add('hidden');
+      document.getElementById('audit-sub-reconcile')?.classList.add('hidden');
+      document.getElementById('audit-sub-logs')?.classList.add('hidden');
+      document.getElementById('sub-screen-title').textContent = 'الرقابة والتسويات';
+      if (pushHist) pushAppHistoryState({ sec: 'audit', sub: 'hub', title: 'الرقابة والتسويات' });
+    }
+
+    function openAuditSub(subKey, fromPop = false) {
+      if (me?.role !== 'owner') return;
+      activeAuditSub = subKey;
+      document.getElementById('audit-hub')?.classList.add('hidden');
+      document.getElementById('audit-sub-opening')?.classList.toggle('hidden', subKey !== 'opening');
+      document.getElementById('audit-sub-reconcile')?.classList.toggle('hidden', subKey !== 'reconcile');
+      document.getElementById('audit-sub-logs')?.classList.toggle('hidden', subKey !== 'logs');
+      const titles = {
+        opening: '🏦 الأرصدة الافتتاحية (بداية المدة)',
+        reconcile: '⚖️ التسويات الجردية',
+        logs: '🔍 الرقابة والتدقيق'
+      };
+      const titleTxt = titles[subKey] || 'الرقابة والتسويات';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      populateAuditSelectors();
+      if (subKey === 'opening') {
+        setOpeningTab(activeOpeningTab || 'cash');
+      } else if (subKey === 'reconcile') {
+        setReconcileTab(activeReconcileTab || 'cash');
+      } else if (subKey === 'logs') {
+        setAuditLogTab(activeAuditLogTab || 'prices');
+        loadAuditLogs();
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'audit', sub: subKey, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setOpeningTab(tab) {
+      activeOpeningTab = tab;
+      ['cash', 'stock', 'party'].forEach(k => {
+        document.getElementById('opn-btn-' + k)?.classList.toggle('active', k === tab);
+        document.getElementById('opn-tab-' + k)?.classList.toggle('hidden', k !== tab);
+      });
+      if (tab === 'cash') updateOpeningCashHint();
+      if (tab === 'stock') { filterOpeningStockSelect(); renderOpeningStockCart(); }
+      if (tab === 'party') populateOpeningPartySelect();
+    }
+
+    function setReconcileTab(tab) {
+      activeReconcileTab = tab;
+      ['cash', 'stock', 'damage'].forEach(k => {
+        document.getElementById('rec-btn-' + k)?.classList.toggle('active', k === tab);
+        document.getElementById('rec-tab-' + k)?.classList.toggle('hidden', k !== tab);
+      });
+      if (tab === 'cash') syncReconcileCashView();
+      if (tab === 'stock') { filterRecStockSelect(); renderRecStockCart(); }
+      if (tab === 'damage') { filterDamageSelect(); renderDamageCart(); }
+    }
+
+    function setAuditLogTab(tab) {
+      activeAuditLogTab = tab;
+      ['prices', 'vouchers', 'stock'].forEach(k => {
+        document.getElementById('aud-btn-' + k)?.classList.toggle('active', k === tab);
+        document.getElementById('aud-tab-' + k)?.classList.toggle('hidden', k !== tab);
+      });
+    }
+
+    function populateAuditSelectors() {
+      if (me?.role !== 'owner') return;
+      updateOpeningCashHint();
+      filterOpeningStockSelect();
+      populateOpeningPartySelect();
+      syncReconcileCashView();
+      filterRecStockSelect();
+      filterDamageSelect();
+    }
+
+    // --- 1A) Opening Cash ---
+    function updateOpeningCashHint() {
+      const curr = document.getElementById('opn-cash-curr')?.value || 'SYP';
+      const hint = document.getElementById('opn-cash-cur-hint');
+      if (!hint) return;
+      const curBal = curr === 'USD' ? Number(cashboxes.USD || 0) : Number(cashboxes.SYP || 0);
+      hint.textContent = `الرصيد الحالي للصندوق: ${fmtCurrVal(curBal, curr)}`;
+    }
+
+    async function postOpeningCash() {
+      const curr = document.getElementById('opn-cash-curr')?.value || 'SYP';
+      const amt = parseNum(document.getElementById('opn-cash-amt')?.value);
+      const dt = document.getElementById('opn-cash-date')?.value || null;
+      const notes = (document.getElementById('opn-cash-notes')?.value || '').trim();
+      if (amt <= 0) { toast('أدخل المبلغ الافتتاحي أكبر من صفر', 'error'); return; }
+
+      if (!pendingOpnCashReqId) pendingOpnCashReqId = genUuid();
+      const btn = document.getElementById('btn-post-opn-cash');
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_post_voucher', {
+        p_voucher_type: 'opening_cash',
+        p_currency: curr,
+        p_amount: amt,
+        p_account_id: null,
+        p_party_id: null,
+        p_target_currency: null,
+        p_target_amount: null,
+        p_deal_rate: null,
+        p_notes: notes,
+        p_voucher_date: dt,
+        p_client_request_id: pendingOpnCashReqId,
+        p_opening_side: null
+      });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد المستند مسبقاً (${data.doc_no}) ✓` : `تم ترحيل الرصيد الافتتاحي للصندوق (${data.doc_no}) ✓`, 'success');
+      pendingOpnCashReqId = null;
+      document.getElementById('opn-cash-amt').value = '';
+      document.getElementById('opn-cash-notes').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      updateOpeningCashHint();
+    }
+
+    // --- 1B) Opening Stock (Weighted Average Merge + Zero-Cost Protection) ---
+    function filterOpeningStockSelect() {
+      const q = (document.getElementById('opn-st-q')?.value || '').trim().toLowerCase();
+      const sel = document.getElementById('opn-st-item');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = itemsList.filter(it => {
+        if (!q) return true;
+        return (it.name || '').toLowerCase().includes(q)
+          || (it.barcode || '').toLowerCase().includes(q)
+          || getCategoryNameById(it.category_id).toLowerCase().includes(q);
+      });
+      sel.innerHTML = list.map(it => {
+        const uTxt = getUnitNameById(it.unit_id);
+        return `<option value="${it.id}">${it.name} — رصيد: ${fmt(it.stock_qty, itemAllowsDecimals(it) ? 2 : 0)}${uTxt ? ' ' + uTxt : ''}</option>`;
+      }).join('');
+      if (prev && list.some(it => String(it.id) === prev)) sel.value = prev;
+      onOpeningStockItemChosen();
+    }
+
+    function onOpeningStockItemChosen() {
+      const id = Number(document.getElementById('opn-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qtyEl = document.getElementById('opn-st-qty');
+      if (!it) { document.getElementById('opn-st-hint')?.classList.add('hidden'); return; }
+      const allowDec = itemAllowsDecimals(it);
+      if (qtyEl) qtyEl.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
+      const currSel = document.getElementById('opn-st-curr');
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      if (Number(it.avg_cost_usd || 0) > 0 && !parseNum(document.getElementById('opn-st-cost')?.value)) {
+        const c = currSel?.value || 'SYP';
+        setFormattedNumInput('opn-st-cost', c === 'USD' ? Number(it.avg_cost_usd) : Math.round(Number(it.avg_cost_usd) * rate));
+      }
+      updateOpeningStockPreview();
+    }
+
+    function updateOpeningStockPreview() {
+      const id = Number(document.getElementById('opn-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const hint = document.getElementById('opn-st-hint');
+      if (!it || !hint) return;
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const qty = parseNum(document.getElementById('opn-st-qty')?.value);
+      const costVal = parseNum(document.getElementById('opn-st-cost')?.value);
+      const costCurr = document.getElementById('opn-st-curr')?.value || 'SYP';
+      const costUsd = costCurr === 'USD' ? costVal : (costVal / rate);
+      const curQty = Number(it.stock_qty || 0);
+      const curAvg = Number(it.avg_cost_usd || 0);
+      let txt = `المتوفر حالياً: ${fmt(curQty, itemAllowsDecimals(it) ? 2 : 0)} • متوسط التكلفة الحالي: $${fmt(curAvg, 3)}`;
+      if (qty > 0 && costUsd > 0 && curQty > 0) {
+        const mergedAvg = ((curQty * curAvg) + (qty * costUsd)) / (curQty + qty);
+        txt += ` ← بعد الدمج المرجّح: $${fmt(mergedAvg, 3)}`;
+      }
+      hint.textContent = txt;
+      hint.classList.remove('hidden');
+    }
+
+    function addOpeningStockLine() {
+      const id = Number(document.getElementById('opn-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qty = parseNum(document.getElementById('opn-st-qty')?.value);
+      const costVal = parseNum(document.getElementById('opn-st-cost')?.value);
+      const costCurr = document.getElementById('opn-st-curr')?.value || 'SYP';
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+
+      if (!it) { toast('اختر المادة أولاً', 'error'); return; }
+      if (qty <= 0) { toast('أدخل الكمية الافتتاحية', 'error'); return; }
+      if (!itemAllowsDecimals(it) && !Number.isInteger(qty)) {
+        toast(`المادة "${it.name}" لا تقبل الكسور — أدخل عدداً صحيحاً`, 'error');
+        return;
+      }
+      if (costVal <= 0) {
+        toast('أدخل تكلفة الوحدة أكبر من صفر (إلزامي لبضاعة أول المدة)', 'error');
+        document.getElementById('opn-st-cost')?.focus();
+        return;
+      }
+
+      const costUsd = costCurr === 'USD' ? roundClean(costVal, 6) : roundClean(costVal / rate, 6);
+      const lineObj = {
+        item_id: it.id,
+        name: it.name,
+        unit_name: getUnitNameById(it.unit_id),
+        allow_decimals: itemAllowsDecimals(it),
+        qty,
+        cost_curr: costCurr,
+        cost_orig: costVal,
+        cost_usd: costUsd,
+        cost_syp: costCurr === 'SYP' ? costVal : 0,
+        line_usd: roundClean(qty * costUsd, 4)
+      };
+
+      const exIdx = opnStockCart.findIndex(x => x.item_id === it.id);
+      if (exIdx >= 0) opnStockCart[exIdx] = lineObj;
+      else opnStockCart.push(lineObj);
+
+      pendingOpnStockReqId = null;
+      document.getElementById('opn-st-qty').value = '';
+      document.getElementById('opn-st-cost').value = '';
+      document.getElementById('opn-st-q').value = '';
+      renderOpeningStockCart();
+      filterOpeningStockSelect();
+    }
+
+    function removeOpeningStockLine(idx) {
+      opnStockCart.splice(idx, 1);
+      pendingOpnStockReqId = null;
+      renderOpeningStockCart();
+    }
+
+    function renderOpeningStockCart() {
+      const wrap = document.getElementById('opn-st-cart-wrap');
+      const listEl = document.getElementById('opn-st-cart-list');
+      const cntEl = document.getElementById('opn-st-cnt');
+      const totEl = document.getElementById('opn-st-tot-lbl');
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      if (cntEl) cntEl.textContent = `${fmt(opnStockCart.length, 0)} مادة`;
+      if (!wrap || !listEl) return;
+      if (!opnStockCart.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const totUsd = opnStockCart.reduce((acc, ln) => acc + Number(ln.line_usd || 0), 0);
+      if (totEl) totEl.textContent = `${fmtSyp(Math.round(totUsd * rate), 0)} ($${fmt(totUsd, 2)})`;
+      listEl.innerHTML = opnStockCart.map((ln, idx) => {
+        const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0) + (ln.unit_name ? ` ${ln.unit_name}` : '');
+        const cStr = ln.cost_curr === 'USD' ? `$${fmt(ln.cost_orig, 3)}` : fmtSyp(ln.cost_orig, 0);
+        return `
+          <div class="inv-cart-row">
+            <div class="inv-cart-main">
+              <div class="inv-cart-name">${idx + 1}. ${escapeHtml(ln.name)}</div>
+              <div class="inv-cart-meta">${escapeHtml(qtyStr)} × ${cStr}</div>
+            </div>
+            <div class="inv-cart-right">
+              <span class="inv-cart-total num">$${fmt(ln.line_usd, 2)}</span>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeOpeningStockLine(${idx})" title="حذف">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postOpeningStock() {
+      if (!opnStockCart.length) { toast('أضف مادة واحدة على الأقل إلى قائمة الافتتاحي', 'error'); return; }
+      const dt = document.getElementById('opn-st-date')?.value || null;
+      const reason = (document.getElementById('opn-st-reason')?.value || '').trim() || 'رصيد بضاعة أول المدة';
+      if (!pendingOpnStockReqId) pendingOpnStockReqId = genUuid();
+
+      const btn = document.getElementById('btn-post-opn-stock');
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_post_stock_adjustment', {
+        p_adj_type: 'in',
+        p_impact_target: 'capital',
+        p_reason: reason,
+        p_items: opnStockCart.map(ln => ({
+          item_id: ln.item_id,
+          qty: ln.qty,
+          cost_usd: ln.cost_curr === 'USD' ? ln.cost_orig : 0,
+          cost_syp: ln.cost_curr === 'SYP' ? ln.cost_orig : 0
+        })),
+        p_adj_date: dt,
+        p_client_request_id: pendingOpnStockReqId
+      });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد بضاعة أول المدة مسبقاً (${data.doc_no}) ✓` : `تم ترحيل بضاعة أول المدة (${data.doc_no}) بنجاح ✓`, 'success');
+      pendingOpnStockReqId = null;
+      opnStockCart = [];
+      document.getElementById('opn-st-reason').value = '';
+      renderOpeningStockCart();
+      await refreshAfterTransaction({ items: true, invoices: false });
+    }
+
+    // --- 1C) Opening Party (Customer / Supplier with direction debit/credit) ---
+    function populateOpeningPartySelect() {
+      const flt = document.getElementById('opn-pt-flt')?.value || 'all';
+      const sel = document.getElementById('opn-pt-sel');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = partiesList.filter(p => flt === 'all' || p.party_type === flt);
+      sel.innerHTML = '<option value="">-- اختر الزبون أو المورد --</option>' + list.map(p => {
+        const tag = p.party_type === 'customer' ? 'زبون' : 'مورد';
+        return `<option value="${p.id}">${p.name} — ${tag} (${p.currency})</option>`;
+      }).join('');
+      if (prev && list.some(p => String(p.id) === prev)) sel.value = prev;
+      onOpeningPartyChosen();
+    }
+
+    function onOpeningPartyChosen() {
+      const pid = Number(document.getElementById('opn-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const hint = document.getElementById('opn-pt-hint');
+      const amtLbl = document.getElementById('opn-pt-amt-lbl');
+      const sideSel = document.getElementById('opn-pt-side');
+      if (!p) {
+        hint?.classList.add('hidden');
+        if (amtLbl) amtLbl.textContent = 'قيمة الرصيد الافتتاحي';
+        return;
+      }
+      const isCust = p.party_type === 'customer';
+      if (sideSel) {
+        sideSel.innerHTML = isCust
+          ? '<option value="debit">عليه لنا (ذمة على الزبون)</option><option value="credit">له عندنا (سلفة مدفوعة مقدماً)</option>'
+          : '<option value="credit">له علينا (ذمة للمورد)</option><option value="debit">لنا عنده (سلفة مدفوعة للمورد)</option>';
+        sideSel.value = isCust ? 'debit' : 'credit';
+      }
+      if (amtLbl) amtLbl.textContent = `قيمة الرصيد الافتتاحي (${p.currency === 'USD' ? '$' : 'ل.س'})`;
+      if (hint) {
+        const bal = getPartyBalanceVal(p);
+        const sideTxt = isCust ? (bal >= 0 ? 'لنا عنده' : 'له عندنا') : (bal >= 0 ? 'علينا له' : 'لنا عنده');
+        hint.textContent = `العملة المعتمدة للحساب: ${p.currency} • الرصيد الحالي: ${fmtCurrVal(Math.abs(bal), p.currency)} (${sideTxt})`;
+        hint.classList.remove('hidden');
+      }
+    }
+
+    async function postOpeningParty() {
+      const pid = Number(document.getElementById('opn-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const side = document.getElementById('opn-pt-side')?.value || 'debit';
+      const amt = parseNum(document.getElementById('opn-pt-amt')?.value);
+      const dt = document.getElementById('opn-pt-date')?.value || null;
+      const notes = (document.getElementById('opn-pt-notes')?.value || '').trim();
+      if (!p) { toast('اختر الزبون أو المورد أولاً', 'error'); return; }
+      if (amt <= 0) { toast('أدخل قيمة الرصيد الافتتاحي أكبر من صفر', 'error'); return; }
+
+      if (!pendingOpnPartyReqId) pendingOpnPartyReqId = genUuid();
+      const btn = document.getElementById('btn-post-opn-party');
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_post_voucher', {
+        p_voucher_type: 'opening_party',
+        p_currency: p.currency,
+        p_amount: amt,
+        p_account_id: null,
+        p_party_id: p.id,
+        p_target_currency: null,
+        p_target_amount: null,
+        p_deal_rate: null,
+        p_notes: notes,
+        p_voucher_date: dt,
+        p_client_request_id: pendingOpnPartyReqId,
+        p_opening_side: side
+      });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد الرصيد مسبقاً (${data.doc_no}) ✓` : `تم ترحيل الرصيد الافتتاحي لـ "${p.name}" (${data.doc_no}) ✓`, 'success');
+      pendingOpnPartyReqId = null;
+      document.getElementById('opn-pt-amt').value = '';
+      document.getElementById('opn-pt-notes').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      onOpeningPartyChosen();
+    }
+
+    // --- 2A) Cashbox Physical Reconciliation (FOR UPDATE + expected_book_balance) ---
+    function syncReconcileCashView() {
+      const curr = document.getElementById('rec-cash-curr')?.value || 'SYP';
+      recCashExpectedBook = curr === 'USD' ? Number(cashboxes.USD || 0) : Number(cashboxes.SYP || 0);
+      const lbl = document.getElementById('rec-cash-book-lbl');
+      if (lbl) lbl.textContent = fmtCurrVal(recCashExpectedBook, curr);
+      recalcCashReconcile();
+    }
+
+    async function refreshReconcileCashBook() {
+      const { data, error } = await sb.from('cashboxes').select('*').eq('store_id', me.store_id);
+      if (!error && data) {
+        cashboxes = { SYP: 0, USD: 0 };
+        data.forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
+        document.getElementById('hdr-val-1').textContent = fmtSyp(cashboxes.SYP, 0);
+        document.getElementById('hdr-val-2').textContent = `$${fmt(cashboxes.USD, 3)}`;
+      }
+      syncReconcileCashView();
+      toast('تم تحديث الرصيد الدفتري للصندوق ✓', 'success');
+    }
+
+    function recalcCashReconcile() {
+      const curr = document.getElementById('rec-cash-curr')?.value || 'SYP';
+      const rawStr = (document.getElementById('rec-cash-actual')?.value || '').trim();
+      const box = document.getElementById('rec-cash-diff-box');
+      const lbl = document.getElementById('rec-cash-diff-lbl');
+      const val = document.getElementById('rec-cash-diff-val');
+      if (!box || !lbl || !val) return;
+      if (rawStr === '') {
+        box.classList.add('hidden');
+        return;
+      }
+      const actual = parseNum(rawStr);
+      const diff = actual - recCashExpectedBook;
+      const tol = curr === 'SYP' ? 0.5 : 0.005;
+      box.classList.remove('hidden', 'over', 'short');
+      if (Math.abs(diff) <= tol) {
+        lbl.textContent = '✅ الصندوق مطابق تماماً (لا يوجد فرق)';
+        val.textContent = fmtCurrVal(0, curr);
+      } else if (diff > 0) {
+        box.classList.add('over');
+        lbl.textContent = '📈 زيادة جرد صندوق (حساب 42200):';
+        val.textContent = '+' + fmtCurrVal(diff, curr);
+      } else {
+        box.classList.add('short');
+        lbl.textContent = '📉 عجز جرد صندوق (حساب 52850):';
+        val.textContent = '-' + fmtCurrVal(Math.abs(diff), curr);
+      }
+    }
+
+    async function postReconcileCashbox() {
+      const curr = document.getElementById('rec-cash-curr')?.value || 'SYP';
+      const rawStr = (document.getElementById('rec-cash-actual')?.value || '').trim();
+      const reason = (document.getElementById('rec-cash-reason')?.value || '').trim();
+      if (rawStr === '') { toast('أدخل الرصيد الفعلي المعدود في الدرج', 'error'); return; }
+      const actual = parseNum(rawStr);
+      if (!reason) { toast('يرجى كتابة سبب أو ملاحظة الجرد', 'error'); return; }
+
+      if (!pendingRecCashReqId) pendingRecCashReqId = genUuid();
+      const btn = document.getElementById('btn-post-rec-cash');
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_reconcile_cashbox', {
+        p_currency: curr,
+        p_actual_balance: actual,
+        p_expected_book_balance: recCashExpectedBook,
+        p_reason: reason,
+        p_client_request_id: pendingRecCashReqId
+      });
+      btn.disabled = false;
+      if (error) {
+        toast(error.message, 'error');
+        return;
+      }
+      toast(data?.idempotent_replay ? `تم تأكيد تسوية الصندوق مسبقاً (${data.doc_no}) ✓` : `تم اعتماد تسوية جرد الصندوق (${data.doc_no}) ✓`, 'success');
+      pendingRecCashReqId = null;
+      document.getElementById('rec-cash-actual').value = '';
+      document.getElementById('rec-cash-reason').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      syncReconcileCashView();
+    }
+
+    // --- 2B) Stock Physical Reconciliation (FOR UPDATE + expected_book_qty + Zero-Cost Guard) ---
+    async function refreshReconcileStockSnapshot() {
+      const { data, error } = await sb.from('items').select('*').eq('store_id', me.store_id).order('id', { ascending: false });
+      if (!error && data) {
+        itemsList = data;
+        if (recStockCart.length > 0) {
+          let changedNames = [];
+          recStockCart.forEach(ln => {
+            const fresh = itemsList.find(x => x.id === ln.item_id);
+            if (fresh && Math.abs(Number(fresh.stock_qty) - ln.expected_book_qty) > 0.0001) {
+              changedNames.push(ln.name);
+              ln.expected_book_qty = Number(fresh.stock_qty);
+              ln.diff_qty = roundClean(ln.actual_qty - ln.expected_book_qty, 4);
+            }
+          });
+          renderRecStockCart();
+          if (changedNames.length) toast(`تنبيه: تغيّر الرصيد الدفتري لـ (${changedNames.join('، ')}) وتم تحديثه في القائمة`, 'info');
+        }
+        filterRecStockSelect();
+        renderStoreItemsStock();
+        toast('تم تحديث أرصدة المواد ✓', 'success');
+      }
+    }
+
+    function filterRecStockSelect() {
+      const q = (document.getElementById('rec-st-q')?.value || '').trim().toLowerCase();
+      const sel = document.getElementById('rec-st-item');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = itemsList.filter(it => {
+        if (!q) return true;
+        return (it.name || '').toLowerCase().includes(q)
+          || (it.barcode || '').toLowerCase().includes(q)
+          || getCategoryNameById(it.category_id).toLowerCase().includes(q);
+      });
+      sel.innerHTML = list.map(it => {
+        const uTxt = getUnitNameById(it.unit_id);
+        return `<option value="${it.id}">${it.name} — دفتري: ${fmt(it.stock_qty, itemAllowsDecimals(it) ? 2 : 0)}${uTxt ? ' ' + uTxt : ''}</option>`;
+      }).join('');
+      if (prev && list.some(it => String(it.id) === prev)) sel.value = prev;
+      onRecStockItemChosen();
+    }
+
+    function onRecStockItemChosen() {
+      const id = Number(document.getElementById('rec-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const actInp = document.getElementById('rec-st-actual');
+      if (!it) return;
+      const allowDec = itemAllowsDecimals(it);
+      const uTxt = getUnitNameById(it.unit_id);
+      if (actInp) actInp.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
+      document.getElementById('rec-st-book-lbl').textContent = `${fmt(it.stock_qty, allowDec ? 2 : 0)}${uTxt ? ' ' + uTxt : ''}`;
+      document.getElementById('rec-st-avg-lbl').textContent = `$${fmt(it.avg_cost_usd, 3)}`;
+      onRecStockActualInput();
+    }
+
+    function onRecStockActualInput() {
+      const id = Number(document.getElementById('rec-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const rawStr = (document.getElementById('rec-st-actual')?.value || '').trim();
+      const hint = document.getElementById('rec-st-diff-hint');
+      const costWrap = document.getElementById('rec-st-cost-wrap');
+      const costMsg = document.getElementById('rec-st-cost-msg');
+      if (!it || !hint || !costWrap) return;
+
+      if (rawStr === '') {
+        hint.classList.add('hidden');
+        costWrap.classList.add('hidden');
+        return;
+      }
+
+      const actual = parseNum(rawStr);
+      const book = Number(it.stock_qty || 0);
+      const diff = roundClean(actual - book, 4);
+      const allowDec = itemAllowsDecimals(it);
+      hint.classList.remove('hidden');
+
+      if (Math.abs(diff) <= 0.0001) {
+        hint.textContent = '✅ مطابق للدفتري تماماً (لا يوجد فرق)';
+        hint.style.color = '#166534';
+        costWrap.classList.add('hidden');
+      } else if (diff > 0) {
+        hint.textContent = `📈 زيادة جرد: +${fmt(diff, allowDec ? 2 : 0)} (ستُقيّد على حساب 42100)`;
+        hint.style.color = '#15803d';
+        costWrap.classList.remove('hidden');
+        if (Number(it.avg_cost_usd || 0) <= 0) {
+          costMsg.textContent = '⚠️ تكلفة هذه المادة تساوي 0 حالياً — إدخال تكلفة الوحدة إلزامي قبل إضافة الزيادة.';
+        } else {
+          costMsg.textContent = `تكلفة الوحدة للزيادة (اتركه فارغاً لاعتماد المتوسط الحالي $${fmt(it.avg_cost_usd, 3)}):`;
+        }
+      } else {
+        const shortQty = Math.abs(diff);
+        const shortVal = shortQty * Number(it.avg_cost_usd || 0);
+        hint.textContent = `📉 عجز جرد: -${fmt(shortQty, allowDec ? 2 : 0)} (القيمة بالتكلفة: $${fmt(shortVal, 2)} ← حساب 52800)`;
+        hint.style.color = 'var(--danger)';
+        costWrap.classList.add('hidden');
+      }
+    }
+
+    function addRecStockLine() {
+      const id = Number(document.getElementById('rec-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const rawStr = (document.getElementById('rec-st-actual')?.value || '').trim();
+      if (!it) { toast('اختر المادة أولاً', 'error'); return; }
+      if (rawStr === '') { toast('أدخل الكمية الفعلية الموجودة على الرف', 'error'); return; }
+
+      const actual = parseNum(rawStr);
+      if (!itemAllowsDecimals(it) && !Number.isInteger(actual)) {
+        toast(`المادة "${it.name}" لا تقبل الكسور — أدخل كمية صحيحة`, 'error');
+        return;
+      }
+
+      const book = Number(it.stock_qty || 0);
+      const diff = roundClean(actual - book, 4);
+      if (Math.abs(diff) <= 0.0001) {
+        toast('الكمية الفعلية مطابقة للدفترية — لا حاجة لتسوية هذه المادة', 'info');
+        return;
+      }
+
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      let costUsd = Number(it.avg_cost_usd || 0);
+      let costCurr = 'USD';
+      let costOrig = costUsd;
+      if (diff > 0) {
+        const enteredCost = parseNum(document.getElementById('rec-st-cost-val')?.value);
+        const enteredCurr = document.getElementById('rec-st-cost-curr')?.value || 'SYP';
+        if (enteredCost > 0) {
+          costCurr = enteredCurr;
+          costOrig = enteredCost;
+          costUsd = enteredCurr === 'USD' ? enteredCost : roundClean(enteredCost / rate, 6);
+        }
+        if (costUsd <= 0) {
+          toast('تكلفة المادة صفر — يجب إدخال تكلفة الوحدة لإضافة زيادة الجرد', 'error');
+          document.getElementById('rec-st-cost-val')?.focus();
+          return;
+        }
+      }
+
+      const lineObj = {
+        item_id: it.id,
+        name: it.name,
+        unit_name: getUnitNameById(it.unit_id),
+        allow_decimals: itemAllowsDecimals(it),
+        expected_book_qty: book,
+        actual_qty: actual,
+        diff_qty: diff,
+        cost_curr: costCurr,
+        cost_orig: costOrig,
+        cost_usd: costUsd,
+        line_usd: roundClean(Math.abs(diff) * costUsd, 4)
+      };
+
+      const exIdx = recStockCart.findIndex(x => x.item_id === it.id);
+      if (exIdx >= 0) recStockCart[exIdx] = lineObj;
+      else recStockCart.push(lineObj);
+
+      pendingRecStockReqId = null;
+      document.getElementById('rec-st-actual').value = '';
+      document.getElementById('rec-st-cost-val').value = '';
+      document.getElementById('rec-st-q').value = '';
+      document.getElementById('rec-st-diff-hint')?.classList.add('hidden');
+      document.getElementById('rec-st-cost-wrap')?.classList.add('hidden');
+      renderRecStockCart();
+      filterRecStockSelect();
+    }
+
+    function removeRecStockLine(idx) {
+      recStockCart.splice(idx, 1);
+      pendingRecStockReqId = null;
+      renderRecStockCart();
+    }
+
+    function renderRecStockCart() {
+      const wrap = document.getElementById('rec-st-cart-wrap');
+      const listEl = document.getElementById('rec-st-cart-list');
+      if (!wrap || !listEl) return;
+      if (!recStockCart.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      let overUsd = 0, shortUsd = 0;
+      recStockCart.forEach(ln => {
+        if (ln.diff_qty > 0) overUsd += ln.line_usd;
+        else shortUsd += ln.line_usd;
+      });
+      document.getElementById('rec-st-over-lbl').textContent = `+$${fmt(overUsd, 2)}`;
+      document.getElementById('rec-st-short-lbl').textContent = `-$${fmt(shortUsd, 2)}`;
+
+      listEl.innerHTML = recStockCart.map((ln, idx) => {
+        const dec = ln.allow_decimals ? 2 : 0;
+        const isOver = ln.diff_qty > 0;
+        const diffBadge = isOver
+          ? `<span class="badge badge-success num">+${fmt(ln.diff_qty, dec)}</span>`
+          : `<span class="badge badge-danger num">-${fmt(Math.abs(ln.diff_qty), dec)}</span>`;
+        return `
+          <div class="inv-cart-row">
+            <div class="inv-cart-main">
+              <div class="inv-cart-name">${idx + 1}. ${escapeHtml(ln.name)} ${diffBadge}</div>
+              <div class="inv-cart-meta">دفتري: ${fmt(ln.expected_book_qty, dec)} ⬅️ فعلي: ${fmt(ln.actual_qty, dec)}</div>
+            </div>
+            <div class="inv-cart-right">
+              <span class="inv-cart-total num" style="color:${isOver ? '#15803d' : '#b91c1c'};">${isOver ? '+' : '-'}$${fmt(ln.line_usd, 2)}</span>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeRecStockLine(${idx})" title="حذف">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postReconcileStock() {
+      if (!recStockCart.length) { toast('أضف مادة واحدة على الأقل إلى كشف الجرد', 'error'); return; }
+      const reason = (document.getElementById('rec-st-reason')?.value || '').trim();
+      if (!reason) { toast('يرجى كتابة سبب أو بيان الجرد', 'error'); return; }
+
+      if (!pendingRecStockReqId) pendingRecStockReqId = genUuid();
+      const btn = document.getElementById('btn-post-rec-stock');
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_reconcile_stock', {
+        p_reason: reason,
+        p_items: recStockCart.map(ln => ({
+          item_id: ln.item_id,
+          actual_qty: ln.actual_qty,
+          expected_book_qty: ln.expected_book_qty,
+          cost_usd: ln.diff_qty > 0 && ln.cost_curr === 'USD' ? ln.cost_orig : 0,
+          cost_syp: ln.diff_qty > 0 && ln.cost_curr === 'SYP' ? ln.cost_orig : 0
+        })),
+        p_client_request_id: pendingRecStockReqId
+      });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد جرد المخزن مسبقاً (${data.doc_no}) ✓` : `تم اعتماد وترحيل جرد المخزن (${data.doc_no}) ✓`, 'success');
+      pendingRecStockReqId = null;
+      recStockCart = [];
+      document.getElementById('rec-st-reason').value = '';
+      renderRecStockCart();
+      await refreshAfterTransaction({ items: true, invoices: false });
+    }
+
+    // --- 2C) Direct Damaged Goods Out (Non-Negative Strict) ---
+    function filterDamageSelect() {
+      const q = (document.getElementById('dmg-q')?.value || '').trim().toLowerCase();
+      const sel = document.getElementById('dmg-item');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = itemsList.filter(it => {
+        if (!q) return true;
+        return (it.name || '').toLowerCase().includes(q)
+          || (it.barcode || '').toLowerCase().includes(q)
+          || getCategoryNameById(it.category_id).toLowerCase().includes(q);
+      });
+      sel.innerHTML = list.map(it => {
+        const uTxt = getUnitNameById(it.unit_id);
+        return `<option value="${it.id}">${it.name} — متوفر: ${fmt(it.stock_qty, itemAllowsDecimals(it) ? 2 : 0)}${uTxt ? ' ' + uTxt : ''}</option>`;
+      }).join('');
+      if (prev && list.some(it => String(it.id) === prev)) sel.value = prev;
+      onDamageItemChosen();
+    }
+
+    function onDamageItemChosen() {
+      const id = Number(document.getElementById('dmg-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qtyEl = document.getElementById('dmg-qty');
+      const hint = document.getElementById('dmg-item-hint');
+      if (!it) { hint?.classList.add('hidden'); return; }
+      const allowDec = itemAllowsDecimals(it);
+      if (qtyEl) qtyEl.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
+      if (hint) {
+        const uTxt = getUnitNameById(it.unit_id);
+        hint.textContent = `المتوفر بالمخزن: ${fmt(it.stock_qty, allowDec ? 2 : 0)}${uTxt ? ' ' + uTxt : ''} • التكلفة: $${fmt(it.avg_cost_usd, 3)}`;
+        hint.classList.remove('hidden');
+      }
+    }
+
+    function addDamageLine() {
+      const id = Number(document.getElementById('dmg-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qty = parseNum(document.getElementById('dmg-qty')?.value);
+      if (!it) { toast('اختر المادة أولاً', 'error'); return; }
+      if (qty <= 0) { toast('أدخل الكمية التالفة', 'error'); return; }
+      if (!itemAllowsDecimals(it) && !Number.isInteger(qty)) {
+        toast(`المادة "${it.name}" لا تقبل الكسور — أدخل عدداً صحيحاً`, 'error');
+        return;
+      }
+      if (qty > Number(it.stock_qty || 0) + 0.0001) {
+        toast(`الكمية التالفة (${qty}) تتجاوز المتوفر بالمخزن (${fmt(it.stock_qty, 2)})`, 'error');
+        return;
+      }
+
+      const costUsd = Number(it.avg_cost_usd || 0);
+      const lineObj = {
+        item_id: it.id,
+        name: it.name,
+        unit_name: getUnitNameById(it.unit_id),
+        allow_decimals: itemAllowsDecimals(it),
+        qty,
+        cost_usd: costUsd,
+        line_usd: roundClean(qty * costUsd, 4)
+      };
+
+      const exIdx = dmgStockCart.findIndex(x => x.item_id === it.id);
+      if (exIdx >= 0) dmgStockCart[exIdx] = lineObj;
+      else dmgStockCart.push(lineObj);
+
+      pendingDmgStockReqId = null;
+      document.getElementById('dmg-qty').value = '';
+      document.getElementById('dmg-q').value = '';
+      renderDamageCart();
+      filterDamageSelect();
+    }
+
+    function removeDamageLine(idx) {
+      dmgStockCart.splice(idx, 1);
+      pendingDmgStockReqId = null;
+      renderDamageCart();
+    }
+
+    function renderDamageCart() {
+      const wrap = document.getElementById('dmg-cart-wrap');
+      const listEl = document.getElementById('dmg-cart-list');
+      const badge = document.getElementById('dmg-cnt-badge');
+      const totEl = document.getElementById('dmg-tot-lbl');
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      if (badge) badge.textContent = `${fmt(dmgStockCart.length, 0)} مادة`;
+      if (!wrap || !listEl) return;
+      if (!dmgStockCart.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const totUsd = dmgStockCart.reduce((acc, ln) => acc + ln.line_usd, 0);
+      if (totEl) totEl.textContent = `${fmtSyp(Math.round(totUsd * rate), 0)} ($${fmt(totUsd, 2)})`;
+      listEl.innerHTML = dmgStockCart.map((ln, idx) => {
+        const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0) + (ln.unit_name ? ` ${ln.unit_name}` : '');
+        return `
+          <div class="inv-cart-row">
+            <div class="inv-cart-main">
+              <div class="inv-cart-name">${idx + 1}. ${escapeHtml(ln.name)}</div>
+              <div class="inv-cart-meta">تالف: ${escapeHtml(qtyStr)} × $${fmt(ln.cost_usd, 3)}</div>
+            </div>
+            <div class="inv-cart-right">
+              <span class="inv-cart-total num" style="color:#b91c1c;">-$${fmt(ln.line_usd, 2)}</span>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeDamageLine(${idx})" title="حذف">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postDamageStock() {
+      if (!dmgStockCart.length) { toast('أضف مادة تالفة واحدة على الأقل', 'error'); return; }
+      const dt = document.getElementById('dmg-date')?.value || null;
+      const reason = (document.getElementById('dmg-reason')?.value || '').trim();
+      if (!reason) { toast('يرجى كتابة سبب الإتلاف', 'error'); return; }
+
+      if (!pendingDmgStockReqId) pendingDmgStockReqId = genUuid();
+      const btn = document.getElementById('btn-post-dmg');
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_post_stock_adjustment', {
+        p_adj_type: 'out',
+        p_impact_target: 'expense',
+        p_reason: reason,
+        p_items: dmgStockCart.map(ln => ({ item_id: ln.item_id, qty: ln.qty })),
+        p_adj_date: dt,
+        p_client_request_id: pendingDmgStockReqId
+      });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد سند التالف مسبقاً (${data.doc_no}) ✓` : `تم ترحيل إخراج التالف (${data.doc_no}) ✓`, 'success');
+      pendingDmgStockReqId = null;
+      dmgStockCart = [];
+      document.getElementById('dmg-reason').value = '';
+      renderDamageCart();
+      await refreshAfterTransaction({ items: true, invoices: false });
+    }
+
+    // --- 3) Audit & Logs (Price Overrides + Opening & Cash Reconciliations + Stock Adjustments + Reverse) ---
+    async function loadAuditLogs() {
+      if (me?.role !== 'owner') return;
+      const f = document.getElementById('aud-from')?.value || null;
+      const t = document.getElementById('aud-to')?.value || null;
+
+      const [priceRes, adjRes] = await Promise.all([
+        sb.rpc('rpc_get_sales_price_audit', { p_date_from: f, p_date_to: t, p_only_overrides: true }).then(r => r).catch(() => ({ data: { rows: [] }, error: null })),
+        sb.rpc('rpc_list_opening_and_adjustments', { p_date_from: f, p_date_to: t, p_limit: 150 }).then(r => r).catch(() => ({ data: { vouchers: [], stock_adjustments: [] }, error: null }))
+      ]);
+
+      // 1) Price overrides
+      lastAuditPriceRows = priceRes?.data?.rows || [];
+      document.getElementById('aud-ov-count').textContent = `${fmt(lastAuditPriceRows.length, 0)} تعديل`;
+      document.getElementById('aud-price-tbody').innerHTML = lastAuditPriceRows.length ? lastAuditPriceRows.map(r => `
+        <tr>
+          <td class="num font-bold">${escapeHtml(r.doc_no)}</td>
+          <td>${escapeHtml(r.employee_name)}</td>
+          <td>${escapeHtml(r.item_name)}</td>
+          <td class="num">${fmt(r.official_price, 2)}</td>
+          <td class="num font-bold">${fmt(r.actual_price, 2)}</td>
+          <td class="num">$${fmt(r.diff_usd, 3)}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة خلال الفترة</td></tr>';
+
+      // 2) Opening & cash reconciliation vouchers
+      lastAuditVouchers = adjRes?.data?.vouchers || [];
+      document.getElementById('aud-vch-count').textContent = `${fmt(lastAuditVouchers.length, 0)} مستند`;
+      const vTypeLabels = {
+        opening_cash: '<span class="badge badge-info">افتتاحي صندوق</span>',
+        opening_party: '<span class="badge badge-info">افتتاحي طرف</span>',
+        cash_overage: '<span class="badge badge-success">زيادة جرد صندوق</span>',
+        cash_shortage: '<span class="badge badge-danger">عجز جرد صندوق</span>'
+      };
+      document.getElementById('aud-vch-tbody').innerHTML = lastAuditVouchers.length ? lastAuditVouchers.map(v => {
+        const sideTag = v.voucher_type === 'opening_party'
+          ? ` (${v.opening_side === 'debit' ? 'عليه' : 'له'})`
+          : '';
+        const desc = [v.party_name ? `${v.party_name}${sideTag}` : '', v.notes || ''].filter(Boolean).join(' — ') || '—';
+        const actHtml = v.status !== 'posted'
+          ? `<span class="badge badge-gray">ملغى</span>`
+          : `<button type="button" class="btn-outline btn-sm" onclick="reverseAuditVoucher(${v.id}, '${escapeHtml(v.doc_no)}')">↩️ إلغاء عكسي</button>`;
+        return `
+          <tr>
+            <td class="num font-bold">${escapeHtml(v.doc_no)}</td>
+            <td>${vTypeLabels[v.voucher_type] || escapeHtml(v.voucher_type)}</td>
+            <td>${escapeHtml(desc)}</td>
+            <td class="num font-bold">${fmtCurrVal(v.amount, v.currency)}</td>
+            <td class="num text-xs">${escapeHtml(v.voucher_date)}</td>
+            <td>${actHtml}</td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مستندات افتتاحي أو جرد صندوق</td></tr>';
+
+      // 3) Stock adjustments (opening stock, physical stock count, direct damage)
+      lastAuditStockAdjs = adjRes?.data?.stock_adjustments || [];
+      document.getElementById('aud-stk-count').textContent = `${fmt(lastAuditStockAdjs.length, 0)} مستند`;
+      document.getElementById('aud-stk-tbody').innerHTML = lastAuditStockAdjs.length ? lastAuditStockAdjs.map(sa => {
+        const badge = sa.impact_target === 'capital'
+          ? '<span class="badge badge-info">افتتاحي مخزن</span>'
+          : sa.adj_type === 'reconcile'
+            ? '<span class="badge badge-warning">جرد فعلي</span>'
+            : sa.adj_type === 'out'
+              ? '<span class="badge badge-danger">تالف مخزن</span>'
+              : '<span class="badge badge-success">زيادة مخزن</span>';
+        const itemsCnt = Array.isArray(sa.items_snapshot) ? sa.items_snapshot.length : 0;
+        const cancelBtn = sa.status !== 'posted'
+          ? '<span class="badge badge-gray">ملغى</span>'
+          : `<button type="button" class="btn-outline btn-sm" onclick="reverseAuditStockAdj(${sa.id}, '${escapeHtml(sa.doc_no)}')">↩️ عكس</button>`;
+        return `
+          <tr>
+            <td class="num font-bold">${escapeHtml(sa.doc_no)}</td>
+            <td>${badge}</td>
+            <td>${escapeHtml(sa.reason || '—')} <span class="text-xs text-muted">(${itemsCnt} مادة)</span></td>
+            <td class="num font-bold">$${fmt(sa.total_usd, 2)}</td>
+            <td class="num text-xs">${escapeHtml(sa.adj_date)}</td>
+            <td class="flex gap-1">
+              <button type="button" class="btn-pdf btn-sm" onclick="previewStockAdjustmentPdf(${sa.id})">👁️ PDF</button>
+              ${cancelBtn}
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تسويات مخزن مسجّلة</td></tr>';
+    }
+
+    async function reverseAuditVoucher(vchId, docNo) {
+      const reason = window.prompt(`إلغاء عكسي للمستند (${docNo}) — اكتب سبب الإلغاء:`);
+      if (!reason || !reason.trim()) return;
+      const { error } = await sb.rpc('rpc_reverse_voucher', { p_voucher_id: vchId, p_reason: reason.trim() });
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم الإلغاء العكسي للمستند (${docNo}) ✓`, 'success');
+      await refreshAfterTransaction({ items: false, invoices: false });
+      await loadAuditLogs();
+    }
+
+    async function reverseAuditStockAdj(adjId, docNo) {
+      const reason = window.prompt(`إلغاء عكسي لتسوية المخزون (${docNo}) — اكتب سبب الإلغاء:`);
+      if (!reason || !reason.trim()) return;
+      const { error } = await sb.rpc('rpc_reverse_stock_adjustment', { p_adjustment_id: adjId, p_reason: reason.trim() });
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم الإلغاء العكسي لتسوية المخزون (${docNo}) واستعادة الأرصدة ✓`, 'success');
+      await refreshAfterTransaction({ items: true, invoices: false });
+      await loadAuditLogs();
+    }
+
+    function previewStockAdjustmentPdf(adjId) {
+      const sa = lastAuditStockAdjs.find(x => Number(x.id) === Number(adjId));
+      if (!sa) return;
+      const typeLbl = sa.impact_target === 'capital' ? 'رصيد افتتاحي للمخزن'
+        : sa.adj_type === 'reconcile' ? 'مستند جرد مخزون فعلي'
+        : sa.adj_type === 'out' ? 'مستند إخراج تالف مخزون'
+        : 'مستند تسوية زيادة مخزون';
+      const statusTag = sa.status !== 'posted' ? ' — [ملغى]' : '';
+      const lines = Array.isArray(sa.items_snapshot) ? sa.items_snapshot : [];
+      const rowsHtml = lines.map((ln, idx) => {
+        const dirTxt = ln.dir === 'out' ? 'نقص / إخراج (-)' : 'زيادة / إدخال (+)';
+        const valUsd = Number(ln.qty || 0) * Number(ln.cost_usd || 0);
+        return `
+          <tr>
+            <td class="pdf-code">${idx + 1}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(ln.item_name || ('#' + ln.item_id))}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(dirTxt)}</td>
+            <td class="num">${fmt(ln.qty, 2)}</td>
+            <td class="num">$${fmt(ln.cost_usd, 3)}</td>
+            <td class="num"><strong>$${fmt(valUsd, 2)}</strong></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد بنود</td></tr>';
+
+      openPdfPreviewSheet({
+        title: `${typeLbl}${statusTag}`,
+        subtitle: `رقم: ${sa.doc_no} • ${sa.reason || ''}`,
+        periodTxt: `التاريخ: ${sa.adj_date || '—'}`,
+        summaryBoxes: [
+          { label: 'عدد المواد', value: `${fmt(lines.length, 0)} مادة` },
+          { label: 'إجمالي القيمة بالتكلفة', value: `$${fmt(sa.total_usd, 2)}` }
+        ],
+        headers: ['#', 'المادة', 'الحركة', 'الكمية', 'التكلفة ($)', 'القيمة ($)'],
+        rowsHtml
+      });
+    }
+
+    function exportPriceAuditPdf() {
+      if (!lastAuditPriceRows.length) { toast('لا توجد تعديلات أسعار لتصديرها', 'error'); return; }
+      const dFrom = document.getElementById('aud-from')?.value || '';
+      const dTo = document.getElementById('aud-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const totDiff = lastAuditPriceRows.reduce((a, r) => a + Number(r.diff_usd || 0), 0);
+      const rowsHtml = lastAuditPriceRows.map(r => `
+        <tr>
+          <td class="pdf-code"><strong>${escapeHtml(r.doc_no)}</strong></td>
+          <td class="pdf-desc">${escapeHtml(r.employee_name)}</td>
+          <td class="pdf-desc">${escapeHtml(r.item_name)}</td>
+          <td class="num">${fmt(r.official_price, 2)}</td>
+          <td class="num"><strong>${fmt(r.actual_price, 2)}</strong></td>
+          <td class="num"><strong>$${fmt(r.diff_usd, 3)}</strong></td>
+        </tr>
+      `).join('');
+      openPdfPreviewSheet({
+        title: 'تقرير رقابة تعديلات أسعار البيع',
+        subtitle: `إجمالي التعديلات: ${fmt(lastAuditPriceRows.length, 0)}`,
+        periodTxt,
+        summaryBoxes: [
+          { label: 'عدد التعديلات', value: `${fmt(lastAuditPriceRows.length, 0)}` },
+          { label: 'صافي الفرق ($)', value: `$${fmt(totDiff, 3)}` }
+        ],
+        headers: ['الفاتورة', 'الموظف', 'المادة', 'الرسمي', 'الفعلي', 'الفرق ($)'],
+        rowsHtml
+      });
+    }
+
+    function exportOpeningVouchersPdf() {
+      if (!lastAuditVouchers.length) { toast('لا توجد مستندات لتصديرها', 'error'); return; }
+      const dFrom = document.getElementById('aud-from')?.value || '';
+      const dTo = document.getElementById('aud-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const tNames = { opening_cash: 'افتتاحي صندوق', opening_party: 'افتتاحي طرف', cash_overage: 'زيادة جرد صندوق', cash_shortage: 'عجز جرد صندوق' };
+      const rowsHtml = lastAuditVouchers.map(v => {
+        const desc = [v.party_name || '', v.notes || ''].filter(Boolean).join(' — ') || '—';
+        return `
+          <tr>
+            <td class="pdf-code">${escapeHtml(v.voucher_date)}</td>
+            <td class="pdf-code"><strong>${escapeHtml(v.doc_no)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(tNames[v.voucher_type] || v.voucher_type)}</td>
+            <td class="pdf-desc">${escapeHtml(desc)}</td>
+            <td class="num"><strong>${escapeHtml(fmtCurrVal(v.amount, v.currency))}</strong></td>
+            <td class="pdf-nowrap">${v.status === 'posted' ? 'مُرحّل' : 'ملغى'}</td>
+          </tr>
+        `;
+      }).join('');
+      openPdfPreviewSheet({
+        title: 'سجل الأرصدة الافتتاحية وجرد الصندوق',
+        subtitle: `عدد المستندات: ${fmt(lastAuditVouchers.length, 0)}`,
+        periodTxt,
+        summaryBoxes: [{ label: 'إجمالي المستندات', value: `${fmt(lastAuditVouchers.length, 0)}` }],
+        headers: ['التاريخ', 'الرقم', 'النوع', 'البيان / الطرف', 'المبلغ', 'الحالة'],
+        rowsHtml
+      });
+    }
+
+    function exportStockAdjustmentsListPdf() {
+      if (!lastAuditStockAdjs.length) { toast('لا توجد تسويات مخزن لتصديرها', 'error'); return; }
+      const dFrom = document.getElementById('aud-from')?.value || '';
+      const dTo = document.getElementById('aud-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const rowsHtml = lastAuditStockAdjs.map(sa => {
+        const tLbl = sa.impact_target === 'capital' ? 'افتتاحي مخزن' : sa.adj_type === 'reconcile' ? 'جرد فعلي' : sa.adj_type === 'out' ? 'تالف مخزن' : 'زيادة مخزن';
+        return `
+          <tr>
+            <td class="pdf-code">${escapeHtml(sa.adj_date)}</td>
+            <td class="pdf-code"><strong>${escapeHtml(sa.doc_no)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(tLbl)}</td>
+            <td class="pdf-desc">${escapeHtml(sa.reason || '—')}</td>
+            <td class="num"><strong>$${fmt(sa.total_usd, 2)}</strong></td>
+            <td class="pdf-nowrap">${sa.status === 'posted' ? 'مُرحّل' : 'ملغى'}</td>
+          </tr>
+        `;
+      }).join('');
+      openPdfPreviewSheet({
+        title: 'سجل افتتاحي وجرد وتالف المخزون',
+        subtitle: `عدد المستندات: ${fmt(lastAuditStockAdjs.length, 0)}`,
+        periodTxt,
+        summaryBoxes: [{ label: 'إجمالي المستندات', value: `${fmt(lastAuditStockAdjs.length, 0)}` }],
+        headers: ['التاريخ', 'الرقم', 'النوع', 'البيان', 'القيمة ($)', 'الحالة'],
+        rowsHtml
+      });
+    }
+
     // ---------------- UNIFIED BROWSER BACK & HISTORY NAVIGATION (مثل النعناعي) ----------------
     function initAppHistoryGuard() {
       if (navHistoryReady) return;
@@ -5735,6 +7283,7 @@
         activeCashboxSub = 'hub';
         activeItemsSub = 'hub';
         activePartiesSub = 'hub';
+        activeAuditSub = 'hub';
         document.querySelectorAll('.store-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('sub-screen-bar').classList.add('hidden');
         document.getElementById('store-home-grid').classList.remove('hidden');
@@ -5750,7 +7299,8 @@
         cashbox: 'الصندوق',
         items: 'المخزن والمواد',
         parties: me?.role === 'owner' ? 'الزبائن والموردون' : 'الزبائن',
-        manage: 'الإدارة والإعدادات'
+        manage: 'الإدارة والإعدادات',
+        audit: 'الرقابة والتسويات'
       };
       const titleText = st.title || defaultTitles[secKey] || 'القسم';
 
@@ -5785,11 +7335,16 @@
         if (sub === 'hub') showPartiesHub(false);
         else openPartiesSub(sub, st.partyId ?? null, true);
       }
+      if (secKey === 'audit') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showAuditHub(false);
+        else openAuditSub(sub, true);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openStoreSection(secKey, titleText, replaceOnly = false) {
-      const hasHub = ['invoices', 'cashbox', 'items', 'parties'].includes(secKey);
+      const hasHub = ['invoices', 'cashbox', 'items', 'parties', 'audit'].includes(secKey);
       const sameSec = (activeStoreSec === secKey && !hasHub);
       applyStoreRoute({ sec: secKey, sub: 'hub', title: titleText });
       pushAppHistoryState({ sec: secKey, sub: 'hub', title: titleText }, replaceOnly || sameSec);
@@ -5817,6 +7372,8 @@
           showItemsHub(false);
         } else if (activeStoreSec === 'parties' && activePartiesSub !== 'hub') {
           showPartiesHub(false);
+        } else if (activeStoreSec === 'audit' && activeAuditSub !== 'hub') {
+          showAuditHub(false);
         } else {
           applyStoreRoute({ sec: 'home', sub: 'hub', title: 'الرئيسية' });
         }
@@ -5885,6 +7442,12 @@
         else if (rcpIds.includes(id)) { pendingRcpReqId = null; }
         else if (payIds.includes(id)) { pendingPayReqId = null; }
         else if (exIds.includes(id)) { pendingExReqId = null; }
+        else if (id.startsWith('opn-cash-')) { pendingOpnCashReqId = null; }
+        else if (id.startsWith('opn-st-')) { pendingOpnStockReqId = null; }
+        else if (id.startsWith('opn-pt-')) { pendingOpnPartyReqId = null; }
+        else if (id.startsWith('rec-cash-')) { pendingRecCashReqId = null; }
+        else if (id.startsWith('rec-st-')) { pendingRecStockReqId = null; }
+        else if (id.startsWith('dmg-')) { pendingDmgStockReqId = null; }
       };
       document.addEventListener('input', onFormEdit, true);
       document.addEventListener('change', onFormEdit, true);
