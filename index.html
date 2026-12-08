@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v18 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v19 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -266,6 +266,7 @@
     .badge-success { background: #dcfce7; color: #166534; }
     .sub-hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
     .sub-hub-tile {
+      position: relative;
       background: linear-gradient(180deg, #fbfdff 0%, #f0f9ff 100%);
       border: 1.5px solid #bae0f5; border-radius: 16px; padding: 22px 14px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -953,7 +954,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v18</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v19</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -1024,7 +1025,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v18</span>
+            <span class="ver-pill">v19</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -2245,6 +2246,10 @@
                   <input type="text" id="rcp-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
                 </div>
               </div>
+              <div class="mb-2 owner-only">
+                <label id="rcp-disc-lbl">حسم سداد / تصفية كسور (اختياري)</label>
+                <input type="text" id="rcp-disc" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+              </div>
               <div class="mb-2">
                 <label>ملاحظات / بيان</label>
                 <input type="text" id="rcp-notes" placeholder="مثال: دفعة على الحساب..." />
@@ -2298,6 +2303,10 @@
                   <label>المدفوع بالدولار (USD)</label>
                   <input type="text" id="pay-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
                 </div>
+              </div>
+              <div id="pay-supp-disc-wrap" class="mb-2 hidden owner-only">
+                <label id="pay-disc-lbl">حسم سداد من المورد / تصفية كسور (اختياري)</label>
+                <input type="text" id="pay-disc" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
               </div>
 
               <div class="mb-2">
@@ -2397,19 +2406,30 @@
           </div>
         </div>
 
-        <!-- Inventory & Items Section (2 Icons Hub: Stock Inventory + Item Cards & Categories) -->
+        <!-- Inventory & Items Section (4 Icons Hub: Stock + Low Stock Alerts + Item Ledger + Cards) -->
         <div id="store-sec-items" class="store-panel hidden">
-          <!-- شاشة الأيقونتين داخل المخزن والمواد -->
+          <!-- شاشة الأيقونات الأربع داخل المخزن والمواد -->
           <div id="items-hub" class="sub-hub-grid">
             <button type="button" class="sub-hub-tile" onclick="openItemsSub('stock')">
               <div class="tile-icon" style="font-size:36px;">📦</div>
               <div class="tile-title">موجودات المخزن</div>
               <div class="tile-sub">الكميات المتوفرة والأسعار والبحث</div>
             </button>
+            <button type="button" class="sub-hub-tile" onclick="openItemsSub('low_stock')">
+              <div class="tile-icon" style="font-size:36px;">⚠️</div>
+              <div class="tile-title">نواقص المخزن</div>
+              <div class="tile-sub">مواد وصلت للحد الأدنى وطلبية المورد</div>
+              <span class="tile-alert-badge num hidden" id="items-hub-low-badge">0</span>
+            </button>
+            <button type="button" class="sub-hub-tile" onclick="openItemsSub('ledger')">
+              <div class="tile-icon" style="font-size:36px;">📋</div>
+              <div class="tile-title">حركة مادة</div>
+              <div class="tile-sub">كشف الوارد والصادر والرصيد التراكمي</div>
+            </button>
             <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards')">
               <div class="tile-icon" style="font-size:36px;">🏷️</div>
               <div class="tile-title">بطاقات المواد والأصناف</div>
-              <div class="tile-sub">فتح صنف جديد • بطاقة مادة • خيار الكسور</div>
+              <div class="tile-sub">فتح صنف جديد • بطاقة مادة • الكسور</div>
             </button>
           </div>
 
@@ -2432,9 +2452,127 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>المادة</th><th>الصنف / الوحدة</th><th>الباركود / المواصفة</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th>الرصيد</th></tr>
+                    <tr><th>المادة</th><th>الصنف / الوحدة</th><th>الباركود / المواصفة</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th>الرصيد</th><th>الحركة</th></tr>
                   </thead>
                   <tbody id="store-items-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- الفرع 2: نواقص المخزن (قائمة الطلبية) -->
+          <div id="items-sub-low_stock" class="hidden">
+            <div class="card">
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>⚠️ نواقص المخزن</span>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportLowStockPdf()">📄 PDF طلبية</button>
+              </div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>بحث في النواقص</label>
+                  <input type="text" id="low-search" placeholder="🔍 اسم المادة أو الباركود..." oninput="loadLowStockItems()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                </div>
+                <div>
+                  <label>تصفية حسب الصنف</label>
+                  <select id="low-cat-filter" onchange="loadLowStockItems()">
+                    <option value="">-- كل الأصناف --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="report-stat-grid mb-2">
+                <div class="stat-box">
+                  <div class="stat-label">⚠️ إجمالي النواقص</div>
+                  <div class="stat-val num" id="low-sum-total">0</div>
+                </div>
+                <div class="stat-box" style="background:#fee2e2;border-color:#fca5a5;">
+                  <div class="stat-label" style="color:#991b1b;">🔴 نفد تماماً</div>
+                  <div class="stat-val num" style="color:#991b1b;" id="low-sum-out">0</div>
+                </div>
+                <div class="stat-box" style="background:#fffbeb;border-color:#fcd34d;">
+                  <div class="stat-label" style="color:#92400e;">🟠 رصيد منخفض</div>
+                  <div class="stat-val num" style="color:#92400e;" id="low-sum-low">0</div>
+                </div>
+                <div class="stat-box owner-only" style="background:#e0f2fe;border-color:#7dd3fc;">
+                  <div class="stat-label" style="color:var(--primary-dark);">💰 تقدير كلفة الطلبية</div>
+                  <div class="stat-val num" style="color:var(--primary-dark);" id="low-sum-cost">$0</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>المادة</th><th>الصنف</th><th>الحالة</th><th>الرصيد</th><th>الحد الأدنى</th><th>المقترح للطلب</th><th>الحركة</th></tr>
+                  </thead>
+                  <tbody id="low-stock-tbody">
+                    <tr><td colspan="7" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- الفرع 3: حركة مادة تفصيلية -->
+          <div id="items-sub-ledger" class="hidden">
+            <div class="card">
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>📋 كشف حركة مادة</span>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportItemLedgerPdf()">📄 PDF</button>
+              </div>
+              <div class="mb-2">
+                <label>اختر المادة</label>
+                <input type="text" id="ldg-item-q" placeholder="🔍 ابحث بالاسم أو الباركود..." oninput="filterLedgerItemSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <select id="ldg-item-sel" onchange="loadItemLedger()"></select>
+              </div>
+              <div class="report-date-bar mb-2">
+                <div>
+                  <label>من تاريخ</label>
+                  <input type="date" id="ldg-from" onchange="loadItemLedger()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                </div>
+                <div>
+                  <label>إلى تاريخ</label>
+                  <input type="date" id="ldg-to" onchange="loadItemLedger()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                </div>
+              </div>
+              <div class="date-presets">
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','today',loadItemLedger)">اليوم</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','7d',loadItemLedger)">آخر 7 أيام</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','month',loadItemLedger)">هذا الشهر</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','year',loadItemLedger)">هذه السنة</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','all',loadItemLedger)">الكل</button>
+              </div>
+
+              <div class="report-stat-grid mb-2">
+                <div class="stat-box">
+                  <div class="stat-label">رصيد سابق</div>
+                  <div class="stat-val num" id="ldg-sum-open">0</div>
+                </div>
+                <div class="stat-box" style="background:#dcfce7;border-color:#86efac;">
+                  <div class="stat-label" style="color:#166534;">📥 إجمالي الوارد (+)</div>
+                  <div class="stat-val num" style="color:#166534;" id="ldg-sum-in">0</div>
+                </div>
+                <div class="stat-box" style="background:#fee2e2;border-color:#fca5a5;">
+                  <div class="stat-label" style="color:#991b1b;">📤 إجمالي الصادر (-)</div>
+                  <div class="stat-val num" style="color:#991b1b;" id="ldg-sum-out">0</div>
+                </div>
+                <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                  <div class="stat-label" style="color:var(--primary-dark);">📦 الرصيد النهائي</div>
+                  <div class="stat-val num" style="color:var(--primary-dark);" id="ldg-sum-end">0</div>
+                </div>
+                <div class="stat-box span-2-mob owner-only" style="background:#f0f9ff;border-color:#7dd3fc;">
+                  <div class="stat-label" style="color:var(--secondary);">💰 قيمة الرصيد الحالي بالتكلفة</div>
+                  <div class="stat-val text-sm num" style="color:var(--secondary);" id="ldg-sum-val">$0</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>وارد (+)</th><th>صادر (-)</th><th>الرصيد</th></tr>
+                  </thead>
+                  <tbody id="ldg-tbody">
+                    <tr><td colspan="6" class="text-muted" style="text-align:center;">اختر مادة لعرض حركتها</td></tr>
+                  </tbody>
                 </table>
               </div>
             </div>
@@ -2539,6 +2677,11 @@
               <div class="tile-icon" style="font-size:36px;">📄</div>
               <div class="tile-title">كشف حساب تفصيلي</div>
               <div class="tile-sub">الفواتير والدفعات والرصيد التراكمي</div>
+            </button>
+            <button type="button" class="sub-hub-tile owner-only span-2-mob" onclick="openPartiesSub('discount')">
+              <div class="tile-icon" style="font-size:36px;">🏷️</div>
+              <div class="tile-title">حسم سداد وتصفية كسور</div>
+              <div class="tile-sub">تخفيض ذمة زبون أو مورد دون حركة نقدية</div>
             </button>
           </div>
 
@@ -2645,6 +2788,46 @@
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+
+          <!-- الفرع 3: حسم سداد وتصفية كسور (للمالك فقط) -->
+          <div id="parties-sub-discount" class="hidden owner-only">
+            <div class="card">
+              <div class="card-title"><span>🏷️ حسم سداد وتصفية كسور</span></div>
+              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
+                <div>
+                  <label>تصفية النوع</label>
+                  <select id="dsc-pt-flt" onchange="populateDiscountPartySelect()">
+                    <option value="all">الكل (زبائن وموردون)</option>
+                    <option value="customer">الزبائن فقط</option>
+                    <option value="supplier">الموردون فقط</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الحساب</label>
+                  <select id="dsc-pt-sel" onchange="onDiscountPartyChosen()"></select>
+                </div>
+              </div>
+              <div id="dsc-pt-hint" class="party-bal-hint mb-2 hidden"></div>
+
+              <div class="grid grid-2 mb-2" style="align-items:end;">
+                <div>
+                  <label id="dsc-amt-lbl">قيمة الحسم</label>
+                  <input type="text" id="dsc-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <div>
+                  <label>التاريخ</label>
+                  <input type="date" id="dsc-date" />
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label>ملاحظة (اختياري)</label>
+                <input type="text" id="dsc-notes" placeholder="مثال: تصفية كسور عند السداد" />
+              </div>
+
+              <button type="button" id="btn-post-dsc" class="btn-primary" style="width:100%;" onclick="postStandalonePaymentDiscount()">✅ اعتماد حسم السداد</button>
             </div>
           </div>
         </div>
@@ -3282,7 +3465,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 18;
+    const APP_VERSION_NUM = 19;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -3322,6 +3505,11 @@
     let lastDebtsData = null;
     let pendingFxRevalReqId = null;
     let pendingClosePeriodReqId = null;
+    let pendingRcpDiscReqId = null;
+    let pendingPayDiscReqId = null;
+    let pendingDscReqId = null;
+    let lastLowStockData = null;
+    let lastItemLedgerData = null;
     let activeOpeningTab = 'cash'; // 'cash' | 'stock' | 'party'
     let activeReconcileTab = 'cash'; // 'cash' | 'stock' | 'damage'
     let activeAuditLogTab = 'prices'; // 'prices' | 'vouchers' | 'stock'
@@ -3686,6 +3874,9 @@
         if (document.getElementById('inc-to')) document.getElementById('inc-to').value = baseToday;
         if (document.getElementById('bs-date')) document.getElementById('bs-date').value = baseToday;
         if (document.getElementById('cls-date')) document.getElementById('cls-date').value = baseToday;
+        if (document.getElementById('ldg-from')) document.getElementById('ldg-from').value = curMonthStart;
+        if (document.getElementById('ldg-to')) document.getElementById('ldg-to').value = baseToday;
+        if (document.getElementById('dsc-date')) document.getElementById('dsc-date').value = baseToday;
         const nowD = new Date();
         const monthStart = `${nowD.getFullYear()}-${String(nowD.getMonth()+1).padStart(2,'0')}-01`;
         const sf = document.getElementById('stmt-from');
@@ -4197,7 +4388,7 @@
       const ownerTiles = [
         ['cockpit', '📊', 'التقارير المالية', 'الموقف • الأداء • الأرباح • الثروة'],
         ['invoices', '🧾', 'الفواتير', 'المبيعات • المشتريات • مسحوبات شخصية'],
-        ['items', '📦', 'المخزن والمواد', 'موجودات المخزن • بطاقات المواد والأصناف'],
+        ['items', '📦', 'المخزن والمواد', 'الموجودات • النواقص • حركة مادة'],
         ['cashbox', '💵', 'الصندوق', 'قبض • دفع • تصريف عملة • كشف'],
         ['parties', '👥', 'الزبائن والموردون', 'إضافة حساب • دليل • كشف حساب'],
         ['audit', '🔍', 'الرقابة والتسويات', 'الأرصدة الافتتاحية • الجرد • التدقيق']
@@ -4214,6 +4405,7 @@
           <div class="tile-icon" style="font-size:30px;">${ico}</div>
           <div class="tile-title">${title}</div>
           <div class="tile-sub">${sub}</div>
+          ${sec === 'items' ? '<span class="tile-alert-badge num hidden" id="home-items-low-badge">0</span>' : ''}
         </button>
       `).join('');
     }
@@ -5445,13 +5637,25 @@
       const pid = Number(document.getElementById(selId)?.value || 0);
       const hint = document.getElementById(hintId);
       const p = partiesList.find(x => x.id === pid);
-      if (!p || !hint) { hint?.classList.add('hidden'); return; }
+      const discLblId = selId === 'rcp-party-sel' ? 'rcp-disc-lbl' : (selId === 'pay-supp-sel' ? 'pay-disc-lbl' : '');
+      const discLbl = discLblId ? document.getElementById(discLblId) : null;
+      if (!p || !hint) {
+        hint?.classList.add('hidden');
+        if (discLbl) discLbl.textContent = selId === 'rcp-party-sel' ? 'حسم سداد / تصفية كسور (اختياري)' : 'حسم سداد من المورد / تصفية كسور (اختياري)';
+        return;
+      }
       const bal = getPartyBalanceVal(p);
       const sideTxt = p.party_type === 'customer'
         ? (bal >= 0 ? 'لنا عنده' : 'له عندنا')
         : (bal >= 0 ? 'علينا له' : 'لنا عنده');
       hint.textContent = `الرصيد المسجّل: ${fmtCurrVal(Math.abs(bal), p.currency)} (${sideTxt})`;
       hint.classList.remove('hidden');
+      if (discLbl) {
+        const cTxt = p.currency === 'USD' ? '$' : 'ل.س';
+        discLbl.textContent = selId === 'rcp-party-sel'
+          ? `حسم سداد / تصفية كسور (${cTxt} — اختياري)`
+          : `حسم سداد من المورد (${cTxt} — اختياري)`;
+      }
     }
 
     function onPayKindSwitch() {
@@ -5463,6 +5667,7 @@
       document.getElementById('pay-curr-wrap')?.classList.toggle('hidden', isSupp);
       document.getElementById('pay-single-amt-wrap')?.classList.toggle('hidden', isSupp);
       document.getElementById('pay-dual-amt-wrap')?.classList.toggle('hidden', !isSupp);
+      document.getElementById('pay-supp-disc-wrap')?.classList.toggle('hidden', !(isSupp && me?.role === 'owner'));
     }
 
     function onExDirSwitch() {
@@ -5492,21 +5697,45 @@
       const pid = Number(document.getElementById('rcp-party-sel')?.value || 0);
       const syp = parseNum(document.getElementById('rcp-syp')?.value);
       const usd = parseNum(document.getElementById('rcp-usd')?.value);
+      const disc = me?.role === 'owner' ? parseNum(document.getElementById('rcp-disc')?.value) : 0;
       const notes = document.getElementById('rcp-notes')?.value.trim() || '';
       if (!pid) { toast('اختر الزبون أولاً', 'error'); return; }
-      if (syp <= 0 && usd <= 0) { toast('أدخل مبلغ القبض', 'error'); return; }
-      if (!pendingRcpReqId) pendingRcpReqId = genUuid();
+      if (syp <= 0 && usd <= 0 && disc <= 0) { toast('أدخل مبلغ القبض أو قيمة حسم السداد', 'error'); return; }
+
       const btn = document.getElementById('btn-post-rcp');
       btn.disabled = true;
-      const { data, error } = await sb.rpc('rpc_post_party_voucher', {
-        p_voucher_type: 'receipt_customer', p_party_id: pid, p_paid_syp: syp, p_paid_usd: usd, p_notes: notes,
-        p_client_request_id: pendingRcpReqId
-      });
+
+      if (syp > 0 || usd > 0) {
+        if (!pendingRcpReqId) pendingRcpReqId = genUuid();
+        const { data, error } = await sb.rpc('rpc_post_party_voucher', {
+          p_voucher_type: 'receipt_customer', p_party_id: pid, p_paid_syp: syp, p_paid_usd: usd, p_notes: notes,
+          p_client_request_id: pendingRcpReqId
+        });
+        if (error) { btn.disabled = false; toast(error.message, 'error'); return; }
+        pendingRcpReqId = null;
+      }
+
+      if (disc > 0) {
+        if (!pendingRcpDiscReqId) pendingRcpDiscReqId = genUuid();
+        const { error: dErr } = await sb.rpc('rpc_post_payment_discount', {
+          p_party_id: pid,
+          p_amount: disc,
+          p_notes: notes || 'حسم سداد مع القبض',
+          p_voucher_date: null,
+          p_client_request_id: pendingRcpDiscReqId
+        });
+        if (dErr) {
+          btn.disabled = false;
+          toast('تم القبض لكن تعذّر ترحيل حسم السداد: ' + dErr.message, 'error');
+          await refreshAfterTransaction({ items: false, invoices: false });
+          return;
+        }
+        pendingRcpDiscReqId = null;
+      }
+
       btn.disabled = false;
-      if (error) { toast(error.message, 'error'); return; }
-      toast(data?.idempotent_replay ? `تم تأكيد سند القبض مسبقاً (${data.doc_no}) ✓` : 'تم ترحيل سند القبض بنجاح ✓', 'success');
-      pendingRcpReqId = null;
-      ['rcp-syp', 'rcp-usd', 'rcp-notes'].forEach(id => { document.getElementById(id).value = ''; });
+      toast(disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند القبض وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند القبض بنجاح ✓'), 'success');
+      ['rcp-syp', 'rcp-usd', 'rcp-disc', 'rcp-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       await refreshAfterTransaction({ items: false, invoices: false });
     }
 
@@ -5514,36 +5743,66 @@
       const k = document.getElementById('pay-kind')?.value || 'expense';
       const notes = document.getElementById('pay-notes')?.value.trim() || '';
       const btn = document.getElementById('btn-post-pay');
-      if (!pendingPayReqId) pendingPayReqId = genUuid();
-      let res;
       if (k === 'payment_supplier') {
         const pid = Number(document.getElementById('pay-supp-sel')?.value || 0);
         const syp = parseNum(document.getElementById('pay-syp')?.value);
         const usd = parseNum(document.getElementById('pay-usd')?.value);
+        const disc = me?.role === 'owner' ? parseNum(document.getElementById('pay-disc')?.value) : 0;
         if (!pid) { toast('اختر المورد أولاً', 'error'); return; }
-        if (syp <= 0 && usd <= 0) { toast('أدخل مبلغ الدفع', 'error'); return; }
+        if (syp <= 0 && usd <= 0 && disc <= 0) { toast('أدخل مبلغ الدفع أو قيمة حسم السداد', 'error'); return; }
         btn.disabled = true;
-        res = await sb.rpc('rpc_post_party_voucher', {
-          p_voucher_type: 'payment_supplier', p_party_id: pid, p_paid_syp: syp, p_paid_usd: usd, p_notes: notes,
-          p_client_request_id: pendingPayReqId
-        });
-      } else {
-        const curr = document.getElementById('pay-curr')?.value || 'SYP';
-        const amt = parseNum(document.getElementById('pay-amt')?.value);
-        const accId = k === 'expense' ? Number(document.getElementById('pay-exp-sel')?.value || 0) : null;
-        if (amt <= 0) { toast('أدخل المبلغ', 'error'); return; }
-        btn.disabled = true;
-        res = await sb.rpc('rpc_post_voucher', {
-          p_voucher_type: k, p_currency: curr, p_amount: amt, p_account_id: accId,
-          p_target_currency: null, p_target_amount: null, p_notes: notes,
-          p_client_request_id: pendingPayReqId
-        });
+
+        if (syp > 0 || usd > 0) {
+          if (!pendingPayReqId) pendingPayReqId = genUuid();
+          const res = await sb.rpc('rpc_post_party_voucher', {
+            p_voucher_type: 'payment_supplier', p_party_id: pid, p_paid_syp: syp, p_paid_usd: usd, p_notes: notes,
+            p_client_request_id: pendingPayReqId
+          });
+          if (res.error) { btn.disabled = false; toast(res.error.message, 'error'); return; }
+          pendingPayReqId = null;
+        }
+
+        if (disc > 0) {
+          if (!pendingPayDiscReqId) pendingPayDiscReqId = genUuid();
+          const { error: dErr } = await sb.rpc('rpc_post_payment_discount', {
+            p_party_id: pid,
+            p_amount: disc,
+            p_notes: notes || 'حسم سداد مع الدفع',
+            p_voucher_date: null,
+            p_client_request_id: pendingPayDiscReqId
+          });
+          if (dErr) {
+            btn.disabled = false;
+            toast('تم الدفع لكن تعذّر ترحيل حسم السداد: ' + dErr.message, 'error');
+            await refreshAfterTransaction({ items: false, invoices: false });
+            return;
+          }
+          pendingPayDiscReqId = null;
+        }
+
+        btn.disabled = false;
+        toast(disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند الدفع وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند الدفع بنجاح ✓'), 'success');
+        ['pay-amt', 'pay-syp', 'pay-usd', 'pay-disc', 'pay-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        await refreshAfterTransaction({ items: false, invoices: false });
+        return;
       }
+
+      const curr = document.getElementById('pay-curr')?.value || 'SYP';
+      const amt = parseNum(document.getElementById('pay-amt')?.value);
+      const accId = k === 'expense' ? Number(document.getElementById('pay-exp-sel')?.value || 0) : null;
+      if (amt <= 0) { toast('أدخل المبلغ', 'error'); return; }
+      if (!pendingPayReqId) pendingPayReqId = genUuid();
+      btn.disabled = true;
+      const res = await sb.rpc('rpc_post_voucher', {
+        p_voucher_type: k, p_currency: curr, p_amount: amt, p_account_id: accId,
+        p_target_currency: null, p_target_amount: null, p_notes: notes,
+        p_client_request_id: pendingPayReqId
+      });
       btn.disabled = false;
       if (res.error) { toast(res.error.message, 'error'); return; }
       toast(res.data?.idempotent_replay ? `تم تأكيد سند الدفع مسبقاً (${res.data.doc_no}) ✓` : 'تم ترحيل سند الدفع بنجاح ✓', 'success');
       pendingPayReqId = null;
-      ['pay-amt', 'pay-syp', 'pay-usd', 'pay-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      ['pay-amt', 'pay-syp', 'pay-usd', 'pay-disc', 'pay-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       await refreshAfterTransaction({ items: false, invoices: false });
     }
 
@@ -5954,12 +6213,14 @@
         catSel.innerHTML = '<option value="">-- بدون صنف --</option>' + categoriesList.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
         if (prev && categoriesList.some(c => String(c.id) === prev)) catSel.value = prev;
       }
-      const fltSel = document.getElementById('stock-cat-filter');
-      if (fltSel) {
-        const prev = fltSel.value;
-        fltSel.innerHTML = '<option value="">-- كل الأصناف --</option>' + categoriesList.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-        if (prev && categoriesList.some(c => String(c.id) === prev)) fltSel.value = prev;
-      }
+      ['stock-cat-filter', 'low-cat-filter'].forEach(selId => {
+        const fltSel = document.getElementById(selId);
+        if (fltSel) {
+          const prev = fltSel.value;
+          fltSel.innerHTML = '<option value="">-- كل الأصناف --</option>' + categoriesList.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+          if (prev && categoriesList.some(c => String(c.id) === prev)) fltSel.value = prev;
+        }
+      });
     }
 
     async function createStoreCategory() {
@@ -6187,9 +6448,10 @@
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0)}</td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0)}</td>
             <td class="num font-bold">${fmt(it.stock_qty, allowDec ? 2 : 0)}${uName ? ' ' + uName : ''}</td>
+            <td><button type="button" class="btn-outline btn-sm" onclick="openItemsSub('ledger', ${it.id})">📋 حركة</button></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
+      }).join('') || '<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
     }
 
     function renderItemCardsTable() {
@@ -6211,6 +6473,328 @@
           </tr>
         `;
       }).join('') || `<tr><td colspan="${isOwner ? 6 : 5}" class="text-muted" style="text-align:center;">لا توجد بطاقات مواد بعد</td></tr>`;
+    }
+
+
+    // ---------------- LOW STOCK ALERTS & ITEM LEDGER (نواقص المخزن وحركة مادة) ----------------
+    function updateLowStockAlertBadges() {
+      const cnt = itemsList.filter(it => Number(it.min_stock || 0) > 0.0001 && Number(it.stock_qty || 0) <= Number(it.min_stock || 0) + 0.0001).length;
+      ['home-items-low-badge', 'items-hub-low-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = fmt(cnt, 0);
+        el.classList.toggle('hidden', cnt <= 0);
+      });
+    }
+
+    async function loadLowStockItems() {
+      const catVal = document.getElementById('low-cat-filter')?.value || '';
+      const q = (document.getElementById('low-search')?.value || '').trim();
+      const tb = document.getElementById('low-stock-tbody');
+      if (tb) tb.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري فحص نواقص المخزن...</td></tr>';
+
+      const { data, error } = await sb.rpc('rpc_get_low_stock_items', {
+        p_category_id: catVal ? Number(catVal) : null,
+        p_search: q || null
+      });
+      if (error || !data) {
+        toast('تعذّر تحميل نواقص المخزن: ' + (error?.message || 'لا توجد استجابة'), 'error');
+        if (tb) tb.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;">تعذّر تحميل البيانات</td></tr>';
+        return;
+      }
+
+      lastLowStockData = data;
+      const sum = data.summary || {};
+      document.getElementById('low-sum-total').textContent = fmt(sum.total_count || 0, 0);
+      document.getElementById('low-sum-out').textContent = fmt(sum.out_of_stock_count || 0, 0);
+      document.getElementById('low-sum-low').textContent = fmt(sum.low_stock_count || 0, 0);
+      const costEl = document.getElementById('low-sum-cost');
+      if (costEl) costEl.textContent = fmtSignedUsd(sum.estimated_restock_usd, 2);
+
+      const rows = Array.isArray(data.rows) ? data.rows : [];
+      if (!rows.length) {
+        if (tb) tb.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;">✅ جميع المواد فوق الحد الأدنى — لا توجد نواقص حالياً</td></tr>';
+        return;
+      }
+      const isOwner = me?.role === 'owner';
+      if (tb) {
+        tb.innerHTML = rows.map(r => {
+          const dec = r.allow_decimals ? 2 : 0;
+          const u = r.unit_name ? ` ${r.unit_name}` : '';
+          const badge = r.alert_level === 'out'
+            ? '<span class="badge badge-danger">نفد</span>'
+            : '<span class="badge badge-warning">منخفض</span>';
+          const orderSub = (isOwner && Number(r.suggested_cost_usd || 0) > 0.005)
+            ? `<div class="text-xs text-muted num">≈ $${fmt(r.suggested_cost_usd, 2)}</div>`
+            : '';
+          return `
+            <tr>
+              <td class="font-bold">${escapeHtml(r.item_name)}${r.barcode ? `<div class="text-xs text-muted" dir="ltr">${escapeHtml(r.barcode)}</div>` : ''}</td>
+              <td>${escapeHtml(r.category_name || '—')}</td>
+              <td>${badge}</td>
+              <td class="num font-bold" style="color:${r.alert_level === 'out' ? 'var(--danger)' : 'var(--warning)'};">${fmt(r.stock_qty, dec)}${escapeHtml(u)}</td>
+              <td class="num">${fmt(r.min_stock, dec)}${escapeHtml(u)}</td>
+              <td class="num font-bold" style="color:var(--primary-dark);">${fmt(r.suggested_order_qty, dec)}${escapeHtml(u)}${orderSub}</td>
+              <td><button type="button" class="btn-outline btn-sm" onclick="openItemsSub('ledger', ${r.item_id})">📋 حركة</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function exportLowStockPdf() {
+      if (!lastLowStockData || !(lastLowStockData.rows || []).length) {
+        toast('لا توجد نواقص لتصديرها', 'error');
+        return;
+      }
+      const d = lastLowStockData;
+      const sum = d.summary || {};
+      const isOwner = me?.role === 'owner';
+      const summaryBoxes = [
+        { label: 'إجمالي النواقص', value: `${fmt(sum.total_count || 0, 0)} مادة` },
+        { label: 'مواد نفدت تماماً', value: `${fmt(sum.out_of_stock_count || 0, 0)}` },
+        { label: 'مواد منخفضة', value: `${fmt(sum.low_stock_count || 0, 0)}` }
+      ];
+      if (isOwner) {
+        summaryBoxes.push({ label: 'تقدير كلفة الطلبية', value: `${fmtSignedUsd(sum.estimated_restock_usd, 2)} (${fmtSyp(sum.estimated_restock_syp_eq || 0, 0)})` });
+      }
+      const headers = isOwner
+        ? ['#', 'المادة', 'الصنف', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب', 'التكلفة التقديرية ($)']
+        : ['#', 'المادة', 'الصنف', 'الحالة', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب'];
+      const rowsHtml = d.rows.map((r, i) => {
+        const dec = r.allow_decimals ? 2 : 0;
+        const u = r.unit_name ? ` ${r.unit_name}` : '';
+        return isOwner ? `
+          <tr>
+            <td class="pdf-code">${i + 1}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(r.category_name || '—')}</td>
+            <td class="num">${escapeHtml(fmt(r.stock_qty, dec) + u)}</td>
+            <td class="num">${escapeHtml(fmt(r.min_stock, dec) + u)}</td>
+            <td class="num"><strong>${escapeHtml(fmt(r.suggested_order_qty, dec) + u)}</strong></td>
+            <td class="num">${escapeHtml(fmtSignedUsd(r.suggested_cost_usd, 2))}</td>
+          </tr>
+        ` : `
+          <tr>
+            <td class="pdf-code">${i + 1}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(r.category_name || '—')}</td>
+            <td class="pdf-nowrap">${r.alert_level === 'out' ? 'نفد' : 'منخفض'}</td>
+            <td class="num">${escapeHtml(fmt(r.stock_qty, dec) + u)}</td>
+            <td class="num">${escapeHtml(fmt(r.min_stock, dec) + u)}</td>
+            <td class="num"><strong>${escapeHtml(fmt(r.suggested_order_qty, dec) + u)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      openPdfPreviewSheet({
+        title: 'قائمة نواقص المخزن (طلبية بضاعة)',
+        subtitle: `عدد المواد المطلوبة: ${fmt(sum.total_count || 0, 0)}`,
+        periodTxt: `التاريخ: ${serverTodayStr || todayIso()}`,
+        summaryBoxes,
+        headers,
+        rowsHtml
+      });
+    }
+
+    function filterLedgerItemSelect(forceId = null) {
+      const q = (document.getElementById('ldg-item-q')?.value || '').trim().toLowerCase();
+      const sel = document.getElementById('ldg-item-sel');
+      if (!sel) return;
+      const prev = forceId != null ? String(forceId) : sel.value;
+      const list = itemsList.filter(it => {
+        if (!q) return true;
+        return (it.name || '').toLowerCase().includes(q)
+          || (it.barcode || '').toLowerCase().includes(q)
+          || getCategoryNameById(it.category_id).toLowerCase().includes(q);
+      });
+      sel.innerHTML = '<option value="">-- اختر مادة --</option>' + list.map(it => {
+        const uTxt = getUnitNameById(it.unit_id);
+        return `<option value="${it.id}">${escapeHtml(it.name)} — رصيد: ${fmt(it.stock_qty, itemAllowsDecimals(it) ? 2 : 0)}${uTxt ? ' ' + escapeHtml(uTxt) : ''}</option>`;
+      }).join('');
+      if (prev && list.some(it => String(it.id) === prev)) sel.value = prev;
+      else if (list.length === 1) sel.value = String(list[0].id);
+    }
+
+    async function loadItemLedger() {
+      const sel = document.getElementById('ldg-item-sel');
+      const tb = document.getElementById('ldg-tbody');
+      if (!sel || !tb) return;
+      const itemId = Number(sel.value || 0);
+      lastItemLedgerData = null;
+
+      if (!itemId) {
+        ['ldg-sum-open', 'ldg-sum-in', 'ldg-sum-out', 'ldg-sum-end'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.textContent = '0';
+        });
+        const vEl = document.getElementById('ldg-sum-val'); if (vEl) vEl.textContent = '$0';
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">اختر مادة لعرض حركتها</td></tr>';
+        return;
+      }
+
+      tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">جاري تحميل حركة المادة...</td></tr>';
+      const dFrom = document.getElementById('ldg-from')?.value || null;
+      const dTo = document.getElementById('ldg-to')?.value || null;
+      const { data, error } = await sb.rpc('rpc_get_item_ledger', {
+        p_item_id: itemId,
+        p_date_from: dFrom,
+        p_date_to: dTo
+      });
+      if (error || !data) {
+        toast('تعذّر تحميل حركة المادة: ' + (error?.message || 'لا توجد استجابة'), 'error');
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">تعذّر تحميل الحركة</td></tr>';
+        return;
+      }
+
+      lastItemLedgerData = data;
+      const it = data.item || {};
+      const dec = it.allow_decimals ? 2 : 0;
+      const u = it.unit_name ? ` ${it.unit_name}` : '';
+      document.getElementById('ldg-sum-open').textContent = `${fmt(data.opening_qty, dec)}${u}`;
+      document.getElementById('ldg-sum-in').textContent = `${fmt(data.total_in, dec)}${u}`;
+      document.getElementById('ldg-sum-out').textContent = `${fmt(data.total_out, dec)}${u}`;
+      document.getElementById('ldg-sum-end').textContent = `${fmt(data.ending_qty, dec)}${u}`;
+      const valEl = document.getElementById('ldg-sum-val');
+      if (valEl) valEl.textContent = `${fmtSignedUsd(it.stock_value_usd, 2)} • ${fmtSyp(it.stock_value_syp_eq || 0, 0)}`;
+
+      const rows = Array.isArray(data.rows) ? data.rows : [];
+      const displayRows = [];
+      if (Math.abs(Number(data.opening_qty || 0)) > 0.0001) {
+        displayRows.push({
+          move_date: dFrom || '—',
+          doc_no: 'رصيد',
+          notes: 'رصيد سابق مدوّر قبل الفترة',
+          qty_in: Number(data.opening_qty) > 0 ? Number(data.opening_qty) : 0,
+          qty_out: Number(data.opening_qty) < 0 ? Math.abs(Number(data.opening_qty)) : 0,
+          balance_after: Number(data.opening_qty)
+        });
+      }
+      rows.forEach(r => displayRows.push(r));
+
+      if (!displayRows.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات لهذه المادة خلال الفترة المحددة</td></tr>';
+        return;
+      }
+      tb.innerHTML = displayRows.map(r => `
+        <tr>
+          <td class="num text-xs">${escapeHtml(r.move_date || '—')}</td>
+          <td class="num font-bold">${escapeHtml(r.doc_no || '—')}</td>
+          <td>${escapeHtml(r.notes || 'حركة مخزون')}</td>
+          <td class="num" style="color:#15803d;">${Number(r.qty_in || 0) > 0.0001 ? '+' + fmt(r.qty_in, dec) + escapeHtml(u) : '—'}</td>
+          <td class="num" style="color:#b91c1c;">${Number(r.qty_out || 0) > 0.0001 ? '-' + fmt(r.qty_out, dec) + escapeHtml(u) : '—'}</td>
+          <td class="num font-bold">${fmt(r.balance_after, dec)}${escapeHtml(u)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportItemLedgerPdf() {
+      if (!lastItemLedgerData) { toast('اختر مادة أولاً لتصدير حركتها', 'error'); return; }
+      const d = lastItemLedgerData;
+      const it = d.item || {};
+      const dec = it.allow_decimals ? 2 : 0;
+      const u = it.unit_name ? ` ${it.unit_name}` : '';
+      const dFrom = document.getElementById('ldg-from')?.value || '';
+      const dTo = document.getElementById('ldg-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+
+      const rows = [];
+      if (Math.abs(Number(d.opening_qty || 0)) > 0.0001) {
+        rows.push({
+          move_date: dFrom || '—', doc_no: 'رصيد', notes: 'رصيد سابق مدوّر',
+          qty_in: Number(d.opening_qty) > 0 ? Number(d.opening_qty) : 0,
+          qty_out: Number(d.opening_qty) < 0 ? Math.abs(Number(d.opening_qty)) : 0,
+          balance_after: Number(d.opening_qty)
+        });
+      }
+      (d.rows || []).forEach(r => rows.push(r));
+      if (!rows.length) { toast('لا توجد حركات لتصديرها', 'error'); return; }
+
+      openPdfPreviewSheet({
+        title: 'كشف حركة مادة تفصيلي',
+        subtitle: `${it.name || ''}${it.category_name && it.category_name !== '—' ? ' (' + it.category_name + ')' : ''}`,
+        periodTxt,
+        summaryBoxes: [
+          { label: 'الرصيد السابق', value: `${fmt(d.opening_qty, dec)}${u}` },
+          { label: 'إجمالي الوارد (+)', value: `${fmt(d.total_in, dec)}${u}` },
+          { label: 'إجمالي الصادر (-)', value: `${fmt(d.total_out, dec)}${u}` },
+          { label: 'الرصيد النهائي', value: `${fmt(d.ending_qty, dec)}${u}` }
+        ],
+        headers: ['التاريخ', 'المرجع', 'البيان', 'وارد (+)', 'صادر (-)', 'الرصيد'],
+        rowsHtml: rows.map(r => `
+          <tr>
+            <td class="pdf-code">${escapeHtml(r.move_date || '—')}</td>
+            <td class="pdf-code"><strong>${escapeHtml(r.doc_no || '—')}</strong></td>
+            <td class="pdf-desc">${escapeHtml(r.notes || '—')}</td>
+            <td class="num">${Number(r.qty_in || 0) > 0.0001 ? escapeHtml(fmt(r.qty_in, dec) + u) : '—'}</td>
+            <td class="num">${Number(r.qty_out || 0) > 0.0001 ? escapeHtml(fmt(r.qty_out, dec) + u) : '—'}</td>
+            <td class="num"><strong>${escapeHtml(fmt(r.balance_after, dec) + u)}</strong></td>
+          </tr>
+        `).join('')
+      });
+    }
+
+    // ---------------- STANDALONE PAYMENT DISCOUNT (حسم السداد داخل الزبائن والموردين) ----------------
+    function populateDiscountPartySelect() {
+      const flt = document.getElementById('dsc-pt-flt')?.value || 'all';
+      const sel = document.getElementById('dsc-pt-sel');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = partiesList.filter(p => flt === 'all' || p.party_type === flt);
+      sel.innerHTML = '<option value="">-- اختر الزبون أو المورد --</option>' + list.map(p => {
+        const tag = p.party_type === 'customer' ? 'زبون' : 'مورد';
+        return `<option value="${p.id}">${escapeHtml(p.name)} — ${tag} (${p.currency})</option>`;
+      }).join('');
+      if (prev && list.some(p => String(p.id) === prev)) sel.value = prev;
+      onDiscountPartyChosen();
+    }
+
+    function onDiscountPartyChosen() {
+      const pid = Number(document.getElementById('dsc-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const hint = document.getElementById('dsc-pt-hint');
+      const amtLbl = document.getElementById('dsc-amt-lbl');
+      if (!p) {
+        hint?.classList.add('hidden');
+        if (amtLbl) amtLbl.textContent = 'قيمة الحسم';
+        return;
+      }
+      const isCust = p.party_type === 'customer';
+      const bal = getPartyBalanceVal(p);
+      const sideTxt = isCust ? (bal >= 0 ? 'لنا عنده' : 'له عندنا') : (bal >= 0 ? 'علينا له' : 'لنا عنده');
+      if (hint) {
+        hint.textContent = `الرصيد الحالي: ${fmtCurrVal(Math.abs(bal), p.currency)} (${sideTxt})`;
+        hint.classList.remove('hidden');
+      }
+      if (amtLbl) amtLbl.textContent = `قيمة الحسم (${p.currency === 'USD' ? '$' : 'ل.س'})`;
+    }
+
+    async function postStandalonePaymentDiscount() {
+      const pid = Number(document.getElementById('dsc-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const amt = parseNum(document.getElementById('dsc-amt')?.value);
+      const dt = document.getElementById('dsc-date')?.value || null;
+      const notes = (document.getElementById('dsc-notes')?.value || '').trim();
+      if (!p) { toast('اختر الزبون أو المورد أولاً', 'error'); return; }
+      if (amt <= 0) { toast('أدخل قيمة الحسم أكبر من صفر', 'error'); return; }
+
+      if (!pendingDscReqId) pendingDscReqId = genUuid();
+      const btn = document.getElementById('btn-post-dsc');
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_post_payment_discount', {
+        p_party_id: p.id,
+        p_amount: amt,
+        p_notes: notes || 'حسم سداد وتصفية كسور',
+        p_voucher_date: dt,
+        p_client_request_id: pendingDscReqId
+      });
+      btn.disabled = false;
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد حسم السداد مسبقاً (${data.doc_no}) ✓` : `تم اعتماد حسم السداد لـ "${p.name}" (${data.doc_no}) ✓`, 'success');
+      pendingDscReqId = null;
+      document.getElementById('dsc-amt').value = '';
+      document.getElementById('dsc-notes').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      onDiscountPartyChosen();
     }
 
     async function createStoreParty() {
@@ -7347,8 +7931,13 @@
       populateCashboxSelectors();
       renderStoreItemsStock();
       renderItemCardsTable();
+      updateLowStockAlertBadges();
+      filterLedgerItemSelect();
       renderPartiesDirectory();
       populateStatementPartySelect();
+      if (me?.role === 'owner') populateDiscountPartySelect();
+      if (activeStoreSec === 'items' && activeItemsSub === 'low_stock') loadLowStockItems();
+      if (activeStoreSec === 'items' && activeItemsSub === 'ledger') loadItemLedger();
 
       if (activeStoreSec === 'cashbox' && activeCashboxSub === 'statement') {
         loadCashboxStatement();
@@ -7419,6 +8008,10 @@
         filterInvItemSelect();
         renderStoreItemsStock();
         renderItemCardsTable();
+        updateLowStockAlertBadges();
+        filterLedgerItemSelect();
+        if (activeStoreSec === 'items' && activeItemsSub === 'low_stock') loadLowStockItems();
+        if (activeStoreSec === 'items' && activeItemsSub === 'ledger') loadItemLedger();
       }
       if (invRes?.data) {
         invoicesList = invRes.data;
@@ -7456,16 +8049,19 @@
       document.getElementById('parties-hub')?.classList.remove('hidden');
       document.getElementById('parties-sub-add')?.classList.add('hidden');
       document.getElementById('parties-sub-statement')?.classList.add('hidden');
+      document.getElementById('parties-sub-discount')?.classList.add('hidden');
       const titleTxt = me?.role === 'owner' ? 'الزبائن والموردون' : 'الزبائن';
       document.getElementById('sub-screen-title').textContent = titleTxt;
       if (pushHist) pushAppHistoryState({ sec: 'parties', sub: 'hub', title: titleTxt });
     }
 
     function openPartiesSub(subKey, preselectPartyId = null, fromPop = false) {
+      if (subKey === 'discount' && me?.role !== 'owner') subKey = 'add';
       activePartiesSub = subKey;
       document.getElementById('parties-hub')?.classList.add('hidden');
       document.getElementById('parties-sub-add')?.classList.toggle('hidden', subKey !== 'add');
       document.getElementById('parties-sub-statement')?.classList.toggle('hidden', subKey !== 'statement');
+      document.getElementById('parties-sub-discount')?.classList.toggle('hidden', subKey !== 'discount');
       let titleTxt = 'الزبائن والموردون';
       if (subKey === 'add') {
         titleTxt = me?.role === 'owner' ? 'إضافة ودليل الحسابات' : 'إضافة ودليل الزبائن';
@@ -7476,6 +8072,10 @@
         document.getElementById('sub-screen-title').textContent = titleTxt;
         populateStatementPartySelect(preselectPartyId);
         loadPartyStatement();
+      } else if (subKey === 'discount') {
+        titleTxt = 'حسم سداد وتصفية كسور';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        populateDiscountPartySelect();
       }
       if (!fromPop) {
         pushAppHistoryState({ sec: 'parties', sub: subKey, partyId: preselectPartyId, title: titleTxt });
@@ -8877,22 +9477,47 @@
     function showItemsHub(pushHist = false) {
       activeItemsSub = 'hub';
       document.getElementById('items-hub')?.classList.remove('hidden');
-      document.getElementById('items-sub-stock')?.classList.add('hidden');
-      document.getElementById('items-sub-cards')?.classList.add('hidden');
+      ['stock', 'low_stock', 'ledger', 'cards'].forEach(k => {
+        document.getElementById('items-sub-' + k)?.classList.add('hidden');
+      });
+      updateLowStockAlertBadges();
       document.getElementById('sub-screen-title').textContent = 'المخزن والمواد';
       if (pushHist) pushAppHistoryState({ sec: 'items', sub: 'hub', title: 'المخزن والمواد' });
     }
 
-    function openItemsSub(subKey, fromPop = false) {
+    function openItemsSub(subKey, preselectItemId = null, fromPop = false) {
+      if (typeof preselectItemId === 'boolean') {
+        fromPop = preselectItemId;
+        preselectItemId = null;
+      }
       activeItemsSub = subKey;
       document.getElementById('items-hub')?.classList.add('hidden');
-      document.getElementById('items-sub-stock')?.classList.toggle('hidden', subKey !== 'stock');
-      document.getElementById('items-sub-cards')?.classList.toggle('hidden', subKey !== 'cards');
-      const titleTxt = subKey === 'stock' ? 'موجودات المخزن' : 'بطاقات المواد والأصناف';
+      ['stock', 'low_stock', 'ledger', 'cards'].forEach(k => {
+        document.getElementById('items-sub-' + k)?.classList.toggle('hidden', k !== subKey);
+      });
+      const titles = {
+        stock: 'موجودات المخزن',
+        low_stock: 'نواقص المخزن',
+        ledger: 'حركة مادة',
+        cards: 'بطاقات المواد والأصناف'
+      };
+      const titleTxt = titles[subKey] || 'المخزن والمواد';
       document.getElementById('sub-screen-title').textContent = titleTxt;
-      if (subKey === 'stock') renderStoreItemsStock();
-      else { renderCategoriesUI(); renderUnitsUI(); applyBusinessTypeUIHints(); renderItemCardsTable(); }
-      if (!fromPop) pushAppHistoryState({ sec: 'items', sub: subKey, title: titleTxt });
+      if (subKey === 'stock') {
+        renderStoreItemsStock();
+      } else if (subKey === 'low_stock') {
+        renderCategoriesUI();
+        loadLowStockItems();
+      } else if (subKey === 'ledger') {
+        filterLedgerItemSelect(preselectItemId);
+        loadItemLedger();
+      } else {
+        renderCategoriesUI();
+        renderUnitsUI();
+        applyBusinessTypeUIHints();
+        renderItemCardsTable();
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'items', sub: subKey, itemId: preselectItemId, title: titleTxt });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -8954,7 +9579,7 @@
       if (secKey === 'items') {
         const sub = st.sub || 'hub';
         if (sub === 'hub') showItemsHub(false);
-        else openItemsSub(sub, true);
+        else openItemsSub(sub, st.itemId ?? null, true);
       }
       if (secKey === 'parties') {
         const sub = st.sub || 'hub';
@@ -9060,15 +9685,16 @@
 
     function initDraftAndIdempotencyWatchers() {
       const invIds = ['inv-type','inv-party-sel','inv-curr','inv-tier','inv-notes','inv-item-sel','inv-qty','inv-price','inv-total','inv-discount','inv-paid-syp','inv-paid-usd','inv-paid-usd-rate','inv-ret-reason'];
-      const rcpIds = ['rcp-party-sel','rcp-syp','rcp-usd','rcp-notes'];
-      const payIds = ['pay-kind','pay-exp-sel','pay-supp-sel','pay-curr','pay-amt','pay-syp','pay-usd','pay-notes'];
+      const rcpIds = ['rcp-party-sel','rcp-syp','rcp-usd','rcp-disc','rcp-notes'];
+      const payIds = ['pay-kind','pay-exp-sel','pay-supp-sel','pay-curr','pay-amt','pay-syp','pay-usd','pay-disc','pay-notes'];
       const exIds = ['ex-dir','ex-from-amt','ex-to-amt','ex-notes'];
       const onFormEdit = (ev) => {
         const id = ev.target?.id;
         if (!id) return;
         if (invIds.includes(id)) { pendingInvReqId = null; saveInvoiceDraft(); }
-        else if (rcpIds.includes(id)) { pendingRcpReqId = null; }
-        else if (payIds.includes(id)) { pendingPayReqId = null; }
+        else if (rcpIds.includes(id)) { pendingRcpReqId = null; pendingRcpDiscReqId = null; }
+        else if (payIds.includes(id)) { pendingPayReqId = null; pendingPayDiscReqId = null; }
+        else if (id.startsWith('dsc-')) { pendingDscReqId = null; }
         else if (exIds.includes(id)) { pendingExReqId = null; }
         else if (id.startsWith('opn-cash-')) { pendingOpnCashReqId = null; }
         else if (id.startsWith('opn-st-')) { pendingOpnStockReqId = null; }
