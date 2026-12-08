@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v16 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v17 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -776,7 +776,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v16</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v17</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -847,7 +847,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v16</span>
+            <span class="ver-pill">v17</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="conn-badge">
@@ -1466,12 +1466,10 @@
                 <button type="button" id="btn-pm-draw" class="inv-paymode-btn" onclick="setInvPayMode('owner_draw')">👤 مسحوبات شخصية</button>
               </div>
 
-              <!-- لوحة المسحوبات الشخصية للمالك (تُسجّل بسعر التكلفة وتخفض حقوق الملكية) -->
+              <!-- لوحة المسحوبات الشخصية للمالك -->
               <div id="inv-draw-info-box" class="inv-draw-info hidden">
-                <div class="font-bold mb-1">👤 مسحوبات بضاعة شخصية للمالك (تخفض رأس المال)</div>
-                <div class="text-xs">تُخصم الكميات من المخزن وتُقيّد <strong>بسعر التكلفة الفعلية</strong> على حساب المسحوبات الشخصية دون التأثير على المبيعات أو الصندوق.</div>
-                <div class="flex items-center justify-between gap-2 mt-2" style="padding-top:7px;border-top:1px dashed #c4b5fd;">
-                  <span class="font-bold text-sm">قيمة السحب بالتكلفة:</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-sm">👤 قيمة السحب بالتكلفة:</span>
                   <span class="font-bold num" id="inv-draw-cost-lbl" style="font-size:15px;color:#5b21b6;">$0.00</span>
                 </div>
                 <div id="inv-draw-zero-warn" class="text-xs mt-1 hidden" style="color:#b45309;font-weight:700;"></div>
@@ -2110,17 +2108,17 @@
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('opening')">
               <div class="tile-icon" style="font-size:36px;">🏦</div>
               <div class="tile-title">الأرصدة الافتتاحية</div>
-              <div class="tile-sub">تأسيس الصندوق • المخزن • الزبائن والموردين (مقابل رأس المال)</div>
+              <div class="tile-sub">الصندوق • المخزن • الزبائن والموردون</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('reconcile')">
               <div class="tile-icon" style="font-size:36px;">⚖️</div>
               <div class="tile-title">التسويات الجردية</div>
-              <div class="tile-sub">جرد الصندوق الفعلي • جرد المخزن • إخراج تالف</div>
+              <div class="tile-sub">جرد الصندوق • جرد المخزن • التالف</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('logs')">
               <div class="tile-icon" style="font-size:36px;">🔍</div>
               <div class="tile-title">الرقابة والتدقيق</div>
-              <div class="tile-sub">تعديلات الأسعار • سجل الافتتاحي والجرد والإلغاء العكسي</div>
+              <div class="tile-sub">تعديلات الأسعار • سجل التسويات</div>
             </button>
           </div>
 
@@ -2134,99 +2132,102 @@
 
             <!-- تبويب 1: افتتاحي الصندوق -->
             <div id="opn-tab-cash" class="card">
-              <div class="card-title"><span>💵 الرصيد الافتتاحي للصندوق (بداية المدة)</span></div>
-              <div class="info-note-box">يُقيّد هذا الرصيد مباشرةً على <strong>رأس مال المحل (31000)</strong> ولا يؤثر على أرباح المبيعات.</div>
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>عملة الصندوق</label>
-                  <select id="opn-cash-curr" onchange="updateOpeningCashHint()">
-                    <option value="SYP">صندوق الليرة السورية (SYP)</option>
-                    <option value="USD">صندوق الدولار الأمريكي (USD)</option>
-                  </select>
-                  <div id="opn-cash-cur-hint" class="party-bal-hint"></div>
-                </div>
+              <div class="card-title"><span>💵 رصيد افتتاحي للصندوق</span></div>
+
+              <div class="mb-2">
+                <label>الصندوق</label>
+                <select id="opn-cash-curr" onchange="updateOpeningCashHint()">
+                  <option value="SYP">صندوق الليرة السورية (ل.س)</option>
+                  <option value="USD">صندوق الدولار الأمريكي ($)</option>
+                </select>
+              </div>
+
+              <div class="inv-fin-row mb-2">
+                <span class="stat-label" style="font-size:13px;">الرصيد الحالي</span>
+                <span class="font-bold num" id="opn-cash-cur-hint" style="font-size:15px;color:var(--secondary);">0</span>
+              </div>
+
+              <div class="grid grid-2 mb-2" style="align-items:end;">
                 <div>
                   <label>المبلغ الافتتاحي</label>
                   <input type="text" id="opn-cash-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
                 </div>
-              </div>
-              <div class="grid grid-2 mb-2">
                 <div>
-                  <label>تاريخ الرصيد</label>
+                  <label>التاريخ</label>
                   <input type="date" id="opn-cash-date" />
                 </div>
-                <div>
-                  <label>ملاحظة / بيان (اختياري)</label>
-                  <input type="text" id="opn-cash-notes" placeholder="مثال: رصيد نقدي عند بدء البرنامج" />
-                </div>
               </div>
-              <button type="button" id="btn-post-opn-cash" class="btn-primary" style="width:100%;" onclick="postOpeningCash()">✅ ترحيل رصيد افتتاحي للصندوق</button>
-            </div>
-
-            <!-- تبويب 2: افتتاحي المخزن (بضاعة أول المدة — سلة متعددة بالمتوسط المرجّح) -->
-            <div id="opn-tab-stock" class="card hidden">
-              <div class="card-title">
-                <span>📦 الرصيد الافتتاحي للمخزن (بضاعة أول المدة)</span>
-                <span class="badge badge-info num" id="opn-st-cnt">0 مادة</span>
-              </div>
-              <div class="info-note-box">يُدمج الرصيد مع الموجود السابق <strong>بالمتوسط المرجّح</strong> دون استبدال، ويُقيّد على رأس المال (31000). إدخال تكلفة الوحدة إلزامي لحماية الأرباح.</div>
 
               <div class="mb-2">
-                <label>المادة (بحث بالاسم أو الباركود أو الصنف)</label>
-                <input type="text" id="opn-st-q" placeholder="🔍 ابحث عن مادة..." oninput="filterOpeningStockSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <label>ملاحظة (اختياري)</label>
+                <input type="text" id="opn-cash-notes" placeholder="رصيد بداية المدة" />
+              </div>
+
+              <button type="button" id="btn-post-opn-cash" class="btn-primary" style="width:100%;" onclick="postOpeningCash()">✅ اعتماد الرصيد الافتتاحي</button>
+            </div>
+
+            <!-- تبويب 2: افتتاحي المخزن -->
+            <div id="opn-tab-stock" class="card hidden">
+              <div class="card-title">
+                <span>📦 رصيد افتتاحي للمخزن</span>
+                <span class="badge badge-info num" id="opn-st-cnt">0 مادة</span>
+              </div>
+
+              <div class="mb-2">
+                <label>المادة</label>
+                <input type="text" id="opn-st-q" placeholder="🔍 ابحث بالاسم أو الباركود..." oninput="filterOpeningStockSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
                 <select id="opn-st-item" onchange="onOpeningStockItemChosen()"></select>
                 <div id="opn-st-hint" class="party-bal-hint hidden"></div>
               </div>
 
-              <div class="grid grid-3 mb-2">
+              <div class="grid grid-3 mb-2" style="align-items:end;">
                 <div>
-                  <label>الكمية الافتتاحية</label>
+                  <label>الكمية</label>
                   <input type="text" id="opn-st-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateOpeningStockPreview()" />
                 </div>
                 <div>
-                  <label>عملة التكلفة</label>
+                  <label>العملة</label>
                   <select id="opn-st-curr" onchange="updateOpeningStockPreview()">
-                    <option value="SYP">ليرة سورية (ل.س)</option>
-                    <option value="USD">دولار أمريكي ($)</option>
+                    <option value="SYP">ليرة (ل.س)</option>
+                    <option value="USD">دولار ($)</option>
                   </select>
                 </div>
                 <div class="span-2-mob">
-                  <label>تكلفة الوحدة (إلزامي)</label>
+                  <label>تكلفة الوحدة</label>
                   <input type="text" id="opn-st-cost" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateOpeningStockPreview()" />
                 </div>
               </div>
 
-              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addOpeningStockLine()">➕ إضافة المادة لقائمة الافتتاحي</button>
+              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addOpeningStockLine()">➕ إضافة للقائمة</button>
 
               <div id="opn-st-cart-wrap" class="inv-cart-wrap hidden">
                 <div id="opn-st-cart-list" class="inv-cart-list mb-2"></div>
                 <div class="inv-fin-row net mb-2">
-                  <span class="stat-label" style="color:var(--primary-dark);">إجمالي قيمة بضاعة أول المدة</span>
+                  <span class="stat-label" style="color:var(--primary-dark);">إجمالي القيمة</span>
                   <span class="font-bold num" id="opn-st-tot-lbl" style="color:var(--primary-dark);">$0.00</span>
                 </div>
               </div>
 
-              <div class="grid grid-2 mb-2 mt-2">
+              <div class="grid grid-2 mb-2 mt-2" style="align-items:end;">
                 <div>
-                  <label>تاريخ الافتتاحي</label>
+                  <label>التاريخ</label>
                   <input type="date" id="opn-st-date" />
                 </div>
                 <div>
                   <label>البيان</label>
-                  <input type="text" id="opn-st-reason" placeholder="رصيد بضاعة أول المدة" />
+                  <input type="text" id="opn-st-reason" placeholder="بضاعة أول المدة" />
                 </div>
               </div>
-              <button type="button" id="btn-post-opn-stock" class="btn-primary" style="width:100%;" onclick="postOpeningStock()">✅ ترحيل بضاعة أول المدة للمخزن</button>
+              <button type="button" id="btn-post-opn-stock" class="btn-primary" style="width:100%;" onclick="postOpeningStock()">✅ اعتماد رصيد المخزن</button>
             </div>
 
             <!-- تبويب 3: افتتاحي الزبائن والموردين -->
             <div id="opn-tab-party" class="card hidden">
-              <div class="card-title"><span>👥 الرصيد الافتتاحي للزبائن والموردين</span></div>
-              <div class="info-note-box">تُعتمد عملة الطرف تلقائياً ويُسجّل القيد بعملته الأصلية ومقابله بالدولار ليظهر في كشف الحساب ويخضع لإعادة تقييم الليرة (FXR) بدقة.</div>
+              <div class="card-title"><span>👥 رصيد افتتاحي للزبائن والموردين</span></div>
 
-              <div class="grid grid-2 mb-2">
+              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
                 <div>
-                  <label>تصفية النوع</label>
+                  <label>تصفية</label>
                   <select id="opn-pt-flt" onchange="populateOpeningPartySelect()">
                     <option value="all">الكل (زبائن وموردون)</option>
                     <option value="customer">الزبائن فقط</option>
@@ -2234,41 +2235,41 @@
                   </select>
                 </div>
                 <div>
-                  <label>اختر الزبون أو المورد</label>
+                  <label>الحساب</label>
                   <select id="opn-pt-sel" onchange="onOpeningPartyChosen()"></select>
                 </div>
               </div>
               <div id="opn-pt-hint" class="party-bal-hint mb-2 hidden"></div>
 
-              <div class="grid grid-2 mb-2">
+              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
                 <div>
-                  <label>اتجاه الرصيد الافتتاحي</label>
+                  <label>الاتجاه</label>
                   <select id="opn-pt-side">
                     <option value="debit">عليه لنا (مدين)</option>
                     <option value="credit">له علينا (دائن)</option>
                   </select>
                 </div>
                 <div>
-                  <label id="opn-pt-amt-lbl">قيمة الرصيد الافتتاحي</label>
+                  <label id="opn-pt-amt-lbl">المبلغ</label>
                   <input type="text" id="opn-pt-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
                 </div>
               </div>
 
-              <div class="grid grid-2 mb-2">
+              <div class="grid grid-2 mb-2" style="align-items:end;">
                 <div>
-                  <label>تاريخ الرصيد</label>
+                  <label>التاريخ</label>
                   <input type="date" id="opn-pt-date" />
                 </div>
                 <div>
-                  <label>ملاحظة / بيان (اختياري)</label>
-                  <input type="text" id="opn-pt-notes" placeholder="مثال: رصيد مدوّر سابق" />
+                  <label>ملاحظة (اختياري)</label>
+                  <input type="text" id="opn-pt-notes" placeholder="رصيد سابق" />
                 </div>
               </div>
-              <button type="button" id="btn-post-opn-party" class="btn-primary" style="width:100%;" onclick="postOpeningParty()">✅ ترحيل الرصيد الافتتاحي للحساب</button>
+              <button type="button" id="btn-post-opn-party" class="btn-primary" style="width:100%;" onclick="postOpeningParty()">✅ اعتماد رصيد الحساب</button>
             </div>
           </div>
 
-          <!-- الفرع 2: التسويات الجردية (جرد الصندوق الفعلي / جرد المخزن الفعلي / تالف مباشر) -->
+          <!-- الفرع 2: التسويات الجردية (جرد الصندوق / جرد المخزن / تالف مباشر) -->
           <div id="audit-sub-reconcile" class="hidden">
             <div class="audit-sub-tabs">
               <button type="button" class="audit-tab-btn active" id="rec-btn-cash" onclick="setReconcileTab('cash')">💵 جرد الصندوق</button>
@@ -2276,36 +2277,34 @@
               <button type="button" class="audit-tab-btn" id="rec-btn-damage" onclick="setReconcileTab('damage')">🗑️ تالف مباشر</button>
             </div>
 
-            <!-- تبويب 1: جرد الصندوق الفعلي -->
+            <!-- تبويب 1: جرد الصندوق -->
             <div id="rec-tab-cash" class="card">
-              <div class="card-title">
-                <span>💵 التسوية الجردية الفعلية للصندوق</span>
-                <button type="button" class="btn-outline btn-sm" onclick="refreshReconcileCashBook()">🔄 تحديث الدفتري</button>
-              </div>
-              <div class="info-note-box">يُرحَّل الجرد الفعلي بتاريخ اليوم حصراً، وتُقفل الصناديق لحظة الترحيل لمنع أي تضارب؛ تُسجّل الزيادة على حساب <strong>42200</strong> والعجز على <strong>52850</strong> (منفصلة عن تالف المخزون).</div>
-
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>الصندوق المراد جرده</label>
-                  <select id="rec-cash-curr" onchange="syncReconcileCashView()">
-                    <option value="SYP">صندوق الليرة السورية (SYP)</option>
-                    <option value="USD">صندوق الدولار الأمريكي (USD)</option>
-                  </select>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">الرصيد الدفتري المسجّل الآن</div>
-                  <div class="stat-val num" id="rec-cash-book-lbl">0</div>
-                </div>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>💵 جرد الصندوق</span>
+                <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="refreshReconcileCashBook()">🔄 تحديث</button>
               </div>
 
-              <div class="grid grid-2 mb-2">
+              <div class="mb-2">
+                <label>الصندوق</label>
+                <select id="rec-cash-curr" onchange="syncReconcileCashView()">
+                  <option value="SYP">صندوق الليرة السورية (ل.س)</option>
+                  <option value="USD">صندوق الدولار الأمريكي ($)</option>
+                </select>
+              </div>
+
+              <div class="inv-fin-row mb-2">
+                <span class="stat-label" style="font-size:13.5px;">الرصيد الدفتري الآن</span>
+                <span class="stat-val num" id="rec-cash-book-lbl" style="margin-top:0;font-size:16px;">0</span>
+              </div>
+
+              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
                 <div>
-                  <label>الرصيد الفعلي المعدود في الدرج</label>
-                  <input type="text" id="rec-cash-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="أدخل المبلغ المعدود فعلياً" oninput="recalcCashReconcile()" />
+                  <label>المبلغ الفعلي في الدرج</label>
+                  <input type="text" id="rec-cash-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="" oninput="recalcCashReconcile()" />
                 </div>
                 <div>
-                  <label>سبب / ملاحظة الجرد (إلزامي)</label>
-                  <input type="text" id="rec-cash-reason" placeholder="مثال: جرد يومي نهاية الدوام" />
+                  <label>سبب الجرد</label>
+                  <input type="text" id="rec-cash-reason" placeholder="مثال: جرد نهاية الدوام" />
                 </div>
               </div>
 
@@ -2314,49 +2313,48 @@
                 <span id="rec-cash-diff-val" class="num">0</span>
               </div>
 
-              <button type="button" id="btn-post-rec-cash" class="btn-primary" style="width:100%;" onclick="postReconcileCashbox()">✅ اعتماد تسوية جرد الصندوق</button>
+              <button type="button" id="btn-post-rec-cash" class="btn-primary" style="width:100%;" onclick="postReconcileCashbox()">✅ اعتماد تسوية الصندوق</button>
             </div>
 
-            <!-- تبويب 2: جرد المخزن الفعلي -->
+            <!-- تبويب 2: جرد المخزن -->
             <div id="rec-tab-stock" class="card hidden">
-              <div class="card-title">
-                <span>📦 الجرد الفعلي للمخزن (عدّ الرفوف)</span>
-                <button type="button" class="btn-outline btn-sm" onclick="refreshReconcileStockSnapshot()">🔄 تحديث الأرصدة</button>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>📦 جرد المخزن</span>
+                <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="refreshReconcileStockSnapshot()">🔄 تحديث</button>
               </div>
-              <div class="info-note-box">يُرحَّل بتاريخ اليوم حصراً مع التحقق من عدم تغيّر رصيد أي مادة أثناء العدّ. الزيادات تُرحّل إلى <strong>42100</strong> والعجوزات إلى <strong>52800</strong> في مستند جرد واحد.</div>
 
               <div class="mb-2">
-                <label>اختر المادة للجرد</label>
-                <input type="text" id="rec-st-q" placeholder="🔍 بحث بالاسم أو الباركود..." oninput="filterRecStockSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <label>المادة</label>
+                <input type="text" id="rec-st-q" placeholder="🔍 ابحث بالاسم أو الباركود..." oninput="filterRecStockSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
                 <select id="rec-st-item" onchange="onRecStockItemChosen()"></select>
               </div>
 
               <div class="report-stat-grid mb-2">
                 <div class="stat-box">
-                  <div class="stat-label">الكمية الدفترية الآن</div>
+                  <div class="stat-label">الكمية الدفترية</div>
                   <div class="stat-val num" id="rec-st-book-lbl">0</div>
                 </div>
                 <div class="stat-box">
-                  <div class="stat-label">متوسط التكلفة الحالي ($)</div>
+                  <div class="stat-label">التكلفة الحالية ($)</div>
                   <div class="stat-val num" id="rec-st-avg-lbl">$0.000</div>
                 </div>
               </div>
 
               <div class="mb-2">
-                <label>الكمية الفعلية الموجودة على الرف (يسمح بالصفر 0)</label>
-                <input type="text" id="rec-st-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="أدخل الكمية المعدودة فعلياً" oninput="onRecStockActualInput()" />
+                <label>الكمية الفعلية</label>
+                <input type="text" id="rec-st-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="" oninput="onRecStockActualInput()" />
                 <div id="rec-st-diff-hint" class="party-bal-hint hidden"></div>
               </div>
 
-              <!-- حقل تكلفة الوحدة يظهر عند زيادة الجرد (وإلزامي إذا كانت تكلفة المادة صفر) -->
+              <!-- حقل تكلفة الوحدة يظهر عند زيادة الجرد -->
               <div id="rec-st-cost-wrap" class="warn-note-box hidden">
                 <div id="rec-st-cost-msg" class="mb-2"></div>
-                <div class="grid grid-2">
+                <div class="grid grid-2" style="align-items:end;">
                   <div>
-                    <label>عملة التكلفة</label>
+                    <label>العملة</label>
                     <select id="rec-st-cost-curr">
-                      <option value="SYP">ليرة سورية (ل.س)</option>
-                      <option value="USD">دولار أمريكي ($)</option>
+                      <option value="SYP">ليرة (ل.س)</option>
+                      <option value="USD">دولار ($)</option>
                     </select>
                   </div>
                   <div>
@@ -2366,40 +2364,39 @@
                 </div>
               </div>
 
-              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addRecStockLine()">➕ إضافة المادة لكشف الجرد</button>
+              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addRecStockLine()">➕ إضافة لكشف الجرد</button>
 
               <div id="rec-st-cart-wrap" class="inv-cart-wrap hidden">
                 <div id="rec-st-cart-list" class="inv-cart-list mb-2"></div>
                 <div class="report-stat-grid mb-2">
                   <div class="stat-box" style="background:#dcfce7;border-color:#86efac;">
-                    <div class="stat-label" style="color:#166534;">إجمالي الزيادات (42100)</div>
+                    <div class="stat-label" style="color:#166534;">إجمالي الزيادات</div>
                     <div class="stat-val num" style="color:#166534;" id="rec-st-over-lbl">$0.00</div>
                   </div>
                   <div class="stat-box" style="background:#fee2e2;border-color:#fca5a5;">
-                    <div class="stat-label" style="color:#991b1b;">إجمالي العجوزات (52800)</div>
+                    <div class="stat-label" style="color:#991b1b;">إجمالي العجوزات</div>
                     <div class="stat-val num" style="color:#991b1b;" id="rec-st-short-lbl">$0.00</div>
                   </div>
                 </div>
               </div>
 
               <div class="mb-2 mt-2">
-                <label>سبب / بيان الجرد (إلزامي)</label>
-                <input type="text" id="rec-st-reason" placeholder="مثال: جرد شهري لمواد البقالية" />
+                <label>سبب الجرد</label>
+                <input type="text" id="rec-st-reason" placeholder="مثال: جرد شهري" />
               </div>
-              <button type="button" id="btn-post-rec-stock" class="btn-primary" style="width:100%;" onclick="postReconcileStock()">✅ اعتماد وترحيل جرد المخزن</button>
+              <button type="button" id="btn-post-rec-stock" class="btn-primary" style="width:100%;" onclick="postReconcileStock()">✅ اعتماد جرد المخزن</button>
             </div>
 
             <!-- تبويب 3: إخراج تالف مباشر -->
             <div id="rec-tab-damage" class="card hidden">
-              <div class="card-title">
-                <span>🗑️ إخراج بضاعة تالفة أو منتهية الصلاحية</span>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>🗑️ إخراج بضاعة تالفة</span>
                 <span class="badge badge-danger num" id="dmg-cnt-badge">0 مادة</span>
               </div>
-              <div class="warn-note-box">تُخصم الكمية بالتكلفة الفعلية على حساب <strong>فروقات وتالف المخزون (52800)</strong>، ويُمنع قاطعاً نزول المخزون للسالب.</div>
 
               <div class="mb-2">
-                <label>المادة التالفة</label>
-                <input type="text" id="dmg-q" placeholder="🔍 بحث بالاسم أو الباركود..." oninput="filterDamageSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <label>المادة</label>
+                <input type="text" id="dmg-q" placeholder="🔍 ابحث بالاسم أو الباركود..." oninput="filterDamageSelect()" style="margin-bottom:5px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
                 <select id="dmg-item" onchange="onDamageItemChosen()"></select>
                 <div id="dmg-item-hint" class="party-bal-hint hidden"></div>
               </div>
@@ -2420,17 +2417,17 @@
                 </div>
               </div>
 
-              <div class="grid grid-2 mb-2 mt-2">
+              <div class="grid grid-2 mb-2 mt-2" style="align-items:end;">
                 <div>
-                  <label>تاريخ الإتلاف</label>
+                  <label>التاريخ</label>
                   <input type="date" id="dmg-date" />
                 </div>
                 <div>
-                  <label>سبب الإتلاف (إلزامي)</label>
-                  <input type="text" id="dmg-reason" placeholder="مثال: منتهي الصلاحية / مكسور" />
+                  <label>سبب الإتلاف</label>
+                  <input type="text" id="dmg-reason" placeholder="مثال: منتهي الصلاحية" />
                 </div>
               </div>
-              <button type="button" id="btn-post-dmg" class="btn-danger" style="width:100%;" onclick="postDamageStock()">✅ ترحيل سند إخراج التالف</button>
+              <button type="button" id="btn-post-dmg" class="btn-danger" style="width:100%;" onclick="postDamageStock()">✅ اعتماد إخراج التالف</button>
             </div>
           </div>
 
@@ -2464,7 +2461,7 @@
             <!-- سجل 1: رقابة تعديلات أسعار البيع -->
             <div id="aud-tab-prices" class="card">
               <div class="card-title">
-                <span>🔍 رقابة تعديلات أسعار البيع</span>
+                <span>🔍 رقابة تعديلات الأسعار</span>
                 <div class="flex items-center gap-1">
                   <span class="badge badge-warning num" id="aud-ov-count">0 تعديل</span>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportPriceAuditPdf()">📄 PDF</button>
@@ -2485,7 +2482,7 @@
             <!-- سجل 2: الأرصدة الافتتاحية وجرد الصندوق -->
             <div id="aud-tab-vouchers" class="card hidden">
               <div class="card-title">
-                <span>🏦 سجل الأرصدة الافتتاحية وجرد الصندوق</span>
+                <span>🏦 سجل الافتتاحي وجرد الصندوق</span>
                 <div class="flex items-center gap-1">
                   <span class="badge badge-info num" id="aud-vch-count">0 مستند</span>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportOpeningVouchersPdf()">📄 PDF</button>
@@ -2506,7 +2503,7 @@
             <!-- سجل 3: افتتاحي وجرد وتالف المخزون -->
             <div id="aud-tab-stock" class="card hidden">
               <div class="card-title">
-                <span>📦 سجل افتتاحي وجرد وتالف المخزون</span>
+                <span>📦 سجل تسويات المخزون</span>
                 <div class="flex items-center gap-1">
                   <span class="badge badge-info num" id="aud-stk-count">0 مستند</span>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportStockAdjustmentsListPdf()">📄 PDF</button>
@@ -2561,7 +2558,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 16;
+    const APP_VERSION_NUM = 17;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -6146,7 +6143,7 @@
       const hint = document.getElementById('opn-cash-cur-hint');
       if (!hint) return;
       const curBal = curr === 'USD' ? Number(cashboxes.USD || 0) : Number(cashboxes.SYP || 0);
-      hint.textContent = `الرصيد الحالي للصندوق: ${fmtCurrVal(curBal, curr)}`;
+      hint.textContent = fmtCurrVal(curBal, curr);
     }
 
     async function postOpeningCash() {
@@ -6231,10 +6228,10 @@
       const costUsd = costCurr === 'USD' ? costVal : (costVal / rate);
       const curQty = Number(it.stock_qty || 0);
       const curAvg = Number(it.avg_cost_usd || 0);
-      let txt = `المتوفر حالياً: ${fmt(curQty, itemAllowsDecimals(it) ? 2 : 0)} • متوسط التكلفة الحالي: $${fmt(curAvg, 3)}`;
+      let txt = `المتوفر: ${fmt(curQty, itemAllowsDecimals(it) ? 2 : 0)} • التكلفة الحالية: $${fmt(curAvg, 3)}`;
       if (qty > 0 && costUsd > 0 && curQty > 0) {
         const mergedAvg = ((curQty * curAvg) + (qty * costUsd)) / (curQty + qty);
-        txt += ` ← بعد الدمج المرجّح: $${fmt(mergedAvg, 3)}`;
+        txt += ` ← التكلفة الجديدة: $${fmt(mergedAvg, 3)}`;
       }
       hint.textContent = txt;
       hint.classList.remove('hidden');
@@ -6380,7 +6377,7 @@
       const sideSel = document.getElementById('opn-pt-side');
       if (!p) {
         hint?.classList.add('hidden');
-        if (amtLbl) amtLbl.textContent = 'قيمة الرصيد الافتتاحي';
+        if (amtLbl) amtLbl.textContent = 'المبلغ';
         return;
       }
       const isCust = p.party_type === 'customer';
@@ -6390,7 +6387,7 @@
           : '<option value="credit">له علينا (ذمة للمورد)</option><option value="debit">لنا عنده (سلفة مدفوعة للمورد)</option>';
         sideSel.value = isCust ? 'debit' : 'credit';
       }
-      if (amtLbl) amtLbl.textContent = `قيمة الرصيد الافتتاحي (${p.currency === 'USD' ? '$' : 'ل.س'})`;
+      if (amtLbl) amtLbl.textContent = `المبلغ (${p.currency === 'USD' ? '$' : 'ل.س'})`;
       if (hint) {
         const bal = getPartyBalanceVal(p);
         const sideTxt = isCust ? (bal >= 0 ? 'لنا عنده' : 'له عندنا') : (bal >= 0 ? 'علينا له' : 'لنا عنده');
@@ -6477,11 +6474,11 @@
         val.textContent = fmtCurrVal(0, curr);
       } else if (diff > 0) {
         box.classList.add('over');
-        lbl.textContent = '📈 زيادة جرد صندوق (حساب 42200):';
+        lbl.textContent = '📈 زيادة في الصندوق:';
         val.textContent = '+' + fmtCurrVal(diff, curr);
       } else {
         box.classList.add('short');
-        lbl.textContent = '📉 عجز جرد صندوق (حساب 52850):';
+        lbl.textContent = '📉 عجز في الصندوق:';
         val.textContent = '-' + fmtCurrVal(Math.abs(diff), curr);
       }
     }
@@ -6599,18 +6596,18 @@
         hint.style.color = '#166534';
         costWrap.classList.add('hidden');
       } else if (diff > 0) {
-        hint.textContent = `📈 زيادة جرد: +${fmt(diff, allowDec ? 2 : 0)} (ستُقيّد على حساب 42100)`;
+        hint.textContent = `📈 زيادة جرد: +${fmt(diff, allowDec ? 2 : 0)}`;
         hint.style.color = '#15803d';
         costWrap.classList.remove('hidden');
         if (Number(it.avg_cost_usd || 0) <= 0) {
-          costMsg.textContent = '⚠️ تكلفة هذه المادة تساوي 0 حالياً — إدخال تكلفة الوحدة إلزامي قبل إضافة الزيادة.';
+          costMsg.textContent = '⚠️ أدخل تكلفة الوحدة لهذه المادة:';
         } else {
-          costMsg.textContent = `تكلفة الوحدة للزيادة (اتركه فارغاً لاعتماد المتوسط الحالي $${fmt(it.avg_cost_usd, 3)}):`;
+          costMsg.textContent = `تكلفة الوحدة (اختياري — الحالية $${fmt(it.avg_cost_usd, 3)}):`;
         }
       } else {
         const shortQty = Math.abs(diff);
         const shortVal = shortQty * Number(it.avg_cost_usd || 0);
-        hint.textContent = `📉 عجز جرد: -${fmt(shortQty, allowDec ? 2 : 0)} (القيمة بالتكلفة: $${fmt(shortVal, 2)} ← حساب 52800)`;
+        hint.textContent = `📉 عجز جرد: -${fmt(shortQty, allowDec ? 2 : 0)} (القيمة: $${fmt(shortVal, 2)})`;
         hint.style.color = 'var(--danger)';
         costWrap.classList.add('hidden');
       }
