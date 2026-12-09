@@ -2187,6 +2187,22 @@
                   <button type="button" class="seg-btn owner-only" id="inv-flt-purchase_return" onclick="setInvLogFilter('purchase_return')">م.شراء</button>
                 </div>
               </div>
+              <div class="report-date-bar mb-2">
+                <div>
+                  <label>من تاريخ</label>
+                  <input type="date" id="inv-log-from" onchange="loadInvoicesLog()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                </div>
+                <div>
+                  <label>إلى تاريخ</label>
+                  <input type="date" id="inv-log-to" onchange="loadInvoicesLog()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                </div>
+              </div>
+              <div class="date-presets">
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','today',loadInvoicesLog)">اليوم</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','7d',loadInvoicesLog)">آخر 7 أيام</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','month',loadInvoicesLog)">هذا الشهر</button>
+                <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','all',loadInvoicesLog)">الكل</button>
+              </div>
               <div class="mb-2">
                 <input type="text" id="inv-log-search" placeholder="🔍 بحث برقم الفاتورة أو اسم الزبون/المورد..." oninput="renderInvoicesLog()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
               </div>
@@ -3926,35 +3942,21 @@
         document.body.classList.toggle('role-employee', !isOwner);
         document.querySelectorAll('option.owner-only').forEach(opt => { opt.disabled = !isOwner; opt.hidden = !isOwner; });
         const baseToday = serverTodayStr || todayIso();
-        const curMonthStart = `${baseToday.slice(0, 7)}-01`;
-        document.getElementById('ck-from').value = baseToday;
-        document.getElementById('ck-to').value = baseToday;
-        if (document.getElementById('top-from')) document.getElementById('top-from').value = curMonthStart;
-        if (document.getElementById('top-to')) document.getElementById('top-to').value = baseToday;
-        if (document.getElementById('inc-from')) document.getElementById('inc-from').value = curMonthStart;
-        if (document.getElementById('inc-to')) document.getElementById('inc-to').value = baseToday;
-        if (document.getElementById('bs-date')) document.getElementById('bs-date').value = baseToday;
-        if (document.getElementById('cls-date')) document.getElementById('cls-date').value = baseToday;
-        if (document.getElementById('ldg-from')) document.getElementById('ldg-from').value = curMonthStart;
-        if (document.getElementById('ldg-to')) document.getElementById('ldg-to').value = baseToday;
-        if (document.getElementById('dsc-date')) document.getElementById('dsc-date').value = baseToday;
-        const nowD = new Date();
-        const monthStart = `${nowD.getFullYear()}-${String(nowD.getMonth()+1).padStart(2,'0')}-01`;
-        const sf = document.getElementById('stmt-from');
-        const st = document.getElementById('stmt-to');
-        if (sf && !sf.value) sf.value = monthStart;
-        if (st && !st.value) st.value = todayIso();
-        const cbf = document.getElementById('cb-stmt-from');
-        const cbt = document.getElementById('cb-stmt-to');
-        if (cbf && !cbf.value) cbf.value = monthStart;
-        if (cbt && !cbt.value) cbt.value = todayIso();
-        const af = document.getElementById('aud-from');
-        const at = document.getElementById('aud-to');
-        if (af && !af.value) af.value = monthStart;
-        if (at && !at.value) at.value = serverTodayStr || todayIso();
-        ['opn-cash-date', 'opn-st-date', 'opn-pt-date', 'dmg-date'].forEach(id => {
+        // توحيد جميع التواريخ الافتراضية على اليوم (بتوقيت سوريا) لتخفيف الجلب وضمان السرعة على المدى الطويل
+        [
+          'ck-from', 'ck-to',
+          'top-from', 'top-to',
+          'inc-from', 'inc-to',
+          'bs-date', 'cls-date',
+          'ldg-from', 'ldg-to',
+          'stmt-from', 'stmt-to',
+          'cb-stmt-from', 'cb-stmt-to',
+          'aud-from', 'aud-to',
+          'inv-log-from', 'inv-log-to',
+          'dsc-date', 'opn-cash-date', 'opn-st-date', 'opn-pt-date', 'dmg-date'
+        ].forEach(id => {
           const el = document.getElementById(id);
-          if (el && !el.value) el.value = serverTodayStr || todayIso();
+          if (el) el.value = baseToday;
         });
         const bnav4 = document.getElementById('bnav-4');
         if (bnav4) {
@@ -5473,8 +5475,12 @@
     }
 
     async function previewPostedInvoicePdf(invId) {
-      const inv = invoicesList.find(x => Number(x.id) === Number(invId));
-      if (!inv) { toast('تعذّر العثور على الفاتورة', 'error'); return; }
+      let inv = invoicesList.find(x => Number(x.id) === Number(invId));
+      if (!inv) {
+        const invRes = await sb.from('invoices').select('*').eq('store_id', me.store_id).eq('id', invId).maybeSingle();
+        if (invRes.error || !invRes.data) { toast('تعذّر العثور على الفاتورة', 'error'); return; }
+        inv = invRes.data;
+      }
       const { data: rows, error } = await sb
         .from('invoice_items')
         .select('*')
@@ -5606,6 +5612,24 @@
       ['all', 'sale', 'sale_return', 'owner_draw', 'purchase', 'purchase_return'].forEach(k => {
         document.getElementById('inv-flt-' + k)?.classList.toggle('active', k === flt);
       });
+      renderInvoicesLog();
+    }
+
+    async function loadInvoicesLog() {
+      const tb = document.getElementById('inv-hist-tbody');
+      if (tb) tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">جاري تحميل سجل الفواتير...</td></tr>';
+      const dFrom = document.getElementById('inv-log-from')?.value || '';
+      const dTo = document.getElementById('inv-log-to')?.value || '';
+      let q = sb.from('invoices').select('*').eq('store_id', me.store_id);
+      if (dFrom) q = q.gte('invoice_date', dFrom);
+      if (dTo) q = q.lte('invoice_date', dTo);
+      const { data, error } = await q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(250);
+      if (error) {
+        toast('تعذّر تحميل سجل الفواتير: ' + error.message, 'error');
+        if (tb) tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">تعذّر تحميل السجل</td></tr>';
+        return;
+      }
+      invoicesList = data || [];
       renderInvoicesLog();
     }
 
@@ -6430,113 +6454,8 @@
 
       if (usedRpc) return;
 
-      // Resilient fallback: build directly from posted invoices + vouchers for this store
-      const [invRes, vchRes] = await Promise.all([
-        sb.from('invoices').select('*').eq('store_id', me.store_id).eq('status', 'posted').order('invoice_date', { ascending: true }).order('id', { ascending: true }),
-        sb.from('vouchers').select('*').eq('store_id', me.store_id).order('id', { ascending: true }).then(r => r).catch(() => ({ data: [], error: null }))
-      ]);
-
-      const moves = [];
-      (invRes.data || []).forEach(inv => {
-        const amt = curr === 'SYP' ? Number(inv.paid_syp || 0) : Number(inv.paid_usd || 0);
-        if (amt <= 0.0005) return;
-        const dt = String(inv.invoice_date || inv.created_at || '').slice(0, 10);
-        const t = inv.invoice_type;
-        const isIn = (t === 'sale' || t === 'purchase_return');
-        const pName = partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي';
-        const tLbl = t === 'sale' ? 'مبيعات' : t === 'sale_return' ? 'مرتجع بيع' : t === 'purchase' ? 'مشتريات' : 'مرتجع شراء';
-        moves.push({
-          date: dt, sortId: Number(inv.id || 0) * 10,
-          ref: inv.doc_no || ('INV-' + inv.id),
-          desc: `${tLbl} — ${pName}`,
-          inAmt: isIn ? amt : 0,
-          outAmt: isIn ? 0 : amt
-        });
-      });
-
-      if (!vchRes?.error && Array.isArray(vchRes?.data)) {
-        vchRes.data.forEach(v => {
-          if (v.status && v.status !== 'posted') return;
-          const dt = String(v.voucher_date || v.entry_date || v.created_at || '').slice(0, 10);
-          const vt = v.voucher_type || '';
-          const pName = partiesList.find(p => p.id === v.party_id)?.name || '';
-          const accName = expenseCats.find(a => a.id === v.account_id)?.name || '';
-
-          if (vt === 'exchange') {
-            if (v.currency === curr && Number(v.amount || 0) > 0) {
-              moves.push({
-                date: dt, sortId: 50000000 + Number(v.id || 0),
-                ref: v.doc_no || ('VCH-' + v.id),
-                desc: v.notes ? `تصريف عملة (خارج) — ${v.notes}` : 'تصريف عملة (خارج)',
-                inAmt: 0, outAmt: Number(v.amount || 0)
-              });
-            }
-            if (v.target_currency === curr && Number(v.target_amount || 0) > 0) {
-              moves.push({
-                date: dt, sortId: 50000000 + Number(v.id || 0),
-                ref: v.doc_no || ('VCH-' + v.id),
-                desc: v.notes ? `تصريف عملة (داخل) — ${v.notes}` : 'تصريف عملة (داخل)',
-                inAmt: Number(v.target_amount || 0), outAmt: 0
-              });
-            }
-            return;
-          }
-
-          let amt = 0;
-          if (v.paid_syp != null || v.paid_usd != null) {
-            amt = curr === 'SYP' ? Number(v.paid_syp || 0) : Number(v.paid_usd || 0);
-          } else if (v.currency === curr) {
-            amt = Number(v.amount || 0);
-          }
-          if (amt <= 0.0005) return;
-
-          if (vt === 'opening_party') return;
-          const isIn = (vt === 'receipt_customer' || vt === 'receipt' || vt === 'opening_cash' || vt === 'owner_inject' || vt === 'other_income' || vt === 'cash_overage');
-          let baseDesc = vt === 'receipt_customer' ? `قبض من زبون${pName ? ' — ' + pName : ''}`
-            : vt === 'payment_supplier' ? `دفع لمورد${pName ? ' — ' + pName : ''}`
-            : vt === 'expense' ? `مصروف${accName ? ' — ' + accName : ''}`
-            : vt === 'owner_draw' ? 'سحب شخصي للمالك'
-            : vt === 'opening_cash' ? 'رصيد افتتاحي للصندوق'
-            : vt === 'cash_overage' ? 'تسوية جرد صندوق (زيادة)'
-            : vt === 'cash_shortage' ? 'تسوية جرد صندوق (عجز)'
-            : vt === 'other_income' ? 'إيرادات متنوعة'
-            : 'سند صندوق';
-          if (v.notes) baseDesc += ` (${v.notes})`;
-
-          moves.push({
-            date: dt, sortId: 50000000 + Number(v.id || 0),
-            ref: v.doc_no || ('VCH-' + v.id),
-            desc: baseDesc,
-            inAmt: isIn ? amt : 0,
-            outAmt: isIn ? 0 : amt
-          });
-        });
-      }
-
-      moves.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.sortId - b.sortId);
-
-      let openBal = 0;
-      const periodMoves = [];
-      moves.forEach(m => {
-        if (dFrom && m.date && m.date < dFrom) openBal += (m.inAmt - m.outAmt);
-        else if (!dTo || !m.date || m.date <= dTo) periodMoves.push(m);
-      });
-
-      let running = openBal, totIn = 0, totOut = 0;
-      const rows = [];
-      if (Math.abs(openBal) > 0.0005) {
-        rows.push({
-          date: dFrom || '—', ref: 'رصيد', desc: 'رصيد افتتاحي مدوّر للفترة',
-          inAmt: openBal > 0 ? openBal : 0, outAmt: openBal < 0 ? Math.abs(openBal) : 0, bal: running
-        });
-      }
-      periodMoves.forEach(m => {
-        totIn += m.inAmt; totOut += m.outAmt;
-        running += (m.inAmt - m.outAmt);
-        rows.push({ ...m, bal: running });
-      });
-
-      renderCashboxStatementRows(rows, totIn, totOut, running, curr);
+      toast('تعذّر تحميل كشف الصندوق من السيرفر — يرجى المحاولة مجدداً', 'error');
+      tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">تعذّر تحميل كشف الصندوق</td></tr>';
     }
 
     function renderCashboxStatementRows(rows, totIn, totOut, finalBal, curr) {
@@ -7427,7 +7346,9 @@
           cancelRestoreStoreBackup();
           return;
         }
-        const root = (parsed.backup && typeof parsed.backup === 'object') ? parsed.backup : parsed;
+        const root = (parsed.tables && typeof parsed.tables === 'object')
+          ? parsed.tables
+          : ((parsed.backup && typeof parsed.backup === 'object') ? parsed.backup : parsed);
         const hasKnownSection = ['items', 'parties', 'invoices', 'vouchers', 'journal_entries', 'accounts', 'store_settings', 'cashboxes'].some(k => k in root);
         if (!hasKnownSection) {
           toast('هذا الملف لا يحتوي على جداول نسخة احتياطية صالحة للمحل', 'error');
@@ -7438,8 +7359,9 @@
         pendingRestoreBackupPayload = parsed;
         const cntOf = k => Array.isArray(root[k]) ? root[k].length : null;
         const metaParts = [];
-        const exportedAt = root.exported_at || root.created_at || parsed.exported_at || '';
-        const shopLabel = root.store_name || root.store?.name || root.store_settings?.shop_name || '';
+        const exportedAt = parsed.exported_at || parsed.created_at || root.exported_at || root.created_at || '';
+        const ssRow = Array.isArray(root.store_settings) ? root.store_settings[0] : root.store_settings;
+        const shopLabel = parsed.store_name || ssRow?.shop_name || root.store_name || root.store?.name || '';
         if (shopLabel) metaParts.push(`المحل في النسخة: ${shopLabel}`);
         if (exportedAt) metaParts.push(`تاريخ النسخة: ${String(exportedAt).slice(0, 19).replace('T', ' ')}`);
 
@@ -8472,7 +8394,7 @@
         sb.from('parties').select('*').eq('store_id', me.store_id).order('name'),
         sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
         sb.from('accounts').select('*').eq('store_id', me.store_id).eq('is_expense_item', true).order('code'),
-        sb.from('invoices').select('*').eq('store_id', me.store_id).order('id', { ascending: false }).limit(80),
+        (() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })(),
         sb.from('categories').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null })),
         sb.from('units').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null }))
       ]);
@@ -8598,7 +8520,7 @@
         sb.from('cashboxes').select('*').eq('store_id', me.store_id),
         sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
         items ? sb.from('items').select('*').eq('store_id', me.store_id).order('id', { ascending: false }) : Promise.resolve(null),
-        invoices ? sb.from('invoices').select('*').eq('store_id', me.store_id).order('id', { ascending: false }).limit(80) : Promise.resolve(null)
+        invoices ? (() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })() : Promise.resolve(null)
       ];
       const [cbRes, pbRes, itRes, invRes] = await Promise.all(tasks);
 
@@ -10062,7 +9984,11 @@
         resetInvoiceFormToModeDefault(false);
         restoreInvoiceDraft(activeInvoiceMode);
       } else if (subKey === 'log') {
-        setInvLogFilter('all');
+        invLogFilter = 'all';
+        ['all', 'sale', 'sale_return', 'owner_draw', 'purchase', 'purchase_return'].forEach(k => {
+          document.getElementById('inv-flt-' + k)?.classList.toggle('active', k === 'all');
+        });
+        loadInvoicesLog();
       }
       if (!fromPop) pushAppHistoryState({ sec: 'invoices', sub: subKey, mode: activeInvoiceMode, title: titleTxt });
       window.scrollTo({ top: 0, behavior: 'smooth' });
