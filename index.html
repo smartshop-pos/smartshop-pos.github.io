@@ -56,6 +56,7 @@
     }
 
     .hidden { display: none !important; }
+    body.role-employee .owner-only { display: none !important; }
     .flex { display: flex; }
     .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; }
@@ -3886,6 +3887,7 @@
       applySystemBanners(sysStatus);
 
       if (me.role === 'super_admin') {
+        document.body.classList.remove('role-employee');
         document.getElementById('super-admin-view').classList.remove('hidden');
         document.getElementById('store-workspace-view').classList.add('hidden');
         document.getElementById('store-bottom-nav')?.classList.add('hidden');
@@ -3901,7 +3903,8 @@
         document.getElementById('store-workspace-view').classList.remove('hidden');
         document.getElementById('store-bottom-nav')?.classList.remove('hidden');
         const isOwner = me.role === 'owner';
-        document.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('hidden', !isOwner));
+        document.body.classList.toggle('role-employee', !isOwner);
+        document.querySelectorAll('option.owner-only').forEach(opt => { opt.disabled = !isOwner; opt.hidden = !isOwner; });
         const baseToday = serverTodayStr || todayIso();
         const curMonthStart = `${baseToday.slice(0, 7)}-01`;
         document.getElementById('ck-from').value = baseToday;
@@ -3950,10 +3953,10 @@
         buildStoreHomeGrid(isOwner);
         activeInvoiceMode = 'sales';
         buildInvoiceTypeOptions(isOwner, 'sales');
+        applyStoreRoute({ sec: 'home', sub: 'hub', title: 'الرئيسية' });
         await refreshStoreData();
         restoreInvoiceDraft('sales');
         initAppHistoryGuard();
-        applyStoreRoute({ sec: 'home', sub: 'hub', title: 'الرئيسية' });
       }
     }
 
