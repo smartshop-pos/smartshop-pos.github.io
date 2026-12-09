@@ -3006,8 +3006,28 @@
               </div>
             </div>
             <div class="flex gap-2 flex-wrap">
-              <button type="button" id="btn-save-branding" class="btn-primary" style="flex:1;min-width:170px;" onclick="saveStoreBranding()">💾 حفظ إعدادات الترويسة (PDF)</button>
+              <button type="button" id="btn-save-branding" class="btn-primary" style="width:100%;" onclick="saveStoreBranding()">💾 حفظ إعدادات الترويسة (PDF)</button>
+            </div>
+          </div>
+
+          <div class="card owner-only" id="manage-backup-card">
+            <div class="card-title"><span>📦 النسخ الاحتياطي واستعادة البيانات</span></div>
+            <div class="info-note-box">
+              احتفظ بنسخة احتياطية دورية لبيانات محلك على جهازك. عند الاستعادة يتم استبدال بيانات المحل الحالية ببيانات النسخة المختارة بالكامل.
+            </div>
+            <input type="file" id="inp-restore-backup-file" accept=".json,application/json" class="hidden" onchange="onRestoreBackupFileChosen(event)" />
+            <div class="flex gap-2 flex-wrap">
               <button type="button" id="btn-export-backup" class="btn-outline" style="flex:1;min-width:170px;" onclick="exportStoreBackupJson()">📦 تحميل نسخة احتياطية للمحل</button>
+              <button type="button" id="btn-choose-restore" class="btn-secondary" style="flex:1;min-width:170px;" onclick="triggerRestoreBackupFilePicker()">♻️ استعادة نسخة احتياطية (.json)</button>
+            </div>
+
+            <div id="restore-backup-preview-box" class="warn-note-box mt-2 hidden">
+              <div class="font-bold mb-1" id="restore-backup-file-title">📄 ملف النسخة المختار</div>
+              <div class="text-xs mb-2" id="restore-backup-summary" style="line-height:1.6;"></div>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" id="btn-confirm-restore" class="btn-danger" style="flex:1;min-width:170px;" onclick="confirmRestoreStoreBackup()">⚠️ تأكيد استعادة النسخة الآن</button>
+                <button type="button" class="btn-outline" style="min-width:95px;" onclick="cancelRestoreStoreBackup()">إلغاء</button>
+              </div>
             </div>
           </div>
 
@@ -7377,6 +7397,94 @@
       } catch {
         toast('تعذّر حفظ الملف على هذا المتصفح', 'error');
       }
+    }
+
+    let pendingRestoreBackupPayload = null;
+
+    function triggerRestoreBackupFilePicker() {
+      if (me?.role !== 'owner') { toast('استعادة النسخة الاحتياطية متاحة لصاحب المحل فقط', 'error'); return; }
+      const inp = document.getElementById('inp-restore-backup-file');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
+    function cancelRestoreStoreBackup() {
+      pendingRestoreBackupPayload = null;
+      const inp = document.getElementById('inp-restore-backup-file');
+      if (inp) inp.value = '';
+      document.getElementById('restore-backup-preview-box')?.classList.add('hidden');
+    }
+
+    async function onRestoreBackupFileChosen(ev) {
+      const file = ev?.target?.files?.[0];
+      if (!file) return;
+      try {
+        const rawText = await file.text();
+        const parsed = JSON.parse(rawText);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          toast('ملف النسخة الاحتياطية غير صالح — يجب أن يكون بصيغة JSON معتمدة من النظام', 'error');
+          cancelRestoreStoreBackup();
+          return;
+        }
+        const root = (parsed.backup && typeof parsed.backup === 'object') ? parsed.backup : parsed;
+        const hasKnownSection = ['items', 'parties', 'invoices', 'vouchers', 'journal_entries', 'accounts', 'store_settings', 'cashboxes'].some(k => k in root);
+        if (!hasKnownSection) {
+          toast('هذا الملف لا يحتوي على جداول نسخة احتياطية صالحة للمحل', 'error');
+          cancelRestoreStoreBackup();
+          return;
+        }
+
+        pendingRestoreBackupPayload = parsed;
+        const cntOf = k => Array.isArray(root[k]) ? root[k].length : null;
+        const metaParts = [];
+        const exportedAt = root.exported_at || root.created_at || parsed.exported_at || '';
+        const shopLabel = root.store_name || root.store?.name || root.store_settings?.shop_name || '';
+        if (shopLabel) metaParts.push(`المحل في النسخة: ${shopLabel}`);
+        if (exportedAt) metaParts.push(`تاريخ النسخة: ${String(exportedAt).slice(0, 19).replace('T', ' ')}`);
+
+        const counts = [
+          ['المواد', cntOf('items')],
+          ['الزبائن والموردون', cntOf('parties')],
+          ['الفواتير', cntOf('invoices')],
+          ['السندات', cntOf('vouchers')],
+          ['القيود', cntOf('journal_entries')]
+        ].filter(([, c]) => c !== null).map(([lbl, c]) => `${lbl}: ${fmt(c, 0)}`);
+        if (counts.length) metaParts.push(counts.join(' • '));
+        metaParts.push('تنبيه: سيتم مسح بيانات المحل الحالية واستبدالها بالكامل بمحتوى هذه النسخة.');
+
+        document.getElementById('restore-backup-file-title').textContent = `📄 الملف المختار: ${file.name}`;
+        document.getElementById('restore-backup-summary').textContent = metaParts.join(' — ');
+        document.getElementById('restore-backup-preview-box')?.classList.remove('hidden');
+      } catch {
+        toast('تعذّر قراءة ملف JSON — تأكد من سلامة الملف', 'error');
+        cancelRestoreStoreBackup();
+      }
+    }
+
+    async function confirmRestoreStoreBackup() {
+      if (me?.role !== 'owner') { toast('غير مصرّح لك بهذه العملية', 'error'); return; }
+      if (!pendingRestoreBackupPayload) { toast('اختر ملف النسخة الاحتياطية أولاً', 'error'); return; }
+
+      const ok = window.confirm(
+        'تحذير نهائي قبل الاستعادة:\nسيتم استبدال كافة بيانات المحل الحالية (المواد، الفواتير، السندات، الصناديق، الذمم، والقيود) بالنسخة الاحتياطية المختارة.\nهل أنت متأكد من المتابعة؟'
+      );
+      if (!ok) return;
+
+      const btn = document.getElementById('btn-confirm-restore');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري استعادة البيانات...'; }
+      const { data, error } = await sb.rpc('rpc_restore_store_backup', { p_backup: pendingRestoreBackupPayload });
+      if (btn) { btn.disabled = false; btn.textContent = '⚠️ تأكيد استعادة النسخة الآن'; }
+
+      if (error) {
+        toast('فشلت استعادة النسخة الاحتياطية: ' + error.message, 'error');
+        return;
+      }
+
+      cancelRestoreStoreBackup();
+      toast('تمت استعادة النسخة الاحتياطية وتحديث كافة الأرصدة بنجاح ✓', 'success');
+      await refreshStoreData();
+      if (activeStoreSec === 'manage') await loadFxAndClosingsPanel();
     }
 
     function getAutoEmployeeUsername(rawInput) {
