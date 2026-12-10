@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --primary: #0284c7;
@@ -960,7 +960,7 @@
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="container">
-  <script>(function(){try{if(localStorage.getItem('sky_pos_user')&&localStorage.getItem('sky_pos_pass')){document.getElementById('login-screen')?.classList.add('hidden');}}catch{}})();</script>
+  <script>(function(){try{localStorage.removeItem('sky_pos_pass');}catch{}})();</script>
     <div class="card login-box">
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
@@ -981,7 +981,7 @@
         </div>
         <label class="flex items-center gap-2 mb-2" style="cursor:pointer;font-weight:600;font-size:13px;">
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
-          <span>حفظ بيانات الدخول على هذا الجهاز تلقائياً</span>
+          <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
         <button type="submit" id="login-btn" class="btn-primary" style="width:100%;">تسجيل الدخول</button>
         <div style="text-align:center;margin-top:10px;">
@@ -3654,6 +3654,27 @@
       });
     }
 
+    async function fetchAllRows(table, storeId, orderCol = 'id', ascending = true) {
+      const pageSize = 1000;
+      let from = 0;
+      let all = [];
+      while (true) {
+        const { data, error } = await sb
+          .from(table)
+          .select('*')
+          .eq('store_id', storeId)
+          .order(orderCol, { ascending })
+          .range(from, from + pageSize - 1);
+        if (error) return { data: all, error };
+        const batch = data || [];
+        all = all.concat(batch);
+        if (batch.length < pageSize) break;
+        from += pageSize;
+        if (from >= 20000) break;
+      }
+      return { data: all, error: null };
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -3879,17 +3900,17 @@
         toast(msg, 'error');
         return;
       }
+      try { localStorage.removeItem('sky_pos_pass'); } catch {}
       if (document.getElementById('remember-creds').checked) {
         localStorage.setItem('sky_pos_user', raw);
-        localStorage.setItem('sky_pos_pass', password);
       } else {
-        localStorage.removeItem('sky_pos_pass');
+        localStorage.removeItem('sky_pos_user');
       }
       await enterApp(data.user);
     });
 
     async function logoutUser() {
-      localStorage.removeItem('sky_pos_pass');
+      try { localStorage.removeItem('sky_pos_pass'); } catch {}
       if (sb) await sb.auth.signOut();
       location.reload();
     }
@@ -4113,7 +4134,8 @@
     }
 
     function setCreateExpiryDays(days) {
-      const d = new Date();
+      const base = (serverTodayStr || todayIso()).split('-').map(Number);
+      const d = new Date(base[0], (base[1] || 1) - 1, base[2] || 1);
       d.setDate(d.getDate() + Number(days || 30));
       const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const el = document.getElementById('sup-store-expiry');
@@ -4131,7 +4153,7 @@
       if (!box) return;
       const isHidden = !box.classList.contains('hidden');
       if (isHidden) { box.classList.add('hidden'); return; }
-      const phoneTxt = globalSupportPhone ? ` (هاتف الدعم: ${globalSupportPhone})` : '';
+      const phoneTxt = globalSupportPhone ? ` (هاتف الدعم: ${escapeHtml(globalSupportPhone)})` : '';
       box.innerHTML = `
         <div><strong>• حساب موظف:</strong> راجع صاحب المحل لتعيين كلمة مرور جديدة لك من شاشة «إدارة الموظفين».</div>
         <div class="mt-1"><strong>• حساب صاحب محل:</strong> تواصل مع مدير النظام${phoneTxt} لإعادة تعيين كلمة المرور فوراً.</div>
@@ -4274,10 +4296,10 @@
         const bizTxt = BIZ_LABELS[s.business_type] || '🛒 بقالية';
         return `
           <tr>
-            <td class="num font-bold">${s.code}</td>
-            <td class="font-bold">${s.name}</td>
-            <td class="text-xs">${bizTxt}</td>
-            <td>${s.owner_name} <span class="text-xs text-muted" dir="ltr">(${s.owner_username})</span></td>
+            <td class="num font-bold">${escapeHtml(s.code)}</td>
+            <td class="font-bold">${escapeHtml(s.name)}</td>
+            <td class="text-xs">${escapeHtml(bizTxt)}</td>
+            <td>${escapeHtml(s.owner_name)} <span class="text-xs text-muted" dir="ltr">(${escapeHtml(s.owner_username)})</span></td>
             <td class="num text-xs">${expLabel}</td>
             <td class="num text-xs">${fmt(s.items_count, 0)} / ${fmt(s.invoices_count, 0)}</td>
             <td>${stBadge}</td>
@@ -4307,11 +4329,11 @@
         return `
           <tr>
             <td class="num text-xs">${String(p.paid_date || '').slice(0, 10)}</td>
-            <td class="font-bold">${p.store_name} <span class="text-xs text-muted">(${p.store_code})</span></td>
+            <td class="font-bold">${escapeHtml(p.store_name)} <span class="text-xs text-muted">(${escapeHtml(p.store_code)})</span></td>
             <td class="num">+${fmt(p.days_added, 0)} يوم</td>
             <td class="num font-bold">${amtParts.join(' + ') || '—'}</td>
             <td class="num text-xs">${String(p.new_expires_at || '').slice(0, 10)}</td>
-            <td class="text-xs text-muted">${p.notes || PLAN_LABELS[p.plan] || '—'}</td>
+            <td class="text-xs text-muted">${escapeHtml(p.notes || PLAN_LABELS[p.plan] || '—')}</td>
           </tr>
         `;
       }).join('');
@@ -5491,23 +5513,31 @@
       invPostingInProgress = true;
       btn.disabled = true;
       btn.textContent = 'جاري الترحيل...';
-      const { data, error } = await sb.rpc('rpc_post_invoice', {
-        p_invoice_type: calc.invType,
-        p_currency: calc.curr,
-        p_party_id: partyId,
-        p_price_tier: tier,
-        p_discount: calc.discount,
-        p_paid_syp: calc.pSyp,
-        p_paid_usd: calc.pUsd,
-        p_paid_usd_rate: calc.crossCurrPaid ? calc.payRate : null,
-        p_change_syp: calc.isSale ? calc.changeSyp : 0,
-        p_return_reason: retReason,
-        p_notes: notes,
-        p_items: linesToPost.map(ln => ({ item_id: ln.item_id, qty: ln.qty, unit_price: ln.unit_price })),
-        p_client_request_id: pendingInvReqId
-      });
-      invPostingInProgress = false;
-      btn.disabled = false;
+      let data = null, error = null;
+      try {
+        const res = await sb.rpc('rpc_post_invoice', {
+          p_invoice_type: calc.invType,
+          p_currency: calc.curr,
+          p_party_id: partyId,
+          p_price_tier: tier,
+          p_discount: calc.discount,
+          p_paid_syp: calc.pSyp,
+          p_paid_usd: calc.pUsd,
+          p_paid_usd_rate: calc.crossCurrPaid ? calc.payRate : null,
+          p_change_syp: calc.isSale ? calc.changeSyp : 0,
+          p_return_reason: retReason,
+          p_notes: notes,
+          p_items: linesToPost.map(ln => ({ item_id: ln.item_id, qty: ln.qty, unit_price: ln.unit_price })),
+          p_client_request_id: pendingInvReqId
+        });
+        data = res.data;
+        error = res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        invPostingInProgress = false;
+        btn.disabled = false;
+      }
       if (error) {
         recalcInv();
         toast(error.message, 'error');
@@ -5582,12 +5612,7 @@
         if (invRes.error || !invRes.data) { toast('تعذّر العثور على الفاتورة', 'error'); return; }
         inv = invRes.data;
       }
-      const { data: rows, error } = await sb
-        .from('invoice_items')
-        .select('*')
-        .eq('store_id', me.store_id)
-        .eq('invoice_id', inv.id)
-        .order('id', { ascending: true });
+      const { data: rows, error } = await sb.rpc('rpc_get_invoice_items_detail', { p_invoice_id: inv.id });
       if (error) { toast('تعذّر تحميل بنود الفاتورة: ' + error.message, 'error'); return; }
 
       const partyName = inv.invoice_type === 'owner_draw' ? 'مسحوبات المالك (بالتكلفة)' : (partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي');
@@ -5690,10 +5715,17 @@
     }
 
     async function reverseStoreInv(invId) {
-      const { error } = await sb.rpc('rpc_reverse_invoice', { p_invoice_id: invId, p_reason: 'إلغاء فاتورة' });
-      if (error) { toast(error.message, 'error'); return; }
-      toast('تم إلغاء الفاتورة واسترجاع الأرصدة ✓', 'success');
-      await refreshAfterTransaction({ items: true, invoices: true });
+      const reason = window.prompt('أدخل سبب إلغاء الفاتورة (إلزامي):', '');
+      if (reason === null) return;
+      if (!reason.trim()) { toast('يرجى كتابة سبب الإلغاء أولاً', 'error'); return; }
+      try {
+        const { error } = await sb.rpc('rpc_reverse_invoice', { p_invoice_id: invId, p_reason: reason.trim() });
+        if (error) { toast(error.message, 'error'); return; }
+        toast('تم إلغاء الفاتورة واسترجاع الأرصدة ✓', 'success');
+        await refreshAfterTransaction({ items: true, invoices: true });
+      } catch (err) {
+        toast('تعذّر إلغاء الفاتورة: ' + (err?.message || err), 'error');
+      }
     }
 
     function syncInvLogModeTabs() {
@@ -5779,9 +5811,9 @@
           : (partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي');
         return `
         <tr>
-          <td class="num font-bold">${inv.doc_no}</td>
-          <td>${typeMap[inv.invoice_type] || inv.invoice_type}</td>
-          <td>${partyTxt}</td>
+          <td class="num font-bold">${escapeHtml(inv.doc_no)}</td>
+          <td>${typeMap[inv.invoice_type] || escapeHtml(inv.invoice_type)}</td>
+          <td>${escapeHtml(partyTxt)}</td>
           <td class="num font-bold">${inv.currency === 'SYP' ? fmtSyp(inv.net_total, 0) : '$' + fmt(inv.net_total, 2)}</td>
           <td class="num text-xs">${inv.invoice_date}</td>
           <td class="flex gap-1">
@@ -6094,8 +6126,7 @@
       }
 
       btn.disabled = true;
-
-      if (syp > 0 || usd > 0) {
+      try {
         if (!pendingRcpReqId) pendingRcpReqId = genUuid();
         const { error } = await sb.rpc('rpc_post_party_voucher', {
           p_voucher_type: 'receipt_customer',
@@ -6105,31 +6136,18 @@
           p_notes: notes,
           p_voucher_date: null,
           p_client_request_id: pendingRcpReqId,
-          p_deal_rate: dealRate
+          p_deal_rate: dealRate,
+          p_discount_amount: disc
         });
-        if (error) { btn.disabled = false; toast(error.message, 'error'); return; }
+        if (error) { toast(error.message, 'error'); return; }
         pendingRcpReqId = null;
-      }
-
-      if (disc > 0) {
-        if (!pendingRcpDiscReqId) pendingRcpDiscReqId = genUuid();
-        const { error: dErr } = await sb.rpc('rpc_post_payment_discount', {
-          p_party_id: pid,
-          p_amount: disc,
-          p_notes: notes || 'حسم سداد مع القبض',
-          p_voucher_date: null,
-          p_client_request_id: pendingRcpDiscReqId
-        });
-        if (dErr) {
-          btn.disabled = false;
-          toast('تم القبض لكن تعذّر ترحيل حسم السداد: ' + dErr.message, 'error');
-          await refreshAfterTransaction({ items: false, invoices: false });
-          return;
-        }
         pendingRcpDiscReqId = null;
+      } catch (err) {
+        toast('تعذّر ترحيل سند القبض: ' + (err?.message || err), 'error');
+        return;
+      } finally {
+        btn.disabled = false;
       }
-
-      btn.disabled = false;
       toast(disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند القبض وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند القبض بنجاح ✓'), 'success');
       rcpDealRateDirty = false;
       ['rcp-syp', 'rcp-usd', 'rcp-disc', 'rcp-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
@@ -6143,9 +6161,11 @@
       const k = document.getElementById('pay-kind')?.value || 'expense';
       const isSupp = k === 'payment_supplier';
       const isExp = k === 'expense';
+      const isDraw = k === 'owner_draw';
       document.getElementById('pay-exp-wrap')?.classList.toggle('hidden', !isExp);
       document.getElementById('pay-supp-wrap')?.classList.toggle('hidden', !isSupp);
       document.getElementById('pay-supp-disc-wrap')?.classList.toggle('hidden', !(isSupp && me?.role === 'owner'));
+      document.getElementById('pay-rate-wrap')?.classList.toggle('hidden', isDraw);
       recalcCashboxPayment();
     }
 
@@ -6245,8 +6265,7 @@
           if (!ok) return;
         }
         btn.disabled = true;
-
-        if (syp > 0 || usd > 0) {
+        try {
           if (!pendingPayReqId) pendingPayReqId = genUuid();
           const res = await sb.rpc('rpc_post_party_voucher', {
             p_voucher_type: 'payment_supplier',
@@ -6256,31 +6275,18 @@
             p_notes: notes,
             p_voucher_date: null,
             p_client_request_id: pendingPayReqId,
-            p_deal_rate: dealRate
+            p_deal_rate: dealRate,
+            p_discount_amount: disc
           });
-          if (res.error) { btn.disabled = false; toast(res.error.message, 'error'); return; }
+          if (res.error) { toast(res.error.message, 'error'); return; }
           pendingPayReqId = null;
-        }
-
-        if (disc > 0) {
-          if (!pendingPayDiscReqId) pendingPayDiscReqId = genUuid();
-          const { error: dErr } = await sb.rpc('rpc_post_payment_discount', {
-            p_party_id: pid,
-            p_amount: disc,
-            p_notes: notes || 'حسم سداد مع الدفع',
-            p_voucher_date: null,
-            p_client_request_id: pendingPayDiscReqId
-          });
-          if (dErr) {
-            btn.disabled = false;
-            toast('تم الدفع لكن تعذّر ترحيل حسم السداد: ' + dErr.message, 'error');
-            await refreshAfterTransaction({ items: false, invoices: false });
-            return;
-          }
           pendingPayDiscReqId = null;
+        } catch (err) {
+          toast('تعذّر ترحيل سند الدفع: ' + (err?.message || err), 'error');
+          return;
+        } finally {
+          btn.disabled = false;
         }
-
-        btn.disabled = false;
         toast(disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند الدفع وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند الدفع بنجاح ✓'), 'success');
         payDealRateDirty = false;
         ['pay-syp', 'pay-usd', 'pay-disc', 'pay-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
@@ -6572,9 +6578,9 @@
       }
       tb.innerHTML = rows.map(r => `
         <tr>
-          <td class="num text-xs">${r.date || '—'}</td>
-          <td class="num font-bold">${r.ref}</td>
-          <td>${r.desc}</td>
+          <td class="num text-xs">${escapeHtml(r.date || '—')}</td>
+          <td class="num font-bold">${escapeHtml(r.ref)}</td>
+          <td>${escapeHtml(r.desc)}</td>
           <td class="num">${r.inAmt > 0.0005 ? fmtCurrVal(r.inAmt, curr) : '—'}</td>
           <td class="num">${r.outAmt > 0.0005 ? fmtCurrVal(r.outAmt, curr) : '—'}</td>
           <td class="num font-bold">${fmtCurrVal(r.bal, curr)}</td>
@@ -6746,7 +6752,7 @@
         chipsWrap.innerHTML = categoriesList.length
           ? categoriesList.map(c => `
               <span class="cat-chip">
-                <span>🏷️ ${c.name}</span>
+                <span>🏷️ ${escapeHtml(c.name)}</span>
                 <button type="button" class="cat-chip-del" onclick="deleteStoreCategory(${c.id})" title="حذف الصنف">✕</button>
               </span>
             `).join('')
@@ -6790,6 +6796,7 @@
     }
 
     async function deleteStoreCategory(catId) {
+      if (!window.confirm('هل أنت متأكد من حذف هذا الصنف؟')) return;
       const { error } = await sb.from('categories').delete().eq('id', catId).eq('store_id', me.store_id);
       if (error) { toast(error.message, 'error'); return; }
       toast('تم حذف الصنف ✓', 'success');
@@ -6802,7 +6809,7 @@
         wrap.innerHTML = unitsList.length
           ? unitsList.map(u => `
               <span class="cat-chip">
-                <span>📏 ${u.name}</span>
+                <span>📏 ${escapeHtml(u.name)}</span>
                 <button type="button" class="cat-chip-del" onclick="deleteStoreUnit(${u.id})" title="حذف الوحدة">✕</button>
               </span>
             `).join('')
@@ -6831,6 +6838,7 @@
     }
 
     async function deleteStoreUnit(unitId) {
+      if (!window.confirm('هل أنت متأكد من حذف هذه الوحدة؟')) return;
       const { error } = await sb.from('units').delete().eq('id', unitId).eq('store_id', me.store_id);
       if (error) { toast(error.message, 'error'); return; }
       toast('تم حذف الوحدة ✓', 'success');
@@ -6986,9 +6994,9 @@
         const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
         return `
           <tr>
-            <td class="font-bold">${it.name}</td>
-            <td>${catUnit}</td>
-            <td class="text-xs text-muted">${[it.barcode, it.specs].filter(Boolean).join(' • ') || '-'}</td>
+            <td class="font-bold">${escapeHtml(it.name)}</td>
+            <td>${escapeHtml(catUnit)}</td>
+            <td class="text-xs text-muted">${escapeHtml([it.barcode, it.specs].filter(Boolean).join(' • ') || '-')}</td>
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0)}</td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0)}</td>
@@ -7009,8 +7017,8 @@
         const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
         return `
           <tr>
-            <td class="font-bold">${it.name}</td>
-            <td>${catUnit}</td>
+            <td class="font-bold">${escapeHtml(it.name)}</td>
+            <td>${escapeHtml(catUnit)}</td>
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0)}</td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0)}</td>
@@ -7350,12 +7358,22 @@
 
     async function createStoreParty() {
       const name = document.getElementById('new-pt-name').value.trim();
+      const phone = document.getElementById('new-pt-phone').value.trim();
+      const pType = document.getElementById('new-pt-type').value;
       if (!name) { toast('أدخل الاسم', 'error'); return; }
+      try {
+        const simRes = await sb.rpc('rpc_check_similar_party', { p_name: name, p_phone: phone, p_party_type: pType });
+        const matches = simRes?.data?.matches || (Array.isArray(simRes?.data) ? simRes.data : []);
+        if (matches.length > 0) {
+          const namesTxt = matches.slice(0, 3).map(m => m.name + (m.phone ? ' (' + m.phone + ')' : '')).join('، ');
+          if (!window.confirm(`تنبيه: يوجد حساب مشابه مسجّل مسبقاً (${namesTxt}).\nهل تريد المتابعة وإضافة حساب جديد؟`)) return;
+        }
+      } catch {}
       const { error } = await sb.from('parties').insert({
         store_id: me.store_id,
-        party_type: document.getElementById('new-pt-type').value,
+        party_type: pType,
         name,
-        phone: document.getElementById('new-pt-phone').value.trim(),
+        phone,
         currency: document.getElementById('new-pt-curr').value,
         created_by: me.id
       });
@@ -7376,6 +7394,7 @@
         p_auto_revalue_fx: autoFx
       });
       if (error) { toast(error.message, 'error'); return; }
+      pendingFxRevalReqId = null;
       const fxDone = data?.fx_revaluation?.posted;
       toast(fxDone ? `تم اعتماد سعر الصرف وتسوية فروقات الليرة تلقائياً (${data.fx_revaluation.doc_no}) ✓` : 'تم اعتماد سعر الصرف وسياسة التسعير ✓', 'success');
       await refreshStoreData();
@@ -8478,11 +8497,17 @@
     }
 
     function applyEmployeeUiRules() {
+      const lockPrice = (me?.role === 'employee' && storeCfg.employee_can_edit_price === false);
       const priceInp = document.getElementById('inv-price');
       if (priceInp) {
-        const lockPrice = (me?.role === 'employee' && storeCfg.employee_can_edit_price === false);
         priceInp.readOnly = lockPrice;
         priceInp.title = lockPrice ? 'تعديل السعر الرسمي مقفول للموظف من إعدادات المحل' : '';
+      }
+      const discInp = document.getElementById('inv-discount');
+      if (discInp) {
+        discInp.readOnly = lockPrice;
+        if (lockPrice && discInp.value) discInp.value = '';
+        discInp.title = lockPrice ? 'الحسم مقفول للموظف عند قفل تعديل الأسعار' : '';
       }
     }
 
@@ -8491,8 +8516,8 @@
         sb.rpc('rpc_get_system_status').then(r => r).catch(() => ({ data: null, error: null })),
         sb.from('store_settings').select('*').eq('store_id', me.store_id).maybeSingle(),
         sb.from('cashboxes').select('*').eq('store_id', me.store_id),
-        sb.from('items').select('*').eq('store_id', me.store_id).order('id', { ascending: false }),
-        sb.from('parties').select('*').eq('store_id', me.store_id).order('name'),
+        sb.rpc('rpc_get_items_catalog'),
+        fetchAllRows('parties', me.store_id, 'name', true),
         sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
         sb.from('accounts').select('*').eq('store_id', me.store_id).eq('is_expense_item', true).order('code'),
         (() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })(),
@@ -8620,7 +8645,7 @@
       const tasks = [
         sb.from('cashboxes').select('*').eq('store_id', me.store_id),
         sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
-        items ? sb.from('items').select('*').eq('store_id', me.store_id).order('id', { ascending: false }) : Promise.resolve(null),
+        items ? sb.rpc('rpc_get_items_catalog') : Promise.resolve(null),
         invoices ? (() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })() : Promise.resolve(null)
       ];
       const [cbRes, pbRes, itRes, invRes] = await Promise.all(tasks);
@@ -8876,9 +8901,9 @@
 
       tb.innerHTML = displayRows.map(r => `
         <tr>
-          <td class="num text-xs">${r.date || '—'}</td>
-          <td class="num font-bold">${r.ref}</td>
-          <td>${r.desc}</td>
+          <td class="num text-xs">${escapeHtml(r.date || '—')}</td>
+          <td class="num font-bold">${escapeHtml(r.ref)}</td>
+          <td>${escapeHtml(r.desc)}</td>
           <td class="num">${r.debit > 0.0005 ? fmtCurrVal(r.debit, pCurr) : '—'}</td>
           <td class="num">${r.credit > 0.0005 ? fmtCurrVal(r.credit, pCurr) : '—'}</td>
           <td class="num font-bold">${fmtCurrVal(r.balance, pCurr)}</td>
@@ -9379,7 +9404,7 @@
 
     // --- 2B) Stock Physical Reconciliation (FOR UPDATE + expected_book_qty + Zero-Cost Guard) ---
     async function refreshReconcileStockSnapshot() {
-      const { data, error } = await sb.from('items').select('*').eq('store_id', me.store_id).order('id', { ascending: false });
+      const { data, error } = await sb.rpc('rpc_get_items_catalog');
       if (!error && data) {
         itemsList = data;
         if (recStockCart.length > 0) {
@@ -10361,17 +10386,15 @@
     // Auto-login if saved
     (async function autoBoot() {
       try {
+        localStorage.removeItem('sky_pos_pass');
         const su = localStorage.getItem('sky_pos_user');
-        const sp = localStorage.getItem('sky_pos_pass');
         if (su) document.getElementById('login-email').value = su;
-        if (su && sp && initClient()) {
-          const email = su.includes('@') ? su.trim().toLowerCase() : `${su.trim().toLowerCase()}@shop.pos`;
-          const { data, error } = await sb.auth.signInWithPassword({ email, password: sp });
-          if (!error && data?.user) {
-            await enterApp(data.user);
+        if (initClient()) {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session?.user) {
+            await enterApp(session.user);
             return;
           }
-          localStorage.removeItem('sky_pos_pass');
         }
       } catch {}
       if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
