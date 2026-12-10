@@ -940,6 +940,56 @@
       background: #e0f2fe; border: 1.5px solid #7dd3fc; color: var(--secondary);
       display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 800;
     }
+
+    /* Custom Sky-Blue Dialog Modal (بديل أنيق لـ confirm / prompt) */
+    #sky-dialog-modal {
+      position: fixed; inset: 0; z-index: 10050;
+      background: rgba(11, 36, 54, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+      animation: skyFadeIn 0.16s ease;
+    }
+    @keyframes skyFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes skyPopIn { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .sky-dialog-card {
+      width: 100%; max-width: 390px;
+      background: linear-gradient(180deg, #ffffff 0%, #f4fafe 100%);
+      border: 1.5px solid #bae0f5;
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 20px 48px rgba(12, 74, 110, 0.28);
+      text-align: center;
+      animation: skyPopIn 0.18s ease;
+    }
+    .sky-dialog-ico {
+      width: 54px; height: 54px; margin: 0 auto 12px;
+      border-radius: 16px;
+      background: #e0f2fe; border: 1.5px solid #bae6fd;
+      color: #0284c7; font-size: 26px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sky-dialog-ico.warn { background: #fef3c7; border-color: #fde68a; color: #b45309; }
+    .sky-dialog-ico.danger { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+    .sky-dialog-title {
+      font-size: 17.5px; font-weight: 800; color: var(--secondary);
+      margin: 0 0 8px;
+    }
+    .sky-dialog-msg {
+      font-size: 14px; font-weight: 600; color: var(--text);
+      line-height: 1.65; white-space: pre-line;
+      margin: 0 0 16px;
+    }
+    .sky-dialog-input {
+      margin-bottom: 16px; text-align: right;
+    }
+    .sky-dialog-actions {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .sky-dialog-actions button {
+      width: 100%; min-height: 44px; border-radius: 12px; font-size: 14.5px; font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -957,6 +1007,20 @@
   </script>
 
   <div id="toast-container"></div>
+
+  <!-- CUSTOM SKY-BLUE CONFIRM / PROMPT MODAL -->
+  <div id="sky-dialog-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sky-dialog-title">
+    <div class="sky-dialog-card" onclick="event.stopPropagation()">
+      <div id="sky-dialog-ico" class="sky-dialog-ico">ℹ️</div>
+      <h3 id="sky-dialog-title" class="sky-dialog-title">تأكيد الإجراء</h3>
+      <div id="sky-dialog-msg" class="sky-dialog-msg"></div>
+      <input type="text" id="sky-dialog-input" class="sky-dialog-input hidden" autocomplete="off" />
+      <div class="sky-dialog-actions">
+        <button type="button" id="sky-dialog-ok" class="btn-primary">حسناً</button>
+        <button type="button" id="sky-dialog-cancel" class="btn-outline" style="background:#e0f2fe;border-color:#bae6fd;color:#0369a1;">إلغاء</button>
+      </div>
+    </div>
+  </div>
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="container">
@@ -3730,6 +3794,90 @@
       setTimeout(() => el.remove(), 3500);
     }
 
+    function openSkyDialog({ mode = 'confirm', title = 'تأكيد الإجراء', message = '', defaultValue = '', placeholder = 'اكتب السبب هنا...', okText = 'حسناً', cancelText = 'إلغاء', tone = 'info' }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('sky-dialog-modal');
+        const icoEl = document.getElementById('sky-dialog-ico');
+        const titleEl = document.getElementById('sky-dialog-title');
+        const msgEl = document.getElementById('sky-dialog-msg');
+        const inpEl = document.getElementById('sky-dialog-input');
+        const okBtn = document.getElementById('sky-dialog-ok');
+        const cancelBtn = document.getElementById('sky-dialog-cancel');
+        if (!modal || !okBtn || !cancelBtn) {
+          resolve(mode === 'prompt' ? null : false);
+          return;
+        }
+
+        icoEl.className = 'sky-dialog-ico' + (tone === 'danger' ? ' danger' : (tone === 'warn' ? ' warn' : ''));
+        icoEl.textContent = tone === 'danger' ? '⚠️' : (tone === 'warn' ? '🔔' : (mode === 'prompt' ? '✏️' : 'ℹ️'));
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = okText;
+        cancelBtn.textContent = cancelText;
+        okBtn.className = tone === 'danger' ? 'btn-danger' : 'btn-primary';
+
+        if (mode === 'prompt') {
+          inpEl.classList.remove('hidden');
+          inpEl.value = defaultValue || '';
+          inpEl.placeholder = placeholder || '';
+        } else {
+          inpEl.classList.add('hidden');
+          inpEl.value = '';
+        }
+
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          inpEl.onkeydown = null;
+          document.removeEventListener('keydown', onKey);
+          resolve(val);
+        };
+
+        const onKey = (ev) => {
+          if (ev.key === 'Escape') cleanup(mode === 'prompt' ? null : false);
+          else if (ev.key === 'Enter' && mode !== 'prompt') { ev.preventDefault(); cleanup(true); }
+        };
+
+        okBtn.onclick = () => cleanup(mode === 'prompt' ? inpEl.value : true);
+        cancelBtn.onclick = () => cleanup(mode === 'prompt' ? null : false);
+        modal.onclick = () => cleanup(mode === 'prompt' ? null : false);
+        inpEl.onkeydown = (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); cleanup(inpEl.value); }
+        };
+        document.addEventListener('keydown', onKey);
+
+        modal.classList.remove('hidden');
+        if (mode === 'prompt') {
+          setTimeout(() => { inpEl.focus(); inpEl.select(); }, 30);
+        } else {
+          setTimeout(() => okBtn.focus(), 30);
+        }
+      });
+    }
+
+    function skyConfirm(message, opts = {}) {
+      const autoDanger = /حذف|استبدال|استعادة|إقفال|نهائي/.test(message);
+      const autoWarn = /تنبيه|يختلف|فرق|مشابه/.test(message);
+      const tone = opts.tone || (autoDanger ? 'danger' : (autoWarn ? 'warn' : 'info'));
+      const title = opts.title || (autoDanger ? 'تأكيد الإجراء' : (autoWarn ? 'تنبيه ومراجعة' : 'تأكيد'));
+      return openSkyDialog({ mode: 'confirm', title, message, okText: opts.okText || 'حسناً', cancelText: opts.cancelText || 'إلغاء', tone });
+    }
+
+    function skyPrompt(message, defaultValue = '', opts = {}) {
+      return openSkyDialog({
+        mode: 'prompt',
+        title: opts.title || 'إدخال السبب',
+        message,
+        defaultValue,
+        placeholder: opts.placeholder || 'اكتب السبب هنا...',
+        okText: opts.okText || 'تأكيد',
+        cancelText: opts.cancelText || 'إلغاء',
+        tone: opts.tone || 'warn'
+      });
+    }
+
     function updateConn() {
       const on = navigator.onLine;
       document.getElementById('conn-dot').className = on ? 'dot-online' : 'dot-offline';
@@ -5495,7 +5643,7 @@
         return;
       }
       if (calc.isDraw && calc.zeroCostNames.length > 0) {
-        const ok = window.confirm(
+        const ok = await skyConfirm(
           `تنبيه: المواد التالية تكلفتها المسجّلة 0 حالياً:\n${calc.zeroCostNames.join('، ')}\nستخرج من المخزن دون قيمة مالية في المسحوبات حتى تُسجّل لها فاتورة شراء. هل تريد المتابعة؟`
         );
         if (!ok) return;
@@ -5522,7 +5670,7 @@
         const devPct = Math.abs(calc.payRate - calc.rate) / calc.rate;
         if (devPct > 0.05) {
           const pctStr = (devPct * 100).toFixed(1);
-          const ok = window.confirm(
+          const ok = await skyConfirm(
             `تنبيه فرق سعر صرف الدفع (${pctStr}%):\nالسعر الرسمي المعتمد: ${fmtSyp(calc.rate, 0)}\nسعر الدفع المدخل: ${fmtSyp(calc.payRate, 0)}\nسيُرحّل الفارق تلقائياً إلى حساب فروقات الصرف. هل تريد المتابعة؟`
           );
           if (!ok) return;
@@ -5736,7 +5884,7 @@
     }
 
     async function reverseStoreInv(invId) {
-      const reason = window.prompt('أدخل سبب إلغاء الفاتورة (إلزامي):', '');
+      const reason = await skyPrompt('أدخل سبب إلغاء الفاتورة (إلزامي):', '');
       if (reason === null) return;
       if (!reason.trim()) { toast('يرجى كتابة سبب الإلغاء أولاً', 'error'); return; }
       try {
@@ -6082,7 +6230,7 @@
         const sanity = checkDealRateSanity(effRate, off);
         if (!sanity.ok) { toast(sanity.hardMsg, 'error'); return; }
         if (sanity.highDev && syp > 0) {
-          const ok = window.confirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+          const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
           if (!ok) return;
         }
         const econUsd = roundClean(usd + (syp / effRate), 6);
@@ -6149,7 +6297,7 @@
 
       const hasCross = (p.currency === 'SYP' && usd > 0) || (p.currency === 'USD' && syp > 0);
       if (hasCross && sanity.highDev) {
-        const ok = window.confirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+        const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
         if (!ok) return;
       }
 
@@ -6289,7 +6437,7 @@
         const p = partiesList.find(x => x.id === pid);
         const hasCross = p && ((p.currency === 'SYP' && usd > 0) || (p.currency === 'USD' && syp > 0));
         if (hasCross && sanity.highDev) {
-          const ok = window.confirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+          const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
           if (!ok) return;
         }
         btn.disabled = true;
@@ -6333,7 +6481,7 @@
       const sanity = checkDealRateSanity(effRate, off);
       if (!sanity.ok) { toast(sanity.hardMsg, 'error'); return; }
       if (sanity.highDev && syp > 0) {
-        const ok = window.confirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+        const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
         if (!ok) return;
       }
 
@@ -6499,7 +6647,7 @@
 
       if (sanity.highDev) {
         const pctStr = (sanity.devPct * 100).toFixed(1);
-        const ok = window.confirm(
+        const ok = await skyConfirm(
           `تنبيه فرق سعر الصرف (${pctStr}%):\nالسعر الرسمي المعتمد: ${fmtSyp(officialRate, 0)}\nسعر التصريف الفعلي: ${fmtSyp(impliedRate, 0)}\nهل أنت متأكد من ترحيل السند بهذا السعر؟`
         );
         if (!ok) return;
@@ -6844,7 +6992,7 @@
     }
 
     async function deleteStoreCategory(catId) {
-      if (!window.confirm('هل أنت متأكد من حذف هذا الصنف؟')) return;
+      if (!(await skyConfirm('هل أنت متأكد من حذف هذا الصنف؟'))) return;
       const { error } = await sb.from('categories').delete().eq('id', catId).eq('store_id', me.store_id);
       if (error) { toast(error.message, 'error'); return; }
       toast('تم حذف الصنف ✓', 'success');
@@ -6893,7 +7041,7 @@
     }
 
     async function deleteStoreUnit(unitId) {
-      if (!window.confirm('هل أنت متأكد من حذف هذه الوحدة؟')) return;
+      if (!(await skyConfirm('هل أنت متأكد من حذف هذه الوحدة؟'))) return;
       const { error } = await sb.from('units').delete().eq('id', unitId).eq('store_id', me.store_id);
       if (error) { toast(error.message, 'error'); return; }
       toast('تم حذف الوحدة ✓', 'success');
@@ -7433,7 +7581,7 @@
         const matches = simRes?.data?.matches || (Array.isArray(simRes?.data) ? simRes.data : []);
         if (matches.length > 0) {
           const namesTxt = matches.slice(0, 3).map(m => m.name + (m.phone ? ' (' + m.phone + ')' : '')).join('، ');
-          if (!window.confirm(`تنبيه: يوجد حساب مشابه مسجّل مسبقاً (${namesTxt}).\nهل تريد المتابعة وإضافة حساب جديد؟`)) return;
+          if (!(await skyConfirm(`تنبيه: يوجد حساب مشابه مسجّل مسبقاً (${namesTxt}).\nهل تريد المتابعة وإضافة حساب جديد؟`))) return;
         }
       } catch {}
       const { error } = await sb.from('parties').insert({
@@ -7589,7 +7737,7 @@
       if (me?.role !== 'owner') { toast('غير مصرّح لك بهذه العملية', 'error'); return; }
       if (!pendingRestoreBackupPayload) { toast('اختر ملف النسخة الاحتياطية أولاً', 'error'); return; }
 
-      const ok = window.confirm(
+      const ok = await skyConfirm(
         'تحذير نهائي قبل الاستعادة:\nسيتم استبدال كافة بيانات المحل الحالية (المواد، الفواتير، السندات، الصناديق، الذمم، والقيود) بالنسخة الاحتياطية المختارة.\nهل أنت متأكد من المتابعة؟'
       );
       if (!ok) return;
@@ -8564,7 +8712,7 @@
       if (!cDate) { toast('يرجى تحديد تاريخ الإقفال', 'error'); return; }
 
       const targetLbl = targetCode === '31000' ? 'رأس المال' : 'الأرباح المدوّرة';
-      const ok = window.confirm(
+      const ok = await skyConfirm(
         `تأكيد إقفال الأرباح وقفل الفترة حتى تاريخ (${cDate}):\n• سيتم تسوية فروقات الصرف تلقائياً أولاً\n• ترحيل صافي الربح إلى: ${targetLbl}\n• منع تعديل أو إلغاء أي مستند بتاريخ ${cDate} أو قبله\nهل تريد المتابعة؟`
       );
       if (!ok) return;
@@ -8596,7 +8744,7 @@
     }
 
     async function reopenLastFiscalPeriod(docNo) {
-      const reason = window.prompt(`فكّ آخر إقفال مالي (${docNo}) — اكتب سبب إعادة الفتح:`);
+      const reason = await skyPrompt(`فكّ آخر إقفال مالي (${docNo}) — اكتب سبب إعادة الفتح:`);
       if (!reason || !reason.trim()) return;
       const { data, error } = await sb.rpc('rpc_reopen_last_fiscal_period', { p_reason: reason.trim() });
       if (error) { toast(error.message, 'error'); return; }
@@ -10019,7 +10167,7 @@
     }
 
     async function reverseAuditVoucher(vchId, docNo) {
-      const reason = window.prompt(`إلغاء عكسي للمستند (${docNo}) — اكتب سبب الإلغاء:`);
+      const reason = await skyPrompt(`إلغاء عكسي للمستند (${docNo}) — اكتب سبب الإلغاء:`);
       if (!reason || !reason.trim()) return;
       const { error } = await sb.rpc('rpc_reverse_voucher', { p_voucher_id: vchId, p_reason: reason.trim() });
       if (error) { toast(error.message, 'error'); return; }
@@ -10029,7 +10177,7 @@
     }
 
     async function reverseAuditStockAdj(adjId, docNo) {
-      const reason = window.prompt(`إلغاء عكسي لتسوية المخزون (${docNo}) — اكتب سبب الإلغاء:`);
+      const reason = await skyPrompt(`إلغاء عكسي لتسوية المخزون (${docNo}) — اكتب سبب الإلغاء:`);
       if (!reason || !reason.trim()) return;
       const { error } = await sb.rpc('rpc_reverse_stock_adjustment', { p_adjustment_id: adjId, p_reason: reason.trim() });
       if (error) { toast(error.message, 'error'); return; }
