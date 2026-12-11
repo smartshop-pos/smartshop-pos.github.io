@@ -8755,7 +8755,7 @@
       out += `<div class="inc-row subtotal"><span>= مجمل ربح البضاعة <span class="badge badge-info num">${fmt(d.gross_margin_pct, 1)}%</span></span><span class="num">${escapeHtml(fm(d.gross_profit_usd))}</span></div>`;
 
       const expArrow = expRows.length ? (incExpExpanded ? '▾' : '◂') : '';
-      out += `<div class="inc-row ${expRows.length ? 'clickable' : ''}" ${expRows.length ? 'onclick="toggleIncSection('exp')"' : ''}>
+      out += `<div class="inc-row ${expRows.length ? 'clickable' : ''}" ${expRows.length ? 'onclick="toggleIncSection(\'exp\')"' : ''}>
         <span>${expArrow} − المصاريف التشغيلية والتالف ${expRows.length ? `<span class="text-xs text-muted">(${expRows.length} بنود)</span>` : ''}</span>
         <span class="num" style="color:var(--danger);">-${escapeHtml(fm(d.operating_expenses_total_usd))}</span>
       </div>`;
@@ -8768,7 +8768,7 @@
       const othVal = Number(d.other_and_fx_total_usd || 0);
       if (othRows.length || Math.abs(othVal) > 0.005) {
         const othArrow = othRows.length ? (incOtherExpanded ? '▾' : '◂') : '';
-        out += `<div class="inc-row ${othRows.length ? 'clickable' : ''}" ${othRows.length ? 'onclick="toggleIncSection('other')"' : ''}>
+        out += `<div class="inc-row ${othRows.length ? 'clickable' : ''}" ${othRows.length ? 'onclick="toggleIncSection(\'other\')"' : ''}>
           <span>${othArrow} ± فروقات الصرف وزيادة الجرد</span>
           <span class="num" style="color:${othVal < 0 ? 'var(--danger)' : '#0f766e'};">${othVal > 0 ? '+' : ''}${escapeHtml(fm(othVal))}</span>
         </div>`;
@@ -9011,15 +9011,8 @@
     }
 
     function jumpToPartyStatement(partyId) {
-      openStoreSection('parties', 'الزبائن والموردون');
-      openPartiesSub('statement');
-      setTimeout(() => {
-        const sel = document.getElementById('stmt-party-sel');
-        if (sel) {
-          sel.value = String(partyId);
-          loadPartyStatement();
-        }
-      }, 140);
+      applyStoreRoute({ sec: 'parties', sub: 'statement', partyId, title: 'كشف حساب تفصيلي' });
+      pushAppHistoryState({ sec: 'parties', sub: 'statement', partyId, title: 'كشف حساب تفصيلي' });
     }
 
     function exportDebtsLiquidityPdf() {
