@@ -822,6 +822,77 @@
     .fc-dual {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
     }
+    .fc-dual.fc-single {
+      grid-template-columns: 1fr;
+    }
+    .fc-dual.fc-single .fc-box-val {
+      font-size: 20px;
+    }
+    .curr-toggle-btn {
+      background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc;
+      font-weight: 800; white-space: nowrap;
+    }
+    .curr-toggle-btn:hover:not(:disabled) {
+      background: #bae6fd; border-color: var(--primary);
+    }
+
+    /* Simplified Visual Comparison Cards (Performance & Top Items) */
+    .simple-list { display: flex; flex-direction: column; gap: 9px; }
+    .perf-row-card, .top-item-card {
+      background: #fbfdff; border: 1.5px solid #bae0f5; border-radius: 14px;
+      padding: 11px 13px; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.06);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .perf-row-card.is-best { border-color: #38bdf8; background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%); }
+    .perf-row-card.is-loss { border-color: #fca5a5; background: #fff8f8; }
+    .perf-row-top, .top-item-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .perf-row-title, .top-item-title {
+      font-size: 14.5px; font-weight: 800; color: var(--secondary);
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap;
+    }
+    .perf-row-val, .top-item-val {
+      font-size: 16px; font-weight: 800; flex-shrink: 0;
+    }
+    .rank-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 26px; height: 24px; padding: 0 6px; border-radius: 8px;
+      background: #e0f2fe; color: #0369a1; font-size: 12.5px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .rank-pill.gold { background: #fef3c7; color: #b45309; }
+    .rank-pill.silver { background: #e2e8f0; color: #334155; }
+    .rank-pill.bronze { background: #ffedd5; color: #9a3412; }
+    .viz-bar-track {
+      height: 8px; border-radius: 999px; background: #e2f1fa; overflow: hidden;
+    }
+    .viz-bar-fill {
+      height: 100%; border-radius: 999px; transition: width 0.25s ease;
+    }
+    .perf-row-meta, .top-item-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--muted); font-weight: 600;
+    }
+    .top-item-card.clickable { cursor: pointer; }
+    .top-item-card.clickable:hover { border-color: var(--primary); }
+    .top-item-extra {
+      padding-top: 6px; border-top: 1px dashed #cbe6f7;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--secondary); font-weight: 700;
+    }
+    .perf-summary-grid {
+      display: grid; grid-template-columns: 1fr; gap: 9px; margin-bottom: 11px;
+    }
+    @media (min-width: 680px) {
+      .perf-summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .perf-hero-box {
+      border-radius: 13px; padding: 11px 13px; border: 1.5px solid #bae0f5;
+      background: #f0f9ff; display: flex; flex-direction: column; gap: 3px;
+    }
+    .perf-hero-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .perf-hero-val { font-size: 14.5px; font-weight: 800; color: var(--secondary); line-height: 1.45; }
     .fc-box {
       border-radius: 11px; padding: 9px 10px; text-align: right;
       border: 1px solid rgba(2, 132, 199, 0.12);
@@ -1524,7 +1595,7 @@
             </button>
           </div>
 
-          <!-- 1) 📊 الموقف المالي (8 بطاقات ثنائية العملة بثيم السماوي اللطيف) -->
+          <!-- 1) 📊 الموقف المالي (عرض ذكي موحّد حسب سياسة المحل مع زر تبديل العملة) -->
           <div id="ck-sub-overview" class="hidden">
             <!-- شريط التنبيه الذكي لفرق الصرف (يظهر فقط إذا تجاوز فرق الصرف المفتوح $1) -->
             <div id="ck-fx-smart-alert" class="fx-alert-banner hidden">
@@ -1535,7 +1606,10 @@
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>📊 الموقف المالي</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportOverviewPdf()">📄 PDF</button>
+                <div class="flex items-center gap-1" style="flex-shrink:0;">
+                  <button type="button" class="btn-sm curr-toggle-btn" id="btn-ov-curr" onclick="toggleOverviewCurrency()">ل.س ⇄ $</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportOverviewPdf()">📄 PDF</button>
+                </div>
               </div>
               <div class="report-date-bar mb-2">
                 <div>
@@ -1559,7 +1633,7 @@
             <!-- قسم 1: الأرصدة التراكمية الآن (5 بطاقات لا تتأثر بفلتر التاريخ) -->
             <div class="fc-sec-banner">
               <div class="fc-sec-title">🏛️ الأرصدة التراكمية الآن</div>
-              <div class="fc-sec-sub">أرصدة المحل اللحظية • لا تتأثر بفلتر التاريخ</div>
+              <div class="fc-sec-sub">أرصدة المحل اللحظية • الأرصدة الفعلية بالدولار تبقى بعملتها الأصلية</div>
             </div>
 
             <div class="fc-cards-grid">
@@ -1569,19 +1643,15 @@
                   <div class="fc-card-title">🏛️ رأس المال</div>
                   <span class="fc-pill" id="ck-cap-pill">رأس مال المحل</span>
                 </div>
-                <div class="fc-dual">
+                <div class="fc-dual fc-single">
                   <div class="fc-box">
-                    <div class="fc-box-lbl">بالدولار الأمريكي ($)</div>
-                    <div class="fc-box-val num" id="ck-cap-usd">$0</div>
-                  </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">المعادل بالليرة السورية</div>
-                    <div class="fc-box-val num" id="ck-cap-syp">0 ل.س</div>
+                    <div class="fc-box-lbl" id="ck-cap-lbl">رأس المال المدفوع</div>
+                    <div class="fc-box-val num" id="ck-cap-val">0 ل.س</div>
                   </div>
                 </div>
                 <div class="fc-foot">
-                  <span>رأس المال المدفوع</span>
-                  <span class="num" id="ck-cap-rate-lbl">صرف: 15,000 ل.س</span>
+                  <span>سعر الصرف المعتمد</span>
+                  <span class="num" id="ck-cap-rate-lbl">15,000 ل.س</span>
                 </div>
               </div>
 
@@ -1591,19 +1661,19 @@
                   <div class="fc-card-title">💵 النقدية في الصندوق</div>
                   <span class="fc-pill num" id="ck-cash-pill">2 صندوق</span>
                 </div>
-                <div class="fc-dual">
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">فعلي بالليرة السورية</div>
+                <div class="fc-dual" id="ck-cash-dual">
+                  <div class="fc-box" id="ck-cash-syp-box">
+                    <div class="fc-box-lbl">صندوق الليرة (فعلي)</div>
                     <div class="fc-box-val num" id="ck-cash-syp">0 ل.س</div>
                   </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">فعلي بالدولار الأمريكي</div>
+                  <div class="fc-box" id="ck-cash-usd-box">
+                    <div class="fc-box-lbl">صندوق الدولار (فعلي)</div>
                     <div class="fc-box-val num" id="ck-cash-usd">$0</div>
                   </div>
                 </div>
-                <div class="fc-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
-                  <span class="num" id="ck-cash-eq-usd">$0</span>
+                <div class="fc-foot" id="ck-cash-foot">
+                  <span id="ck-cash-eq-lbl">الإجمالي المعادل</span>
+                  <span class="num" id="ck-cash-eq-val">0 ل.س</span>
                 </div>
               </div>
 
@@ -1613,19 +1683,19 @@
                   <div class="fc-card-title">📈 لنا عند الزبائن</div>
                   <span class="fc-pill num" id="ck-cust-pill">0 زبون</span>
                 </div>
-                <div class="fc-dual">
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">ذمم بالليرة السورية</div>
+                <div class="fc-dual" id="ck-cust-dual">
+                  <div class="fc-box" id="ck-cust-syp-box">
+                    <div class="fc-box-lbl">ذمم بالليرة (فعلي)</div>
                     <div class="fc-box-val num" id="ck-cust-syp">0 ل.س</div>
                   </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">ذمم بالدولار الأمريكي</div>
+                  <div class="fc-box" id="ck-cust-usd-box">
+                    <div class="fc-box-lbl">ذمم بالدولار (فعلي)</div>
                     <div class="fc-box-val num" id="ck-cust-usd-orig">$0</div>
                   </div>
                 </div>
-                <div class="fc-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
-                  <span class="num" id="ck-cust-eq-usd">$0</span>
+                <div class="fc-foot" id="ck-cust-foot">
+                  <span id="ck-cust-eq-lbl">الإجمالي المعادل</span>
+                  <span class="num" id="ck-cust-eq-val">0 ل.س</span>
                 </div>
               </div>
 
@@ -1635,19 +1705,19 @@
                   <div class="fc-card-title">📉 علينا للموردين</div>
                   <span class="fc-pill num" id="ck-supp-pill">0 مورد</span>
                 </div>
-                <div class="fc-dual">
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">ذمم بالليرة السورية</div>
+                <div class="fc-dual" id="ck-supp-dual">
+                  <div class="fc-box" id="ck-supp-syp-box">
+                    <div class="fc-box-lbl">ذمم بالليرة (فعلي)</div>
                     <div class="fc-box-val num" id="ck-supp-syp">0 ل.س</div>
                   </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">ذمم بالدولار الأمريكي</div>
+                  <div class="fc-box" id="ck-supp-usd-box">
+                    <div class="fc-box-lbl">ذمم بالدولار (فعلي)</div>
                     <div class="fc-box-val num" id="ck-supp-usd-orig">$0</div>
                   </div>
                 </div>
-                <div class="fc-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
-                  <span class="num" id="ck-supp-eq-usd">$0</span>
+                <div class="fc-foot" id="ck-supp-foot">
+                  <span id="ck-supp-eq-lbl">الإجمالي المعادل</span>
+                  <span class="num" id="ck-supp-eq-val">0 ل.س</span>
                 </div>
               </div>
 
@@ -1657,14 +1727,10 @@
                   <div class="fc-card-title">📦 قيمة البضاعة في المخزن</div>
                   <span class="fc-pill num" id="ck-inv-pill">0 مادة</span>
                 </div>
-                <div class="fc-dual">
+                <div class="fc-dual fc-single">
                   <div class="fc-box">
-                    <div class="fc-box-lbl">القيمة بالدولار الأمريكي</div>
-                    <div class="fc-box-val num" id="ck-inv-usd">$0</div>
-                  </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">المعادل بالليرة السورية</div>
-                    <div class="fc-box-val num" id="ck-inv-syp">0 ل.س</div>
+                    <div class="fc-box-lbl" id="ck-inv-lbl">قيمة المخزن بالتكلفة</div>
+                    <div class="fc-box-val num" id="ck-inv-val">0 ل.س</div>
                   </div>
                 </div>
                 <div class="fc-foot">
@@ -1687,19 +1753,19 @@
                   <div class="fc-card-title">🛒 صافي المبيعات</div>
                   <span class="fc-pill num" id="ck-sales-pill">0 فاتورة</span>
                 </div>
-                <div class="fc-dual">
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">مبيعات بالليرة السورية</div>
+                <div class="fc-dual" id="ck-sales-dual">
+                  <div class="fc-box" id="ck-sales-syp-box">
+                    <div class="fc-box-lbl">مبيعات بالليرة (فعلي)</div>
                     <div class="fc-box-val num" id="ck-sales-syp">0 ل.س</div>
                   </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">مبيعات بالدولار الأمريكي</div>
+                  <div class="fc-box" id="ck-sales-usd-box">
+                    <div class="fc-box-lbl">مبيعات بالدولار (فعلي)</div>
                     <div class="fc-box-val num" id="ck-sales-usd-orig">$0</div>
                   </div>
                 </div>
-                <div class="fc-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
-                  <span class="num" id="ck-sales-eq-usd">$0</span>
+                <div class="fc-foot" id="ck-sales-foot">
+                  <span id="ck-sales-eq-lbl">الإجمالي المعادل</span>
+                  <span class="num" id="ck-sales-eq-val">0 ل.س</span>
                 </div>
               </div>
 
@@ -1709,19 +1775,19 @@
                   <div class="fc-card-title">📥 صافي المشتريات</div>
                   <span class="fc-pill num" id="ck-purch-pill">0 فاتورة</span>
                 </div>
-                <div class="fc-dual">
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">مشتريات بالليرة السورية</div>
+                <div class="fc-dual" id="ck-purch-dual">
+                  <div class="fc-box" id="ck-purch-syp-box">
+                    <div class="fc-box-lbl">مشتريات بالليرة (فعلي)</div>
                     <div class="fc-box-val num" id="ck-purch-syp">0 ل.س</div>
                   </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">مشتريات بالدولار الأمريكي</div>
+                  <div class="fc-box" id="ck-purch-usd-box">
+                    <div class="fc-box-lbl">مشتريات بالدولار (فعلي)</div>
                     <div class="fc-box-val num" id="ck-purch-usd-orig">$0</div>
                   </div>
                 </div>
-                <div class="fc-foot">
-                  <span>الإجمالي المعادل بالدولار</span>
-                  <span class="num" id="ck-purch-eq-usd">$0</span>
+                <div class="fc-foot" id="ck-purch-foot">
+                  <span id="ck-purch-eq-lbl">الإجمالي المعادل</span>
+                  <span class="num" id="ck-purch-eq-val">0 ل.س</span>
                 </div>
               </div>
 
@@ -1731,101 +1797,70 @@
                   <div class="fc-card-title" id="ck-profit-title">📈 صافي الربح</div>
                   <span class="fc-pill num" id="ck-net-margin-pill">هامش صافي: 0%</span>
                 </div>
-                <div class="fc-dual">
+                <div class="fc-dual fc-single">
                   <div class="fc-box">
-                    <div class="fc-box-lbl">صافي النتيجة ($)</div>
-                    <div class="fc-box-val num" id="ck-profit-usd">$0</div>
-                  </div>
-                  <div class="fc-box">
-                    <div class="fc-box-lbl">المعادل بالليرة السورية</div>
-                    <div class="fc-box-val num" id="ck-profit-syp">0 ل.س</div>
+                    <div class="fc-box-lbl" id="ck-profit-lbl">صافي نتيجة الفترة</div>
+                    <div class="fc-box-val num" id="ck-profit-val">0 ل.س</div>
                   </div>
                 </div>
                 <div class="fc-foot">
                   <span>مجمل ربح البضاعة</span>
-                  <span class="num" id="ck-gross-foot">$0 (0%)</span>
+                  <span class="num" id="ck-gross-foot">0 ل.س (0%)</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 2) 📈 مقارنة أداء المحل (مخطط بياني شهري / سنوي SVG نقي) -->
+          <!-- 2) 📈 مقارنة أداء المحل (تصميم مبسّط وواضح بلسان التاجر) -->
           <div id="ck-sub-performance" class="hidden">
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>📈 مقارنة أداء المحل</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportPerformancePdf()">📄 PDF</button>
-              </div>
-              <div class="grid grid-3 mb-2" style="align-items:end;">
-                <div>
-                  <label>نوع المقارنة</label>
-                  <select id="perf-mode" onchange="onPerfModeChange()">
-                    <option value="monthly">مقارنة شهرية</option>
-                    <option value="yearly">مقارنة سنوية</option>
-                  </select>
+                <div class="flex items-center gap-1" style="flex-shrink:0;">
+                  <button type="button" class="btn-sm curr-toggle-btn" id="btn-perf-curr" onclick="togglePerformanceCurrency()">ل.س ⇄ $</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportPerformancePdf()">📄 PDF</button>
                 </div>
-                <div id="perf-year-wrap">
-                  <label>السنة</label>
-                  <select id="perf-year" onchange="loadPerformanceReport()">
+              </div>
+
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                <div class="seg-tabs">
+                  <button type="button" class="seg-btn active" id="perf-mode-monthly" onclick="setPerfMode('monthly')">📅 شهري</button>
+                  <button type="button" class="seg-btn" id="perf-mode-yearly" onclick="setPerfMode('yearly')">📆 سنوي</button>
+                </div>
+                <div id="perf-year-wrap" style="min-width:140px;flex:1;max-width:190px;">
+                  <select id="perf-year" onchange="loadPerformanceReport()" style="min-height:36px;padding:4px 9px;font-size:13px;">
                     <option value="">آخر 12 شهراً</option>
                   </select>
                 </div>
-                <div class="span-2-mob">
-                  <label>عملة العرض</label>
-                  <select id="perf-curr" onchange="renderPerformanceReport()">
-                    <option value="USD">دولار أمريكي ($)</option>
-                    <option value="SYP">المعادل بالليرة (ل.س)</option>
-                  </select>
+                <button type="button" class="seg-btn" id="btn-perf-toggle-empty" onclick="togglePerfEmptyPeriods()">إظهار الفارغة</button>
+              </div>
+
+              <div class="perf-summary-grid">
+                <div class="perf-hero-box" style="background:#ecfdf5;border-color:#6ee7b7;">
+                  <div class="perf-hero-lbl">🏆 أفضل فترة في الربح</div>
+                  <div class="perf-hero-val" id="perf-hero-best">—</div>
+                </div>
+                <div class="perf-hero-box" id="perf-hero-trend-box">
+                  <div class="perf-hero-lbl">📊 مقارنة آخر فترتين</div>
+                  <div class="perf-hero-val" id="perf-hero-trend">—</div>
                 </div>
               </div>
 
-              <div class="report-stat-grid mb-2">
-                <div class="stat-box" style="background:#f0f9ff;border-color:#7dd3fc;">
-                  <div class="stat-label">🏆 أفضل فترة مبيعاً</div>
-                  <div class="stat-val text-sm" id="perf-best-sales">—</div>
-                </div>
-                <div class="stat-box" style="background:#ecfdf5;border-color:#6ee7b7;">
-                  <div class="stat-label">⭐ أفضل فترة ربحاً</div>
-                  <div class="stat-val text-sm" id="perf-best-profit">—</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">📊 تغيّر المبيعات</div>
-                  <div class="stat-val num" id="perf-growth-sales">—</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">📈 تغيّر الربح</div>
-                  <div class="stat-val num" id="perf-growth-profit">—</div>
-                </div>
-              </div>
-
-              <div class="chart-shell">
-                <div class="chart-legend">
-                  <span><span class="chart-dot" style="background:#0284c7;"></span>صافي المبيعات</span>
-                  <span><span class="chart-dot" style="background:#0d9488;"></span>صافي الربح</span>
-                  <span><span class="chart-dot" style="background:#e11d48;"></span>صافي الخسارة</span>
-                </div>
-                <div id="perf-svg-container"></div>
-              </div>
-
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>الفترة</th><th>المبيعات</th><th>المصاريف</th><th>صافي الربح</th><th>عدد الفواتير</th></tr>
-                  </thead>
-                  <tbody id="perf-tbody">
-                    <tr><td colspan="5" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
-                  </tbody>
-                </table>
+              <div id="perf-cards-list" class="simple-list">
+                <div class="text-muted text-sm" style="text-align:center;padding:14px;">جاري التحميل...</div>
               </div>
             </div>
           </div>
 
-          <!-- 3) 🏆 المواد الأكثر ربحية ومبيعاً -->
+          <!-- 3) 🏆 المواد الأكثر ربحية ومبيعاً (تصميم ترتيب بصري مبسّط) -->
           <div id="ck-sub-top_items" class="hidden">
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
-                <span>🏆 المواد الأكثر ربحية ومبيعاً</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportTopItemsPdf()">📄 PDF</button>
+                <span>🏆 المواد الأكثر ربحية</span>
+                <div class="flex items-center gap-1" style="flex-shrink:0;">
+                  <button type="button" class="btn-sm curr-toggle-btn" id="btn-top-curr" onclick="toggleTopItemsCurrency()">ل.س ⇄ $</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportTopItemsPdf()">📄 PDF</button>
+                </div>
               </div>
               <div class="report-date-bar mb-2">
                 <div>
@@ -1853,32 +1888,17 @@
 
               <div class="report-stat-grid mb-2">
                 <div class="stat-box">
-                  <div class="stat-label">صافي المبيعات ($)</div>
-                  <div class="stat-val num" id="top-sum-sales">$0</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">تكلفة البضاعة ($)</div>
-                  <div class="stat-val num" id="top-sum-cogs">$0</div>
+                  <div class="stat-label">🛒 إجمالي المبيعات</div>
+                  <div class="stat-val num" id="top-sum-sales">0 ل.س</div>
                 </div>
                 <div class="stat-box" style="background:#e0f2fe;border-color:#7dd3fc;">
-                  <div class="stat-label" style="color:var(--primary-dark);">إجمالي الربح ($)</div>
-                  <div class="stat-val num" style="color:var(--primary-dark);" id="top-sum-profit">$0</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">متوسط هامش الربح</div>
-                  <div class="stat-val num" id="top-sum-margin">0%</div>
+                  <div class="stat-label" style="color:var(--primary-dark);">💰 إجمالي الربح <span class="badge badge-info num" id="top-sum-margin">0%</span></div>
+                  <div class="stat-val num" style="color:var(--primary-dark);" id="top-sum-profit">0 ل.س</div>
                 </div>
               </div>
 
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>المادة</th><th>صافي الكمية</th><th>صافي المبيعات</th><th>التكلفة</th><th>صافي الربح</th><th>الهامش %</th></tr>
-                  </thead>
-                  <tbody id="top-items-tbody">
-                    <tr><td colspan="6" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
-                  </tbody>
-                </table>
+              <div id="top-items-list" class="simple-list">
+                <div class="text-muted text-sm" style="text-align:center;padding:14px;">جاري التحميل...</div>
               </div>
             </div>
           </div>
@@ -1889,7 +1909,7 @@
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>📑 الأرباح والمصاريف</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
-                  <button type="button" class="btn-outline btn-sm" id="btn-inc-curr" onclick="toggleIncomeCurrency()">💱 ل.س</button>
+                  <button type="button" class="btn-sm curr-toggle-btn" id="btn-inc-curr" onclick="toggleIncomeCurrency()">ل.س ⇄ $</button>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportIncomeStatementPdf()">📄 PDF</button>
                 </div>
               </div>
@@ -1925,7 +1945,7 @@
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>🏛️ ثروة المحل (ما لي وما عليّ)</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
-                  <button type="button" class="btn-outline btn-sm" id="btn-bs-curr" onclick="toggleBalanceCurrency()">💱 ل.س</button>
+                  <button type="button" class="btn-sm curr-toggle-btn" id="btn-bs-curr" onclick="toggleBalanceCurrency()">ل.س ⇄ $</button>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportBalanceSheetPdf()">📄 PDF</button>
                 </div>
               </div>
@@ -1978,24 +1998,27 @@
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>👥 الذمم والسيولة</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportDebtsLiquidityPdf()">📄 PDF</button>
+                <div class="flex items-center gap-1" style="flex-shrink:0;">
+                  <button type="button" class="btn-sm curr-toggle-btn" id="btn-dbt-curr" onclick="toggleDebtsCurrency()">ل.س ⇄ $</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportDebtsLiquidityPdf()">📄 PDF</button>
+                </div>
               </div>
               <div class="report-stat-grid">
                 <div class="stat-box" style="background:#ecfdf5;border-color:#6ee7b7;">
-                  <div class="stat-label" style="color:#065f46;">💵 النقدية المتوفرة ($)</div>
-                  <div class="stat-val num" style="color:#065f46;" id="dbt-cash-eq">$0</div>
+                  <div class="stat-label" style="color:#065f46;">💵 النقدية المتوفرة</div>
+                  <div class="stat-val num" style="color:#065f46;" id="dbt-cash-eq">0 ل.س</div>
                 </div>
                 <div class="stat-box" style="background:#f0f9ff;border-color:#7dd3fc;">
-                  <div class="stat-label" style="color:#0c4a6e;">📈 لنا عند الزبائن ($)</div>
-                  <div class="stat-val num" style="color:#0c4a6e;" id="dbt-cust-eq">$0</div>
+                  <div class="stat-label" style="color:#0c4a6e;">📈 لنا عند الزبائن</div>
+                  <div class="stat-val num" style="color:#0c4a6e;" id="dbt-cust-eq">0 ل.س</div>
                 </div>
                 <div class="stat-box" style="background:#fffbeb;border-color:#fcd34d;">
-                  <div class="stat-label" style="color:#92400e;">📉 علينا للموردين ($)</div>
-                  <div class="stat-val num" style="color:#92400e;" id="dbt-supp-eq">$0</div>
+                  <div class="stat-label" style="color:#92400e;">📉 علينا للموردين</div>
+                  <div class="stat-val num" style="color:#92400e;" id="dbt-supp-eq">0 ل.س</div>
                 </div>
                 <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
-                  <div class="stat-label" style="color:var(--primary-dark);">💎 صافي السيولة المتوقعة ($)</div>
-                  <div class="stat-val num" style="color:var(--primary-dark);" id="dbt-net-liq">$0</div>
+                  <div class="stat-label" style="color:var(--primary-dark);">💎 صافي السيولة المتوقعة</div>
+                  <div class="stat-val num" style="color:var(--primary-dark);" id="dbt-net-liq">0 ل.س</div>
                 </div>
               </div>
             </div>
@@ -2008,7 +2031,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>الزبون</th><th>الرصيد</th><th>المعادل ($)</th><th>آخر حركة</th><th>كشف حساب</th></tr>
+                    <tr><th>الزبون</th><th>الرصيد الفعلي</th><th id="dbt-cust-eq-th">المعادل</th><th>آخر حركة</th><th>كشف حساب</th></tr>
                   </thead>
                   <tbody id="dbt-cust-tbody">
                     <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد ذمم على الزبائن</td></tr>
@@ -2025,7 +2048,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>المورد</th><th>الرصيد</th><th>المعادل ($)</th><th>آخر حركة</th><th>كشف حساب</th></tr>
+                    <tr><th>المورد</th><th>الرصيد الفعلي</th><th id="dbt-supp-eq-th">المعادل</th><th>آخر حركة</th><th>كشف حساب</th></tr>
                   </thead>
                   <tbody id="dbt-supp-tbody">
                     <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد مستحقات للموردين</td></tr>
@@ -2357,6 +2380,7 @@
                 <select id="rcp-kind" onchange="onRcpKindSwitch()">
                   <option value="receipt_customer">📥 قبض من زبون</option>
                   <option value="other_income" class="owner-only">💰 إيرادات متنوعة</option>
+                  <option value="owner_inject" class="owner-only">🏛️ إيداع من المالك (زيادة رأس المال)</option>
                 </select>
               </div>
 
@@ -2369,7 +2393,27 @@
                 </div>
               </div>
 
-              <div class="grid grid-2 mb-2">
+              <!-- حقول إيداع المالك لزيادة رأس المال (عملة واحدة محددة بالسعر الرسمي) -->
+              <div id="rcp-inject-wrap" class="hidden">
+                <div class="info-note-box">
+                  🏛️ يُضاف المبلغ مباشرةً إلى الصندوق المختار ويزيد حساب <strong>رأس مال المحل</strong> دون تسجيل ربح مبيعات أو فرق صرف.
+                </div>
+                <div class="grid grid-2 mb-2">
+                  <div>
+                    <label>الصندوق المستلم</label>
+                    <select id="rcp-inject-curr" onchange="this.dataset.touched='1'">
+                      <option value="SYP">صندوق الليرة السورية (ل.س)</option>
+                      <option value="USD">صندوق الدولار الأمريكي ($)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>مبلغ زيادة رأس المال</label>
+                    <input type="text" id="rcp-inject-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="rcp-dual-amt-wrap" class="grid grid-2 mb-2">
                 <div>
                   <label>المقبوض بالليرة (SYP)</label>
                   <input type="text" id="rcp-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcCashboxReceipt()" />
@@ -3199,8 +3243,8 @@
           <div id="audit-hub" class="audit-hub-grid">
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('opening')">
               <div class="tile-icon" style="font-size:36px;">🏦</div>
-              <div class="tile-title">الأرصدة الافتتاحية</div>
-              <div class="tile-sub">الصندوق • المخزن • الزبائن والموردون</div>
+              <div class="tile-title">رأس المال والافتتاحي</div>
+              <div class="tile-sub">بداية المدة • زيادة رأس المال نقداً أو بضاعة</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('reconcile')">
               <div class="tile-icon" style="font-size:36px;">⚖️</div>
@@ -3224,7 +3268,7 @@
 
             <!-- تبويب 1: افتتاحي الصندوق -->
             <div id="opn-tab-cash" class="card">
-              <div class="card-title"><span>💵 رصيد افتتاحي للصندوق</span></div>
+              <div class="card-title"><span>💵 رصيد افتتاحي / زيادة رأس مال نقداً</span></div>
 
               <div class="mb-2">
                 <label>الصندوق</label>
@@ -3261,7 +3305,7 @@
             <!-- تبويب 2: افتتاحي المخزن -->
             <div id="opn-tab-stock" class="card hidden">
               <div class="card-title">
-                <span>📦 رصيد افتتاحي للمخزن</span>
+                <span>📦 بضاعة أول المدة / زيادة رأس مال ببضاعة</span>
                 <span class="badge badge-info num" id="opn-st-cnt">0 مادة</span>
               </div>
 
@@ -3307,7 +3351,7 @@
                 </div>
                 <div>
                   <label>البيان</label>
-                  <input type="text" id="opn-st-reason" placeholder="بضاعة أول المدة" />
+                  <input type="text" id="opn-st-reason" placeholder="بضاعة أول المدة أو زيادة رأس مال ببضاعة" />
                 </div>
               </div>
               <button type="button" id="btn-post-opn-stock" class="btn-primary" style="width:100%;" onclick="postOpeningStock()">✅ اعتماد رصيد المخزن</button>
@@ -3427,7 +3471,7 @@
                   <div class="stat-val num" id="rec-st-book-lbl">0</div>
                 </div>
                 <div class="stat-box">
-                  <div class="stat-label">التكلفة الحالية ($)</div>
+                  <div class="stat-label">التكلفة الحالية للوحدة</div>
                   <div class="stat-val num" id="rec-st-avg-lbl">$0.000</div>
                 </div>
               </div>
@@ -3562,7 +3606,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>الفاتورة</th><th>الموظف</th><th>المادة</th><th>الرسمي</th><th>الفعلي</th><th>الفرق ($)</th></tr>
+                    <tr><th>الفاتورة</th><th>الموظف</th><th>المادة</th><th>الرسمي</th><th>الفعلي</th><th>الفرق</th></tr>
                   </thead>
                   <tbody id="aud-price-tbody">
                     <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة</td></tr>
@@ -3604,7 +3648,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>الرقم</th><th>النوع</th><th>البيان</th><th>القيمة ($)</th><th>التاريخ</th><th>إجراء</th></tr>
+                    <tr><th>الرقم</th><th>النوع</th><th>البيان</th><th>القيمة</th><th>التاريخ</th><th>إجراء</th></tr>
                   </thead>
                   <tbody id="aud-stk-tbody">
                     <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تسويات مخزن مسجّلة</td></tr>
@@ -3678,16 +3722,24 @@
     let activeAuditSub = 'hub';    // 'hub' | 'opening' | 'reconcile' | 'logs'
     let activeCockpitSub = 'hub';  // 'hub' | 'overview' | 'performance' | 'top_items' | 'income' | 'balance' | 'debts'
     let lastOverviewData = null;
+    let ovDisplayCurr = 'SYP';
     let lastPerfData = null;
+    let perfModeVal = 'monthly';
+    let perfDisplayCurr = 'SYP';
+    let perfShowEmpty = false;
     let lastTopItemsData = null;
     let topItemsSort = 'profit';
+    let topDisplayCurr = 'SYP';
+    let topExpandedItemId = null;
     let lastIncomeData = null;
-    let incDisplayCurr = 'USD';
+    let incDisplayCurr = 'SYP';
     let incExpExpanded = false;
     let incOtherExpanded = false;
     let lastBalanceData = null;
-    let bsDisplayCurr = 'USD';
+    let bsDisplayCurr = 'SYP';
     let lastDebtsData = null;
+    let dbtDisplayCurr = 'SYP';
+    let lastAppliedPricingModeForCurr = null;
     let pendingFxRevalReqId = null;
     let pendingClosePeriodReqId = null;
     let pendingRcpDiscReqId = null;
@@ -4211,7 +4263,7 @@
         const addHubLbl = document.getElementById('pt-hub-add-title');
         if (addHubLbl) addHubLbl.textContent = isOwner ? 'إضافة ودليل الحسابات' : 'إضافة ودليل الزبائن';
         const cbRcpSub = document.getElementById('cb-hub-rcp-sub');
-        if (cbRcpSub) cbRcpSub.textContent = isOwner ? 'قبض من زبون • إيرادات متنوعة' : 'قبض دفعة نقدية من زبون';
+        if (cbRcpSub) cbRcpSub.textContent = isOwner ? 'قبض من زبون • إيرادات • زيادة رأس مال' : 'قبض دفعة نقدية من زبون';
         buildStoreHomeGrid(isOwner);
         activeInvoiceMode = 'sales';
         buildInvoiceTypeOptions(isOwner, 'sales');
@@ -6170,20 +6222,40 @@
     // --- الفرع 1: القبض (قبض من زبون + إيرادات متنوعة للمالك) ---
     function onRcpKindSwitch() {
       const sel = document.getElementById('rcp-kind');
-      if (sel && sel.value === 'other_income' && me?.role !== 'owner') {
+      if (sel && (sel.value === 'other_income' || sel.value === 'owner_inject') && me?.role !== 'owner') {
         sel.value = 'receipt_customer';
       }
       const k = sel?.value || 'receipt_customer';
       const isCust = (k === 'receipt_customer');
+      const isInject = (k === 'owner_inject');
       document.getElementById('rcp-party-wrap')?.classList.toggle('hidden', !isCust);
       document.getElementById('rcp-disc-wrap')?.classList.toggle('hidden', !(isCust && me?.role === 'owner'));
+      document.getElementById('rcp-inject-wrap')?.classList.toggle('hidden', !isInject);
+      document.getElementById('rcp-dual-amt-wrap')?.classList.toggle('hidden', isInject);
+      document.getElementById('rcp-rate-wrap')?.classList.toggle('hidden', isInject);
+      if (isInject) {
+        const injCurrSel = document.getElementById('rcp-inject-curr');
+        if (injCurrSel && !injCurrSel.dataset.touched) injCurrSel.value = getSmartReportCurrency();
+      }
       const titleEl = document.getElementById('rcp-card-title');
-      if (titleEl) titleEl.textContent = isCust ? '📥 سند قبض من زبون' : '💰 سند قبض — إيرادات متنوعة';
+      if (titleEl) {
+        titleEl.textContent = isCust ? '📥 سند قبض من زبون'
+          : isInject ? '🏛️ إيداع من المالك (زيادة رأس المال)'
+          : '💰 سند قبض — إيرادات متنوعة';
+      }
       const btn = document.getElementById('btn-post-rcp');
-      if (btn) btn.textContent = isCust ? '✅ ترحيل سند القبض' : '✅ ترحيل الإيرادات المتنوعة';
+      if (btn) {
+        btn.textContent = isCust ? '✅ ترحيل سند القبض'
+          : isInject ? '✅ اعتماد زيادة رأس المال في الصندوق'
+          : '✅ ترحيل الإيرادات المتنوعة';
+      }
       const notesEl = document.getElementById('rcp-notes');
-      if (notesEl) notesEl.placeholder = isCust ? 'مثال: دفعة على الحساب...' : 'مثال: عمولة شحن / بيع عبوات / إيجار رف...';
-      recalcCashboxReceipt();
+      if (notesEl) {
+        notesEl.placeholder = isCust ? 'مثال: دفعة على الحساب...'
+          : isInject ? 'مثال: زيادة رأس مال المحل...'
+          : 'مثال: عمولة شحن / بيع عبوات / إيجار رف...';
+      }
+      if (!isInject) recalcCashboxReceipt();
     }
 
     function fillFullCustomerDebt() {
@@ -6226,6 +6298,7 @@
       const disc = (k === 'receipt_customer' && me?.role === 'owner') ? Math.max(0, parseNum(document.getElementById('rcp-disc')?.value)) : 0;
       const rawRate = parseNum(document.getElementById('rcp-deal-rate')?.value);
       const dealRate = rawRate > 0 ? rawRate : off;
+      if (k === 'owner_inject') return;
       const wrap = document.getElementById('rcp-rate-wrap');
       const hint = document.getElementById('rcp-fx-preview');
       if (!wrap || !hint) return;
@@ -6298,6 +6371,45 @@
       const rawRate = parseNum(document.getElementById('rcp-deal-rate')?.value);
       const dealRate = rawRate > 0 ? rawRate : off;
       const btn = document.getElementById('btn-post-rcp');
+
+      if (k === 'owner_inject') {
+        if (me?.role !== 'owner') { toast('زيادة رأس المال متاحة لصاحب المحل فقط', 'error'); return; }
+        const injCurr = document.getElementById('rcp-inject-curr')?.value || 'SYP';
+        const injAmt = Math.max(0, parseNum(document.getElementById('rcp-inject-amt')?.value));
+        if (injAmt <= 0) { toast('أدخل مبلغ زيادة رأس المال بشكل صحيح', 'error'); return; }
+        if (!pendingRcpReqId) pendingRcpReqId = genUuid();
+        btn.disabled = true;
+        let data = null, error = null;
+        try {
+          const __res = await sb.rpc('rpc_post_voucher', {
+            p_voucher_type: 'owner_inject',
+            p_currency: injCurr,
+            p_amount: injAmt,
+            p_account_id: null,
+            p_party_id: null,
+            p_target_currency: null,
+            p_target_amount: null,
+            p_deal_rate: null,
+            p_notes: notes || 'زيادة رأس مال المحل',
+            p_voucher_date: null,
+            p_client_request_id: pendingRcpReqId,
+            p_opening_side: null,
+            p_paid_syp: null,
+            p_paid_usd: null
+          });
+          data = __res.data; error = __res.error;
+        } catch (err) {
+          error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+        } finally {
+          btn.disabled = false;
+        }
+        if (error) { toast(error.message, 'error'); return; }
+        toast(data?.idempotent_replay ? `تم تأكيد زيادة رأس المال مسبقاً (${data.doc_no}) ✓` : `تم إيداع ${fmtCurrVal(injAmt, injCurr)} وزيادة رأس المال (${data.doc_no}) ✓`, 'success');
+        pendingRcpReqId = null;
+        ['rcp-inject-amt', 'rcp-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        await refreshAfterTransaction({ items: false, invoices: false });
+        return;
+      }
 
       if (k === 'other_income') {
         if (me?.role !== 'owner') { toast('بند الإيرادات المتنوعة متاح لصاحب المحل فقط', 'error'); return; }
@@ -7352,8 +7464,10 @@
       document.getElementById('low-sum-total').textContent = fmt(sum.total_count || 0, 0);
       document.getElementById('low-sum-out').textContent = fmt(sum.out_of_stock_count || 0, 0);
       document.getElementById('low-sum-low').textContent = fmt(sum.low_stock_count || 0, 0);
+      const lowCurr = getSmartReportCurrency();
+      const lowRate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
       const costEl = document.getElementById('low-sum-cost');
-      if (costEl) costEl.textContent = fmtSignedUsd(sum.estimated_restock_usd, 2);
+      if (costEl) costEl.textContent = fmtReportMoney(sum.estimated_restock_usd, lowCurr, lowRate);
 
       const rows = Array.isArray(data.rows) ? data.rows : [];
       if (!rows.length) {
@@ -7369,7 +7483,7 @@
             ? '<span class="badge badge-danger">نفد</span>'
             : '<span class="badge badge-warning">منخفض</span>';
           const orderSub = (isOwner && Number(r.suggested_cost_usd || 0) > 0.005)
-            ? `<div class="text-xs text-muted num">≈ $${fmt(r.suggested_cost_usd, 2)}</div>`
+            ? `<div class="text-xs text-muted num">≈ ${escapeHtml(fmtReportMoney(r.suggested_cost_usd, lowCurr, lowRate))}</div>`
             : '';
           return `
             <tr>
@@ -7399,11 +7513,13 @@
         { label: 'مواد نفدت تماماً', value: `${fmt(sum.out_of_stock_count || 0, 0)}` },
         { label: 'مواد منخفضة', value: `${fmt(sum.low_stock_count || 0, 0)}` }
       ];
+      const lowCurr = getSmartReportCurrency();
+      const lowRate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
       if (isOwner) {
-        summaryBoxes.push({ label: 'تقدير كلفة الطلبية', value: `${fmtSignedUsd(sum.estimated_restock_usd, 2)} (${fmtSyp(sum.estimated_restock_syp_eq || 0, 0)})` });
+        summaryBoxes.push({ label: 'تقدير كلفة الطلبية', value: fmtReportMoney(sum.estimated_restock_usd, lowCurr, lowRate) });
       }
       const headers = isOwner
-        ? ['#', 'المادة', 'الصنف', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب', 'التكلفة التقديرية ($)']
+        ? ['#', 'المادة', 'الصنف', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب', `التكلفة التقديرية (${lowCurr === 'SYP' ? 'ل.س' : '$'})`]
         : ['#', 'المادة', 'الصنف', 'الحالة', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب'];
       const rowsHtml = d.rows.map((r, i) => {
         const dec = r.allow_decimals ? 2 : 0;
@@ -7416,7 +7532,7 @@
             <td class="num">${escapeHtml(fmt(r.stock_qty, dec) + u)}</td>
             <td class="num">${escapeHtml(fmt(r.min_stock, dec) + u)}</td>
             <td class="num"><strong>${escapeHtml(fmt(r.suggested_order_qty, dec) + u)}</strong></td>
-            <td class="num">${escapeHtml(fmtSignedUsd(r.suggested_cost_usd, 2))}</td>
+            <td class="num">${escapeHtml(fmtReportMoney(r.suggested_cost_usd, lowCurr, lowRate))}</td>
           </tr>
         ` : `
           <tr>
@@ -7499,7 +7615,7 @@
       document.getElementById('ldg-sum-out').textContent = `${fmt(data.total_out, dec)}${u}`;
       document.getElementById('ldg-sum-end').textContent = `${fmt(data.ending_qty, dec)}${u}`;
       const valEl = document.getElementById('ldg-sum-val');
-      if (valEl) valEl.textContent = `${fmtSignedUsd(it.stock_value_usd, 2)} • ${fmtSyp(it.stock_value_syp_eq || 0, 0)}`;
+      if (valEl) valEl.textContent = fmtReportMoney(it.stock_value_usd, getSmartReportCurrency(), storeCfg.exchange_rate);
 
       const rows = Array.isArray(data.rows) ? data.rows : [];
       const displayRows = [];
@@ -7936,6 +8052,43 @@
       return `${n < 0 ? '-' : ''}$${fmt(Math.abs(n), dec)}`;
     }
 
+    function getSmartReportCurrency() {
+      return (storeCfg?.pricing_mode === 'linked_usd') ? 'USD' : 'SYP';
+    }
+
+    function syncCurrencyToggleBtn(btnId, curr) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.textContent = curr === 'SYP' ? 'ل.س ⇄ $' : '$ ⇄ ل.س';
+      btn.title = curr === 'SYP' ? 'المعروض بالليرة السورية — اضغط للعرض بالدولار' : 'المعروض بالدولار — اضغط للعرض بالليرة السورية';
+    }
+
+    function syncAllReportCurrButtons() {
+      syncCurrencyToggleBtn('btn-ov-curr', ovDisplayCurr);
+      syncCurrencyToggleBtn('btn-perf-curr', perfDisplayCurr);
+      syncCurrencyToggleBtn('btn-top-curr', topDisplayCurr);
+      syncCurrencyToggleBtn('btn-inc-curr', incDisplayCurr);
+      syncCurrencyToggleBtn('btn-bs-curr', bsDisplayCurr);
+      syncCurrencyToggleBtn('btn-dbt-curr', dbtDisplayCurr);
+    }
+
+    function syncSmartCurrenciesFromStorePolicy(force = false) {
+      const pmode = storeCfg?.pricing_mode || 'fixed_syp';
+      if (!force && lastAppliedPricingModeForCurr === pmode) {
+        syncAllReportCurrButtons();
+        return;
+      }
+      lastAppliedPricingModeForCurr = pmode;
+      const smart = getSmartReportCurrency();
+      ovDisplayCurr = smart;
+      perfDisplayCurr = smart;
+      topDisplayCurr = smart;
+      incDisplayCurr = smart;
+      bsDisplayCurr = smart;
+      dbtDisplayCurr = smart;
+      syncAllReportCurrButtons();
+    }
+
     function fmtReportMoney(usdVal, dispCurr, rate) {
       const n = Number(usdVal || 0);
       const r = Math.max(1, Number(rate || storeCfg.exchange_rate || 15000));
@@ -7952,13 +8105,14 @@
       ['overview', 'performance', 'top_items', 'income', 'balance', 'debts'].forEach(k => {
         document.getElementById('ck-sub-' + k)?.classList.add('hidden');
       });
-      document.getElementById('sub-screen-title').textContent = 'التقارير المالية';
+      document.getElementById('sub-screen-title').textContent = '📊 التقارير المالية';
       if (pushHist) pushAppHistoryState({ sec: 'cockpit', sub: 'hub', title: 'التقارير المالية' });
     }
 
     function openCockpitSub(subKey, fromPop = false) {
       if (me?.role !== 'owner') return;
       activeCockpitSub = subKey;
+      syncAllReportCurrButtons();
       document.getElementById('ck-hub')?.classList.add('hidden');
       ['overview', 'performance', 'top_items', 'income', 'balance', 'debts'].forEach(k => {
         document.getElementById('ck-sub-' + k)?.classList.toggle('hidden', k !== subKey);
@@ -7991,7 +8145,13 @@
       }, 180);
     }
 
-    // --- 1) 📊 الموقف المالي (8 بطاقات ثنائية العملة) ---
+    // --- 1) 📊 الموقف المالي (عرض ذكي حسب سياسة المحل + الحفاظ على الفعلي بالدولار) ---
+    function toggleOverviewCurrency() {
+      ovDisplayCurr = (ovDisplayCurr === 'SYP') ? 'USD' : 'SYP';
+      syncCurrencyToggleBtn('btn-ov-curr', ovDisplayCurr);
+      renderOverviewCards();
+    }
+
     async function loadStoreCockpit() {
       if (me?.role !== 'owner') return;
       const f = document.getElementById('ck-from')?.value || null;
@@ -8002,62 +8162,122 @@
         return;
       }
       lastOverviewData = data;
-      const rate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
+      renderOverviewCards();
+    }
 
-      // تنبيه ذكي لفرق الصرف المفتوح >= $1
+    function applySmartDualCard({ dualId, sypBoxId, usdBoxId, sypValId, usdValId, footId, eqLblId, eqValId, sypAmt, usdAmt, eqUsd, dispCurr, rate, usdDec = 2 }) {
+      const sypNum = Number(sypAmt || 0);
+      const usdNum = Number(usdAmt || 0);
+      const hasSyp = Math.abs(sypNum) > 0.5;
+      const hasUsd = Math.abs(usdNum) > 0.005;
+
+      let showSyp = hasSyp || (!hasUsd && dispCurr === 'SYP');
+      let showUsd = hasUsd || (!hasSyp && dispCurr === 'USD');
+      if (!showSyp && !showUsd) {
+        showSyp = (dispCurr === 'SYP');
+        showUsd = (dispCurr === 'USD');
+      }
+
+      const dualEl = document.getElementById(dualId);
+      document.getElementById(sypBoxId)?.classList.toggle('hidden', !showSyp);
+      document.getElementById(usdBoxId)?.classList.toggle('hidden', !showUsd);
+      if (dualEl) dualEl.classList.toggle('fc-single', !(showSyp && showUsd));
+
+      const sEl = document.getElementById(sypValId);
+      if (sEl) sEl.textContent = `${sypNum < 0 ? '-' : ''}${fmtSyp(Math.abs(sypNum), 0)}`;
+      const uEl = document.getElementById(usdValId);
+      if (uEl) uEl.textContent = fmtSignedUsd(usdNum, usdDec);
+
+      const needFoot = (showSyp && showUsd) || (showSyp && !showUsd && dispCurr === 'USD') || (showUsd && !showSyp && dispCurr === 'SYP');
+      const footEl = document.getElementById(footId);
+      if (footEl) footEl.classList.toggle('hidden', !needFoot);
+      const eqLbl = document.getElementById(eqLblId);
+      if (eqLbl) eqLbl.textContent = dispCurr === 'SYP' ? 'الإجمالي المعادل بالليرة' : 'الإجمالي المعادل بالدولار';
+      const eqVal = document.getElementById(eqValId);
+      if (eqVal) eqVal.textContent = fmtReportMoney(eqUsd, dispCurr, rate);
+    }
+
+    function renderOverviewCards() {
+      if (!lastOverviewData) return;
+      const data = lastOverviewData;
+      const dispCurr = ovDisplayCurr;
+      const rate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
+      const fm = v => fmtReportMoney(v, dispCurr, rate);
+      syncCurrencyToggleBtn('btn-ov-curr', dispCurr);
+
       const fxAlert = document.getElementById('ck-fx-smart-alert');
       const fxTxt = document.getElementById('ck-fx-smart-txt');
       const openAbs = Number(data.open_fx_gross_abs_usd || 0);
       const openNet = Number(data.open_fx_net_diff_usd || 0);
       if (fxAlert && fxTxt) {
         if (openAbs >= 1) {
-          fxTxt.textContent = `💱 يوجد فرق صرف مفتوح على أرصدة الليرة (${openNet >= 0 ? '+' : '-'}$${fmt(Math.abs(openNet), 2)}) — يُنصح بمعاينته وتسويته.`;
+          fxTxt.textContent = `💱 يوجد فرق صرف مفتوح على أرصدة الليرة (${openNet >= 0 ? '+' : ''}${fm(openNet)}) — يُنصح بمعاينته وتسويته.`;
           fxAlert.classList.remove('hidden');
         } else {
           fxAlert.classList.add('hidden');
         }
       }
 
-      // قسم 1 — 5 بطاقات الأرصدة التراكمية
-      document.getElementById('ck-cap-usd').textContent = fmtSignedUsd(data.capital_usd, 2);
-      document.getElementById('ck-cap-syp').textContent = fmtSyp(data.capital_syp_eq != null ? data.capital_syp_eq : Math.round(Number(data.capital_usd || 0) * rate), 0);
-      document.getElementById('ck-cap-rate-lbl').textContent = `صرف: ${fmtSyp(rate, 0)}`;
+      document.getElementById('ck-cap-lbl').textContent = dispCurr === 'SYP' ? 'رأس المال (بالليرة السورية)' : 'رأس المال (بالدولار)';
+      document.getElementById('ck-cap-val').textContent = fm(data.capital_usd);
+      document.getElementById('ck-cap-rate-lbl').textContent = fmtSyp(rate, 0);
 
-      document.getElementById('ck-cash-pill').textContent = `${fmt(data.cashboxes_cnt || 2, 0)} صندوق`;
-      document.getElementById('ck-cash-syp').textContent = fmtSyp(data.cash_syp, 0);
-      document.getElementById('ck-cash-usd').textContent = fmtSignedUsd(data.cash_usd, 3);
-      document.getElementById('ck-cash-eq-usd').textContent = fmtSignedUsd(data.cash_eq_usd, 2);
+      const activeCbs = (Math.abs(Number(data.cash_syp || 0)) > 0.5 ? 1 : 0) + (Math.abs(Number(data.cash_usd || 0)) > 0.005 ? 1 : 0);
+      document.getElementById('ck-cash-pill').textContent = activeCbs === 2 ? '2 صندوق' : 'صندوق نشط';
+      applySmartDualCard({
+        dualId: 'ck-cash-dual', sypBoxId: 'ck-cash-syp-box', usdBoxId: 'ck-cash-usd-box',
+        sypValId: 'ck-cash-syp', usdValId: 'ck-cash-usd',
+        footId: 'ck-cash-foot', eqLblId: 'ck-cash-eq-lbl', eqValId: 'ck-cash-eq-val',
+        sypAmt: data.cash_syp, usdAmt: data.cash_usd, eqUsd: data.cash_eq_usd,
+        dispCurr, rate, usdDec: 3
+      });
 
       document.getElementById('ck-cust-pill').textContent = `${fmt(data.cust_cnt || 0, 0)} زبون`;
-      document.getElementById('ck-cust-syp').textContent = fmtSyp(data.cust_syp, 0);
-      document.getElementById('ck-cust-usd-orig').textContent = fmtSignedUsd(data.cust_usd, 2);
-      document.getElementById('ck-cust-eq-usd').textContent = fmtSignedUsd(data.cust_eq_usd, 2);
+      applySmartDualCard({
+        dualId: 'ck-cust-dual', sypBoxId: 'ck-cust-syp-box', usdBoxId: 'ck-cust-usd-box',
+        sypValId: 'ck-cust-syp', usdValId: 'ck-cust-usd-orig',
+        footId: 'ck-cust-foot', eqLblId: 'ck-cust-eq-lbl', eqValId: 'ck-cust-eq-val',
+        sypAmt: data.cust_syp, usdAmt: data.cust_usd, eqUsd: data.cust_eq_usd,
+        dispCurr, rate
+      });
 
       document.getElementById('ck-supp-pill').textContent = `${fmt(data.supp_cnt || 0, 0)} مورد`;
-      document.getElementById('ck-supp-syp').textContent = fmtSyp(data.supp_syp, 0);
-      document.getElementById('ck-supp-usd-orig').textContent = fmtSignedUsd(data.supp_usd, 2);
-      document.getElementById('ck-supp-eq-usd').textContent = fmtSignedUsd(data.supp_eq_usd, 2);
+      applySmartDualCard({
+        dualId: 'ck-supp-dual', sypBoxId: 'ck-supp-syp-box', usdBoxId: 'ck-supp-usd-box',
+        sypValId: 'ck-supp-syp', usdValId: 'ck-supp-usd-orig',
+        footId: 'ck-supp-foot', eqLblId: 'ck-supp-eq-lbl', eqValId: 'ck-supp-eq-val',
+        sypAmt: data.supp_syp, usdAmt: data.supp_usd, eqUsd: data.supp_eq_usd,
+        dispCurr, rate
+      });
 
       document.getElementById('ck-inv-pill').textContent = `${fmt(data.inv_cnt || 0, 0)} مادة`;
-      document.getElementById('ck-inv-usd').textContent = fmtSignedUsd(data.inv_usd, 2);
-      document.getElementById('ck-inv-syp').textContent = fmtSyp(data.inv_syp_eq != null ? data.inv_syp_eq : Math.round(Number(data.inv_usd || 0) * rate), 0);
+      document.getElementById('ck-inv-lbl').textContent = dispCurr === 'SYP' ? 'قيمة المخزن بالتكلفة (ل.س)' : 'قيمة المخزن بالتكلفة ($)';
+      document.getElementById('ck-inv-val').textContent = fm(data.inv_usd);
 
-      // قسم 2 — 3 بطاقات حركة الفترة
+      const f = document.getElementById('ck-from')?.value || '';
+      const t = document.getElementById('ck-to')?.value || '';
       const periodLbl = (f && t) ? (f === t ? `تاريخ: ${f}` : `من ${f} إلى ${t}`) : (f ? `من ${f}` : (t ? `حتى ${t}` : 'كامل السجل'));
       document.getElementById('ck-period-sub').textContent = periodLbl;
 
       document.getElementById('ck-sales-pill').textContent = `${fmt(data.sales_cnt || 0, 0)} فاتورة`;
-      document.getElementById('ck-sales-syp').textContent = fmtSyp(data.sales_syp, 0);
-      document.getElementById('ck-sales-usd-orig').textContent = fmtSignedUsd(data.sales_usd, 2);
-      document.getElementById('ck-sales-eq-usd').textContent = fmtSignedUsd(data.sales_eq_usd, 2);
+      applySmartDualCard({
+        dualId: 'ck-sales-dual', sypBoxId: 'ck-sales-syp-box', usdBoxId: 'ck-sales-usd-box',
+        sypValId: 'ck-sales-syp', usdValId: 'ck-sales-usd-orig',
+        footId: 'ck-sales-foot', eqLblId: 'ck-sales-eq-lbl', eqValId: 'ck-sales-eq-val',
+        sypAmt: data.sales_syp, usdAmt: data.sales_usd, eqUsd: data.sales_eq_usd,
+        dispCurr, rate
+      });
 
       document.getElementById('ck-purch-pill').textContent = `${fmt(data.purch_cnt || 0, 0)} فاتورة`;
-      document.getElementById('ck-purch-syp').textContent = fmtSyp(data.purch_syp, 0);
-      document.getElementById('ck-purch-usd-orig').textContent = fmtSignedUsd(data.purch_usd, 2);
-      document.getElementById('ck-purch-eq-usd').textContent = fmtSignedUsd(data.purch_eq_usd, 2);
+      applySmartDualCard({
+        dualId: 'ck-purch-dual', sypBoxId: 'ck-purch-syp-box', usdBoxId: 'ck-purch-usd-box',
+        sypValId: 'ck-purch-syp', usdValId: 'ck-purch-usd-orig',
+        footId: 'ck-purch-foot', eqLblId: 'ck-purch-eq-lbl', eqValId: 'ck-purch-eq-val',
+        sypAmt: data.purch_syp, usdAmt: data.purch_usd, eqUsd: data.purch_eq_usd,
+        dispCurr, rate
+      });
 
       const netP = Number(data.net_profit_usd || 0);
-      const netSyp = data.net_profit_syp_eq != null ? Number(data.net_profit_syp_eq) : Math.round(netP * rate);
       const grossP = Number(data.gross_profit_usd || 0);
       const grossPct = Number(data.gross_margin_pct || 0);
       const netPct = Number(data.net_margin_pct || 0);
@@ -8068,61 +8288,81 @@
       }
       document.getElementById('ck-profit-title').textContent = netP < -0.005 ? '📉 صافي الخسارة' : '📈 صافي الربح';
       document.getElementById('ck-net-margin-pill').textContent = `هامش صافي: ${fmt(netPct, 1)}%`;
-      document.getElementById('ck-profit-usd').textContent = fmtSignedUsd(netP, 2);
-      document.getElementById('ck-profit-syp').textContent = `${netSyp < 0 ? '-' : ''}${fmtSyp(Math.abs(netSyp), 0)}`;
-      document.getElementById('ck-gross-foot').textContent = `${fmtSignedUsd(grossP, 2)} (${fmt(grossPct, 1)}%)`;
+      document.getElementById('ck-profit-lbl').textContent = dispCurr === 'SYP' ? 'صافي النتيجة (بالليرة السورية)' : 'صافي النتيجة (بالدولار)';
+      document.getElementById('ck-profit-val').textContent = fm(netP);
+      document.getElementById('ck-gross-foot').textContent = `${fm(grossP)} (${fmt(grossPct, 1)}%)`;
     }
 
     function exportOverviewPdf() {
       if (!lastOverviewData) { toast('لا توجد بيانات للتصدير', 'error'); return; }
       const d = lastOverviewData;
+      const dispCurr = ovDisplayCurr;
       const rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
+      const fm = v => fmtReportMoney(v, dispCurr, rate);
       const f = document.getElementById('ck-from')?.value || '';
       const t = document.getElementById('ck-to')?.value || '';
       const periodTxt = (f || t) ? `الفترة: ${f || 'البداية'} إلى ${t || 'اليوم'}` : 'الفترة: كامل السجل';
+      const actualMix = (syp, usd) => {
+        const parts = [];
+        if (Math.abs(Number(syp || 0)) > 0.5) parts.push(fmtSyp(syp, 0));
+        if (Math.abs(Number(usd || 0)) > 0.005) parts.push(fmtSignedUsd(usd, 2));
+        return parts.length ? parts.join(' + ') : '0';
+      };
       const rows = [
-        ['رأس المال', fmtSyp(d.capital_syp_eq || Math.round(d.capital_usd * rate), 0), fmtSignedUsd(d.capital_usd, 2), 'رصيد تراكمي'],
-        ['النقدية في الصندوق', fmtSyp(d.cash_syp, 0), fmtSignedUsd(d.cash_usd, 2), `المعادل: ${fmtSignedUsd(d.cash_eq_usd, 2)}`],
-        ['لنا عند الزبائن', fmtSyp(d.cust_syp, 0), fmtSignedUsd(d.cust_usd, 2), `المعادل: ${fmtSignedUsd(d.cust_eq_usd, 2)} (${d.cust_cnt} زبون)`],
-        ['علينا للموردين', fmtSyp(d.supp_syp, 0), fmtSignedUsd(d.supp_usd, 2), `المعادل: ${fmtSignedUsd(d.supp_eq_usd, 2)} (${d.supp_cnt} مورد)`],
-        ['قيمة البضاعة في المخزن', fmtSyp(d.inv_syp_eq || Math.round(d.inv_usd * rate), 0), fmtSignedUsd(d.inv_usd, 2), `${d.inv_cnt} مادة متوفرة`],
-        ['صافي المبيعات (للفترة)', fmtSyp(d.sales_syp, 0), fmtSignedUsd(d.sales_usd, 2), `المعادل: ${fmtSignedUsd(d.sales_eq_usd, 2)} (${d.sales_cnt} فاتورة)`],
-        ['صافي المشتريات (للفترة)', fmtSyp(d.purch_syp, 0), fmtSignedUsd(d.purch_usd, 2), `المعادل: ${fmtSignedUsd(d.purch_eq_usd, 2)} (${d.purch_cnt} فاتورة)`],
-        ['مجمل ربح البضاعة', '—', fmtSignedUsd(d.gross_profit_usd, 2), `هامش مجمل: ${fmt(d.gross_margin_pct, 1)}%`],
-        ['صافي الربح / الخسارة', fmtSyp(d.net_profit_syp_eq || Math.round(d.net_profit_usd * rate), 0), fmtSignedUsd(d.net_profit_usd, 2), `هامش صافي: ${fmt(d.net_margin_pct, 1)}%`]
+        ['رأس المال', fm(d.capital_usd), 'رصيد تراكمي'],
+        ['النقدية في الصندوق', fm(d.cash_eq_usd), `الفعلي: ${actualMix(d.cash_syp, d.cash_usd)}`],
+        ['لنا عند الزبائن', fm(d.cust_eq_usd), `الفعلي: ${actualMix(d.cust_syp, d.cust_usd)} (${d.cust_cnt} زبون)`],
+        ['علينا للموردين', fm(d.supp_eq_usd), `الفعلي: ${actualMix(d.supp_syp, d.supp_usd)} (${d.supp_cnt} مورد)`],
+        ['قيمة البضاعة في المخزن', fm(d.inv_usd), `${d.inv_cnt} مادة متوفرة`],
+        ['صافي المبيعات (للفترة)', fm(d.sales_eq_usd), `الفعلي: ${actualMix(d.sales_syp, d.sales_usd)} (${d.sales_cnt} فاتورة)`],
+        ['صافي المشتريات (للفترة)', fm(d.purch_eq_usd), `الفعلي: ${actualMix(d.purch_syp, d.purch_usd)} (${d.purch_cnt} فاتورة)`],
+        ['مجمل ربح البضاعة', fm(d.gross_profit_usd), `هامش مجمل: ${fmt(d.gross_margin_pct, 1)}%`],
+        ['صافي الربح / الخسارة', fm(d.net_profit_usd), `هامش صافي: ${fmt(d.net_margin_pct, 1)}%`]
       ];
       openPdfPreviewSheet({
         title: 'تقرير الموقف المالي للمحل',
-        subtitle: `سعر الصرف المعتمد: ${fmtSyp(rate, 0)}`,
+        subtitle: `عملة العرض: ${dispCurr === 'SYP' ? 'ليرة سورية' : 'دولار ($)'} • الصرف: ${fmtSyp(rate, 0)}`,
         periodTxt,
         summaryBoxes: [
-          { label: 'إجمالي النقدية ($)', value: fmtSignedUsd(d.cash_eq_usd, 2) },
-          { label: 'قيمة المخزن ($)', value: fmtSignedUsd(d.inv_usd, 2) },
-          { label: 'صافي المبيعات ($)', value: fmtSignedUsd(d.sales_eq_usd, 2) },
-          { label: 'صافي الربح ($)', value: fmtSignedUsd(d.net_profit_usd, 2) }
+          { label: 'إجمالي النقدية', value: fm(d.cash_eq_usd) },
+          { label: 'قيمة المخزن', value: fm(d.inv_usd) },
+          { label: 'صافي المبيعات', value: fm(d.sales_eq_usd) },
+          { label: 'صافي الربح', value: fm(d.net_profit_usd) }
         ],
-        headers: ['البند', 'بالليرة السورية', 'بالدولار ($)', 'المعادل / التفاصيل'],
+        headers: ['البند', `القيمة (${dispCurr === 'SYP' ? 'ل.س' : '$'})`, 'التفاصيل والأرصدة الفعلية'],
         rowsHtml: rows.map(r => `
           <tr>
             <td class="pdf-desc"><strong>${escapeHtml(r[0])}</strong></td>
-            <td class="num">${escapeHtml(r[1])}</td>
-            <td class="num"><strong>${escapeHtml(r[2])}</strong></td>
-            <td class="pdf-desc">${escapeHtml(r[3])}</td>
+            <td class="num"><strong>${escapeHtml(r[1])}</strong></td>
+            <td class="pdf-desc">${escapeHtml(r[2])}</td>
           </tr>
         `).join('')
       });
     }
 
-    // --- 2) 📈 مقارنة أداء المحل (SVG نقي يدعم الخسارة السالبة) ---
-    function onPerfModeChange() {
-      const m = document.getElementById('perf-mode')?.value || 'monthly';
-      document.getElementById('perf-year-wrap')?.classList.toggle('hidden', m !== 'monthly');
+    // --- 2) 📈 مقارنة أداء المحل (بطاقات مقارنة بصرية مبسّطة + مخطط SVG للتصدير PDF) ---
+    function setPerfMode(mode) {
+      perfModeVal = (mode === 'yearly') ? 'yearly' : 'monthly';
+      document.getElementById('perf-mode-monthly')?.classList.toggle('active', perfModeVal === 'monthly');
+      document.getElementById('perf-mode-yearly')?.classList.toggle('active', perfModeVal === 'yearly');
+      document.getElementById('perf-year-wrap')?.classList.toggle('hidden', perfModeVal === 'yearly');
       loadPerformanceReport();
+    }
+
+    function togglePerformanceCurrency() {
+      perfDisplayCurr = (perfDisplayCurr === 'SYP') ? 'USD' : 'SYP';
+      syncCurrencyToggleBtn('btn-perf-curr', perfDisplayCurr);
+      renderPerformanceReport();
+    }
+
+    function togglePerfEmptyPeriods() {
+      perfShowEmpty = !perfShowEmpty;
+      renderPerformanceReport();
     }
 
     async function loadPerformanceReport() {
       if (me?.role !== 'owner') return;
-      const mode = document.getElementById('perf-mode')?.value || 'monthly';
+      const mode = perfModeVal || 'monthly';
       const yVal = document.getElementById('perf-year')?.value || '';
       const pYear = (mode === 'monthly' && yVal) ? Number(yVal) : null;
       const { data, error } = await sb.rpc('rpc_get_performance_comparison', { p_mode: mode, p_year: pYear });
@@ -8141,116 +8381,161 @@
     }
 
     function buildPerformanceSvgChart(series, dispCurr, rate) {
-      const n = Math.max(1, series.length);
-      const mult = dispCurr === 'SYP' ? Math.max(1, Number(rate || 15000)) : 1;
-      const W = 700, H = 265;
-      const padL = 56, padR = 14, padT = 20, padB = 42;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
+      if (!series || !series.length) {
+        return '<div class="text-muted text-sm" style="text-align:center;padding:24px;">لا توجد بيانات للفترة المختارة</div>';
+      }
+      const mult = dispCurr === 'SYP' ? rate : 1;
       const vals = [];
       series.forEach(s => {
         vals.push(Number(s.sales_usd || 0) * mult);
         vals.push(Number(s.net_profit_usd || 0) * mult);
       });
-      const maxPos = Math.max(1, ...vals, 0);
+      const maxPos = Math.max(0, ...vals);
       const minNeg = Math.min(0, ...vals);
-      const span = Math.max(1, maxPos - minNeg);
-      const yOf = v => padT + ((maxPos - v) / span) * plotH;
-      const yZero = yOf(0);
+      const span = Math.max(maxPos - minNeg, 1);
 
-      const fmtAxis = v => {
-        const av = Math.abs(v);
-        const sign = v < 0 ? '-' : '';
-        if (dispCurr === 'SYP') {
-          if (av >= 1000000) return `${sign}${(av / 1000000).toFixed(1)}م`;
-          if (av >= 1000) return `${sign}${Math.round(av / 1000)}ألف`;
-          return `${sign}${Math.round(av)}`;
-        }
-        if (av >= 1000) return `${sign}$${(av / 1000).toFixed(1)}k`;
-        return `${sign}$${Math.round(av)}`;
+      const n = series.length;
+      const W = Math.max(360, n * 54 + 54);
+      const H = 220;
+      const padT = 18, padB = 42, padL = 16, padR = 16;
+      const plotH = H - padT - padB;
+      const plotW = W - padL - padR;
+      const zeroY = padT + (maxPos / span) * plotH;
+      const groupW = plotW / n;
+      const barW = Math.max(9, Math.min(18, groupW * 0.32));
+
+      const drawBar = (x, val, posColor, negColor, titleTxt) => {
+        const h = (Math.abs(val) / span) * plotH;
+        const safeH = Math.max(h, Math.abs(val) > 0.001 ? 2 : 0);
+        const col = val >= 0 ? posColor : negColor;
+        return `<rect x="${x.toFixed(1)}" y="${(val >= 0 ? zeroY - safeH : zeroY).toFixed(1)}" width="${barW.toFixed(1)}" height="${safeH.toFixed(1)}" rx="3" fill="${col}"><title>${escapeHtml(titleTxt)}</title></rect>`;
       };
 
-      // Horizontal gridlines
-      let gridSvg = '';
-      const ticks = minNeg < 0 ? [maxPos, maxPos * 0.5, 0, minNeg] : [maxPos, maxPos * 0.66, maxPos * 0.33, 0];
-      ticks.forEach(tv => {
-        const yy = yOf(tv).toFixed(1);
-        const isZero = Math.abs(tv) < 0.0001;
-        gridSvg += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${isZero ? '#64748b' : '#dbeafe'}" stroke-width="${isZero ? 1.5 : 1}" ${isZero ? '' : 'stroke-dasharray="4 3"'} />`;
-        gridSvg += `<text x="${padL - 6}" y="${(Number(yy) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#47677d">${escapeHtml(fmtAxis(tv))}</text>`;
-      });
-
-      const slotW = plotW / n;
-      const barW = Math.max(8, Math.min(22, (slotW * 0.72) / 2));
-      const gap = Math.max(2, Math.min(5, slotW * 0.08));
       let barsSvg = '';
-
       series.forEach((s, idx) => {
-        const cx = padL + idx * slotW + slotW / 2;
+        const cx = padL + groupW * idx + groupW / 2;
         const sVal = Number(s.sales_usd || 0) * mult;
         const pVal = Number(s.net_profit_usd || 0) * mult;
+        const xSales = cx - barW - 1.5;
+        const xProf = cx + 1.5;
 
-        const drawBar = (x, val, posColor, negColor, tipTitle) => {
-          const yTop = val >= 0 ? yOf(val) : yZero;
-          const yBot = val >= 0 ? yZero : yOf(val);
-          const bh = Math.max(Math.abs(val) > 0.001 ? 2.5 : 0, yBot - yTop);
-          const col = val < 0 ? negColor : posColor;
-          return `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}"><title>${escapeHtml(tipTitle)}</title></rect>`;
-        };
-
-        const xSales = cx - barW - gap / 2;
-        const xProf = cx + gap / 2;
         barsSvg += drawBar(xSales, sVal, '#0284c7', '#f59e0b', `${s.full_label}: مبيعات ${fmtReportMoney(s.sales_usd, dispCurr, rate)}`);
         barsSvg += drawBar(xProf, pVal, '#0d9488', '#e11d48', `${s.full_label}: صافي ربح ${fmtReportMoney(s.net_profit_usd, dispCurr, rate)}`);
 
-        barsSvg += `<text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" font-size="${n > 10 ? 10 : 11.5}" font-weight="700" fill="#0c4a6e">${escapeHtml(s.label)}</text>`;
+        barsSvg += `<text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#47677d">${escapeHtml(s.label)}</text>`;
       });
 
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;direction:ltr;" role="img" aria-label="مخطط مقارنة الأداء">${gridSvg}${barsSvg}</svg>`;
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${Math.min(W, 560)}px;height:auto;display:block;" role="img" aria-label="مخطط مقارنة المبيعات والأرباح">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2f1fa" stroke-dasharray="3 3" />
+          <line x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH / 2).toFixed(1)}" stroke="#e2f1fa" stroke-dasharray="3 3" />
+          <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#64748b" stroke-width="1.3" />
+          ${barsSvg}
+        </svg>
+      `;
     }
 
     function renderPerformanceReport() {
       if (!lastPerfData) return;
       const d = lastPerfData;
-      const dispCurr = document.getElementById('perf-curr')?.value || 'USD';
+      const dispCurr = perfDisplayCurr;
       const rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
+      const fm = v => fmtReportMoney(v, dispCurr, rate);
       const sum = d.summary || {};
+      syncCurrencyToggleBtn('btn-perf-curr', dispCurr);
 
-      document.getElementById('perf-best-sales').textContent = sum.best_sales_label && sum.best_sales_label !== '—'
-        ? `${sum.best_sales_label} (${fmtReportMoney(sum.best_sales_usd, dispCurr, rate)})` : '—';
-      document.getElementById('perf-best-profit').textContent = sum.best_profit_label && sum.best_profit_label !== '—'
-        ? `${sum.best_profit_label} (${fmtReportMoney(sum.best_profit_usd, dispCurr, rate)})` : '—';
+      const bestEl = document.getElementById('perf-hero-best');
+      if (bestEl) {
+        if (sum.best_profit_label && sum.best_profit_label !== '—') {
+          bestEl.textContent = `${sum.best_profit_label} — صافي ربح ${fm(sum.best_profit_usd)}`;
+        } else {
+          bestEl.textContent = 'لا توجد مبيعات مسجّلة بعد';
+        }
+      }
 
-      const setGrowth = (elId, pct) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        if (pct == null) { el.textContent = '—'; el.style.color = 'var(--muted)'; return; }
-        const n = Number(pct);
-        el.textContent = `${n >= 0 ? '+' : ''}${fmt(n, 1)}%`;
-        el.style.color = n < 0 ? 'var(--danger)' : '#0f766e';
-      };
-      setGrowth('perf-growth-sales', sum.growth_sales_pct);
-      setGrowth('perf-growth-profit', sum.growth_profit_pct);
+      const trendEl = document.getElementById('perf-hero-trend');
+      const trendBox = document.getElementById('perf-hero-trend-box');
+      if (trendEl) {
+        const periodWord = d.mode === 'yearly' ? 'السنة السابقة' : 'الشهر السابق';
+        if (sum.growth_profit_pct != null) {
+          const gp = Number(sum.growth_profit_pct);
+          const up = gp >= 0;
+          trendEl.textContent = up
+            ? `📈 ارتفع الربح في ${sum.latest_label} عن ${periodWord} بنسبة +${fmt(gp, 1)}%`
+            : `📉 انخفض الربح في ${sum.latest_label} عن ${periodWord} بنسبة ${fmt(gp, 1)}%`;
+          trendEl.style.color = up ? '#065f46' : 'var(--danger)';
+          if (trendBox) {
+            trendBox.style.background = up ? '#f0fdf4' : '#fef2f2';
+            trendBox.style.borderColor = up ? '#86efac' : '#fca5a5';
+          }
+        } else if (sum.growth_sales_pct != null) {
+          const gs = Number(sum.growth_sales_pct);
+          const up = gs >= 0;
+          trendEl.textContent = up
+            ? `📈 ارتفعت المبيعات في ${sum.latest_label} بنسبة +${fmt(gs, 1)}%`
+            : `📉 انخفضت المبيعات في ${sum.latest_label} بنسبة ${fmt(gs, 1)}%`;
+          trendEl.style.color = up ? '#0369a1' : 'var(--danger)';
+        } else {
+          trendEl.textContent = 'تظهر المقارنة تلقائياً عند توفر فترتين نشطتين على الأقل';
+          trendEl.style.color = 'var(--muted)';
+          if (trendBox) {
+            trendBox.style.background = '#f0f9ff';
+            trendBox.style.borderColor = '#bae0f5';
+          }
+        }
+      }
 
-      const series = Array.isArray(d.series) ? d.series : [];
-      document.getElementById('perf-svg-container').innerHTML = buildPerformanceSvgChart(series, dispCurr, rate);
+      const allSeries = Array.isArray(d.series) ? d.series : [];
+      const activeSeries = allSeries.filter(s =>
+        Math.abs(Number(s.sales_usd || 0)) > 0.005
+        || Math.abs(Number(s.expenses_usd || 0)) > 0.005
+        || Math.abs(Number(s.net_profit_usd || 0)) > 0.005
+        || Number(s.sales_cnt || 0) > 0
+      );
+      const emptyBtn = document.getElementById('btn-perf-toggle-empty');
+      if (emptyBtn) {
+        const hiddenCnt = allSeries.length - activeSeries.length;
+        emptyBtn.classList.toggle('hidden', hiddenCnt <= 0);
+        emptyBtn.classList.toggle('active', perfShowEmpty);
+        emptyBtn.textContent = perfShowEmpty ? `إخفاء الفارغة (${hiddenCnt})` : `عرض الكل (${allSeries.length})`;
+      }
 
-      const tb = document.getElementById('perf-tbody');
-      if (!series.length) {
-        tb.innerHTML = '<tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد بيانات متاحة</td></tr>';
+      const shown = (perfShowEmpty ? allSeries : activeSeries).slice().reverse();
+      const listEl = document.getElementById('perf-cards-list');
+      if (!listEl) return;
+      if (!shown.length) {
+        listEl.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد حركات مسجّلة خلال الفترة المختارة</div>';
         return;
       }
-      tb.innerHTML = series.map(s => {
+
+      const maxSales = Math.max(...shown.map(s => Math.abs(Number(s.sales_usd || 0))), 0.01);
+      listEl.innerHTML = shown.map(s => {
         const pVal = Number(s.net_profit_usd || 0);
+        const sVal = Number(s.sales_usd || 0);
+        const isLoss = pVal < -0.005;
+        const isBest = Boolean(sum.best_profit_label && sum.best_profit_label === s.full_label && pVal > 0.005);
+        const barPct = Math.min(100, Math.max(sVal > 0.005 ? 6 : 0, Math.round((Math.abs(sVal) / maxSales) * 100)));
+        const barColor = isLoss ? '#e11d48' : (isBest ? '#0d9488' : '#0284c7');
         return `
-          <tr>
-            <td class="font-bold">${escapeHtml(s.full_label)}</td>
-            <td class="num font-bold">${escapeHtml(fmtReportMoney(s.sales_usd, dispCurr, rate))}</td>
-            <td class="num">${escapeHtml(fmtReportMoney(s.expenses_usd, dispCurr, rate))}</td>
-            <td class="num font-bold" style="color:${pVal < -0.005 ? 'var(--danger)' : '#0f766e'};">${escapeHtml(fmtReportMoney(pVal, dispCurr, rate))}</td>
-            <td class="num">${fmt(s.sales_cnt || 0, 0)}</td>
-          </tr>
+          <div class="perf-row-card ${isBest ? 'is-best' : ''} ${isLoss ? 'is-loss' : ''}">
+            <div class="perf-row-top">
+              <div class="perf-row-title">
+                <span>${escapeHtml(s.full_label)}</span>
+                ${isBest ? '<span class="badge badge-success">🏆 الأفضل</span>' : ''}
+              </div>
+              <div class="perf-row-val num" style="color:${isLoss ? 'var(--danger)' : '#0f766e'};">
+                ${isLoss ? '' : '+'}${escapeHtml(fm(pVal))}
+              </div>
+            </div>
+            <div class="viz-bar-track">
+              <div class="viz-bar-fill" style="width:${barPct}%;background:${barColor};"></div>
+            </div>
+            <div class="perf-row-meta">
+              <span>🛒 المبيعات: <strong class="num" style="color:var(--secondary);">${escapeHtml(fm(sVal))}</strong></span>
+              <span>📤 المصاريف: <strong class="num">${escapeHtml(fm(s.expenses_usd))}</strong></span>
+              <span>🧾 ${fmt(s.sales_cnt || 0, 0)} فاتورة</span>
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -8258,7 +8543,7 @@
     function exportPerformancePdf() {
       if (!lastPerfData) { toast('لا توجد بيانات للتصدير', 'error'); return; }
       const d = lastPerfData;
-      const dispCurr = document.getElementById('perf-curr')?.value || 'USD';
+      const dispCurr = perfDisplayCurr;
       const rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
       const series = Array.isArray(d.series) ? d.series : [];
       const sum = d.summary || {};
@@ -8266,7 +8551,7 @@
       openPdfPreviewSheet({
         title: d.mode === 'yearly' ? 'مقارنة أداء المحل — سنوياً' : 'مقارنة أداء المحل — شهرياً',
         subtitle: d.year ? `سنة ${d.year}` : (d.mode === 'yearly' ? 'مقارنة السنوات' : 'آخر 12 شهراً'),
-        periodTxt: `عملة العرض: ${dispCurr === 'SYP' ? 'ليرة سورية (معادل)' : 'دولار أمريكي ($)'}`,
+        periodTxt: `عملة العرض: ${dispCurr === 'SYP' ? 'ليرة سورية' : 'دولار أمريكي ($)'}`,
         summaryBoxes: [
           { label: 'إجمالي المبيعات', value: fmtReportMoney(sum.total_sales_usd, dispCurr, rate) },
           { label: 'إجمالي صافي الربح', value: fmtReportMoney(sum.total_profit_usd, dispCurr, rate) },
@@ -8286,13 +8571,24 @@
       });
     }
 
-    // --- 3) 🏆 المواد الأكثر ربحية ومبيعاً ---
+    // --- 3) 🏆 المواد الأكثر ربحية ومبيعاً (بطاقات ترتيب بصرية مبسّطة) ---
+    function toggleTopItemsCurrency() {
+      topDisplayCurr = (topDisplayCurr === 'SYP') ? 'USD' : 'SYP';
+      syncCurrencyToggleBtn('btn-top-curr', topDisplayCurr);
+      renderTopItemsReport();
+    }
+
     function setTopItemsSort(sortKey) {
       topItemsSort = sortKey;
       ['profit', 'sales', 'qty'].forEach(k => {
         document.getElementById('top-sort-' + k)?.classList.toggle('active', k === sortKey);
       });
       loadTopItemsReport();
+    }
+
+    function toggleTopItemDetail(itemId) {
+      topExpandedItemId = (topExpandedItemId === itemId) ? null : itemId;
+      renderTopItemsReport();
     }
 
     async function loadTopItemsReport() {
@@ -8304,56 +8600,112 @@
       });
       if (error || !data) { if (error) toast(error.message, 'error'); return; }
       lastTopItemsData = data;
+      renderTopItemsReport();
+    }
+
+    function renderTopItemsReport() {
+      if (!lastTopItemsData) return;
+      const data = lastTopItemsData;
+      const dispCurr = topDisplayCurr;
+      const rate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
+      const fm = v => fmtReportMoney(v, dispCurr, rate);
       const sum = data.summary || {};
-      document.getElementById('top-sum-sales').textContent = fmtSignedUsd(sum.total_net_sales_usd, 2);
-      document.getElementById('top-sum-cogs').textContent = fmtSignedUsd(sum.total_cogs_usd, 2);
-      document.getElementById('top-sum-profit').textContent = fmtSignedUsd(sum.total_profit_usd, 2);
+      syncCurrencyToggleBtn('btn-top-curr', dispCurr);
+
+      document.getElementById('top-sum-sales').textContent = fm(sum.total_net_sales_usd);
+      document.getElementById('top-sum-profit').textContent = fm(sum.total_profit_usd);
       document.getElementById('top-sum-margin').textContent = `${fmt(sum.overall_margin_pct, 1)}%`;
 
       const rows = Array.isArray(data.rows) ? data.rows : [];
-      const tb = document.getElementById('top-items-tbody');
-      tb.innerHTML = rows.length ? rows.map((r, idx) => {
+      const listEl = document.getElementById('top-items-list');
+      if (!listEl) return;
+      if (!rows.length) {
+        listEl.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد مبيعات مسجّلة خلال الفترة المحددة</div>';
+        return;
+      }
+
+      const metricVal = r => topItemsSort === 'sales'
+        ? Math.max(0, Number(r.net_sales_usd || 0))
+        : topItemsSort === 'qty'
+          ? Math.max(0, Number(r.net_qty || 0))
+          : Math.max(0, Number(r.profit_usd || 0));
+      const peak = Math.max(...rows.map(metricVal), 0.01);
+
+      listEl.innerHTML = rows.map((r, idx) => {
         const qtyStr = `${fmt(r.net_qty, r.allow_decimals ? 2 : 0)}${r.unit_name ? ' ' + r.unit_name : ''}`;
         const pVal = Number(r.profit_usd || 0);
+        const margin = Number(r.margin_pct || 0);
+        const rankCls = idx === 0 ? 'gold' : (idx === 1 ? 'silver' : (idx === 2 ? 'bronze' : ''));
+        const rankLbl = idx === 0 ? '🥇 1' : (idx === 1 ? '🥈 2' : (idx === 2 ? '🥉 3' : `${idx + 1}`));
+        const mainValTxt = topItemsSort === 'sales'
+          ? fm(r.net_sales_usd)
+          : topItemsSort === 'qty'
+            ? qtyStr
+            : fm(pVal);
+        const mainColor = topItemsSort === 'profit'
+          ? (pVal < -0.005 ? 'var(--danger)' : '#0f766e')
+          : 'var(--primary-dark)';
+        const barPct = Math.min(100, Math.max(6, Math.round((metricVal(r) / peak) * 100)));
+        const barColor = pVal < -0.005 ? '#e11d48' : (idx === 0 ? '#0d9488' : '#0284c7');
+        const isOpen = (topExpandedItemId === r.item_id);
         return `
-          <tr>
-            <td class="font-bold">${idx + 1}. ${escapeHtml(r.item_name)}</td>
-            <td class="num">${escapeHtml(qtyStr)}</td>
-            <td class="num font-bold">${fmtSignedUsd(r.net_sales_usd, 2)}</td>
-            <td class="num">${fmtSignedUsd(r.cogs_usd, 2)}</td>
-            <td class="num font-bold" style="color:${pVal < -0.005 ? 'var(--danger)' : '#0f766e'};">${fmtSignedUsd(pVal, 2)}</td>
-            <td class="num"><span class="badge ${Number(r.margin_pct) >= 15 ? 'badge-success' : (Number(r.margin_pct) > 0 ? 'badge-info' : 'badge-danger')}">${fmt(r.margin_pct, 1)}%</span></td>
-          </tr>
+          <div class="top-item-card clickable" onclick="toggleTopItemDetail(${r.item_id})">
+            <div class="top-item-top">
+              <div class="top-item-title">
+                <span class="rank-pill ${rankCls}">${rankLbl}</span>
+                <span>${escapeHtml(r.item_name)}</span>
+              </div>
+              <div class="top-item-val num" style="color:${mainColor};">${escapeHtml(mainValTxt)}</div>
+            </div>
+            <div class="viz-bar-track">
+              <div class="viz-bar-fill" style="width:${barPct}%;background:${barColor};"></div>
+            </div>
+            <div class="top-item-meta">
+              <span>📦 الكمية: <strong class="num" style="color:var(--secondary);">${escapeHtml(qtyStr)}</strong></span>
+              <span>🛒 المبيعات: <strong class="num">${escapeHtml(fm(r.net_sales_usd))}</strong></span>
+              <span class="badge ${margin >= 15 ? 'badge-success' : (margin > 0 ? 'badge-info' : 'badge-danger')} num">هامش ${fmt(margin, 1)}%</span>
+            </div>
+            ${isOpen ? `
+              <div class="top-item-extra">
+                <span>التكلفة: <strong class="num">${escapeHtml(fm(r.cogs_usd))}</strong></span>
+                <span>صافي الربح: <strong class="num" style="color:${pVal < -0.005 ? 'var(--danger)' : '#0f766e'};">${escapeHtml(fm(pVal))}</strong></span>
+              </div>
+            ` : ''}
+          </div>
         `;
-      }).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مبيعات مسجّلة خلال الفترة المحددة</td></tr>';
+      }).join('');
     }
 
     function exportTopItemsPdf() {
       if (!lastTopItemsData || !(lastTopItemsData.rows || []).length) { toast('لا توجد بيانات للتصدير', 'error'); return; }
       const d = lastTopItemsData;
+      const dispCurr = topDisplayCurr;
+      const rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
+      const fm = v => fmtReportMoney(v, dispCurr, rate);
+      const currTag = dispCurr === 'SYP' ? 'ل.س' : '$';
       const f = document.getElementById('top-from')?.value || '';
       const t = document.getElementById('top-to')?.value || '';
       const sortLbl = topItemsSort === 'sales' ? 'الأعلى مبيعاً' : topItemsSort === 'qty' ? 'الأكثر كمية' : 'الأعلى ربحاً';
       const sum = d.summary || {};
       openPdfPreviewSheet({
         title: 'تقرير المواد الأكثر ربحية ومبيعاً',
-        subtitle: `الترتيب: ${sortLbl} • ${fmt(sum.items_count || 0, 0)} مادة`,
+        subtitle: `الترتيب: ${sortLbl} • ${fmt(sum.items_count || 0, 0)} مادة • العملة: ${dispCurr === 'SYP' ? 'ليرة سورية' : 'دولار ($)'}`,
         periodTxt: (f || t) ? `الفترة: ${f || 'البداية'} إلى ${t || 'اليوم'}` : 'الفترة: كامل السجل',
         summaryBoxes: [
-          { label: 'صافي المبيعات', value: fmtSignedUsd(sum.total_net_sales_usd, 2) },
-          { label: 'تكلفة البضاعة', value: fmtSignedUsd(sum.total_cogs_usd, 2) },
-          { label: 'إجمالي الربح', value: fmtSignedUsd(sum.total_profit_usd, 2) },
+          { label: 'صافي المبيعات', value: fm(sum.total_net_sales_usd) },
+          { label: 'تكلفة البضاعة', value: fm(sum.total_cogs_usd) },
+          { label: 'إجمالي الربح', value: fm(sum.total_profit_usd) },
           { label: 'هامش الربح', value: `${fmt(sum.overall_margin_pct, 1)}%` }
         ],
-        headers: ['#', 'المادة', 'صافي الكمية', 'المبيعات ($)', 'التكلفة ($)', 'الربح ($)', 'الهامش %'],
+        headers: ['#', 'المادة', 'صافي الكمية', `المبيعات (${currTag})`, `التكلفة (${currTag})`, `الربح (${currTag})`, 'الهامش %'],
         rowsHtml: d.rows.map((r, i) => `
           <tr>
             <td class="pdf-code">${i + 1}</td>
             <td class="pdf-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
             <td class="num">${escapeHtml(fmt(r.net_qty, r.allow_decimals ? 2 : 0) + (r.unit_name ? ' ' + r.unit_name : ''))}</td>
-            <td class="num">${escapeHtml(fmtSignedUsd(r.net_sales_usd, 2))}</td>
-            <td class="num">${escapeHtml(fmtSignedUsd(r.cogs_usd, 2))}</td>
-            <td class="num"><strong>${escapeHtml(fmtSignedUsd(r.profit_usd, 2))}</strong></td>
+            <td class="num">${escapeHtml(fm(r.net_sales_usd))}</td>
+            <td class="num">${escapeHtml(fm(r.cogs_usd))}</td>
+            <td class="num"><strong>${escapeHtml(fm(r.profit_usd))}</strong></td>
             <td class="num">${fmt(r.margin_pct, 1)}%</td>
           </tr>
         `).join('')
@@ -8363,8 +8715,7 @@
     // --- 4) 📑 الأرباح والمصاريف (قائمة دخل هرمية بلسان التاجر) ---
     function toggleIncomeCurrency() {
       incDisplayCurr = (incDisplayCurr === 'USD') ? 'SYP' : 'USD';
-      const btn = document.getElementById('btn-inc-curr');
-      if (btn) btn.textContent = incDisplayCurr === 'USD' ? '💱 ل.س' : '💱 $';
+      syncCurrencyToggleBtn('btn-inc-curr', incDisplayCurr);
       renderIncomeStatement();
     }
 
@@ -8390,6 +8741,7 @@
       const d = lastIncomeData;
       const rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
       const fm = v => fmtReportMoney(v, incDisplayCurr, rate);
+      syncCurrencyToggleBtn('btn-inc-curr', incDisplayCurr);
       const expRows = Array.isArray(d.operating_expenses_rows) ? d.operating_expenses_rows : [];
       const othRows = Array.isArray(d.other_and_fx_rows) ? d.other_and_fx_rows : [];
 
@@ -8402,9 +8754,8 @@
       out += `<div class="inc-row"><span>− تكلفة البضاعة المباعة</span><span class="num" style="color:#9a3412;">-${escapeHtml(fm(d.cogs_usd))}</span></div>`;
       out += `<div class="inc-row subtotal"><span>= مجمل ربح البضاعة <span class="badge badge-info num">${fmt(d.gross_margin_pct, 1)}%</span></span><span class="num">${escapeHtml(fm(d.gross_profit_usd))}</span></div>`;
 
-      // المصاريف التشغيلية القابلة للفتح/الطي
       const expArrow = expRows.length ? (incExpExpanded ? '▾' : '◂') : '';
-      out += `<div class="inc-row ${expRows.length ? 'clickable' : ''}" ${expRows.length ? 'onclick="toggleIncSection(\'exp\')"' : ''}>
+      out += `<div class="inc-row ${expRows.length ? 'clickable' : ''}" ${expRows.length ? 'onclick="toggleIncSection('exp')"' : ''}>
         <span>${expArrow} − المصاريف التشغيلية والتالف ${expRows.length ? `<span class="text-xs text-muted">(${expRows.length} بنود)</span>` : ''}</span>
         <span class="num" style="color:var(--danger);">-${escapeHtml(fm(d.operating_expenses_total_usd))}</span>
       </div>`;
@@ -8414,11 +8765,10 @@
         });
       }
 
-      // فروقات الصرف وزيادة الجرد والإيرادات الأخرى
       const othVal = Number(d.other_and_fx_total_usd || 0);
       if (othRows.length || Math.abs(othVal) > 0.005) {
         const othArrow = othRows.length ? (incOtherExpanded ? '▾' : '◂') : '';
-        out += `<div class="inc-row ${othRows.length ? 'clickable' : ''}" ${othRows.length ? 'onclick="toggleIncSection(\'other\')"' : ''}>
+        out += `<div class="inc-row ${othRows.length ? 'clickable' : ''}" ${othRows.length ? 'onclick="toggleIncSection('other')"' : ''}>
           <span>${othArrow} ± فروقات الصرف وزيادة الجرد</span>
           <span class="num" style="color:${othVal < 0 ? 'var(--danger)' : '#0f766e'};">${othVal > 0 ? '+' : ''}${escapeHtml(fm(othVal))}</span>
         </div>`;
@@ -8479,8 +8829,7 @@
     // --- 5) 🏛️ ثروة المحل (ما لي وما عليّ — الميزانية العمومية التاريخية) ---
     function toggleBalanceCurrency() {
       bsDisplayCurr = (bsDisplayCurr === 'USD') ? 'SYP' : 'USD';
-      const btn = document.getElementById('btn-bs-curr');
-      if (btn) btn.textContent = bsDisplayCurr === 'USD' ? '💱 ل.س' : '💱 $';
+      syncCurrencyToggleBtn('btn-bs-curr', bsDisplayCurr);
       renderBalanceSheet();
     }
 
@@ -8498,6 +8847,7 @@
       const d = lastBalanceData;
       const rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
       const fm = v => fmtReportMoney(v, bsDisplayCurr, rate);
+      syncCurrencyToggleBtn('btn-bs-curr', bsDisplayCurr);
       const dist = d.distribution || {};
       const a = d.assets || {};
       const le = d.liabilities_and_equity || {};
@@ -8511,14 +8861,13 @@
       const bsFxNet = Number(d.open_fx_net_diff_usd || 0);
       if (bsFxAlert && bsFxTxt) {
         if (bsFxGross >= 1.0 && Number(d.open_fx_lines_count || 0) > 0) {
-          bsFxTxt.textContent = `💱 الميزانية بالقيمة الدفترية — يوجد فرق صرف مفتوح (${bsFxNet >= 0 ? '+' : '-'}$${fmt(Math.abs(bsFxNet), 2)}) لتطابق 100% مع السعر اللحظي`;
+          bsFxTxt.textContent = `💱 الميزانية بالقيمة الدفترية — يوجد فرق صرف مفتوح (${bsFxNet >= 0 ? '+' : ''}${fm(bsFxNet)}) لتطابق 100% مع السعر اللحظي`;
           bsFxAlert.classList.remove('hidden');
         } else {
           bsFxAlert.classList.add('hidden');
         }
       }
 
-      // شريط التوزيع البصري
       const segs = [
         { pct: Number(dist.cash_pct || 0), color: '#0d9488', label: 'نقدية' },
         { pct: Number(dist.inventory_pct || 0), color: '#0284c7', label: 'بضاعة' },
@@ -8532,10 +8881,15 @@
         ? segs.map(s => `<span><span class="chart-dot" style="background:${s.color};"></span>${s.label} ${fmt(s.pct, 1)}%</span>`).join('')
         : '<span class="text-muted">لا توجد أرصدة موجبة بعد</span>';
 
-      // العمود الأول: ما يملكه المحل
+      const cashDetails = [];
+      if (Math.abs(Number(a.cash_syp_orig || 0)) > 0.5) cashDetails.push(`الليرة: ${fmtSyp(a.cash_syp_orig, 0)}`);
+      if (Math.abs(Number(a.cash_usd || 0)) > 0.005) cashDetails.push(`الدولار: ${fmtSignedUsd(a.cash_usd, 2)}`);
+
       let aHtml = '';
       aHtml += `<div class="bs-line"><span>💵 النقدية في الصندوق</span><span class="num">${escapeHtml(fm(a.total_cash_usd))}</span></div>`;
-      aHtml += `<div class="bs-line" style="font-size:12px;color:var(--muted);padding-right:12px;"><span>• الليرة: ${escapeHtml(fmtSyp(a.cash_syp_orig, 0))} • الدولار: ${escapeHtml(fmtSignedUsd(a.cash_usd, 2))}</span><span></span></div>`;
+      if (cashDetails.length > 0) {
+        aHtml += `<div class="bs-line" style="font-size:12px;color:var(--muted);padding-right:12px;"><span>• فعلي: ${escapeHtml(cashDetails.join(' • '))}</span><span></span></div>`;
+      }
       aHtml += `<div class="bs-line"><span>📦 البضاعة في المخزن (بالتكلفة)</span><span class="num">${escapeHtml(fm(a.inventory_usd))}</span></div>`;
       aHtml += `<div class="bs-line"><span>📈 لنا عند الزبائن</span><span class="num">${escapeHtml(fm(a.customers_usd))}</span></div>`;
       if (Math.abs(Number(a.supplier_advances_usd || 0)) > 0.005) {
@@ -8547,7 +8901,6 @@
       document.getElementById('bs-assets-lines').innerHTML = aHtml;
       document.getElementById('bs-assets-total').textContent = fm(a.total_assets_usd);
 
-      // العمود الثاني: ما على المحل وحقوق المالك
       let leHtml = '';
       leHtml += `<div class="bs-line"><span>📉 علينا للموردين</span><span class="num" style="color:#b45309;">${escapeHtml(fm(le.suppliers_usd))}</span></div>`;
       if (Math.abs(Number(le.customer_credits_usd || 0)) > 0.005) {
@@ -8609,24 +8962,45 @@
     }
 
     // --- 6) 👥 الذمم والسيولة ---
+    function toggleDebtsCurrency() {
+      dbtDisplayCurr = (dbtDisplayCurr === 'SYP') ? 'USD' : 'SYP';
+      syncCurrencyToggleBtn('btn-dbt-curr', dbtDisplayCurr);
+      renderDebtsAndLiquidity();
+    }
+
     async function loadDebtsAndLiquidity() {
       if (me?.role !== 'owner') return;
       const { data, error } = await sb.rpc('rpc_get_debts_and_liquidity', { p_limit: 50 });
       if (error || !data) { if (error) toast(error.message, 'error'); return; }
       lastDebtsData = data;
+      renderDebtsAndLiquidity();
+    }
 
-      document.getElementById('dbt-cash-eq').textContent = fmtSignedUsd(data.cash?.cash_eq_usd, 2);
-      document.getElementById('dbt-cust-eq').textContent = fmtSignedUsd(data.customers_summary?.total_eq_usd, 2);
-      document.getElementById('dbt-supp-eq').textContent = fmtSignedUsd(data.suppliers_summary?.total_eq_usd, 2);
-      document.getElementById('dbt-net-liq').textContent = fmtSignedUsd(data.net_liquidity_usd, 2);
+    function renderDebtsAndLiquidity() {
+      if (!lastDebtsData) return;
+      const data = lastDebtsData;
+      const dispCurr = dbtDisplayCurr;
+      const rate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
+      const fm = v => fmtReportMoney(v, dispCurr, rate);
+      const eqHeaderTxt = dispCurr === 'SYP' ? 'المعادل (ل.س)' : 'المعادل ($)';
+      syncCurrencyToggleBtn('btn-dbt-curr', dispCurr);
+
+      document.getElementById('dbt-cash-eq').textContent = fm(data.cash?.cash_eq_usd);
+      document.getElementById('dbt-cust-eq').textContent = fm(data.customers_summary?.total_eq_usd);
+      document.getElementById('dbt-supp-eq').textContent = fm(data.suppliers_summary?.total_eq_usd);
+      document.getElementById('dbt-net-liq').textContent = fm(data.net_liquidity_usd);
       document.getElementById('dbt-cust-cnt').textContent = `${fmt(data.customers_summary?.count || 0, 0)} زبون`;
       document.getElementById('dbt-supp-cnt').textContent = `${fmt(data.suppliers_summary?.count || 0, 0)} مورد`;
+      const thC = document.getElementById('dbt-cust-eq-th');
+      if (thC) thC.textContent = eqHeaderTxt;
+      const thS = document.getElementById('dbt-supp-eq-th');
+      if (thS) thS.textContent = eqHeaderTxt;
 
       const renderDebtRows = (list, emptyMsg) => list.length ? list.map(p => `
         <tr>
           <td class="font-bold">${escapeHtml(p.name)}${p.phone ? `<div class="text-xs text-muted" dir="ltr">${escapeHtml(p.phone)}</div>` : ''}</td>
           <td class="num font-bold">${escapeHtml(fmtCurrVal(p.balance_orig, p.currency))}</td>
-          <td class="num">${fmtSignedUsd(p.balance_usd, 2)}</td>
+          <td class="num">${escapeHtml(p.currency === dispCurr ? '—' : fm(p.balance_usd))}</td>
           <td class="num text-xs">${escapeHtml(p.last_move_date || '—')}</td>
           <td><button type="button" class="btn-outline btn-sm" onclick="jumpToPartyStatement(${p.party_id})">📄 كشف</button></td>
         </tr>
@@ -8637,19 +9011,30 @@
     }
 
     function jumpToPartyStatement(partyId) {
-      applyStoreRoute({ sec: 'parties', sub: 'statement', partyId, title: 'كشف حساب تفصيلي' });
-      pushAppHistoryState({ sec: 'parties', sub: 'statement', partyId, title: 'كشف حساب تفصيلي' });
+      openStoreSection('parties', 'الزبائن والموردون');
+      openPartiesSub('statement');
+      setTimeout(() => {
+        const sel = document.getElementById('stmt-party-sel');
+        if (sel) {
+          sel.value = String(partyId);
+          loadPartyStatement();
+        }
+      }, 140);
     }
 
     function exportDebtsLiquidityPdf() {
       if (!lastDebtsData) { toast('لا توجد بيانات للتصدير', 'error'); return; }
       const d = lastDebtsData;
+      const dispCurr = dbtDisplayCurr;
+      const rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
+      const fm = v => fmtReportMoney(v, dispCurr, rate);
+      const currTag = dispCurr === 'SYP' ? 'ل.س' : '$';
       const custRows = (d.top_customers || []).map(p => `
         <tr>
           <td class="pdf-nowrap">زبون</td>
           <td class="pdf-desc"><strong>${escapeHtml(p.name)}</strong></td>
           <td class="num">${escapeHtml(fmtCurrVal(p.balance_orig, p.currency))}</td>
-          <td class="num"><strong>${escapeHtml(fmtSignedUsd(p.balance_usd, 2))}</strong></td>
+          <td class="num"><strong>${escapeHtml(fm(p.balance_usd))}</strong></td>
           <td class="pdf-code">${escapeHtml(p.last_move_date || '—')}</td>
         </tr>
       `).join('');
@@ -8658,21 +9043,21 @@
           <td class="pdf-nowrap">مورد</td>
           <td class="pdf-desc"><strong>${escapeHtml(p.name)}</strong></td>
           <td class="num">${escapeHtml(fmtCurrVal(p.balance_orig, p.currency))}</td>
-          <td class="num"><strong>${escapeHtml(fmtSignedUsd(p.balance_usd, 2))}</strong></td>
+          <td class="num"><strong>${escapeHtml(fm(p.balance_usd))}</strong></td>
           <td class="pdf-code">${escapeHtml(p.last_move_date || '—')}</td>
         </tr>
       `).join('');
       openPdfPreviewSheet({
         title: 'تقرير الذمم والسيولة',
-        subtitle: `النقدية: ${fmtSignedUsd(d.cash?.cash_eq_usd, 2)} • صافي السيولة: ${fmtSignedUsd(d.net_liquidity_usd, 2)}`,
-        periodTxt: `التاريخ: ${serverTodayStr || todayIso()}`,
+        subtitle: `النقدية: ${fm(d.cash?.cash_eq_usd)} • صافي السيولة: ${fm(d.net_liquidity_usd)}`,
+        periodTxt: `التاريخ: ${serverTodayStr || todayIso()} • عملة العرض: ${dispCurr === 'SYP' ? 'ليرة سورية' : 'دولار ($)'}`,
         summaryBoxes: [
-          { label: 'النقدية المتوفرة', value: fmtSignedUsd(d.cash?.cash_eq_usd, 2) },
-          { label: 'لنا عند الزبائن', value: fmtSignedUsd(d.customers_summary?.total_eq_usd, 2) },
-          { label: 'علينا للموردين', value: fmtSignedUsd(d.suppliers_summary?.total_eq_usd, 2) },
-          { label: 'صافي السيولة', value: fmtSignedUsd(d.net_liquidity_usd, 2) }
+          { label: 'النقدية المتوفرة', value: fm(d.cash?.cash_eq_usd) },
+          { label: 'لنا عند الزبائن', value: fm(d.customers_summary?.total_eq_usd) },
+          { label: 'علينا للموردين', value: fm(d.suppliers_summary?.total_eq_usd) },
+          { label: 'صافي السيولة', value: fm(d.net_liquidity_usd) }
         ],
-        headers: ['النوع', 'الاسم', 'الرصيد', 'المعادل ($)', 'آخر حركة'],
+        headers: ['النوع', 'الاسم', 'الرصيد الفعلي', `المعادل (${currTag})`, 'آخر حركة'],
         rowsHtml: (custRows + suppRows) || '<tr><td colspan="5" style="text-align:center;">لا توجد ذمم مفتوحة</td></tr>'
       });
     }
@@ -8958,7 +9343,7 @@
         applySystemBanners(sysSt);
       }
 
-      if (ssRes?.data) storeCfg = ssRes.data;
+      if (ssRes?.data) { storeCfg = ssRes.data; syncSmartCurrenciesFromStorePolicy(); }
       if (!cbRes?.error && Array.isArray(cbRes?.data)) {
         cashboxes = { SYP: 0, USD: 0 };
         cbRes.data.forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
@@ -9402,7 +9787,7 @@
       document.getElementById('audit-sub-reconcile')?.classList.toggle('hidden', subKey !== 'reconcile');
       document.getElementById('audit-sub-logs')?.classList.toggle('hidden', subKey !== 'logs');
       const titles = {
-        opening: '🏦 الأرصدة الافتتاحية (بداية المدة)',
+        opening: '🏦 رأس المال والأرصدة الافتتاحية',
         reconcile: '⚖️ التسويات الجردية',
         logs: '🔍 الرقابة والتدقيق'
       };
@@ -9634,11 +10019,13 @@
         return;
       }
       wrap.classList.remove('hidden');
+      const smartCurr = getSmartReportCurrency();
       const totUsd = opnStockCart.reduce((acc, ln) => acc + Number(ln.line_usd || 0), 0);
-      if (totEl) totEl.textContent = `${fmtSyp(Math.round(totUsd * rate), 0)} ($${fmt(totUsd, 2)})`;
+      if (totEl) totEl.textContent = fmtReportMoney(totUsd, smartCurr, rate);
       listEl.innerHTML = opnStockCart.map((ln, idx) => {
         const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0) + (ln.unit_name ? ` ${ln.unit_name}` : '');
         const cStr = ln.cost_curr === 'USD' ? `$${fmt(ln.cost_orig, 3)}` : fmtSyp(ln.cost_orig, 0);
+        const lineDisp = ln.cost_curr === 'USD' ? `$${fmt(ln.line_usd, 2)}` : fmtSyp(Math.round(ln.qty * ln.cost_orig), 0);
         return `
           <div class="inv-cart-row">
             <div class="inv-cart-main">
@@ -9646,7 +10033,7 @@
               <div class="inv-cart-meta">${escapeHtml(qtyStr)} × ${cStr}</div>
             </div>
             <div class="inv-cart-right">
-              <span class="inv-cart-total num">$${fmt(ln.line_usd, 2)}</span>
+              <span class="inv-cart-total num">${escapeHtml(lineDisp)}</span>
               <button type="button" class="inv-cart-ico-btn del" onclick="removeOpeningStockLine(${idx})" title="حذف">🗑️</button>
             </div>
           </div>
@@ -9918,7 +10305,7 @@
       const uTxt = getUnitNameById(it.unit_id);
       if (actInp) actInp.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
       document.getElementById('rec-st-book-lbl').textContent = `${fmt(it.stock_qty, allowDec ? 2 : 0)}${uTxt ? ' ' + uTxt : ''}`;
-      document.getElementById('rec-st-avg-lbl').textContent = `$${fmt(it.avg_cost_usd, 3)}`;
+      document.getElementById('rec-st-avg-lbl').textContent = fmtReportMoney(it.avg_cost_usd, getSmartReportCurrency(), storeCfg.exchange_rate);
       onRecStockActualInput();
     }
 
@@ -10053,8 +10440,10 @@
         if (ln.diff_qty > 0) overUsd += ln.line_usd;
         else shortUsd += ln.line_usd;
       });
-      document.getElementById('rec-st-over-lbl').textContent = `+$${fmt(overUsd, 2)}`;
-      document.getElementById('rec-st-short-lbl').textContent = `-$${fmt(shortUsd, 2)}`;
+      const smartCurr = getSmartReportCurrency();
+      const recRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      document.getElementById('rec-st-over-lbl').textContent = `+${fmtReportMoney(overUsd, smartCurr, recRate)}`;
+      document.getElementById('rec-st-short-lbl').textContent = `-${fmtReportMoney(shortUsd, smartCurr, recRate)}`;
 
       listEl.innerHTML = recStockCart.map((ln, idx) => {
         const dec = ln.allow_decimals ? 2 : 0;
@@ -10069,7 +10458,7 @@
               <div class="inv-cart-meta">دفتري: ${fmt(ln.expected_book_qty, dec)} ⬅️ فعلي: ${fmt(ln.actual_qty, dec)}</div>
             </div>
             <div class="inv-cart-right">
-              <span class="inv-cart-total num" style="color:${isOver ? '#15803d' : '#b91c1c'};">${isOver ? '+' : '-'}$${fmt(ln.line_usd, 2)}</span>
+              <span class="inv-cart-total num" style="color:${isOver ? '#15803d' : '#b91c1c'};">${isOver ? '+' : '-'}${escapeHtml(fmtReportMoney(ln.line_usd, smartCurr, recRate))}</span>
               <button type="button" class="inv-cart-ico-btn del" onclick="removeRecStockLine(${idx})" title="حذف">🗑️</button>
             </div>
           </div>
@@ -10205,18 +10594,19 @@
         return;
       }
       wrap.classList.remove('hidden');
+      const smartCurr = getSmartReportCurrency();
       const totUsd = dmgStockCart.reduce((acc, ln) => acc + ln.line_usd, 0);
-      if (totEl) totEl.textContent = `${fmtSyp(Math.round(totUsd * rate), 0)} ($${fmt(totUsd, 2)})`;
+      if (totEl) totEl.textContent = fmtReportMoney(totUsd, smartCurr, rate);
       listEl.innerHTML = dmgStockCart.map((ln, idx) => {
         const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0) + (ln.unit_name ? ` ${ln.unit_name}` : '');
         return `
           <div class="inv-cart-row">
             <div class="inv-cart-main">
               <div class="inv-cart-name">${idx + 1}. ${escapeHtml(ln.name)}</div>
-              <div class="inv-cart-meta">تالف: ${escapeHtml(qtyStr)} × $${fmt(ln.cost_usd, 3)}</div>
+              <div class="inv-cart-meta">تالف: ${escapeHtml(qtyStr)} × ${escapeHtml(fmtReportMoney(ln.cost_usd, smartCurr, rate))}</div>
             </div>
             <div class="inv-cart-right">
-              <span class="inv-cart-total num" style="color:#b91c1c;">-$${fmt(ln.line_usd, 2)}</span>
+              <span class="inv-cart-total num" style="color:#b91c1c;">-${escapeHtml(fmtReportMoney(ln.line_usd, smartCurr, rate))}</span>
               <button type="button" class="inv-cart-ico-btn del" onclick="removeDamageLine(${idx})" title="حذف">🗑️</button>
             </div>
           </div>
@@ -10271,6 +10661,9 @@
       if (priceRes?.error) toast('تعذّر تحميل سجل تعديلات الأسعار: ' + (priceRes.error.message || ''), 'error');
       if (adjRes?.error) toast('تعذّر تحميل سجل الافتتاحي والتسويات: ' + (adjRes.error.message || ''), 'error');
 
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+
       // 1) Price overrides
       lastAuditPriceRows = priceRes?.data?.rows || [];
       document.getElementById('aud-ov-count').textContent = `${fmt(lastAuditPriceRows.length, 0)} تعديل`;
@@ -10281,16 +10674,17 @@
           <td>${escapeHtml(r.item_name)}</td>
           <td class="num">${fmt(r.official_price, 2)}</td>
           <td class="num font-bold">${fmt(r.actual_price, 2)}</td>
-          <td class="num">$${fmt(r.diff_usd, 3)}</td>
+          <td class="num">${escapeHtml(fmtReportMoney(r.diff_usd, audCurr, audRate))}</td>
         </tr>
       `).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة خلال الفترة</td></tr>';
 
-      // 2) Opening & cash reconciliation vouchers
+      // 2) Opening & cash reconciliation vouchers (+ owner_inject)
       lastAuditVouchers = adjRes?.data?.vouchers || [];
       document.getElementById('aud-vch-count').textContent = `${fmt(lastAuditVouchers.length, 0)} مستند`;
       const vTypeLabels = {
         opening_cash: '<span class="badge badge-info">افتتاحي صندوق</span>',
         opening_party: '<span class="badge badge-info">افتتاحي طرف</span>',
+        owner_inject: '<span class="badge badge-success">زيادة رأس مال (إيداع)</span>',
         cash_overage: '<span class="badge badge-success">زيادة جرد صندوق</span>',
         cash_shortage: '<span class="badge badge-danger">عجز جرد صندوق</span>'
       };
@@ -10334,7 +10728,7 @@
             <td class="num font-bold">${escapeHtml(sa.doc_no)}</td>
             <td>${badge}</td>
             <td>${escapeHtml(sa.reason || '—')} <span class="text-xs text-muted">(${itemsCnt} مادة)</span></td>
-            <td class="num font-bold">$${fmt(sa.total_usd, 2)}</td>
+            <td class="num font-bold">${escapeHtml(fmtReportMoney(sa.total_usd, audCurr, audRate))}</td>
             <td class="num text-xs">${escapeHtml(sa.adj_date)}</td>
             <td class="flex gap-1">
               <button type="button" class="btn-pdf btn-sm" onclick="previewStockAdjustmentPdf(${sa.id})">👁️ PDF</button>
@@ -10373,6 +10767,9 @@
         : sa.adj_type === 'out' ? 'مستند إخراج تالف مخزون'
         : 'مستند تسوية زيادة مخزون';
       const statusTag = sa.status !== 'posted' ? ' — [ملغى]' : '';
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const currTag = audCurr === 'SYP' ? 'ل.س' : '$';
       const lines = Array.isArray(sa.items_snapshot) ? sa.items_snapshot : [];
       const rowsHtml = lines.map((ln, idx) => {
         const dirTxt = ln.dir === 'out' ? 'نقص / إخراج (-)' : 'زيادة / إدخال (+)';
@@ -10383,8 +10780,8 @@
             <td class="pdf-desc"><strong>${escapeHtml(ln.item_name || ('#' + ln.item_id))}</strong></td>
             <td class="pdf-nowrap">${escapeHtml(dirTxt)}</td>
             <td class="num">${fmt(ln.qty, 2)}</td>
-            <td class="num">$${fmt(ln.cost_usd, 3)}</td>
-            <td class="num"><strong>$${fmt(valUsd, 2)}</strong></td>
+            <td class="num">${escapeHtml(fmtReportMoney(ln.cost_usd, audCurr, audRate))}</td>
+            <td class="num"><strong>${escapeHtml(fmtReportMoney(valUsd, audCurr, audRate))}</strong></td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد بنود</td></tr>';
@@ -10395,9 +10792,9 @@
         periodTxt: `التاريخ: ${sa.adj_date || '—'}`,
         summaryBoxes: [
           { label: 'عدد المواد', value: `${fmt(lines.length, 0)} مادة` },
-          { label: 'إجمالي القيمة بالتكلفة', value: `$${fmt(sa.total_usd, 2)}` }
+          { label: 'إجمالي القيمة بالتكلفة', value: fmtReportMoney(sa.total_usd, audCurr, audRate) }
         ],
-        headers: ['#', 'المادة', 'الحركة', 'الكمية', 'التكلفة ($)', 'القيمة ($)'],
+        headers: ['#', 'المادة', 'الحركة', 'الكمية', `التكلفة (${currTag})`, `القيمة (${currTag})`],
         rowsHtml
       });
     }
@@ -10407,6 +10804,9 @@
       const dFrom = document.getElementById('aud-from')?.value || '';
       const dTo = document.getElementById('aud-to')?.value || '';
       const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const currTag = audCurr === 'SYP' ? 'ل.س' : '$';
       const totDiff = lastAuditPriceRows.reduce((a, r) => a + Number(r.diff_usd || 0), 0);
       const rowsHtml = lastAuditPriceRows.map(r => `
         <tr>
@@ -10415,7 +10815,7 @@
           <td class="pdf-desc">${escapeHtml(r.item_name)}</td>
           <td class="num">${fmt(r.official_price, 2)}</td>
           <td class="num"><strong>${fmt(r.actual_price, 2)}</strong></td>
-          <td class="num"><strong>$${fmt(r.diff_usd, 3)}</strong></td>
+          <td class="num"><strong>${escapeHtml(fmtReportMoney(r.diff_usd, audCurr, audRate))}</strong></td>
         </tr>
       `).join('');
       openPdfPreviewSheet({
@@ -10424,9 +10824,9 @@
         periodTxt,
         summaryBoxes: [
           { label: 'عدد التعديلات', value: `${fmt(lastAuditPriceRows.length, 0)}` },
-          { label: 'صافي الفرق ($)', value: `$${fmt(totDiff, 3)}` }
+          { label: `صافي الفرق (${currTag})`, value: fmtReportMoney(totDiff, audCurr, audRate) }
         ],
-        headers: ['الفاتورة', 'الموظف', 'المادة', 'الرسمي', 'الفعلي', 'الفرق ($)'],
+        headers: ['الفاتورة', 'الموظف', 'المادة', 'الرسمي', 'الفعلي', `الفرق (${currTag})`],
         rowsHtml
       });
     }
@@ -10436,7 +10836,7 @@
       const dFrom = document.getElementById('aud-from')?.value || '';
       const dTo = document.getElementById('aud-to')?.value || '';
       const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
-      const tNames = { opening_cash: 'افتتاحي صندوق', opening_party: 'افتتاحي طرف', cash_overage: 'زيادة جرد صندوق', cash_shortage: 'عجز جرد صندوق' };
+      const tNames = { opening_cash: 'افتتاحي صندوق', opening_party: 'افتتاحي طرف', owner_inject: 'زيادة رأس مال (إيداع)', cash_overage: 'زيادة جرد صندوق', cash_shortage: 'عجز جرد صندوق' };
       const rowsHtml = lastAuditVouchers.map(v => {
         const desc = [v.party_name || '', v.notes || ''].filter(Boolean).join(' — ') || '—';
         return `
@@ -10465,15 +10865,18 @@
       const dFrom = document.getElementById('aud-from')?.value || '';
       const dTo = document.getElementById('aud-to')?.value || '';
       const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const currTag = audCurr === 'SYP' ? 'ل.س' : '$';
       const rowsHtml = lastAuditStockAdjs.map(sa => {
-        const tLbl = sa.impact_target === 'capital' ? 'افتتاحي مخزن' : sa.adj_type === 'reconcile' ? 'جرد فعلي' : sa.adj_type === 'out' ? 'تالف مخزن' : 'زيادة مخزن';
+        const tLbl = sa.impact_target === 'capital' ? 'افتتاحي / رأس مال مخزن' : sa.adj_type === 'reconcile' ? 'جرد فعلي' : sa.adj_type === 'out' ? 'تالف مخزن' : 'زيادة مخزن';
         return `
           <tr>
             <td class="pdf-code">${escapeHtml(sa.adj_date)}</td>
             <td class="pdf-code"><strong>${escapeHtml(sa.doc_no)}</strong></td>
             <td class="pdf-nowrap">${escapeHtml(tLbl)}</td>
             <td class="pdf-desc">${escapeHtml(sa.reason || '—')}</td>
-            <td class="num"><strong>$${fmt(sa.total_usd, 2)}</strong></td>
+            <td class="num"><strong>${escapeHtml(fmtReportMoney(sa.total_usd, audCurr, audRate))}</strong></td>
             <td class="pdf-nowrap">${sa.status === 'posted' ? 'مُرحّل' : 'ملغى'}</td>
           </tr>
         `;
@@ -10483,7 +10886,7 @@
         subtitle: `عدد المستندات: ${fmt(lastAuditStockAdjs.length, 0)}`,
         periodTxt,
         summaryBoxes: [{ label: 'إجمالي المستندات', value: `${fmt(lastAuditStockAdjs.length, 0)}` }],
-        headers: ['التاريخ', 'الرقم', 'النوع', 'البيان', 'القيمة ($)', 'الحالة'],
+        headers: ['التاريخ', 'الرقم', 'النوع', 'البيان', `القيمة (${currTag})`, 'الحالة'],
         rowsHtml
       });
     }
