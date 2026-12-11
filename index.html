@@ -1205,7 +1205,10 @@
               </div>
               <div>
                 <label>كلمة مرور المالك (6+ أحرف)</label>
-                <input type="text" id="sup-owner-pass" dir="ltr" placeholder="123456" />
+                <div class="pw-wrap">
+                  <input type="password" id="sup-owner-pass" dir="ltr" placeholder="••••••••" autocomplete="new-password" />
+                  <button type="button" class="pw-eye" onclick="togglePwField('sup-owner-pass', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+                </div>
               </div>
               <div>
                 <label>هاتف المحل (اختياري)</label>
@@ -1354,7 +1357,10 @@
               </div>
               <div>
                 <label>🔑 إعادة تعيين كلمة مرور المالك (اتركه فارغاً للإبقاء)</label>
-                <input type="text" id="sup-edit-owner-pass" dir="ltr" placeholder="كلمة سر جديدة (6+ أحرف)" />
+                <div class="pw-wrap">
+                  <input type="password" id="sup-edit-owner-pass" dir="ltr" placeholder="كلمة سر جديدة (6+ أحرف)" autocomplete="new-password" />
+                  <button type="button" class="pw-eye" onclick="togglePwField('sup-edit-owner-pass', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+                </div>
               </div>
             </div>
             <div class="grid grid-3 mb-2">
@@ -1911,6 +1917,10 @@
 
           <!-- 5) 🏛️ ثروة المحل (ما لي وما عليّ) -->
           <div id="ck-sub-balance" class="hidden">
+            <div id="bs-fx-smart-alert" class="fx-alert-banner hidden">
+              <span id="bs-fx-smart-txt">💱 الأرصدة أدناه دفترية — يوجد فرق صرف مفتوح على أرصدة الليرة</span>
+              <button type="button" class="btn-primary btn-sm" onclick="jumpToFxRevaluationFromAlert()">معاينة وتسوية الصرف ←</button>
+            </div>
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>🏛️ ثروة المحل (ما لي وما عليّ)</span>
@@ -3151,7 +3161,10 @@
               <div class="flex gap-1 flex-wrap">
                 <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
                 <input type="text" id="emp-username" dir="ltr" inputmode="numeric" maxlength="10" placeholder="رقم الموبايل (0912345678)" style="flex:1;min-width:130px;" oninput="sanitizeMobileInput(this); updateEmpUsernamePreview();" />
-                <input type="text" id="emp-password" dir="ltr" placeholder="كلمة السر (6+ أحرف)" style="flex:1;min-width:110px;" />
+                <div class="pw-wrap" style="flex:1;min-width:130px;">
+                  <input type="password" id="emp-password" dir="ltr" placeholder="كلمة السر (6+ أحرف)" autocomplete="new-password" />
+                  <button type="button" class="pw-eye" onclick="togglePwField('emp-password', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+                </div>
                 <button type="button" id="btn-create-emp" class="btn-secondary" onclick="createStoreEmployee()">➕ إضافة</button>
               </div>
               <div id="emp-user-preview" class="text-xs text-muted mt-1"></div>
@@ -3164,7 +3177,10 @@
               </div>
               <input type="hidden" id="emp-pw-reset-id" value="" />
               <div class="flex gap-1">
-                <input type="text" id="emp-pw-reset-val" dir="ltr" placeholder="أدخل كلمة المرور الجديدة (6+ أحرف)" style="flex:1;" />
+                <div class="pw-wrap" style="flex:1;">
+                  <input type="password" id="emp-pw-reset-val" dir="ltr" placeholder="أدخل كلمة المرور الجديدة (6+ أحرف)" autocomplete="new-password" />
+                  <button type="button" class="pw-eye" onclick="togglePwField('emp-pw-reset-val', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+                </div>
                 <button type="button" class="btn-primary btn-sm" onclick="saveEmployeePasswordReset()">حفظ كلمة المرور</button>
               </div>
             </div>
@@ -4044,13 +4060,16 @@
       obs.observe(document.body, { childList: true, subtree: true });
     }
 
-    function toggleLoginPw() {
-      const inp = document.getElementById('login-password');
-      const btn = document.getElementById('btn-toggle-pw');
+    function togglePwField(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
       if (!inp) return;
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      if (btn) btn.textContent = show ? '🙈' : '👁️';
+      if (btnEl) btnEl.textContent = show ? '🙈' : '👁️';
+    }
+
+    function toggleLoginPw() {
+      togglePwField('login-password', document.getElementById('btn-toggle-pw'));
     }
 
     // Login & Auto Super-Admin Bootstrap on First Sign-In
@@ -8483,8 +8502,21 @@
       const a = d.assets || {};
       const le = d.liabilities_and_equity || {};
 
-      document.getElementById('bs-lock-note').textContent = d.lock_date ? `آخر إقفال: ${d.lock_date}` : 'لا يوجد إقفال مالي سابق';
+      document.getElementById('bs-lock-note').textContent = (d.lock_date ? `آخر إقفال: ${d.lock_date}` : 'لا يوجد إقفال مالي سابق') + ' • القيم دفترية';
       document.getElementById('bs-balanced-badge')?.classList.toggle('hidden', !d.is_balanced);
+
+      const bsFxAlert = document.getElementById('bs-fx-smart-alert');
+      const bsFxTxt = document.getElementById('bs-fx-smart-txt');
+      const bsFxGross = Number(d.open_fx_gross_abs_usd || 0);
+      const bsFxNet = Number(d.open_fx_net_diff_usd || 0);
+      if (bsFxAlert && bsFxTxt) {
+        if (bsFxGross >= 1.0 && Number(d.open_fx_lines_count || 0) > 0) {
+          bsFxTxt.textContent = `💱 الميزانية بالقيمة الدفترية — يوجد فرق صرف مفتوح (${bsFxNet >= 0 ? '+' : '-'}$${fmt(Math.abs(bsFxNet), 2)}) لتطابق 100% مع السعر اللحظي`;
+          bsFxAlert.classList.remove('hidden');
+        } else {
+          bsFxAlert.classList.add('hidden');
+        }
+      }
 
       // شريط التوزيع البصري
       const segs = [
