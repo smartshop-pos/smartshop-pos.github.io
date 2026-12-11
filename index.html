@@ -1033,8 +1033,8 @@
       </div>
       <form id="login-form">
         <div class="mb-2">
-          <label>اسم المستخدم أو البريد الإلكتروني</label>
-          <input type="text" id="login-email" dir="ltr" required placeholder="superadmin@shop.pos" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <label>رقم الموبايل (10 خانات) أو اسم المستخدم</label>
+          <input type="text" id="login-email" dir="ltr" required placeholder="0912345678" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
         </div>
         <div class="mb-2">
           <label>كلمة المرور</label>
@@ -1200,8 +1200,8 @@
 
             <div class="grid grid-3 mb-2">
               <div>
-                <label>اسم مستخدم المالك (بدون مسافات)</label>
-                <input type="text" id="sup-owner-user" dir="ltr" placeholder="مثال: shop1_owner" />
+                <label>رقم موبايل المالك (اسم المستخدم — 10 خانات إنكليزية)</label>
+                <input type="text" id="sup-owner-user" dir="ltr" inputmode="numeric" maxlength="10" placeholder="0912345678" oninput="sanitizeMobileInput(this)" />
               </div>
               <div>
                 <label>كلمة مرور المالك (6+ أحرف)</label>
@@ -1349,8 +1349,8 @@
                 <input type="text" id="sup-edit-owner-name" />
               </div>
               <div>
-                <label>اسم مستخدم المالك</label>
-                <input type="text" id="sup-edit-owner-user" dir="ltr" />
+                <label>رقم موبايل المالك (اسم المستخدم — 10 خانات إنكليزية)</label>
+                <input type="text" id="sup-edit-owner-user" dir="ltr" inputmode="numeric" maxlength="10" placeholder="0912345678" oninput="sanitizeMobileInput(this)" />
               </div>
               <div>
                 <label>🔑 إعادة تعيين كلمة مرور المالك (اتركه فارغاً للإبقاء)</label>
@@ -2114,10 +2114,18 @@
                 </div>
               </div>
 
-              <!-- سبب المرتجع يبقى ظاهراً تلقائياً عند اختيار مرتجع حتى لو كانت الترويسة مطوية -->
+              <!-- سبب المرتجع وربط الفاتورة الأصلية الاختياري يبقيان ظاهرَين عند اختيار مرتجع -->
               <div id="inv-ret-reason-wrap" class="mt-2 hidden">
-                <label>سبب المرتجع (إلزامي)</label>
-                <input type="text" id="inv-ret-reason" placeholder="اذكر سبب المرتجع..." />
+                <div class="mb-2">
+                  <label>ربط بفاتورة أصلية (اختياري — لضبط الكمية والتكلفة الأصلية)</label>
+                  <select id="inv-orig-inv-sel">
+                    <option value="">-- مرتجع عام (بدون ربط بفاتورة محددة) --</option>
+                  </select>
+                </div>
+                <div>
+                  <label>سبب المرتجع (إلزامي)</label>
+                  <input type="text" id="inv-ret-reason" placeholder="اذكر سبب المرتجع..." />
+                </div>
               </div>
             </div>
 
@@ -3069,7 +3077,11 @@
               <input type="text" id="cls-notes" placeholder="مثال: إقفال أرباح نهاية الشهر" />
             </div>
 
-            <button type="button" id="btn-close-period" class="btn-secondary mb-2" style="width:100%;" onclick="runCloseFiscalPeriod()">🔒 إقفال الأرباح وقفل الفترة</button>
+            <div class="flex gap-2 mb-2 flex-wrap">
+              <button type="button" id="btn-preview-close" class="btn-outline" style="flex:1;min-width:140px;" onclick="previewFiscalClose()">👁️ معاينة الإقفال</button>
+              <button type="button" id="btn-close-period" class="btn-secondary" style="flex:1;min-width:160px;" onclick="runCloseFiscalPeriod()">🔒 إقفال الأرباح وقفل الفترة</button>
+            </div>
+            <div id="cls-preview-box" class="info-note-box hidden"></div>
 
             <div class="mt-2">
               <div class="text-xs font-bold text-muted mb-1">سجل الإقفالات السابقة</div>
@@ -3135,12 +3147,12 @@
           <div class="card owner-only">
             <div class="card-title"><span>👔 إدارة موظفي المحل وكلمات المرور</span></div>
             <div class="mb-2">
-              <label>إضافة موظف جديد للمحل (يُضاف لاحق المحل تلقائياً لمنع التكرار مع المحلات الأخرى)</label>
+              <label>إضافة موظف جديد للمحل (برقم الموبايل — 10 خانات إنكليزية، ويمكنك إيقافه في أي لحظة)</label>
               <div class="flex gap-1 flex-wrap">
                 <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
-                <input type="text" id="emp-username" dir="ltr" placeholder="اسم المستخدم (مثال: ahmad)" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
+                <input type="text" id="emp-username" dir="ltr" inputmode="numeric" maxlength="10" placeholder="رقم الموبايل (0912345678)" style="flex:1;min-width:130px;" oninput="sanitizeMobileInput(this); updateEmpUsernamePreview();" />
                 <input type="text" id="emp-password" dir="ltr" placeholder="كلمة السر (6+ أحرف)" style="flex:1;min-width:110px;" />
-                <button type="button" class="btn-secondary" onclick="createStoreEmployee()">➕ إضافة</button>
+                <button type="button" id="btn-create-emp" class="btn-secondary" onclick="createStoreEmployee()">➕ إضافة</button>
               </div>
               <div id="emp-user-preview" class="text-xs text-muted mt-1"></div>
             </div>
@@ -3900,6 +3912,17 @@
         .replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);
     }
 
+    function sanitizeMobileInput(el) {
+      if (!el) return '';
+      const clean = normalizeDigits(el.value).replace(/[^0-9]/g, '').slice(0, 10);
+      if (el.value !== clean) el.value = clean;
+      return clean;
+    }
+
+    function isValidMobile10(val) {
+      return /^[0-9]{10}$/.test(normalizeDigits(String(val || '')).trim());
+    }
+
     // ---------------- FORMATTED NUMERIC INPUTS (بدون أصفار + فواصل آلاف حية) ----------------
     function parseNum(val) {
       const s = normalizeDigits(String(val ?? ''))
@@ -4552,6 +4575,13 @@
       const storeId = Number(document.getElementById('sup-edit-store-id')?.value || 0);
       if (!storeId) return;
       const expVal = document.getElementById('sup-edit-store-expiry').value || null;
+      const curStoreObj = storesList.find(x => Number(x.id) === Number(storeId));
+      const oldOwnerUn = (curStoreObj?.owner_username && curStoreObj.owner_username !== '—') ? String(curStoreObj.owner_username).trim().toLowerCase() : '';
+      const editOwnerUnRaw = normalizeDigits(document.getElementById('sup-edit-owner-user').value).trim().toLowerCase();
+      if (editOwnerUnRaw && editOwnerUnRaw !== oldOwnerUn && !isValidMobile10(editOwnerUnRaw)) {
+        toast('رقم موبايل المالك الجديد يجب أن يكون 10 خانات بأرقام إنكليزية فقط (مثال: 0912345678)', 'error');
+        return;
+      }
       const newPass = document.getElementById('sup-edit-owner-pass').value.trim();
       if (newPass && newPass.length < 6) {
         toast('كلمة مرور المالك الجديدة يجب أن تكون 6 أحرف على الأقل', 'error');
@@ -4593,7 +4623,11 @@
     async function superCreateStore() {
       const storeName = document.getElementById('sup-store-name').value.trim();
       const ownerName = document.getElementById('sup-owner-name').value.trim();
-      const ownerUser = document.getElementById('sup-owner-user').value.trim();
+      const ownerUser = normalizeDigits(document.getElementById('sup-owner-user').value).replace(/[^0-9]/g, '');
+      if (!isValidMobile10(ownerUser)) {
+        toast('رقم موبايل المالك يجب أن يتكون من 10 خانات بأرقام إنكليزية فقط (مثال: 0912345678)', 'error');
+        return;
+      }
       const ownerPass = document.getElementById('sup-owner-pass').value.trim();
       const phone = document.getElementById('sup-store-phone').value.trim();
       const exp = document.getElementById('sup-store-expiry').value || null;
@@ -4804,9 +4838,29 @@
       }
     }
 
+    function populateOriginalReturnInvoiceSelect() {
+      const sel = document.getElementById('inv-orig-inv-sel');
+      if (!sel) return;
+      const t = document.getElementById('inv-type')?.value || 'sale';
+      const targetType = t === 'sale_return' ? 'sale' : (t === 'purchase_return' ? 'purchase' : '');
+      const prev = sel.value;
+      if (!targetType) {
+        sel.innerHTML = '<option value="">-- مرتجع عام (بدون ربط بفاتورة محددة) --</option>';
+        return;
+      }
+      const list = invoicesList.filter(inv => inv.status === 'posted' && inv.invoice_type === targetType).slice(0, 80);
+      sel.innerHTML = '<option value="">-- مرتجع عام (بدون ربط بفاتورة محددة) --</option>' + list.map(inv => {
+        const pName = partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي';
+        const amtTxt = inv.currency === 'SYP' ? fmtSyp(inv.net_total, 0) : '$' + fmt(inv.net_total, 2);
+        return `<option value="${inv.id}">${escapeHtml(inv.doc_no)} — ${escapeHtml(pName)} (${amtTxt} • ${escapeHtml(inv.invoice_date)})</option>`;
+      }).join('');
+      if (prev && list.some(x => String(x.id) === String(prev))) sel.value = prev;
+    }
+
     function onInvTypeSwitch() {
       const t = document.getElementById('inv-type').value;
       document.getElementById('inv-ret-reason-wrap').classList.toggle('hidden', t !== 'sale_return' && t !== 'purchase_return');
+      populateOriginalReturnInvoiceSelect();
       const isSaleSide = (t === 'sale' || t === 'sale_return');
       const lbl = document.getElementById('inv-party-lbl');
       if (lbl) lbl.textContent = isSaleSide ? 'الزبون (اختياري للنقدي)' : 'المورد (اختياري للنقدي)';
@@ -5593,7 +5647,7 @@
       if (currSel) currSel.value = 'SYP';
       const tierSel = document.getElementById('inv-tier');
       if (tierSel) tierSel.value = 'retail';
-      ['inv-item-q', 'inv-qty', 'inv-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-paid-usd-rate', 'inv-ret-reason', 'inv-notes'].forEach(id => {
+      ['inv-item-q', 'inv-qty', 'inv-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-paid-usd-rate', 'inv-ret-reason', 'inv-notes', 'inv-orig-inv-sel'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -5697,7 +5751,10 @@
           p_return_reason: retReason,
           p_notes: notes,
           p_items: linesToPost.map(ln => ({ item_id: ln.item_id, qty: ln.qty, unit_price: ln.unit_price })),
-          p_client_request_id: pendingInvReqId
+          p_client_request_id: pendingInvReqId,
+          p_original_invoice_id: (calc.invType === 'sale_return' || calc.invType === 'purchase_return')
+            ? (Number(document.getElementById('inv-orig-inv-sel')?.value || 0) || null)
+            : null
         });
         data = res.data;
         error = res.error;
@@ -6395,7 +6452,12 @@
         const fxTxt = Math.abs(fxDiff) >= 0.005
           ? ` • فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`
           : ' • دون فرق صرف';
-        hint.textContent = `يُطفأ من ذمة المورد: ${fmtCurrVal(appliedCash + disc, p.currency)}${fxTxt}`;
+        const curSuppBal = getPartyBalanceVal(p);
+        const excessAdv = Math.max(0, appliedCash - Math.max(0, curSuppBal));
+        const advTxt = excessAdv > (p.currency === 'SYP' ? 0.5 : 0.01)
+          ? ` • 💳 يُسجّل الفائض (${fmtCurrVal(excessAdv, p.currency)}) كسلفة لدى المورد`
+          : '';
+        hint.textContent = `يُطفأ من ذمة المورد: ${fmtCurrVal(appliedCash + disc, p.currency)}${fxTxt}${advTxt}`;
         return;
       }
 
@@ -6441,6 +6503,7 @@
           if (!ok) return;
         }
         btn.disabled = true;
+        let isAdvPosted = false;
         try {
           if (!pendingPayReqId) pendingPayReqId = genUuid();
           const res = await sb.rpc('rpc_post_party_voucher', {
@@ -6455,6 +6518,7 @@
             p_discount_amount: disc
           });
           if (res.error) { toast(res.error.message, 'error'); return; }
+          isAdvPosted = Boolean(res.data?.is_advance);
           pendingPayReqId = null;
           pendingPayDiscReqId = null;
         } catch (err) {
@@ -6463,7 +6527,7 @@
         } finally {
           btn.disabled = false;
         }
-        toast(disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند الدفع وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند الدفع بنجاح ✓'), 'success');
+        toast(isAdvPosted ? 'تم ترحيل الدفعة وتسجيل الفائض كسلفة لدى المورد ✓' : (disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند الدفع وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند الدفع بنجاح ✓')), 'success');
         payDealRateDirty = false;
         ['pay-syp', 'pay-usd', 'pay-disc', 'pay-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         setFormattedNumInput('pay-deal-rate', getOfficialRate());
@@ -7766,12 +7830,7 @@
     }
 
     function getAutoEmployeeUsername(rawInput) {
-      const clean = normalizeDigits(String(rawInput || '')).trim().toLowerCase().replace(/\s+/g, '');
-      if (!clean) return '';
-      if (clean.includes('@')) return clean;
-      const suffix = `.${me?.store_id || 1}`;
-      if (clean.endsWith(suffix)) return clean;
-      return `${clean}${suffix}`;
+      return normalizeDigits(String(rawInput || '')).replace(/[^0-9]/g, '').slice(0, 10);
     }
 
     function updateEmpUsernamePreview() {
@@ -7779,17 +7838,36 @@
       if (!prevEl) return;
       const raw = document.getElementById('emp-username')?.value || '';
       const finalUn = getAutoEmployeeUsername(raw);
-      prevEl.textContent = finalUn
-        ? `اسم الدخول المعتمد للموظف: ${finalUn} (مرتبط تلقائياً بمحل رقم ${me?.store_id || ''})`
-        : 'مثال: إذا أدخلت ahmad يُحفظ تلقائياً كـ ahmad.1 لمنع التعارض مع محلات أخرى';
+      if (!finalUn) {
+        prevEl.textContent = 'أدخل رقم موبايل الموظف من 10 خانات بأرقام إنكليزية (مثال: 0912345678)';
+        prevEl.style.color = '';
+      } else if (finalUn.length < 10) {
+        prevEl.textContent = `المُدخل حالياً: ${finalUn} (${finalUn.length}/10 خانات — يرجى إكمال 10 أرقام)`;
+        prevEl.style.color = 'var(--warning)';
+      } else {
+        prevEl.textContent = `✓ رقم الدخول المعتمد للموظف: ${finalUn} (فريد على مستوى النظام)`;
+        prevEl.style.color = '#0f766e';
+      }
     }
 
     async function createStoreEmployee() {
       const fn = document.getElementById('emp-full-name').value.trim();
-      const rawUn = document.getElementById('emp-username').value.trim();
-      const un = getAutoEmployeeUsername(rawUn);
+      const un = getAutoEmployeeUsername(document.getElementById('emp-username').value);
       const pw = document.getElementById('emp-password').value.trim();
-      const { error } = await sb.rpc('rpc_create_employee_user', { p_full_name: fn, p_username: un, p_password: pw });
+      if (!fn) { toast('أدخل اسم الموظف', 'error'); return; }
+      if (!isValidMobile10(un)) { toast('رقم موبايل الموظف يجب أن يتكون من 10 خانات بأرقام إنكليزية فقط (مثال: 0912345678)', 'error'); return; }
+      if (pw.length < 6) { toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error'); return; }
+      const btn = document.getElementById('btn-create-emp');
+      if (btn) btn.disabled = true;
+      let error = null;
+      try {
+        const res = await sb.rpc('rpc_create_employee_user', { p_full_name: fn, p_username: un, p_password: pw });
+        error = res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        if (btn) btn.disabled = false;
+      }
       if (error) { toast(error.message, 'error'); return; }
       toast(`تم إنشاء حساب الموظف (${un}) ✓`, 'success');
       ['emp-full-name','emp-username','emp-password'].forEach(id => document.getElementById(id).value = '');
@@ -8428,6 +8506,9 @@
       aHtml += `<div class="bs-line" style="font-size:12px;color:var(--muted);padding-right:12px;"><span>• الليرة: ${escapeHtml(fmtSyp(a.cash_syp_orig, 0))} • الدولار: ${escapeHtml(fmtSignedUsd(a.cash_usd, 2))}</span><span></span></div>`;
       aHtml += `<div class="bs-line"><span>📦 البضاعة في المخزن (بالتكلفة)</span><span class="num">${escapeHtml(fm(a.inventory_usd))}</span></div>`;
       aHtml += `<div class="bs-line"><span>📈 لنا عند الزبائن</span><span class="num">${escapeHtml(fm(a.customers_usd))}</span></div>`;
+      if (Math.abs(Number(a.supplier_advances_usd || 0)) > 0.005) {
+        aHtml += `<div class="bs-line" style="color:#0f766e;"><span>💳 سلف ودفعات مقدمة لدى الموردين</span><span class="num">${escapeHtml(fm(a.supplier_advances_usd))}</span></div>`;
+      }
       (a.other_assets_rows || []).forEach(r => {
         aHtml += `<div class="bs-line"><span>• ${escapeHtml(r.name)}</span><span class="num">${escapeHtml(fm(r.amount_usd))}</span></div>`;
       });
@@ -8437,6 +8518,9 @@
       // العمود الثاني: ما على المحل وحقوق المالك
       let leHtml = '';
       leHtml += `<div class="bs-line"><span>📉 علينا للموردين</span><span class="num" style="color:#b45309;">${escapeHtml(fm(le.suppliers_usd))}</span></div>`;
+      if (Math.abs(Number(le.customer_credits_usd || 0)) > 0.005) {
+        leHtml += `<div class="bs-line" style="color:#b45309;"><span>💳 دفعات مقدمة / أرصدة دائنة للزبائن</span><span class="num">${escapeHtml(fm(le.customer_credits_usd))}</span></div>`;
+      }
       (le.other_liabilities_rows || []).forEach(r => {
         leHtml += `<div class="bs-line"><span>• ${escapeHtml(r.name)}</span><span class="num">${escapeHtml(fm(r.amount_usd))}</span></div>`;
       });
@@ -8463,8 +8547,10 @@
         ['ما يملكه المحل — النقدية في الصندوق', fm(a.total_cash_usd)],
         ['ما يملكه المحل — البضاعة بالتكلفة', fm(a.inventory_usd)],
         ['ما يملكه المحل — لنا عند الزبائن', fm(a.customers_usd)],
+        ...(Math.abs(Number(a.supplier_advances_usd || 0)) > 0.005 ? [['ما يملكه المحل — سلف ودفعات مقدمة لدى الموردين', fm(a.supplier_advances_usd)]] : []),
         ['إجمالي ما يملكه المحل', fm(a.total_assets_usd)],
         ['ما على المحل — علينا للموردين', fm(le.suppliers_usd)],
+        ...(Math.abs(Number(le.customer_credits_usd || 0)) > 0.005 ? [['ما على المحل — دفعات مقدمة من الزبائن', fm(le.customer_credits_usd)]] : []),
         ['حقوق المالك — رأس المال', fm(le.capital_usd)],
         ['حقوق المالك — الأرباح المدوّرة', fm(le.retained_earnings_usd)],
         ['حقوق المالك — أرباح الفترة المفتوحة', fm(le.open_period_profit_usd)],
@@ -8703,6 +8789,45 @@
       await refreshAfterTransaction({ items: false, invoices: false });
     }
 
+    async function previewFiscalClose() {
+      if (me?.role !== 'owner') return;
+      const cDate = document.getElementById('cls-date')?.value || '';
+      const targetCode = document.getElementById('cls-target')?.value || '33000';
+      const closeDraw = Boolean(document.getElementById('cls-close-draw')?.checked);
+      if (!cDate) { toast('يرجى تحديد تاريخ الإقفال أولاً', 'error'); return; }
+      const btn = document.getElementById('btn-preview-close');
+      const box = document.getElementById('cls-preview-box');
+      if (btn) btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const __res = await sb.rpc('rpc_preview_fiscal_close', {
+          p_closing_date: cDate,
+          p_target_account_code: targetCode,
+          p_close_owner_draw: closeDraw,
+          p_closing_rate: null
+        });
+        data = __res.data; error = __res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      if (error || !data) { toast('تعذّر معاينة الإقفال: ' + (error?.message || 'خطأ'), 'error'); return; }
+      if (!box) return;
+      const targetLbl = data.target_account_code === '31000' ? 'رأس المال' : 'الأرباح المدوّرة';
+      const warnHtml = data.warning
+        ? `<div class="mb-1" style="color:var(--danger);font-weight:800;">⚠️ ${escapeHtml(data.warning)}</div>`
+        : `<div class="mb-1" style="color:#0f766e;font-weight:800;">✅ جاهز للإقفال حتى ${escapeHtml(data.closing_date)} (صرف: ${fmt(data.applied_rate, 0)} ل.س)</div>`;
+      box.innerHTML = `
+        ${warnHtml}
+        <div>• إيرادات الفترة: <strong class="num">${fmtSignedUsd(data.revenue_total_usd, 2)}</strong> • المصاريف والتكلفة: <strong class="num">${fmtSignedUsd(data.expense_total_usd, 2)}</strong></div>
+        <div>• أثر تقييم الصرف المفتوح (${fmt(data.fx_lines_count, 0)} بند): <strong class="num">${fmtSignedUsd(data.fx_diff_usd, 2)}</strong></div>
+        <div>• صافي النتيجة المترحلة إلى (${targetLbl}): <strong class="num" style="color:${Number(data.net_profit_usd) < 0 ? 'var(--danger)' : '#0f766e'};">${fmtSignedUsd(data.net_profit_usd, 2)}</strong></div>
+        ${data.close_owner_draw ? `<div>• مسحوبات المالك التي ستُقفل: <strong class="num">${fmtSignedUsd(data.owner_draw_usd, 2)}</strong></div>` : ''}
+      `;
+      box.classList.remove('hidden');
+    }
+
     async function runCloseFiscalPeriod() {
       if (me?.role !== 'owner') return;
       const cDate = document.getElementById('cls-date')?.value || '';
@@ -8769,17 +8894,18 @@
     }
 
     async function refreshStoreData() {
+      const safeReq = (p) => Promise.resolve(p).catch(err => ({ data: null, error: { message: err?.message || 'تعذّر الاتصال بالسيرفر' } }));
       const [sysRes, ssRes, cbRes, itRes, ptRes, pbRes, accRes, invRes, catRes, unitRes] = await Promise.all([
-        sb.rpc('rpc_get_system_status').then(r => r).catch(() => ({ data: null, error: null })),
-        sb.from('store_settings').select('*').eq('store_id', me.store_id).maybeSingle(),
-        sb.from('cashboxes').select('*').eq('store_id', me.store_id),
-        sb.rpc('rpc_get_items_catalog'),
-        fetchAllRows('parties', me.store_id, 'name', true),
-        sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
-        sb.from('accounts').select('*').eq('store_id', me.store_id).eq('is_expense_item', true).order('code'),
-        (() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })(),
-        sb.from('categories').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null })),
-        sb.from('units').select('*').eq('store_id', me.store_id).order('name').then(r => r).catch(() => ({ data: [], error: null }))
+        safeReq(sb.rpc('rpc_get_system_status')),
+        safeReq(sb.from('store_settings').select('*').eq('store_id', me.store_id).maybeSingle()),
+        safeReq(sb.from('cashboxes').select('*').eq('store_id', me.store_id)),
+        safeReq(sb.rpc('rpc_get_items_catalog')),
+        safeReq(fetchAllRows('parties', me.store_id, 'name', true)),
+        safeReq(sb.rpc('rpc_get_party_balances')),
+        safeReq(sb.from('accounts').select('*').eq('store_id', me.store_id).eq('is_expense_item', true).order('code')),
+        safeReq((() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })()),
+        safeReq(sb.from('categories').select('*').eq('store_id', me.store_id).order('name')),
+        safeReq(sb.from('units').select('*').eq('store_id', me.store_id).order('name'))
       ]);
 
       // إعادة فحص الاشتراك أثناء العمل وإغلاق الجلسة فوراً عند انتهاء المدة أو الإيقاف
@@ -8800,25 +8926,36 @@
         applySystemBanners(sysSt);
       }
 
-      if (ssRes.data) storeCfg = ssRes.data;
-      cashboxes = { SYP: 0, USD: 0 };
-      (cbRes.data || []).forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
-      itemsList = itRes.data || [];
+      if (ssRes?.data) storeCfg = ssRes.data;
+      if (!cbRes?.error && Array.isArray(cbRes?.data)) {
+        cashboxes = { SYP: 0, USD: 0 };
+        cbRes.data.forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
+      } else if (cbRes?.error) {
+        toast('تعذّر تحديث أرصدة الصناديق — تم الإبقاء على آخر أرصدة محمّلة', 'error');
+      }
+      if (!itRes?.error && Array.isArray(itRes?.data)) itemsList = itRes.data;
 
+      const prevPartyBal = {};
+      partiesList.forEach(p => { prevPartyBal[p.id] = { balance: p.balance ?? 0, balance_usd: p.balance_usd ?? 0 }; });
       const balMap = {};
-      if (!pbRes?.error && Array.isArray(pbRes?.data)) {
+      const pbOk = !pbRes?.error && Array.isArray(pbRes?.data);
+      if (pbOk) {
         pbRes.data.forEach(row => {
           balMap[row.party_id] = {
             balance: Number(row.balance_orig ?? 0),
             balance_usd: Number(row.balance_usd ?? 0)
           };
         });
+      } else if (pbRes?.error) {
+        toast('تعذّر تحديث أرصدة الذمم — تم الإبقاء على آخر أرصدة معروفة', 'error');
       }
-      partiesList = (ptRes.data || []).map(p => ({
-        ...p,
-        balance: balMap[p.id]?.balance ?? 0,
-        balance_usd: balMap[p.id]?.balance_usd ?? 0
-      }));
+      if (!ptRes?.error && Array.isArray(ptRes?.data)) {
+        partiesList = ptRes.data.map(p => ({
+          ...p,
+          balance: pbOk ? (balMap[p.id]?.balance ?? 0) : (prevPartyBal[p.id]?.balance ?? 0),
+          balance_usd: pbOk ? (balMap[p.id]?.balance_usd ?? 0) : (prevPartyBal[p.id]?.balance_usd ?? 0)
+        }));
+      }
 
       expenseCats = accRes.data || [];
       invoicesList = invRes.data || [];
@@ -8899,20 +9036,27 @@
 
     // تحديث جزئي سريع بعد الترحيل (الأرصدة المتأثرة فقط بدون إعادة جلب كافة الجداول)
     async function refreshAfterTransaction({ items = false, invoices = false } = {}) {
+      const safeReq = (p) => Promise.resolve(p).catch(err => ({ data: null, error: { message: err?.message || 'تعذّر الاتصال بالسيرفر' } }));
       const tasks = [
-        sb.from('cashboxes').select('*').eq('store_id', me.store_id),
-        sb.rpc('rpc_get_party_balances').then(r => r).catch(() => ({ data: [], error: null })),
-        items ? sb.rpc('rpc_get_items_catalog') : Promise.resolve(null),
-        invoices ? (() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })() : Promise.resolve(null)
+        safeReq(sb.from('cashboxes').select('*').eq('store_id', me.store_id)),
+        safeReq(sb.rpc('rpc_get_party_balances')),
+        items ? safeReq(sb.rpc('rpc_get_items_catalog')) : Promise.resolve(null),
+        invoices ? safeReq((() => { const df = document.getElementById('inv-log-from')?.value || serverTodayStr || todayIso(); const dt = document.getElementById('inv-log-to')?.value || serverTodayStr || todayIso(); let q = sb.from('invoices').select('*').eq('store_id', me.store_id); if (df) q = q.gte('invoice_date', df); if (dt) q = q.lte('invoice_date', dt); return q.order('invoice_date', { ascending: false }).order('id', { ascending: false }).limit(120); })()) : Promise.resolve(null)
       ];
       const [cbRes, pbRes, itRes, invRes] = await Promise.all(tasks);
 
-      cashboxes = { SYP: 0, USD: 0 };
-      (cbRes?.data || []).forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
+      if (!cbRes?.error && Array.isArray(cbRes?.data)) {
+        cashboxes = { SYP: 0, USD: 0 };
+        cbRes.data.forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
+      } else if (cbRes?.error) {
+        toast('تعذّر تحديث أرصدة الصناديق بسبب انقطاع الشبكة', 'error');
+      }
       document.getElementById('hdr-val-1').textContent = fmtSyp(cashboxes.SYP, 0);
       document.getElementById('hdr-val-2').textContent = `$${fmt(cashboxes.USD, 3)}`;
 
-      if (!pbRes?.error && Array.isArray(pbRes?.data)) {
+      if (pbRes?.error) {
+        toast('تعذّر تحديث أرصدة الذمم — تم الإبقاء على آخر أرصدة معروفة', 'error');
+      } else if (Array.isArray(pbRes?.data)) {
         const balMap = {};
         pbRes.data.forEach(row => {
           balMap[row.party_id] = {
@@ -9032,14 +9176,17 @@
         const bal = getPartyBalanceVal(p);
         const typeLbl = p.party_type === 'customer' ? 'زبون' : 'مورد';
         const typeCls = p.party_type === 'customer' ? 'badge-info' : 'badge-warning';
+        const isSuppAdv = (p.party_type === 'supplier' && bal < -0.005);
         const sideTxt = Math.abs(bal) <= 0.005
           ? ''
           : (p.party_type === 'customer'
-              ? (bal > 0 ? 'لنا عنده' : 'له عندنا')
-              : (bal > 0 ? 'علينا له' : 'لنا عنده'));
+              ? (bal > 0 ? 'لنا عنده' : 'دفعة مقدمة')
+              : (bal > 0 ? 'علينا له' : 'سلفة لدى المورد'));
         const balHtml = Math.abs(bal) <= 0.005
           ? fmtCurrVal(0, p.currency)
-          : `${fmtCurrVal(Math.abs(bal), p.currency)} <span class="text-xs text-muted">(${sideTxt})</span>`;
+          : (isSuppAdv
+              ? `${fmtCurrVal(Math.abs(bal), p.currency)} <span class="badge badge-success">💳 سلفة لدى المورد</span>`
+              : `${fmtCurrVal(Math.abs(bal), p.currency)} <span class="text-xs text-muted">(${sideTxt})</span>`);
         return `
           <tr>
             <td class="font-bold">${escapeHtml(p.name)}</td>
@@ -9139,11 +9286,11 @@
       });
 
       lastStatementRows = displayRows;
-      const sideLabel = Math.abs(endingBal) <= 0.005
+      const sideLabel = data.balance_classification || (Math.abs(endingBal) <= 0.005
         ? 'متوازن'
         : (isCust
-            ? (endingBal > 0 ? 'لنا عنده' : 'له عندنا')
-            : (endingBal > 0 ? 'علينا له' : 'لنا عنده'));
+            ? (endingBal > 0 ? 'لنا عنده' : 'دفعة مقدمة من الزبون')
+            : (endingBal > 0 ? 'علينا للمورد' : 'سلفة / دفعة مقدمة لدى المورد')));
 
       lastPartyStmtSummary = { totDebit, totCredit, endingBal, sideLabel, pCurr };
       document.getElementById('stmt-tot-debit').textContent = fmtCurrVal(totDebit, pCurr);
