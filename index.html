@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v28 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v29 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -62,6 +62,13 @@
       --tone-red-bg: #fee2e2;
       --tone-red-bd: #fca5a5;
       --tone-red-ink: #991b1b;
+      --ico-main: #0284c7;
+      --ico-dark: #0c4a6e;
+      --ico-accent: #0891b2;
+      --ico-danger: #dc2626;
+      --ico-danger-dark: #b91c1c;
+      --ico-amber: #d97706;
+      --ico-amber-dark: #b45309;
     }
 
     * { box-sizing: border-box; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
@@ -247,15 +254,32 @@
       text-align: center;
       gap: 7px;
       box-shadow: 0 2px 9px rgba(2, 132, 199, 0.08);
-      min-height: clamp(112px, 18vh, 146px);
-      min-height: clamp(112px, 18dvh, 146px);
+      min-height: clamp(114px, 18.5vh, 148px);
+      min-height: clamp(114px, 18.5dvh, 148px);
       color: var(--secondary);
       transition: 0.15s ease;
     }
     .tile-btn:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14); }
     .tile-btn:active { transform: scale(0.97); background: #e0f2fe; }
-    .tile-icon { display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 2px 4px rgba(12, 74, 110, 0.12)); }
-    .svg-ico { width: clamp(36px, 5dvh, 42px); height: clamp(36px, 5dvh, 42px); display: block; }
+    .tile-icon {
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+      transition: transform 0.18s ease;
+    }
+    .tile-btn:hover .tile-icon,
+    .tile-btn:active .tile-icon,
+    .sub-hub-tile:hover .tile-icon,
+    .sub-hub-tile:active .tile-icon,
+    .rep-hub-tile:hover .tile-icon,
+    .rep-hub-tile:active .tile-icon {
+      transform: scale(1.08);
+    }
+    .svg-ico { width: clamp(36px, 5dvh, 42px); height: clamp(36px, 5dvh, 42px); display: block; flex-shrink: 0; }
+    .act-ico { width: 18px; height: 18px; display: inline-block; flex-shrink: 0; vertical-align: middle; }
+    .act-ico-sm { width: 17px; height: 17px; display: inline-block; flex-shrink: 0; vertical-align: middle; }
     .tile-title { font-size: 15px; font-weight: 800; color: var(--secondary); line-height: 1.24; }
     .tile-sub { font-size: 11px; color: var(--muted); font-weight: 600; line-height: 1.25; }
     .tile-alert-badge {
@@ -289,13 +313,16 @@
     .badge-danger { background: var(--danger-bg); color: var(--danger); }
     .badge-gray { background: #e2e8f0; color: #334155; }
     .badge-success { background: #dcfce7; color: #166534; }
-    .sub-hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
+    .sub-hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-top: 4px; }
     .sub-hub-tile {
       position: relative;
       background: linear-gradient(180deg, #fbfdff 0%, #f0f9ff 100%);
-      border: 1.5px solid #bae0f5; border-radius: 16px; padding: 22px 14px;
+      border: 1.5px solid #bae0f5; border-radius: 15px; padding: 14px 10px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 8px; min-height: 150px; color: var(--secondary);
+      text-align: center; gap: 7px;
+      min-height: clamp(104px, 16vh, 132px);
+      min-height: clamp(104px, 16dvh, 132px);
+      color: var(--secondary);
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.09); transition: 0.15s ease;
     }
     .sub-hub-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
@@ -319,8 +346,8 @@
     .btn-pay-full:hover:not(:disabled) { background: #e0f2fe; border-color: var(--primary); color: var(--primary-dark); }
     .cat-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #edf7fd; border: 1.5px solid #bae0f5; color: var(--secondary); font-size: 12.5px; font-weight: 700; }
-    .cat-chip-edit { background: transparent; border: none; color: var(--primary-dark); padding: 0 3px; min-height: auto; font-size: 13px; cursor: pointer; }
-    .cat-chip-del { background: transparent; border: none; color: #b91c1c; padding: 0 2px; min-height: auto; font-size: 13px; cursor: pointer; }
+    .cat-chip-edit { background: transparent; border: none; color: var(--primary-dark); padding: 2px 3px; min-height: auto; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .cat-chip-del { background: transparent; border: none; color: #b91c1c; padding: 2px; min-height: auto; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 
     .table-wrap { overflow-x: auto; border: 1px solid #bae0f5; border-radius: 10px; background: #f8fcff; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
@@ -974,9 +1001,12 @@
     }
     .rep-hub-tile {
       background: linear-gradient(180deg, #fbfdff 0%, #eef8ff 100%);
-      border: 1.5px solid #bae0f5; border-radius: 15px; padding: 16px 11px;
+      border: 1.5px solid #bae0f5; border-radius: 15px; padding: 14px 10px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 6px; min-height: 128px; color: var(--secondary);
+      text-align: center; gap: 7px;
+      min-height: clamp(104px, 16vh, 132px);
+      min-height: clamp(104px, 16dvh, 132px);
+      color: var(--secondary);
       box-shadow: 0 2px 9px rgba(2, 132, 199, 0.08); transition: 0.15s ease;
     }
     .rep-hub-tile:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 5px 14px rgba(2, 132, 199, 0.14); }
@@ -1312,6 +1342,13 @@
       --tone-red-bg: #381822;
       --tone-red-bd: #7f2b3c;
       --tone-red-ink: #fca5a5;
+      --ico-main: #38bdf8;
+      --ico-dark: #dbeafe;
+      --ico-accent: #22d3ee;
+      --ico-danger: #f87171;
+      --ico-danger-dark: #fca5a5;
+      --ico-amber: #fbbf24;
+      --ico-amber-dark: #fcd34d;
     }
 
     body.theme-dark .card {
@@ -1912,11 +1949,11 @@
   <div id="login-screen" class="container">
   <script>(function(){try{localStorage.removeItem('sky_pos_pass');}catch{}})();</script>
     <div class="card login-box">
-      <button type="button" id="btn-login-theme-toggle" class="btn-outline btn-sm" style="position:absolute;top:12px;left:12px;min-height:34px;padding:4px 9px;" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي">🌙</button>
+      <button type="button" id="btn-login-theme-toggle" class="btn-outline btn-sm" style="position:absolute;top:12px;left:12px;min-height:34px;padding:4px 9px;" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v28</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v29</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -1966,9 +2003,9 @@
     <div class="pdf-modal-bar">
       <span class="pdf-modal-bar-title">📄 معاينة PDF</span>
       <div class="pdf-modal-actions">
-        <button type="button" id="btn-pdf-zoom-toggle" class="btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="togglePdfPreviewZoom()">🔍 تكبير 100%</button>
-        <button type="button" class="btn-primary btn-sm" onclick="triggerPdfPrint()">🖨️ حفظ PDF</button>
-        <button type="button" class="btn-outline btn-sm" style="background:#fff;color:#0c4a6e;" onclick="closePdfPreview()">✕ إغلاق</button>
+        <button type="button" id="btn-pdf-zoom-toggle" class="btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="togglePdfPreviewZoom()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg><span>تكبير 100%</span></button>
+        <button type="button" class="btn-primary btn-sm" onclick="triggerPdfPrint()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>حفظ PDF</span></button>
+        <button type="button" class="btn-outline btn-sm" style="background:#fff;color:#0c4a6e;" onclick="closePdfPreview()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>إغلاق</span></button>
       </div>
     </div>
     <div id="pdf-stage">
@@ -1987,14 +2024,14 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v28</span>
+            <span class="ver-pill">v29</span>
           </div>
           <div class="flex items-center gap-1" style="flex-shrink:0;">
             <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
             </span>
-            <button type="button" id="btn-theme-toggle" class="btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;min-width:36px;" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي">🌙</button>
-            <button type="button" class="btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="refreshCurrentRoleData()" title="تحديث">🔄</button>
+            <button type="button" id="btn-theme-toggle" class="btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;min-width:36px;" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+            <button type="button" class="btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="refreshCurrentRoleData()" title="تحديث" aria-label="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
             <button type="button" class="btn-sm" style="background:#b91c1c;color:#fff;" onclick="logoutUser()">خروج</button>
           </div>
         </div>
@@ -2033,18 +2070,18 @@
         <!-- الأيقونات الثلاث الرئيسية لمدير النظام -->
         <div id="sup-hub" class="home-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
           <button type="button" class="tile-btn" onclick="openSupSub('create')">
-            <div class="tile-icon" style="font-size:32px;">➕</div>
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18L10 9H38L41 18C41 21 38.8 23 36 23C33.2 23 31 21 31 18C31 21 28.2 23 24 23C19.8 23 17 21 17 18C17 21 14.8 23 12 23C9.2 23 7 21 7 18Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.6"/><path d="M10 23V39H26" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="35" cy="35" r="8" fill="var(--ico-amber)" fill-opacity="0.2" stroke="var(--ico-amber)" stroke-width="2.6"/><path d="M35 31.5V38.5M31.5 35H38.5" stroke="var(--ico-amber-dark)" stroke-width="2.8"/></svg></div>
             <div class="tile-title">إضافة محل ومالك</div>
             <div class="tile-sub">فتح محل مستقل وتهيئة صناديقه وحساب مالكه</div>
           </button>
           <button type="button" class="tile-btn" onclick="openSupSub('list')">
-            <div class="tile-icon" style="font-size:32px;">🏪</div>
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18L10 9H38L41 18C41 21 38.8 23 36 23C33.2 23 31 21 31 18C31 21 28.2 23 24 23C19.8 23 17 21 17 18C17 21 14.8 23 12 23C9.2 23 7 21 7 18Z" fill="var(--ico-amber)" fill-opacity="0.2" stroke="var(--ico-amber-dark)" stroke-width="2.6"/><path d="M10 23V40H38V23" fill="var(--ico-main)" fill-opacity="0.14" stroke="var(--ico-dark)" stroke-width="2.8"/><rect x="20" y="29" width="8" height="11" rx="1.5" stroke="var(--ico-amber)" stroke-width="2.6"/></svg></div>
             <div class="tile-title">سجل المحلات وإدارتها</div>
             <div class="tile-sub">استعراض المحلات وتعديل الاشتراك وكلمة المرور</div>
             <span class="tile-alert-badge num" id="sup-hub-badge">0</span>
           </button>
           <button type="button" class="tile-btn" onclick="openSupSub('settings')">
-            <div class="tile-icon" style="font-size:32px;">⚙️</div>
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="7" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 7V11.5M24 36.5V41M7 24H11.5M36.5 24H41M12 12L15.2 15.2M32.8 32.8L36 36M36 12L32.8 15.2M15.2 32.8L12 36" stroke="var(--ico-main)" stroke-width="3"/></svg></div>
             <div class="tile-title">إعدادات النظام</div>
             <div class="tile-sub">الصيانة العامة والحد الأدنى للإصدار والدعم</div>
           </button>
@@ -2380,32 +2417,32 @@
           <!-- بوابة التقارير المالية (6 أيقونات 2×3 على الهاتف) -->
           <div id="ck-hub" class="rep-hub-grid">
             <button type="button" class="rep-hub-tile" onclick="openCockpitSub('overview')">
-              <div class="tile-icon" style="font-size:34px;">📊</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="9" width="34" height="30" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M15 31V24M24 31V17M33 31V21" stroke="var(--ico-main)" stroke-width="3.2"/><path d="M13 15H20" stroke="var(--ico-accent)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">الموقف المالي</div>
               <div class="tile-sub">الأرصدة اللحظية وحركة الفترة</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openCockpitSub('performance')">
-              <div class="tile-icon" style="font-size:34px;">📈</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 38H40" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 38V28L19 22L28 26L38 12V38H10Z" fill="var(--ico-main)" fill-opacity="0.18"/><path d="M10 28L19 22L28 26L38 12" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M31 12H38V19" stroke="var(--ico-accent)" stroke-width="2.8"/></svg></div>
               <div class="tile-title">مقارنة أداء المحل</div>
               <div class="tile-sub">مخطط بياني شهري وسنوي</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openCockpitSub('top_items')">
-              <div class="tile-icon" style="font-size:34px;">🏆</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9H33V20C33 25 29 29 24 29C19 29 15 25 15 20V9Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><path d="M15 13H9C9 19 11.5 22 15 22M33 13H39C39 19 36.5 22 33 22" stroke="var(--ico-amber)" stroke-width="2.6"/><path d="M24 29V37M17 39H31" stroke="var(--ico-dark)" stroke-width="2.8"/></svg></div>
               <div class="tile-title">المواد الأكثر ربحية</div>
               <div class="tile-sub">الأعلى ربحاً ومبيعاً وكمية</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openCockpitSub('income')">
-              <div class="tile-icon" style="font-size:34px;">📑</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M17 15H25M21 11V19" stroke="var(--ico-accent)" stroke-width="2.8"/><path d="M17 26H31M17 33H27" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">الأرباح والمصاريف</div>
               <div class="tile-sub">المبيعات والتكلفة والمصاريف</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openCockpitSub('balance')">
-              <div class="tile-icon" style="font-size:34px;">🏛️</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18L24 8L41 18H7Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.6"/><path d="M12 22V35M20 22V35M28 22V35M36 22V35" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M7 39H41" stroke="var(--ico-amber-dark)" stroke-width="3"/></svg></div>
               <div class="tile-title">ثروة المحل</div>
               <div class="tile-sub">ما يملكه المحل وما عليه</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openCockpitSub('debts')">
-              <div class="tile-icon" style="font-size:34px;">👥</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="17" r="6" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M8 38C8 32 12.5 28 18 28C21 28 23.8 29.2 25.5 31" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="34" cy="32" r="8.5" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M34 27.5V36.5M36.5 29.5C36.5 28.5 35.4 28 34 28C32.5 28 31.5 28.7 31.5 29.8C31.5 31 32.5 31.4 34 31.8C35.5 32.2 36.5 32.7 36.5 34C36.5 35.2 35.4 36 34 36C32.5 36 31.5 35.3 31.5 34.4" stroke="var(--ico-dark)" stroke-width="2.2"/></svg></div>
               <div class="tile-title">الذمم والسيولة</div>
               <div class="tile-sub">أعلى الزبائن والموردين</div>
             </button>
@@ -2424,7 +2461,7 @@
                 <span>📊 الموقف المالي</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <button type="button" class="btn-sm curr-toggle-btn" id="btn-ov-curr" onclick="toggleOverviewCurrency()">ل.س ⇄ $</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportOverviewPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportOverviewPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="report-date-bar mb-2">
@@ -2633,7 +2670,7 @@
                 <span>📈 مقارنة أداء المحل</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <button type="button" class="btn-sm curr-toggle-btn" id="btn-perf-curr" onclick="togglePerformanceCurrency()">ل.س ⇄ $</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportPerformancePdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportPerformancePdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
 
@@ -2674,7 +2711,7 @@
                 <span>🏆 المواد الأكثر ربحية</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <button type="button" class="btn-sm curr-toggle-btn" id="btn-top-curr" onclick="toggleTopItemsCurrency()">ل.س ⇄ $</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportTopItemsPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportTopItemsPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="report-date-bar mb-2">
@@ -2725,7 +2762,7 @@
                 <span>📑 الأرباح والمصاريف</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <button type="button" class="btn-sm curr-toggle-btn" id="btn-inc-curr" onclick="toggleIncomeCurrency()">ل.س ⇄ $</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportIncomeStatementPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportIncomeStatementPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="report-date-bar mb-2">
@@ -2761,7 +2798,7 @@
                 <span>🏛️ ثروة المحل (ما لي وما عليّ)</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <button type="button" class="btn-sm curr-toggle-btn" id="btn-bs-curr" onclick="toggleBalanceCurrency()">ل.س ⇄ $</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportBalanceSheetPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportBalanceSheetPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="grid grid-2 mb-2" style="align-items:end;">
@@ -2815,7 +2852,7 @@
                 <span>👥 الذمم والسيولة</span>
                 <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <button type="button" class="btn-sm curr-toggle-btn" id="btn-dbt-curr" onclick="toggleDebtsCurrency()">ل.س ⇄ $</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportDebtsLiquidityPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportDebtsLiquidityPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="report-stat-grid">
@@ -2879,12 +2916,12 @@
           <!-- المستوى الأول للمالك: المبيعات والمشتريات -->
           <div id="invoices-mode-hub" class="sub-hub-grid">
             <button type="button" class="sub-hub-tile" onclick="openInvoicesMode('sales')">
-              <div class="tile-icon" style="font-size:38px;">🛒</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10H12L16.5 29H36.5L40 16H14.5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="19" cy="37" r="3" fill="var(--ico-accent)" fill-opacity="0.3" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="37" r="3" fill="var(--ico-accent)" fill-opacity="0.3" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">المبيعات</div>
               <div class="tile-sub">فواتير البيع • مرتجع بيع • مسحوبات شخصية</div>
             </button>
             <button type="button" class="sub-hub-tile owner-only" onclick="openInvoicesMode('purchases')">
-              <div class="tile-icon" style="font-size:38px;">📥</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 25V36C8 38.2 9.8 40 12 40H36C38.2 40 40 38.2 40 36V25" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 8V29M16.5 21.5L24 29L31.5 21.5" stroke="var(--ico-main)" stroke-width="3"/><path d="M8 28H17L20 32H28L31 28H40" stroke="var(--ico-accent)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">المشتريات</div>
               <div class="tile-sub">فواتير الشراء • مرتجع شراء • سجل المشتريات</div>
             </button>
@@ -2893,12 +2930,12 @@
           <!-- المستوى الثاني: فاتورة جديدة + سجل الفواتير للقسم المختار -->
           <div id="invoices-action-hub" class="sub-hub-grid hidden">
             <button type="button" class="sub-hub-tile" onclick="openInvoicesSub('new')">
-              <div class="tile-icon" id="inv-act-new-ico" style="font-size:36px;">🧾</div>
+              <div class="tile-icon" id="inv-act-new-ico"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7H34V39L29.5 36.5L25 39L20.5 36.5L16 39L10 36.5V7Z" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M16 15H28M16 22H23" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="32" r="8" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M34 28.5V35.5M30.5 32H37.5" stroke="var(--ico-dark)" stroke-width="2.6"/></svg></div>
               <div class="tile-title" id="inv-act-new-title">فاتورة بيع جديدة</div>
               <div class="tile-sub" id="inv-act-new-sub">بيع • مرتجع بيع • مسحوبات شخصية</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openInvoicesSub('log')">
-              <div class="tile-icon" style="font-size:36px;">📜</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="7" width="30" height="34" rx="4.5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M16 16H32M16 24H32M16 32H26" stroke="var(--ico-main)" stroke-width="2.8"/><circle cx="31" cy="32" r="2" fill="var(--ico-accent)"/></svg></div>
               <div class="tile-title" id="inv-act-log-title">سجل المبيعات</div>
               <div class="tile-sub" id="inv-act-log-sub">استعراض وبحث ومعاينة PDF وإلغاء</div>
             </button>
@@ -2910,7 +2947,7 @@
             <div id="inv-last-posted-bar" class="inv-last-posted hidden">
               <span id="inv-last-posted-txt">✅ تم ترحيل الفاتورة</span>
               <div class="flex gap-1">
-                <button type="button" class="btn-pdf btn-sm" onclick="previewLastPostedInvoicePdf()">📄 معاينة / طباعة PDF</button>
+                <button type="button" class="btn-pdf btn-sm" onclick="previewLastPostedInvoicePdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>معاينة / طباعة PDF</span></button>
                 <button type="button" class="btn-outline btn-sm" style="background:var(--card);" onclick="document.getElementById('inv-last-posted-bar')?.classList.add('hidden')">✕</button>
               </div>
             </div>
@@ -2983,7 +3020,7 @@
                 <span>📦 جسم الفاتورة والمواد</span>
                 <div class="flex items-center gap-1">
                   <span id="inv-cart-count-badge" class="badge badge-info num">0 مادة</span>
-                  <button type="button" id="btn-clear-inv-cart" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 8px;font-size:11.5px;color:var(--danger);" onclick="clearInvCart()">🗑️ إفراغ</button>
+                  <button type="button" id="btn-clear-inv-cart" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 8px;font-size:11.5px;color:var(--danger);" onclick="clearInvCart()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>إفراغ</span></button>
                 </div>
               </div>
 
@@ -3156,7 +3193,7 @@
               </div>
 
               <div class="flex gap-2">
-                <button type="button" id="btn-preview-inv" class="btn-pdf" style="flex:0 0 auto;min-width:120px;" onclick="previewDraftInvoicePdf()">👁️ معاينة PDF</button>
+                <button type="button" id="btn-preview-inv" class="btn-pdf" style="flex:0 0 auto;min-width:120px;" onclick="previewDraftInvoicePdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
                 <button type="button" id="btn-post-inv" class="btn-primary" style="flex:1;" onclick="postStoreInvoice()">✅ ترحيل الفاتورة</button>
               </div>
             </div>
@@ -3212,22 +3249,22 @@
           <!-- شاشة الأيقونات الأربع داخل الصندوق -->
           <div id="cashbox-hub" class="sub-hub-grid">
             <button type="button" class="sub-hub-tile" onclick="openCashboxSub('receipt')">
-              <div class="tile-icon" style="font-size:36px;">📥</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="21" width="34" height="19" rx="4.5" fill="var(--ico-accent)" fill-opacity="0.19" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 7V26M17.5 19.5L24 26L30.5 19.5" stroke="var(--ico-accent)" stroke-width="3"/><path d="M15 32H33" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">قبض</div>
               <div class="tile-sub" id="cb-hub-rcp-sub">قبض من زبون • إيرادات متنوعة</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openCashboxSub('payment')">
-              <div class="tile-icon" style="font-size:36px;">💸</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="19" width="34" height="20" rx="4.5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 26V7M17.5 13.5L24 7L30.5 13.5" stroke="var(--ico-main)" stroke-width="3"/><circle cx="24" cy="30" r="3.5" fill="var(--ico-accent)" fill-opacity="0.25" stroke="var(--ico-dark)" stroke-width="2.4"/></svg></div>
               <div class="tile-title">دفع</div>
               <div class="tile-sub">مصاريف المحل • دفع لمورد • سحب</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openCashboxSub('exchange')">
-              <div class="tile-icon" style="font-size:36px;">💱</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="var(--ico-main)" fill-opacity="0.14"/><path d="M12 18H35L29 12" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M36 30H13L19 36" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="24" cy="24" r="2.2" fill="var(--ico-accent)"/></svg></div>
               <div class="tile-title">تصريف عملة</div>
               <div class="tile-sub">تحويل بين صندوق الليرة والدولار</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openCashboxSub('statement')">
-              <div class="tile-icon" style="font-size:36px;">📄</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7H30L37 14V40C37 40.6 36.6 41 36 41H12C11.4 41 11 40.6 11 40V8C11 7.4 11.4 7 12 7Z" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M29 7V15H37" stroke="var(--ico-accent)" stroke-width="2.6"/><path d="M17 22H31M17 29H31M17 35H25" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">كشف الصندوق</div>
               <div class="tile-sub">الوارد والصادر والرصيد اليومي</div>
             </button>
@@ -3411,7 +3448,7 @@
             <div class="card">
               <div class="card-title">
                 <span>📄 كشف حركات الصندوق</span>
-                <button type="button" class="btn-pdf btn-sm" onclick="exportCashboxStatementPdf()">📄 تصدير PDF</button>
+                <button type="button" class="btn-pdf btn-sm" onclick="exportCashboxStatementPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تصدير PDF</span></button>
               </div>
               <div class="grid grid-3 mb-2">
                 <div class="span-2-mob">
@@ -3471,22 +3508,22 @@
           <!-- شاشة الأيقونات الأربع داخل المخزن والمواد -->
           <div id="items-hub" class="sub-hub-grid">
             <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards')">
-              <div class="tile-icon" style="font-size:36px;">🏷️</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25.5 8H12C9.8 8 8 9.8 8 12V25.5L23.5 41C25 42.5 27.5 42.5 29 41L41 29C42.5 27.5 42.5 25 41 23.5L25.5 8Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="16.5" cy="16.5" r="2.8" fill="var(--ico-accent)" stroke="var(--ico-main)" stroke-width="2.4"/></svg></div>
               <div class="tile-title">بطاقات المواد والأصناف</div>
               <div class="tile-sub">الأصناف • الوحدات • دليل المواد</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openItemsSub('ledger')">
-              <div class="tile-icon" style="font-size:36px;">📋</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="9" width="28" height="33" rx="4.5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="var(--ico-accent)" fill-opacity="0.25" stroke="var(--ico-main)" stroke-width="2.5"/><path d="M16 21H32M16 28H32M16 35H24" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">حركة مادة</div>
               <div class="tile-sub">كشف الوارد والصادر والرصيد التراكمي</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openItemsSub('stock')">
-              <div class="tile-icon" style="font-size:36px;">📦</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 23.5L40 14.5M24 23.5L8 14.5M24 23.5V42" stroke="var(--ico-dark)" stroke-width="2.6"/><path d="M16 10.2L32 18.8" stroke="var(--ico-accent)" stroke-width="2.8"/></svg></div>
               <div class="tile-title">موجودات المخزن</div>
               <div class="tile-sub">الكميات المتوفرة والأسعار والبحث</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openItemsSub('low_stock')">
-              <div class="tile-icon" style="font-size:36px;">⚠️</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7L42 39H6L24 7Z" fill="var(--ico-danger)" fill-opacity="0.2" stroke="var(--ico-danger-dark)" stroke-width="2.8"/><path d="M24 19V28" stroke="var(--ico-danger)" stroke-width="3.2"/><circle cx="24" cy="33.5" r="1.9" fill="var(--ico-danger-dark)"/></svg></div>
               <div class="tile-title">نواقص المخزن</div>
               <div class="tile-sub">مواد وصلت للحد الأدنى وطلبية المورد</div>
               <span class="tile-alert-badge num hidden" id="items-hub-low-badge">0</span>
@@ -3498,7 +3535,7 @@
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>📦 موجودات المخزن والأسعار</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportStoreStockPdf()">📄 PDF</button>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportStoreStockPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
               </div>
               <div class="grid grid-3 mb-2">
                 <div class="span-2-mob">
@@ -3536,7 +3573,7 @@
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>⚠️ نواقص المخزن</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportLowStockPdf()">📄 PDF طلبية</button>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportLowStockPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF طلبية</span></button>
               </div>
               <div class="grid grid-2 mb-2">
                 <div>
@@ -3588,7 +3625,7 @@
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>📋 كشف حركة مادة</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportItemLedgerPdf()">📄 PDF</button>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportItemLedgerPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
               </div>
               <div class="mb-2">
                 <label>اختر المادة</label>
@@ -3653,17 +3690,17 @@
           <div id="items-sub-cards" class="hidden">
             <div id="items-cards-hub" class="audit-hub-grid owner-only">
               <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_cats')">
-                <div class="tile-icon" style="font-size:36px;">🗂️</div>
+                <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.7"/><rect x="27" y="8" width="13" height="13" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.7"/><rect x="8" y="27" width="13" height="13" rx="3" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.7"/><rect x="27" y="27" width="13" height="13" rx="3" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.7"/></svg></div>
                 <div class="tile-title">الأصناف</div>
                 <div class="tile-sub">فتح وتعديل وحذف الأصناف</div>
               </button>
               <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_units')">
-                <div class="tile-icon" style="font-size:36px;">📏</div>
+                <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 7L41 15L15 41L7 33L33 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M28 12L31.5 15.5M22.5 17.5L26 21M17 23L20.5 26.5M11.5 28.5L15 32" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
                 <div class="tile-title">وحدات القياس</div>
                 <div class="tile-sub">إضافة وتعديل وحذف الوحدات</div>
               </button>
               <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_items_hub')">
-                <div class="tile-icon" style="font-size:36px;">🏷️</div>
+                <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25.5 8H12C9.8 8 8 9.8 8 12V25.5L23.5 41C25 42.5 27.5 42.5 29 41L41 29C42.5 27.5 42.5 25 41 23.5L25.5 8Z" fill="var(--ico-accent)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="16.5" cy="16.5" r="2.8" fill="var(--ico-main)"/><path d="M21 27L27 21M25 31L31 25" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
                 <div class="tile-title">المواد</div>
                 <div class="tile-sub">إضافة مادة • دليل المواد والأسعار</div>
               </button>
@@ -3698,12 +3735,12 @@
           <div id="items-sub-cards_items_hub" class="hidden owner-only">
             <div class="sub-hub-grid">
               <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_item_form')">
-                <div class="tile-icon" style="font-size:36px;">➕</div>
+                <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="8" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 16V32M16 24H32" stroke="var(--ico-main)" stroke-width="3.2"/></svg></div>
                 <div class="tile-title">إضافة مادة</div>
                 <div class="tile-sub">فتح بطاقة مادة وتسعيرها</div>
               </button>
               <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_item_dir')">
-                <div class="tile-icon" style="font-size:36px;">📋</div>
+                <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10C9 8.3 10.3 7 12 7H36C37.7 7 39 8.3 39 10V38C39 39.7 37.7 41 36 41H12C10.3 41 9 39.7 9 38V10Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M16 15H32M16 23H32M16 31H26" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M9 15H12M9 24H12M9 33H12" stroke="var(--ico-accent)" stroke-width="2.8"/></svg></div>
                 <div class="tile-title">دليل المواد</div>
                 <div class="tile-sub">بحث • ترتيب • تعديل • تصدير PDF</div>
               </button>
@@ -3766,7 +3803,7 @@
             <div class="card">
               <div class="card-title" style="flex-wrap:nowrap;">
                 <span>📋 دليل المواد والأسعار</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportItemCardsPdf()">📄 PDF</button>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportItemCardsPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
               </div>
               <div class="grid grid-3 mb-2">
                 <div class="span-2-mob">
@@ -3805,22 +3842,22 @@
           <!-- شاشة الأيقونتين داخل الزبائن والموردين -->
           <div id="parties-hub" class="sub-hub-grid">
             <button type="button" class="sub-hub-tile" onclick="openPartiesSub('add_hub')">
-              <div class="tile-icon" style="font-size:36px;">➕</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="16" r="6.5" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M8 38C8 31.8 13.4 27.5 20 27.5C23.2 27.5 26 28.5 28 30.2" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="35" cy="33" r="8" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M35 29.5V36.5M31.5 33H38.5" stroke="var(--ico-dark)" stroke-width="2.6"/></svg></div>
               <div class="tile-title" id="pt-hub-add-title">إضافة ودليل الحسابات</div>
               <div class="tile-sub">إضافة حساب جديد • سجل الزبائن والموردين</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openPartiesSub('statement')">
-              <div class="tile-icon" style="font-size:36px;">📄</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7H30L37 14V40C37 40.6 36.6 41 36 41H11C10.4 41 10 40.6 10 40V8C10 7.4 10.4 7 11 7Z" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M29 7V15H37" stroke="var(--ico-accent)" stroke-width="2.6"/><path d="M16 22H31M16 29H31M16 35H24" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">كشف حساب تفصيلي</div>
               <div class="tile-sub">الفواتير والدفعات والرصيد التراكمي</div>
             </button>
             <button type="button" class="sub-hub-tile owner-only" onclick="openPartiesSub('discount')">
-              <div class="tile-icon" style="font-size:36px;">🏷️</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6L28.5 10.5H35V17L39.5 21.5L35 26V32.5H28.5L24 37L19.5 32.5H13V26L8.5 21.5L13 17V10.5H19.5L24 6Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.7"/><path d="M19 26.5L29 16.5" stroke="var(--ico-main)" stroke-width="2.8"/><circle cx="19.5" cy="17.5" r="2" fill="var(--ico-main)"/><circle cx="28.5" cy="25.5" r="2" fill="var(--ico-main)"/></svg></div>
               <div class="tile-title">حسم سداد وتصفية كسور</div>
               <div class="tile-sub">تخفيض ذمة زبون أو مورد دون حركة نقدية</div>
             </button>
             <button type="button" class="sub-hub-tile owner-only" onclick="openPartiesSub('baddebt')">
-              <div class="tile-icon" style="font-size:36px;">🚫</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="var(--ico-danger)" fill-opacity="0.18" stroke="var(--ico-danger-dark)" stroke-width="2.8"/><path d="M13.5 13.5L34.5 34.5" stroke="var(--ico-danger)" stroke-width="3.2"/></svg></div>
               <div class="tile-title">شطب ديون متعذّرة</div>
               <div class="tile-sub">شطب دين لم يُحصّل • أو استرداده لاحقاً</div>
             </button>
@@ -3829,12 +3866,12 @@
           <!-- المستوى الفرعي للفرع 1: أيقونتان (إضافة حساب + سجل الزبائن والموردين) -->
           <div id="parties-add-hub" class="sub-hub-grid hidden">
             <button type="button" class="sub-hub-tile" onclick="openPartiesSub('add_new')">
-              <div class="tile-icon" style="font-size:36px;">➕</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="16" r="6.5" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M8 38C8 31.8 13.4 27.5 20 27.5C23.5 27.5 26.5 28.6 28.5 30.5" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M35 26V38M29 32H41" stroke="var(--ico-main)" stroke-width="3.2"/></svg></div>
               <div class="tile-title" id="pt-sub-add-title">إضافة حساب جديد</div>
               <div class="tile-sub" id="pt-sub-add-sub">فتح بطاقة زبون أو مورد جديد</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openPartiesSub('directory')">
-              <div class="tile-icon" style="font-size:36px;">📋</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="7" width="28" height="34" rx="4.5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="24" cy="18.5" r="4.5" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-main)" stroke-width="2.5"/><path d="M16.5 32C16.5 27.8 19.8 25.5 24 25.5C28.2 25.5 31.5 27.8 31.5 32" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title" id="pt-sub-dir-title">سجل الزبائن والموردين</div>
               <div class="tile-sub" id="pt-sub-dir-sub">عرض الأرصدة والبحث وتعديل البطاقة</div>
             </button>
@@ -3918,7 +3955,7 @@
             <div class="card">
               <div class="card-title">
                 <span>📄 كشف حساب تفصيلي</span>
-                <button type="button" class="btn-pdf btn-sm" onclick="exportPartyStatementPdf()">📄 تصدير PDF</button>
+                <button type="button" class="btn-pdf btn-sm" onclick="exportPartyStatementPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تصدير PDF</span></button>
               </div>
               <div class="grid grid-3 mb-2">
                 <div class="span-2-mob">
@@ -4092,32 +4129,32 @@
           <!-- بوابة الإدارة والإعدادات (6 أيقونات 2×3) -->
           <div id="manage-hub" class="rep-hub-grid">
             <button type="button" class="rep-hub-tile" onclick="openManageSub('branding')">
-              <div class="tile-icon" style="font-size:34px;">🖨️</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 16V8H34V16" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.6"/><rect x="7" y="16" width="34" height="16" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><rect x="14" y="26" width="20" height="14" rx="2" fill="var(--card)" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="21.5" r="1.8" fill="var(--ico-accent)"/></svg></div>
               <div class="tile-title">ترويسة الكشوفات والفواتير</div>
               <div class="tile-sub">اسم المحل والهاتف والعنوان في PDF</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openManageSub('staff')">
-              <div class="tile-icon" style="font-size:34px;">👔</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="15" r="6.5" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><path d="M10 39C10 31.8 16.2 27 24 27C31.8 27 38 31.8 38 39" fill="var(--ico-amber)" fill-opacity="0.15" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 27L21.5 33L24 38L26.5 33L24 27Z" fill="var(--ico-amber)" fill-opacity="0.3" stroke="var(--ico-amber-dark)" stroke-width="2.2"/></svg></div>
               <div class="tile-title">إدارة الموظفين</div>
               <div class="tile-sub">إضافة موظف • إيقاف • كلمة المرور</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openManageSub('rate')">
-              <div class="tile-icon" style="font-size:34px;">💱</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 14V34M28.5 18.5C28.5 16.5 26.5 15.5 24 15.5C21.2 15.5 19.5 17 19.5 19C19.5 21.2 21.4 22.1 24 22.8C26.8 23.6 28.5 24.6 28.5 27C28.5 29.2 26.5 30.8 24 30.8C21.2 30.8 19.5 29.5 19.5 27.6" stroke="var(--ico-main)" stroke-width="2.8"/></svg></div>
               <div class="tile-title">سعر الصرف</div>
               <div class="tile-sub">السعر المعتمد وسياسة تسعير المواد</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openManageSub('fx')">
-              <div class="tile-icon" style="font-size:34px;">⚖️</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 9V38M15 39H33" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 16H38" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M14 16L9 27H19L14 16Z" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/><path d="M34 16L29 27H39L34 16Z" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/></svg></div>
               <div class="tile-title">إعادة التقييم</div>
               <div class="tile-sub">معاينة وتسوية فروقات أرصدة الليرة</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openManageSub('closing')">
-              <div class="tile-icon" style="font-size:34px;">🔒</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21V15C15 10 19 6.5 24 6.5C29 6.5 33 10 33 15V21" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><rect x="10" y="21" width="28" height="20" rx="5" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="24" cy="30" r="2.6" fill="var(--ico-amber-dark)"/><path d="M24 32.5V36" stroke="var(--ico-amber-dark)" stroke-width="2.8"/></svg></div>
               <div class="tile-title">الإقفال</div>
               <div class="tile-sub">إقفال الأرباح وقفل الفترة المالية</div>
             </button>
             <button type="button" class="rep-hub-tile" onclick="openManageSub('backup')">
-              <div class="tile-icon" style="font-size:34px;">📦</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 34H35C39.2 34 42 31 42 27.2C42 23.8 39.6 21 36.2 20.5C35.2 14.5 30.1 10 24 10C17.4 10 12 15.2 11.8 21.8C8.4 22.5 6 25.4 6 28.8C6 31.8 9.2 34 14 34Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 20V35M18.5 29.5L24 35L29.5 29.5" stroke="var(--ico-main)" stroke-width="2.8"/></svg></div>
               <div class="tile-title">النسخ الاحتياطي والاستعادة</div>
               <div class="tile-sub">تحميل نسخة احتياطية واستعادتها</div>
             </button>
@@ -4342,17 +4379,17 @@
           <!-- بوابة الأيقونات الثلاث: الأرصدة الافتتاحية • التسويات الجردية • الرقابة والتدقيق -->
           <div id="audit-hub" class="audit-hub-grid">
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('opening')">
-              <div class="tile-icon" style="font-size:36px;">🏦</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18L24 8L41 18H7Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><path d="M13 22V35M24 22V35M35 22V35" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M7 39H41" stroke="var(--ico-amber-dark)" stroke-width="3"/></svg></div>
               <div class="tile-title">رأس المال والافتتاحي</div>
               <div class="tile-sub">بداية المدة • زيادة رأس المال نقداً أو بضاعة</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('reconcile')">
-              <div class="tile-icon" style="font-size:36px;">⚖️</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 9V38M15 39H33" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 16H38" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M14 16L9 27H19L14 16Z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-main)" stroke-width="2.4"/><path d="M34 16L29 27H39L34 16Z" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/></svg></div>
               <div class="tile-title">التسويات الجردية</div>
               <div class="tile-sub">جرد الصندوق • جرد المخزن • التالف</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openAuditSub('logs')">
-              <div class="tile-icon" style="font-size:36px;">🔍</div>
+              <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="21" r="12" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M30 30L40 40" stroke="var(--ico-main)" stroke-width="3.2"/><path d="M16 21L19.5 24.5L26.5 17.5" stroke="var(--ico-accent)" stroke-width="2.8"/></svg></div>
               <div class="tile-title">الرقابة والتدقيق</div>
               <div class="tile-sub">تعديلات الأسعار • سجل التسويات</div>
             </button>
@@ -4700,7 +4737,7 @@
                 <span>🔍 رقابة تعديلات الأسعار</span>
                 <div class="flex items-center gap-1">
                   <span class="badge badge-warning num" id="aud-ov-count">0 تعديل</span>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportPriceAuditPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportPriceAuditPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -4721,7 +4758,7 @@
                 <span>🏦 سجل الافتتاحي وجرد الصندوق</span>
                 <div class="flex items-center gap-1">
                   <span class="badge badge-info num" id="aud-vch-count">0 مستند</span>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportOpeningVouchersPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportOpeningVouchersPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -4742,7 +4779,7 @@
                 <span>📦 سجل تسويات المخزون</span>
                 <div class="flex items-center gap-1">
                   <span class="badge badge-info num" id="aud-stk-count">0 مستند</span>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportStockAdjustmentsListPdf()">📄 PDF</button>
+                  <button type="button" class="btn-pdf btn-sm" onclick="exportStockAdjustmentsListPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
               <div class="table-wrap">
@@ -4765,23 +4802,23 @@
     <nav id="store-bottom-nav" class="bottom-nav" aria-label="التنقل السريع">
       <div class="bottom-nav-inner">
         <button type="button" class="bnav-btn" id="bnav-1" onclick="storeNavTap('new_sale')">
-          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H18V21L15 19L12 21L9 19L6 21V3Z"/><path d="M12 8V14M9 11H15"/></svg>
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21V3Z"/><path d="M12 8v6M9 11h6"/></svg>
           <span>بيع جديد</span>
         </button>
         <button type="button" class="bnav-btn" id="bnav-2" onclick="storeNavTap('cashbox')">
-          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M16 12.5H21.5"/></svg>
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 14h5"/></svg>
           <span>الصندوق</span>
         </button>
         <button type="button" class="bnav-btn bnav-center active" id="bnav-home" onclick="storeGoHome()">
-          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 10.5L12 3L21 10.5V20C21 20.6 20.6 21 20 21H15V15H9V21H4C3.4 21 3 20.6 3 20V10.5Z"/></svg>
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15v-6.5H9v6.5H4.5A1.5 1.5 0 0 1 3 20v-9.5Z"/></svg>
           <span>الرئيسية</span>
         </button>
         <button type="button" class="bnav-btn" id="bnav-3" onclick="storeNavTap('items')">
-          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/></svg>
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L20.5 7.5v9L12 21 3.5 16.5v-9L12 3Z"/><path d="M12 12l8.5-4.5M12 12L3.5 7.5M12 12v9"/></svg>
           <span>المخزن</span>
         </button>
         <button type="button" class="bnav-btn" id="bnav-4" onclick="storeNavTap('manage')">
-          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.5"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22"/></svg>
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
           <span>الإدارة</span>
         </button>
       </div>
@@ -4794,7 +4831,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 28;
+    const APP_VERSION_NUM = 29;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -5376,10 +5413,10 @@
         if (bnav4) {
           if (isOwner) {
             bnav4.setAttribute('onclick', "storeNavTap('manage')");
-            bnav4.querySelector('span').textContent = 'الإدارة';
+            bnav4.innerHTML = UI_OUTLINE_ICONS.manage_nav + '<span>الإدارة</span>';
           } else {
             bnav4.setAttribute('onclick', "storeNavTap('parties')");
-            bnav4.querySelector('span').textContent = 'الزبائن';
+            bnav4.innerHTML = UI_OUTLINE_ICONS.users_nav + '<span>الزبائن</span>';
           }
         }
         const addHubLbl = document.getElementById('pt-hub-add-title');
@@ -5913,26 +5950,48 @@
     }
 
     // ---------------- STORE WORKSPACE FUNCTIONS ----------------
+    const UI_DUO_ICONS = {
+      invoices: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7H37V41L32.5 38L28 41L24 38L20 41L15.5 38L11 41V7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M17 16H31M17 23H31M17 30H24" stroke="var(--ico-main)" stroke-width="2.8"/><circle cx="30" cy="30" r="2.2" fill="var(--ico-accent)"/></svg>',
+      cashbox: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 12V9.5C10 7.6 11.6 6 13.5 6H31.5C33.4 6 35 7.6 35 9.5V12" stroke="var(--ico-accent)" stroke-width="2.6"/><path d="M31 21H42V29H31C28.8 29 27 27.2 27 25C27 22.8 28.8 21 31 21Z" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="31.5" cy="25" r="1.7" fill="var(--ico-dark)"/></svg>',
+      items: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 23.5L40 14.5M24 23.5L8 14.5M24 23.5V42" stroke="var(--ico-dark)" stroke-width="2.6"/><path d="M16 10.2L32 18.8" stroke="var(--ico-accent)" stroke-width="2.8"/></svg>',
+      parties: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="19" cy="17" r="6.5" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M7.5 39C7.5 32.5 12.6 28 19 28C25.4 28 30.5 32.5 30.5 39" fill="var(--ico-main)" fill-opacity="0.15" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="33" cy="19" r="4.8" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M32.5 29C37.2 29.4 40.8 33 41 38.5" stroke="var(--ico-main)" stroke-width="2.6"/></svg>',
+      audit: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6L38 11.5V22.5C38 31.8 31.8 38.6 24 42C16.2 38.6 10 31.8 10 22.5V11.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M17.5 24L22 28.5L31 19.5" stroke="var(--ico-accent)" stroke-width="3"/></svg>',
+      cockpit: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="25" width="8" height="15" rx="2.5" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/><rect x="20" y="18" width="8" height="22" rx="2.5" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.6"/><rect x="33" y="10" width="8" height="30" rx="2.5" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M8 16L19 10L28 13L39 6" stroke="var(--ico-main)" stroke-width="2.6"/></svg>',
+      inv_new_sale: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7H34V39L29.5 36.5L25 39L20.5 36.5L16 39L10 36.5V7Z" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M16 15H28M16 22H23" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="32" r="8" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M34 28.5V35.5M30.5 32H37.5" stroke="var(--ico-dark)" stroke-width="2.6"/></svg>',
+      inv_new_purch: '<svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="8" width="26" height="32" rx="4" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M15 16H29M15 23H23" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="33" r="8" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-accent)" stroke-width="2.6"/><path d="M34 29V36.5M30.8 33.5L34 36.8L37.2 33.5" stroke="var(--ico-dark)" stroke-width="2.6"/></svg>'
+    };
+    const UI_OUTLINE_ICONS = {
+      moon: '<svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+      sun: '<svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+      edit: '<svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+      trash: '<svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+      x: '<svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+      eye: '<svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+      pdf: '<svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
+      users_nav: '<svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      manage_nav: '<svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>'
+    };
+
     function buildStoreHomeGrid(isOwner) {
       const g = document.getElementById('store-home-grid');
       const ownerTiles = [
-        ['invoices', '🧾', 'الفواتير', 'المبيعات • المشتريات • مسحوبات شخصية'],
-        ['cashbox', '💵', 'الصندوق', 'قبض • دفع • تصريف عملة • كشف'],
-        ['items', '📦', 'المخزن والمواد', 'الموجودات • النواقص • حركة مادة'],
-        ['parties', '👥', 'الزبائن والموردون', 'إضافة حساب • دليل • كشف حساب'],
-        ['audit', '🔍', 'الرقابة والتسويات', 'الأرصدة الافتتاحية • الجرد • التدقيق'],
-        ['cockpit', '📊', 'التقارير المالية', 'الموقف • الأداء • الأرباح • الثروة']
+        ['invoices', UI_DUO_ICONS.invoices, 'الفواتير', 'المبيعات • المشتريات • مسحوبات شخصية'],
+        ['cashbox', UI_DUO_ICONS.cashbox, 'الصندوق', 'قبض • دفع • تصريف عملة • كشف'],
+        ['items', UI_DUO_ICONS.items, 'المخزن والمواد', 'الموجودات • النواقص • حركة مادة'],
+        ['parties', UI_DUO_ICONS.parties, 'الزبائن والموردون', 'إضافة حساب • دليل • كشف حساب'],
+        ['audit', UI_DUO_ICONS.audit, 'الرقابة والتسويات', 'الأرصدة الافتتاحية • الجرد • التدقيق'],
+        ['cockpit', UI_DUO_ICONS.cockpit, 'التقارير المالية', 'الموقف • الأداء • الأرباح • الثروة']
       ];
       const empTiles = [
-        ['invoices', '🧾', 'المبيعات', 'فاتورة بيع جديدة • سجل المبيعات'],
-        ['cashbox', '💵', 'الصندوق', 'قبض • دفع • تصريف • كشف'],
-        ['items', '📦', 'المخزن', 'موجودات المخزن • بطاقات المواد'],
-        ['parties', '👤', 'الزبائن', 'إضافة زبون • كشف حساب']
+        ['invoices', UI_DUO_ICONS.invoices, 'المبيعات', 'فاتورة بيع جديدة • سجل المبيعات'],
+        ['cashbox', UI_DUO_ICONS.cashbox, 'الصندوق', 'قبض • دفع • تصريف • كشف'],
+        ['items', UI_DUO_ICONS.items, 'المخزن', 'موجودات المخزن • بطاقات المواد'],
+        ['parties', UI_DUO_ICONS.parties, 'الزبائن', 'إضافة زبون • كشف حساب']
       ];
       const list = isOwner ? ownerTiles : empTiles;
       g.innerHTML = list.map(([sec, ico, title, sub]) => `
         <button type="button" class="tile-btn" onclick="openStoreSection('${sec}', '${title}')">
-          <div class="tile-icon" style="font-size:30px;">${ico}</div>
+          <div class="tile-icon">${ico}</div>
           <div class="tile-title">${title}</div>
           <div class="tile-sub">${sub}</div>
           ${sec === 'items' ? '<span class="tile-alert-badge num hidden" id="home-items-low-badge">0</span>' : ''}
@@ -6756,8 +6815,8 @@
             </div>
             <div class="inv-cart-right">
               <span class="inv-cart-total num">${totStr}</span>
-              <button type="button" class="inv-cart-ico-btn" onclick="editInvCartLine(${idx})" title="تعديل السطر">✏️</button>
-              <button type="button" class="inv-cart-ico-btn del" onclick="removeInvCartLine(${idx})" title="حذف السطر">🗑️</button>
+              <button type="button" class="inv-cart-ico-btn" onclick="editInvCartLine(${idx})" title="تعديل السطر">${UI_OUTLINE_ICONS.edit}</button>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeInvCartLine(${idx})" title="حذف السطر">${UI_OUTLINE_ICONS.trash}</button>
             </div>
           </div>
         `;
@@ -7790,7 +7849,7 @@
           <td class="num font-bold">${inv.currency === 'SYP' ? fmtSyp(inv.net_total, 0) : '$' + fmt(inv.net_total, 2)}</td>
           <td class="num text-xs">${inv.invoice_date}</td>
           <td class="flex gap-1">
-            <button type="button" class="btn-pdf btn-sm" onclick="previewPostedInvoicePdf(${inv.id})">👁️ PDF</button>
+            <button type="button" class="btn-pdf btn-sm" onclick="previewPostedInvoicePdf(${inv.id})">${UI_OUTLINE_ICONS.eye}<span>PDF</span></button>
             ${cancelHtml}
           </td>
         </tr>
@@ -8889,8 +8948,8 @@
           ? categoriesList.map(c => `
               <span class="cat-chip">
                 <span>🏷️ ${escapeHtml(c.name)}</span>
-                <button type="button" class="cat-chip-edit" onclick="editStoreCategory(${c.id})" title="تعديل اسم الصنف">✏️</button>
-                <button type="button" class="cat-chip-del" onclick="deleteStoreCategory(${c.id})" title="حذف الصنف">✕</button>
+                <button type="button" class="cat-chip-edit" onclick="editStoreCategory(${c.id})" title="تعديل اسم الصنف">${UI_OUTLINE_ICONS.edit}</button>
+                <button type="button" class="cat-chip-del" onclick="deleteStoreCategory(${c.id})" title="حذف الصنف">${UI_OUTLINE_ICONS.x}</button>
               </span>
             `).join('')
           : '<span class="text-xs text-muted">لا توجد أصناف مسجّلة بعد</span>';
@@ -8976,8 +9035,8 @@
           ? unitsList.map(u => `
               <span class="cat-chip">
                 <span>📏 ${escapeHtml(u.name)}</span>
-                <button type="button" class="cat-chip-edit" onclick="editStoreUnit(${u.id})" title="تعديل اسم الوحدة">✏️</button>
-                <button type="button" class="cat-chip-del" onclick="deleteStoreUnit(${u.id})" title="حذف الوحدة">✕</button>
+                <button type="button" class="cat-chip-edit" onclick="editStoreUnit(${u.id})" title="تعديل اسم الوحدة">${UI_OUTLINE_ICONS.edit}</button>
+                <button type="button" class="cat-chip-del" onclick="deleteStoreUnit(${u.id})" title="حذف الوحدة">${UI_OUTLINE_ICONS.x}</button>
               </span>
             `).join('')
           : '<span class="text-xs text-muted">لا توجد وحدات مسجّلة بعد</span>';
@@ -9497,7 +9556,7 @@
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0)}</td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0)}</td>
-            ${isOwner ? `<td><button type="button" class="btn-outline btn-sm" onclick="startEditItemCard(${it.id})">✏️ تعديل</button></td>` : ''}
+            ${isOwner ? `<td><button type="button" class="btn-outline btn-sm" onclick="startEditItemCard(${it.id})">${UI_OUTLINE_ICONS.edit}<span>تعديل</span></button></td>` : ''}
           </tr>
         `);
       });
@@ -12070,8 +12129,8 @@
             <td class="num">${p.currency}</td>
             <td class="font-bold">${balHtml}</td>
             <td class="flex gap-1">
-              <button type="button" class="btn-outline btn-sm" onclick="openPartiesSub('statement', ${p.id})">📄 كشف حساب</button>
-              ${me?.role === 'owner' ? `<button type="button" class="btn-outline btn-sm" onclick="openEditPartyCard(${p.id})" title="تعديل الاسم والهاتف">✏️ تعديل</button>` : ''}
+              <button type="button" class="btn-outline btn-sm" onclick="openPartiesSub('statement', ${p.id})">${UI_OUTLINE_ICONS.pdf}<span>كشف حساب</span></button>
+              ${me?.role === 'owner' ? `<button type="button" class="btn-outline btn-sm" onclick="openEditPartyCard(${p.id})" title="تعديل الاسم والهاتف">${UI_OUTLINE_ICONS.edit}<span>تعديل</span></button>` : ''}
             </td>
           </tr>
         `;
@@ -12485,7 +12544,7 @@
             </div>
             <div class="inv-cart-right">
               <span class="inv-cart-total num">${escapeHtml(lineDisp)}</span>
-              <button type="button" class="inv-cart-ico-btn del" onclick="removeOpeningStockLine(${idx})" title="حذف">🗑️</button>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeOpeningStockLine(${idx})" title="حذف">${UI_OUTLINE_ICONS.trash}</button>
             </div>
           </div>
         `;
@@ -12902,7 +12961,7 @@
             </div>
             <div class="inv-cart-right">
               <span class="inv-cart-total num" style="color:${isOver ? 'var(--pos-strong)' : 'var(--danger)'};">${isOver ? '+' : '-'}${escapeHtml(fmtReportMoney(ln.line_usd, smartCurr, recRate))}</span>
-              <button type="button" class="inv-cart-ico-btn del" onclick="removeRecStockLine(${idx})" title="حذف">🗑️</button>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeRecStockLine(${idx})" title="حذف">${UI_OUTLINE_ICONS.trash}</button>
             </div>
           </div>
         `;
@@ -13038,7 +13097,7 @@
             </div>
             <div class="inv-cart-right">
               <span class="inv-cart-total num" style="color:var(--danger);">-${escapeHtml(fmtReportMoney(ln.line_usd, smartCurr, rate))}</span>
-              <button type="button" class="inv-cart-ico-btn del" onclick="removeDamageLine(${idx})" title="حذف">🗑️</button>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeDamageLine(${idx})" title="حذف">${UI_OUTLINE_ICONS.trash}</button>
             </div>
           </div>
         `;
@@ -13164,7 +13223,7 @@
             <td class="num font-bold">${escapeHtml(fmtReportMoney(sa.total_usd, audCurr, audRate))}</td>
             <td class="num text-xs">${escapeHtml(sa.adj_date)}</td>
             <td class="flex gap-1">
-              <button type="button" class="btn-pdf btn-sm" onclick="previewStockAdjustmentPdf(${sa.id})">👁️ PDF</button>
+              <button type="button" class="btn-pdf btn-sm" onclick="previewStockAdjustmentPdf(${sa.id})">${UI_OUTLINE_ICONS.eye}<span>PDF</span></button>
               ${cancelBtn}
             </td>
           </tr>
@@ -13617,7 +13676,7 @@
       document.getElementById('invoices-sub-new')?.classList.add('hidden');
       document.getElementById('invoices-sub-log')?.classList.add('hidden');
 
-      document.getElementById('inv-act-new-ico').textContent = isPurch ? '📥' : '🧾';
+      document.getElementById('inv-act-new-ico').innerHTML = isPurch ? UI_DUO_ICONS.inv_new_purch : UI_DUO_ICONS.inv_new_sale;
       document.getElementById('inv-act-new-title').textContent = isPurch ? 'فاتورة شراء جديدة' : 'فاتورة بيع جديدة';
       document.getElementById('inv-act-new-sub').textContent = isPurch
         ? 'شراء بضاعة • مرتجع شراء'
@@ -14045,7 +14104,7 @@
       ['btn-theme-toggle', 'btn-login-theme-toggle'].forEach(id => {
         const b = document.getElementById(id);
         if (b) {
-          b.textContent = isDark ? '☀️' : '🌙';
+          b.innerHTML = isDark ? UI_OUTLINE_ICONS.sun : UI_OUTLINE_ICONS.moon;
           b.title = isDark ? 'التبديل للوضع النهاري السماوي' : 'التبديل للوضع الليلي الكحلي';
         }
       });
