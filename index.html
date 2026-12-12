@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v22 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v24 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -202,15 +202,16 @@
     .conn-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.18);
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
     }
-    .dot-online { width: 8px; height: 8px; border-radius: 50%; background: #7dd3fc; box-shadow: 0 0 6px #bae6fd; }
-    .dot-offline { width: 8px; height: 8px; border-radius: 50%; background: #f87171; box-shadow: 0 0 6px #f87171; }
+    .dot-online { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 7px #86efac; }
+    .dot-offline { width: 10px; height: 10px; border-radius: 50%; background: #f87171; box-shadow: 0 0 7px #fca5a5; }
 
     .hdr-stats {
       display: grid;
@@ -1913,7 +1914,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v22</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v24</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -1984,12 +1985,11 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v22</span>
+            <span class="ver-pill">v24</span>
           </div>
-          <div class="flex items-center gap-1">
-            <span class="conn-badge">
+          <div class="flex items-center gap-1" style="flex-shrink:0;">
+            <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
               <span class="dot-online" id="conn-dot"></span>
-              <span id="conn-text">متصل</span>
             </span>
             <button type="button" id="btn-theme-toggle" class="btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;min-width:36px;" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي">🌙</button>
             <button type="button" class="btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="refreshCurrentRoleData()" title="تحديث">🔄</button>
@@ -3997,209 +3997,260 @@
           </div>
         </div>
 
-        <!-- Dedicated Store Management & Staff Settings Section (Owner Only) -->
-        <div id="store-sec-manage" class="store-panel hidden">
-          <div class="card owner-only">
-            <div class="card-title"><span>💱 سعر الصرف وسياسة تسعير المحل</span></div>
-            <div class="grid grid-2 grid-1-mob mb-2">
-              <div>
-                <label>سعر الصرف المعتمد (ل.س لكل 1$)</label>
-                <input type="text" id="st-rate-inp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
-              </div>
-              <div>
-                <label>سياسة أسعار البيع عند تغيّر الصرف</label>
-                <select id="st-pricing-mode">
-                  <option value="fixed_syp">ليرة ثابتة (لا تتغير أسعار البيع تلقائياً — مثالي للبقاليات)</option>
-                  <option value="linked_usd">مربوط بالدولار (تتحدث أسعار الليرة تلقائياً — للموبايلات)</option>
-                  <option value="hybrid">مختلط (حسب عملة كل بطاقة مادة)</option>
-                </select>
-              </div>
-            </div>
-            <label class="flex items-center gap-2 mb-2" style="cursor:pointer;font-weight:700;font-size:13px;color:var(--secondary);">
-              <input type="checkbox" id="st-auto-reval-fx" checked style="width:18px;height:18px;min-height:auto;" />
-              <span>تسوية فروقات أرصدة الليرة تلقائياً عند تعديل سعر الصرف</span>
-            </label>
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-xs text-muted">المحل: <strong id="st-shop-name-lbl">—</strong></div>
-              <button type="button" class="btn-primary" onclick="saveStoreRate()">💾 اعتماد سعر الصرف والسياسة</button>
-            </div>
+        <!-- Dedicated Store Management & Staff Settings Section (6 Icons Hub + 6 Dedicated Screens, Owner Only) -->
+        <div id="store-sec-manage" class="store-panel hidden owner-only">
+          <!-- بوابة الإدارة والإعدادات (6 أيقونات 2×3) -->
+          <div id="manage-hub" class="rep-hub-grid">
+            <button type="button" class="rep-hub-tile" onclick="openManageSub('branding')">
+              <div class="tile-icon" style="font-size:34px;">🖨️</div>
+              <div class="tile-title">ترويسة الكشوفات والفواتير</div>
+              <div class="tile-sub">اسم المحل والهاتف والعنوان في PDF</div>
+            </button>
+            <button type="button" class="rep-hub-tile" onclick="openManageSub('staff')">
+              <div class="tile-icon" style="font-size:34px;">👔</div>
+              <div class="tile-title">إدارة الموظفين</div>
+              <div class="tile-sub">إضافة موظف • إيقاف • كلمة المرور</div>
+            </button>
+            <button type="button" class="rep-hub-tile" onclick="openManageSub('rate')">
+              <div class="tile-icon" style="font-size:34px;">💱</div>
+              <div class="tile-title">سعر الصرف</div>
+              <div class="tile-sub">السعر المعتمد وسياسة تسعير المواد</div>
+            </button>
+            <button type="button" class="rep-hub-tile" onclick="openManageSub('fx')">
+              <div class="tile-icon" style="font-size:34px;">⚖️</div>
+              <div class="tile-title">إعادة التقييم</div>
+              <div class="tile-sub">معاينة وتسوية فروقات أرصدة الليرة</div>
+            </button>
+            <button type="button" class="rep-hub-tile" onclick="openManageSub('closing')">
+              <div class="tile-icon" style="font-size:34px;">🔒</div>
+              <div class="tile-title">الإقفال</div>
+              <div class="tile-sub">إقفال الأرباح وقفل الفترة المالية</div>
+            </button>
+            <button type="button" class="rep-hub-tile" onclick="openManageSub('backup')">
+              <div class="tile-icon" style="font-size:34px;">📦</div>
+              <div class="tile-title">النسخ الاحتياطي والاستعادة</div>
+              <div class="tile-sub">تحميل نسخة احتياطية واستعادتها</div>
+            </button>
           </div>
 
-          <!-- قسم الصرف وإقفال الفترة (للمالك فقط) -->
-          <div class="sec-subhead owner-only">⚖️ الصرف وإقفال الفترة</div>
-
-          <!-- بطاقة 1: إعادة تقييم أرصدة الليرة -->
-          <div class="card owner-only" id="manage-fx-card">
-            <div class="card-title" style="flex-wrap:nowrap;">
-              <span>⚖️ إعادة تقييم أرصدة الليرة</span>
-              <span class="badge badge-info" id="fx-auto-badge">تلقائي مفعّل</span>
-            </div>
-            <div class="flex gap-2 mb-2 flex-wrap">
-              <button type="button" id="btn-fx-preview" class="btn-outline" style="flex:1;min-width:140px;" onclick="previewFxRevaluation()">👁️ معاينة الفروقات</button>
-              <button type="button" id="btn-fx-apply" class="btn-primary" style="flex:1;min-width:140px;" onclick="runFxRevaluationNow()">✅ تسوية الفروقات الآن</button>
-            </div>
-
-            <div id="fx-preview-wrap" class="hidden mt-2">
-              <div id="fx-preview-summary" class="rec-diff-box"></div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>البند</th><th>الرصيد بالليرة</th><th>الدفتري ($)</th><th>الجديد ($)</th><th>الفرق ($)</th></tr>
-                  </thead>
-                  <tbody id="fx-preview-tbody"></tbody>
-                </table>
+          <!-- 1) 🖨️ ترويسة الكشوفات والفواتير (PDF) -->
+          <div id="manage-sub-branding" class="hidden">
+            <div class="card">
+              <div class="card-title"><span>🖨️ ترويسة الكشوفات والفواتير (PDF)</span></div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>اسم المحل الظاهر في الترويسة</label>
+                  <input type="text" id="st-brand-name" placeholder="مثال: بقالية النور" />
+                </div>
+                <div>
+                  <label>رقم هاتف المحل</label>
+                  <input type="text" id="st-brand-phone" dir="ltr" placeholder="09xx..." />
+                </div>
+                <div>
+                  <label>العنوان</label>
+                  <input type="text" id="st-brand-address" placeholder="المدينة — الشارع..." />
+                </div>
+                <div>
+                  <label>عبارة التذييل أسفل الكشف</label>
+                  <input type="text" id="st-brand-footer" placeholder="شكراً لتعاملكم معنا" />
+                </div>
               </div>
-            </div>
-
-            <div class="mt-2">
-              <div class="text-xs font-bold text-muted mb-1">آخر تسويات الصرف</div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>الرقم</th><th>التاريخ</th><th>السعر</th><th>عدد البنود</th><th>صافي الأثر ($)</th></tr>
-                  </thead>
-                  <tbody id="fx-log-tbody">
-                    <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد تسويات صرف مسجّلة</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- بطاقة 2: إقفال الأرباح وقفل الفترة -->
-          <div class="card owner-only" id="manage-closing-card">
-            <div class="card-title" style="flex-wrap:nowrap;">
-              <span>🔒 إقفال الأرباح وقفل الفترة</span>
-              <span class="badge badge-info" id="cls-lock-badge">مفتوح</span>
-            </div>
-
-            <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
-              <div>
-                <label>تاريخ الإقفال</label>
-                <input type="date" id="cls-date" />
-              </div>
-              <div>
-                <label>ترحيل صافي النتيجة إلى</label>
-                <select id="cls-target">
-                  <option value="33000">الأرباح المدوّرة</option>
-                  <option value="31000">رأس المال</option>
-                </select>
-              </div>
-            </div>
-
-            <label class="flex items-center gap-2 mb-2" style="cursor:pointer;font-weight:700;font-size:13px;color:var(--secondary);">
-              <input type="checkbox" id="cls-close-draw" checked style="width:18px;height:18px;min-height:auto;" />
-              <span>إقفال مسحوبات المالك الشخصية مع نهاية الفترة</span>
-            </label>
-
-            <div class="mb-2">
-              <label>ملاحظة (اختياري)</label>
-              <input type="text" id="cls-notes" placeholder="مثال: إقفال أرباح نهاية الشهر" />
-            </div>
-
-            <div class="flex gap-2 mb-2 flex-wrap">
-              <button type="button" id="btn-preview-close" class="btn-outline" style="flex:1;min-width:140px;" onclick="previewFiscalClose()">👁️ معاينة الإقفال</button>
-              <button type="button" id="btn-close-period" class="btn-secondary" style="flex:1;min-width:160px;" onclick="runCloseFiscalPeriod()">🔒 إقفال الأرباح وقفل الفترة</button>
-            </div>
-            <div id="cls-preview-box" class="info-note-box hidden"></div>
-
-            <div class="mt-2">
-              <div class="text-xs font-bold text-muted mb-1">سجل الإقفالات السابقة</div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>الرقم</th><th>حتى تاريخ</th><th>صافي الربح ($)</th><th>الترحيل إلى</th><th>الحالة / إجراء</th></tr>
-                  </thead>
-                  <tbody id="cls-log-tbody">
-                    <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد إقفالات سابقة</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="card owner-only">
-            <div class="card-title"><span>🖨️ ترويسة الكشوفات والفواتير (PDF)</span></div>
-            <div class="grid grid-2 mb-2">
-              <div>
-                <label>اسم المحل الظاهر في الترويسة</label>
-                <input type="text" id="st-brand-name" placeholder="مثال: بقالية النور" />
-              </div>
-              <div>
-                <label>رقم هاتف المحل</label>
-                <input type="text" id="st-brand-phone" dir="ltr" placeholder="09xx..." />
-              </div>
-              <div>
-                <label>العنوان</label>
-                <input type="text" id="st-brand-address" placeholder="المدينة — الشارع..." />
-              </div>
-              <div>
-                <label>عبارة التذييل أسفل الكشف</label>
-                <input type="text" id="st-brand-footer" placeholder="شكراً لتعاملكم معنا" />
-              </div>
-            </div>
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" id="btn-save-branding" class="btn-primary" style="width:100%;" onclick="saveStoreBranding()">💾 حفظ إعدادات الترويسة (PDF)</button>
-            </div>
-          </div>
-
-          <div class="card owner-only" id="manage-backup-card">
-            <div class="card-title"><span>📦 النسخ الاحتياطي واستعادة البيانات</span></div>
-            <div class="info-note-box">
-              احتفظ بنسخة احتياطية دورية لبيانات محلك على جهازك. عند الاستعادة يتم استبدال بيانات المحل الحالية ببيانات النسخة المختارة بالكامل.
-            </div>
-            <input type="file" id="inp-restore-backup-file" accept=".json,application/json" class="hidden" onchange="onRestoreBackupFileChosen(event)" />
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" id="btn-export-backup" class="btn-outline" style="flex:1;min-width:170px;" onclick="exportStoreBackupJson()">📦 تحميل نسخة احتياطية للمحل</button>
-              <button type="button" id="btn-choose-restore" class="btn-secondary" style="flex:1;min-width:170px;" onclick="triggerRestoreBackupFilePicker()">♻️ استعادة نسخة احتياطية (.json)</button>
-            </div>
-
-            <div id="restore-backup-preview-box" class="warn-note-box mt-2 hidden">
-              <div class="font-bold mb-1" id="restore-backup-file-title">📄 ملف النسخة المختار</div>
-              <div class="text-xs mb-2" id="restore-backup-summary" style="line-height:1.6;"></div>
               <div class="flex gap-2 flex-wrap">
-                <button type="button" id="btn-confirm-restore" class="btn-danger" style="flex:1;min-width:170px;" onclick="confirmRestoreStoreBackup()">⚠️ تأكيد استعادة النسخة الآن</button>
-                <button type="button" class="btn-outline" style="min-width:95px;" onclick="cancelRestoreStoreBackup()">إلغاء</button>
+                <button type="button" id="btn-save-branding" class="btn-primary" style="width:100%;" onclick="saveStoreBranding()">💾 حفظ إعدادات الترويسة (PDF)</button>
               </div>
             </div>
           </div>
 
-          <div class="card owner-only">
-            <div class="card-title"><span>👔 إدارة موظفي المحل وكلمات المرور</span></div>
-            <div class="mb-2">
-              <label>إضافة موظف جديد للمحل (برقم الموبايل — 10 خانات إنكليزية، ويمكنك إيقافه في أي لحظة)</label>
-              <div class="flex gap-1 flex-wrap">
-                <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
-                <input type="text" id="emp-username" dir="ltr" inputmode="numeric" maxlength="10" placeholder="رقم الموبايل (0912345678)" style="flex:1;min-width:130px;" oninput="sanitizeMobileInput(this); updateEmpUsernamePreview();" />
-                <div class="pw-wrap" style="flex:1;min-width:130px;">
-                  <input type="password" id="emp-password" dir="ltr" placeholder="كلمة السر (6+ أحرف)" autocomplete="new-password" />
-                  <button type="button" class="pw-eye" onclick="togglePwField('emp-password', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+          <!-- 2) 👔 إدارة الموظفين -->
+          <div id="manage-sub-staff" class="hidden">
+            <div class="card">
+              <div class="card-title"><span>👔 إدارة موظفي المحل وكلمات المرور</span></div>
+              <div class="mb-2">
+                <label>إضافة موظف جديد للمحل (برقم الموبايل — 10 خانات إنكليزية، ويمكنك إيقافه في أي لحظة)</label>
+                <div class="flex gap-1 flex-wrap">
+                  <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
+                  <input type="text" id="emp-username" dir="ltr" inputmode="numeric" maxlength="10" placeholder="رقم الموبايل (0912345678)" style="flex:1;min-width:130px;" oninput="sanitizeMobileInput(this); updateEmpUsernamePreview();" />
+                  <div class="pw-wrap" style="flex:1;min-width:130px;">
+                    <input type="password" id="emp-password" dir="ltr" placeholder="كلمة السر (6+ أحرف)" autocomplete="new-password" />
+                    <button type="button" class="pw-eye" onclick="togglePwField('emp-password', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+                  </div>
+                  <button type="button" id="btn-create-emp" class="btn-secondary" onclick="createStoreEmployee()">➕ إضافة</button>
                 </div>
-                <button type="button" id="btn-create-emp" class="btn-secondary" onclick="createStoreEmployee()">➕ إضافة</button>
+                <div id="emp-user-preview" class="text-xs text-muted mt-1"></div>
               </div>
-              <div id="emp-user-preview" class="text-xs text-muted mt-1"></div>
-            </div>
 
-            <div id="emp-pw-reset-box" class="stat-box mb-2 hidden" style="border-color:var(--primary);">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span id="emp-pw-reset-title" class="font-bold text-sm" style="color:var(--primary-dark);">🔑 تعيين كلمة مرور جديدة لموظف</span>
-                <button type="button" class="btn-outline btn-sm" onclick="closeEmpPasswordReset()">إلغاء</button>
-              </div>
-              <input type="hidden" id="emp-pw-reset-id" value="" />
-              <div class="flex gap-1">
-                <div class="pw-wrap" style="flex:1;">
-                  <input type="password" id="emp-pw-reset-val" dir="ltr" placeholder="أدخل كلمة المرور الجديدة (6+ أحرف)" autocomplete="new-password" />
-                  <button type="button" class="pw-eye" onclick="togglePwField('emp-pw-reset-val', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+              <div id="emp-pw-reset-box" class="stat-box mb-2 hidden" style="border-color:var(--primary);">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span id="emp-pw-reset-title" class="font-bold text-sm" style="color:var(--primary-dark);">🔑 تعيين كلمة مرور جديدة لموظف</span>
+                  <button type="button" class="btn-outline btn-sm" onclick="closeEmpPasswordReset()">إلغاء</button>
                 </div>
-                <button type="button" class="btn-primary btn-sm" onclick="saveEmployeePasswordReset()">حفظ كلمة المرور</button>
+                <input type="hidden" id="emp-pw-reset-id" value="" />
+                <div class="flex gap-1">
+                  <div class="pw-wrap" style="flex:1;">
+                    <input type="password" id="emp-pw-reset-val" dir="ltr" placeholder="أدخل كلمة المرور الجديدة (6+ أحرف)" autocomplete="new-password" />
+                    <button type="button" class="pw-eye" onclick="togglePwField('emp-pw-reset-val', this)" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار كلمة المرور">👁️</button>
+                  </div>
+                  <button type="button" class="btn-primary btn-sm" onclick="saveEmployeePasswordReset()">حفظ كلمة المرور</button>
+                </div>
+              </div>
+
+              <div class="table-wrap mt-2">
+                <table>
+                  <thead><tr><th>الموظف</th><th>اسم المستخدم</th><th>الحالة</th><th>إدارة الحساب وكلمة السر</th></tr></thead>
+                  <tbody id="st-emp-tbody"></tbody>
+                </table>
               </div>
             </div>
+          </div>
 
-            <div class="table-wrap mt-2">
-              <table>
-                <thead><tr><th>الموظف</th><th>اسم المستخدم</th><th>الحالة</th><th>إدارة الحساب وكلمة السر</th></tr></thead>
-                <tbody id="st-emp-tbody"></tbody>
-              </table>
+          <!-- 3) 💱 سعر الصرف وسياسة التسعير -->
+          <div id="manage-sub-rate" class="hidden">
+            <div class="card">
+              <div class="card-title"><span>💱 سعر الصرف وسياسة تسعير المحل</span></div>
+              <div class="grid grid-2 grid-1-mob mb-2">
+                <div>
+                  <label>سعر الصرف المعتمد (ل.س لكل 1$)</label>
+                  <input type="text" id="st-rate-inp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <div>
+                  <label>سياسة أسعار البيع عند تغيّر الصرف</label>
+                  <select id="st-pricing-mode">
+                    <option value="fixed_syp">ليرة ثابتة (لا تتغير أسعار البيع تلقائياً — مثالي للبقاليات)</option>
+                    <option value="linked_usd">مربوط بالدولار (تتحدث أسعار الليرة تلقائياً — للموبايلات)</option>
+                    <option value="hybrid">مختلط (حسب عملة كل بطاقة مادة)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 mb-2" style="cursor:pointer;font-weight:700;font-size:13px;color:var(--secondary);">
+                <input type="checkbox" id="st-auto-reval-fx" checked style="width:18px;height:18px;min-height:auto;" />
+                <span>تسوية فروقات أرصدة الليرة تلقائياً عند تعديل سعر الصرف</span>
+              </label>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-xs text-muted">المحل: <strong id="st-shop-name-lbl">—</strong></div>
+                <button type="button" class="btn-primary" onclick="saveStoreRate()">💾 اعتماد سعر الصرف والسياسة</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4) ⚖️ إعادة التقييم (فروقات أرصدة الليرة) -->
+          <div id="manage-sub-fx" class="hidden">
+            <div class="card" id="manage-fx-card">
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>⚖️ إعادة تقييم أرصدة الليرة</span>
+                <span class="badge badge-info" id="fx-auto-badge">تلقائي مفعّل</span>
+              </div>
+              <div class="flex gap-2 mb-2 flex-wrap">
+                <button type="button" id="btn-fx-preview" class="btn-outline" style="flex:1;min-width:140px;" onclick="previewFxRevaluation()">👁️ معاينة الفروقات</button>
+                <button type="button" id="btn-fx-apply" class="btn-primary" style="flex:1;min-width:140px;" onclick="runFxRevaluationNow()">✅ تسوية الفروقات الآن</button>
+              </div>
+
+              <div id="fx-preview-wrap" class="hidden mt-2">
+                <div id="fx-preview-summary" class="rec-diff-box"></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>البند</th><th>الرصيد بالليرة</th><th>الدفتري ($)</th><th>الجديد ($)</th><th>الفرق ($)</th></tr>
+                    </thead>
+                    <tbody id="fx-preview-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="mt-2">
+                <div class="text-xs font-bold text-muted mb-1">آخر تسويات الصرف</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>الرقم</th><th>التاريخ</th><th>السعر</th><th>عدد البنود</th><th>صافي الأثر ($)</th></tr>
+                    </thead>
+                    <tbody id="fx-log-tbody">
+                      <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد تسويات صرف مسجّلة</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5) 🔒 الإقفال (إقفال الأرباح وقفل الفترة) -->
+          <div id="manage-sub-closing" class="hidden">
+            <div class="card" id="manage-closing-card">
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>🔒 إقفال الأرباح وقفل الفترة</span>
+                <span class="badge badge-info" id="cls-lock-badge">مفتوح</span>
+              </div>
+
+              <div class="info-note-box">
+                عند تنفيذ الإقفال يقوم النظام تلقائياً بتسوية فروقات الصرف المفتوحة أولاً بسعر الصرف المعتمد، ثم ترحيل صافي الربح وقفل الفترة.
+              </div>
+
+              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
+                <div>
+                  <label>تاريخ الإقفال</label>
+                  <input type="date" id="cls-date" />
+                </div>
+                <div>
+                  <label>ترحيل صافي النتيجة إلى</label>
+                  <select id="cls-target">
+                    <option value="33000">الأرباح المدوّرة</option>
+                    <option value="31000">رأس المال</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 mb-2" style="cursor:pointer;font-weight:700;font-size:13px;color:var(--secondary);">
+                <input type="checkbox" id="cls-close-draw" checked style="width:18px;height:18px;min-height:auto;" />
+                <span>إقفال مسحوبات المالك الشخصية مع نهاية الفترة</span>
+              </label>
+
+              <div class="mb-2">
+                <label>ملاحظة (اختياري)</label>
+                <input type="text" id="cls-notes" placeholder="مثال: إقفال أرباح نهاية الشهر" />
+              </div>
+
+              <div class="flex gap-2 mb-2 flex-wrap">
+                <button type="button" id="btn-preview-close" class="btn-outline" style="flex:1;min-width:140px;" onclick="previewFiscalClose()">👁️ معاينة الإقفال</button>
+                <button type="button" id="btn-close-period" class="btn-secondary" style="flex:1;min-width:160px;" onclick="runCloseFiscalPeriod()">🔒 إقفال الأرباح وقفل الفترة</button>
+              </div>
+              <div id="cls-preview-box" class="info-note-box hidden"></div>
+
+              <div class="mt-2">
+                <div class="text-xs font-bold text-muted mb-1">سجل الإقفالات السابقة</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>الرقم</th><th>حتى تاريخ</th><th>صافي الربح ($)</th><th>الترحيل إلى</th><th>الحالة / إجراء</th></tr>
+                    </thead>
+                    <tbody id="cls-log-tbody">
+                      <tr><td colspan="5" class="text-muted" style="text-align:center;">لا توجد إقفالات سابقة</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6) 📦 النسخ الاحتياطي والاستعادة -->
+          <div id="manage-sub-backup" class="hidden">
+            <div class="card" id="manage-backup-card">
+              <div class="card-title"><span>📦 النسخ الاحتياطي واستعادة البيانات</span></div>
+              <div class="info-note-box">
+                احتفظ بنسخة احتياطية دورية لبيانات محلك على جهازك. عند الاستعادة يتم استبدال بيانات المحل الحالية ببيانات النسخة المختارة بالكامل.
+              </div>
+              <input type="file" id="inp-restore-backup-file" accept=".json,application/json" class="hidden" onchange="onRestoreBackupFileChosen(event)" />
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" id="btn-export-backup" class="btn-outline" style="flex:1;min-width:170px;" onclick="exportStoreBackupJson()">📦 تحميل نسخة احتياطية للمحل</button>
+                <button type="button" id="btn-choose-restore" class="btn-secondary" style="flex:1;min-width:170px;" onclick="triggerRestoreBackupFilePicker()">♻️ استعادة نسخة احتياطية (.json)</button>
+              </div>
+
+              <div id="restore-backup-preview-box" class="warn-note-box mt-2 hidden">
+                <div class="font-bold mb-1" id="restore-backup-file-title">📄 ملف النسخة المختار</div>
+                <div class="text-xs mb-2" id="restore-backup-summary" style="line-height:1.6;"></div>
+                <div class="flex gap-2 flex-wrap">
+                  <button type="button" id="btn-confirm-restore" class="btn-danger" style="flex:1;min-width:170px;" onclick="confirmRestoreStoreBackup()">⚠️ تأكيد استعادة النسخة الآن</button>
+                  <button type="button" class="btn-outline" style="min-width:95px;" onclick="cancelRestoreStoreBackup()">إلغاء</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -4660,7 +4711,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 22;
+    const APP_VERSION_NUM = 24;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -4687,6 +4738,7 @@
     let activePartiesSub = 'hub';  // 'hub' | 'add' | 'statement'
     let activeAuditSub = 'hub';    // 'hub' | 'opening' | 'reconcile' | 'logs'
     let activeCockpitSub = 'hub';  // 'hub' | 'overview' | 'performance' | 'top_items' | 'income' | 'balance' | 'debts'
+    let activeManageSub = 'hub';   // 'hub' | 'branding' | 'staff' | 'rate' | 'fx' | 'closing' | 'backup'
     let lastOverviewData = null;
     let ovDisplayCurr = 'SYP';
     let lastPerfData = null;
@@ -4941,8 +4993,14 @@
 
     function updateConn() {
       const on = navigator.onLine;
-      document.getElementById('conn-dot').className = on ? 'dot-online' : 'dot-offline';
-      document.getElementById('conn-text').textContent = on ? 'متصل' : 'غير متصل';
+      const dot = document.getElementById('conn-dot');
+      if (dot) dot.className = on ? 'dot-online' : 'dot-offline';
+      const badge = document.getElementById('conn-badge');
+      if (badge) {
+        const lbl = on ? 'متصل بالإنترنت' : 'غير متصل بالإنترنت';
+        badge.title = lbl;
+        badge.setAttribute('aria-label', lbl);
+      }
     }
     window.addEventListener('online', updateConn);
     window.addEventListener('offline', updateConn);
@@ -5765,12 +5823,12 @@
     function buildStoreHomeGrid(isOwner) {
       const g = document.getElementById('store-home-grid');
       const ownerTiles = [
-        ['cockpit', '📊', 'التقارير المالية', 'الموقف • الأداء • الأرباح • الثروة'],
         ['invoices', '🧾', 'الفواتير', 'المبيعات • المشتريات • مسحوبات شخصية'],
-        ['items', '📦', 'المخزن والمواد', 'الموجودات • النواقص • حركة مادة'],
         ['cashbox', '💵', 'الصندوق', 'قبض • دفع • تصريف عملة • كشف'],
+        ['items', '📦', 'المخزن والمواد', 'الموجودات • النواقص • حركة مادة'],
         ['parties', '👥', 'الزبائن والموردون', 'إضافة حساب • دليل • كشف حساب'],
-        ['audit', '🔍', 'الرقابة والتسويات', 'الأرصدة الافتتاحية • الجرد • التدقيق']
+        ['audit', '🔍', 'الرقابة والتسويات', 'الأرصدة الافتتاحية • الجرد • التدقيق'],
+        ['cockpit', '📊', 'التقارير المالية', 'الموقف • الأداء • الأرباح • الثروة']
       ];
       const empTiles = [
         ['invoices', '🧾', 'المبيعات', 'فاتورة بيع جديدة • سجل المبيعات'],
@@ -10070,12 +10128,11 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function jumpToFxRevaluationFromAlert() {
-      openStoreSection('manage', 'الإدارة والإعدادات');
-      setTimeout(() => {
-        document.getElementById('manage-fx-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        previewFxRevaluation();
-      }, 180);
+    async function jumpToFxRevaluationFromAlert() {
+      if (!(await confirmLeaveUnsavedInvoice())) return;
+      applyStoreRoute({ sec: 'manage', sub: 'fx', title: 'إعادة التقييم' });
+      pushAppHistoryState({ sec: 'manage', sub: 'fx', title: 'إعادة التقييم' }, false);
+      setTimeout(() => previewFxRevaluation(), 180);
     }
 
     // --- 1) 📊 الموقف المالي (عرض ذكي حسب سياسة المحل + الحفاظ على الفعلي بالدولار) ---
@@ -13215,6 +13272,44 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function showManageHub(pushHist = false) {
+      if (me?.role !== 'owner') return;
+      activeManageSub = 'hub';
+      document.getElementById('manage-hub')?.classList.remove('hidden');
+      ['branding', 'staff', 'rate', 'fx', 'closing', 'backup'].forEach(k => {
+        document.getElementById('manage-sub-' + k)?.classList.add('hidden');
+      });
+      document.getElementById('sub-screen-title').textContent = 'الإدارة والإعدادات';
+      if (pushHist) pushAppHistoryState({ sec: 'manage', sub: 'hub', title: 'الإدارة والإعدادات' });
+    }
+
+    function openManageSub(subKey, fromPop = false) {
+      if (me?.role !== 'owner') return;
+      const valid = ['branding', 'staff', 'rate', 'fx', 'closing', 'backup'];
+      if (!valid.includes(subKey)) { showManageHub(!fromPop); return; }
+      activeManageSub = subKey;
+      document.getElementById('manage-hub')?.classList.add('hidden');
+      valid.forEach(k => {
+        document.getElementById('manage-sub-' + k)?.classList.toggle('hidden', k !== subKey);
+      });
+      const titles = {
+        branding: 'ترويسة الكشوفات والفواتير',
+        staff: 'إدارة الموظفين',
+        rate: 'سعر الصرف',
+        fx: 'إعادة التقييم',
+        closing: 'الإقفال',
+        backup: 'النسخ الاحتياطي والاستعادة'
+      };
+      const titleTxt = titles[subKey] || 'الإدارة والإعدادات';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      resetManageTransientForms();
+      if (subKey === 'rate' || subKey === 'fx' || subKey === 'closing') {
+        loadFxAndClosingsPanel();
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'manage', sub: subKey, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function applyStoreRoute(st) {
       if (!st || st.sec === 'home') {
         activeStoreSec = 'home';
@@ -13224,6 +13319,7 @@
         activePartiesSub = 'hub';
         activeAuditSub = 'hub';
         activeCockpitSub = 'hub';
+        activeManageSub = 'hub';
         document.querySelectorAll('.store-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('sub-screen-bar').classList.add('hidden');
         document.getElementById('store-home-grid').classList.remove('hidden');
@@ -13257,7 +13353,11 @@
         if (sub === 'hub') showCockpitHub(false);
         else openCockpitSub(sub, true);
       }
-      if (secKey === 'manage' && me?.role === 'owner') { resetManageTransientForms(); loadFxAndClosingsPanel(); }
+      if (secKey === 'manage' && me?.role === 'owner') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showManageHub(false);
+        else openManageSub(sub, true);
+      }
       if (secKey === 'invoices') {
         const sub = st.sub || 'mode_hub';
         const mode = st.mode || activeInvoiceMode || 'sales';
@@ -13290,7 +13390,7 @@
 
     async function openStoreSection(secKey, titleText, replaceOnly = false) {
       if (!(await confirmLeaveUnsavedInvoice())) return;
-      const hasHub = ['cockpit', 'invoices', 'cashbox', 'items', 'parties', 'audit'].includes(secKey);
+      const hasHub = ['cockpit', 'invoices', 'cashbox', 'items', 'parties', 'audit', 'manage'].includes(secKey);
       const sameSec = (activeStoreSec === secKey && !hasHub);
       applyStoreRoute({ sec: secKey, sub: 'hub', title: titleText });
       pushAppHistoryState({ sec: secKey, sub: 'hub', title: titleText }, replaceOnly || sameSec);
@@ -13324,6 +13424,8 @@
           showCockpitHub(false);
         } else if (activeStoreSec === 'audit' && activeAuditSub !== 'hub') {
           showAuditHub(false);
+        } else if (activeStoreSec === 'manage' && activeManageSub !== 'hub') {
+          showManageHub(false);
         } else {
           applyStoreRoute({ sec: 'home', sub: 'hub', title: 'الرئيسية' });
         }
