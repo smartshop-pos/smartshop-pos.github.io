@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v24 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v27 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -319,6 +319,7 @@
     .btn-pay-full:hover:not(:disabled) { background: #e0f2fe; border-color: var(--primary); color: var(--primary-dark); }
     .cat-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #edf7fd; border: 1.5px solid #bae0f5; color: var(--secondary); font-size: 12.5px; font-weight: 700; }
+    .cat-chip-edit { background: transparent; border: none; color: var(--primary-dark); padding: 0 3px; min-height: auto; font-size: 13px; cursor: pointer; }
     .cat-chip-del { background: transparent; border: none; color: #b91c1c; padding: 0 2px; min-height: auto; font-size: 13px; cursor: pointer; }
 
     .table-wrap { overflow-x: auto; border: 1px solid #bae0f5; border-radius: 10px; background: #f8fcff; }
@@ -1454,6 +1455,7 @@
       border-color: #274a70;
       color: #dbeafe;
     }
+    body.theme-dark .cat-chip-edit { color: #7dd3fc; }
     body.theme-dark .cat-chip-del { color: #f87171; }
     body.theme-dark .badge-gray { background: #1e334d; color: #cbd5e1; }
     body.theme-dark .badge-success { background: #103229; color: #86efac; }
@@ -1914,7 +1916,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v24</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v27</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -1985,7 +1987,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v24</span>
+            <span class="ver-pill">v27</span>
           </div>
           <div class="flex items-center gap-1" style="flex-shrink:0;">
             <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
@@ -2447,7 +2449,6 @@
             <!-- قسم 1: الأرصدة التراكمية الآن (5 بطاقات لا تتأثر بفلتر التاريخ) -->
             <div class="fc-sec-banner">
               <div class="fc-sec-title">🏛️ الأرصدة التراكمية الآن</div>
-              <div class="fc-sec-sub">أرصدة المحل اللحظية • الأرصدة الفعلية بالدولار تبقى بعملتها الأصلية</div>
             </div>
 
             <div class="fc-cards-grid">
@@ -2964,9 +2965,9 @@
               <!-- سبب المرتجع وربط الفاتورة الأصلية الاختياري يبقيان ظاهرَين عند اختيار مرتجع -->
               <div id="inv-ret-reason-wrap" class="mt-2 hidden">
                 <div class="mb-2">
-                  <label>ربط بفاتورة أصلية (اختياري — لضبط الكمية والتكلفة الأصلية)</label>
+                  <label>ربط بفاتورة أصلية (اختياري)</label>
                   <select id="inv-orig-inv-sel">
-                    <option value="">-- مرتجع عام (بدون ربط بفاتورة محددة) --</option>
+                    <option value="">-- مرتجع عام --</option>
                   </select>
                 </div>
                 <div>
@@ -3003,7 +3004,7 @@
                   <input type="text" id="inv-price" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('price')" onkeydown="onInvEntryKeydown(event)" />
                 </div>
                 <div class="span-2-mob">
-                  <label>الإجمالي (يحسب الثالث تلقائياً)</label>
+                  <label>الإجمالي</label>
                   <input type="text" id="inv-total" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('total')" onkeydown="onInvEntryKeydown(event)" />
                 </div>
               </div>
@@ -3039,8 +3040,6 @@
 
               <!-- البنود المالية العادية (نقدي / آجل) -->
               <div id="inv-normal-fin-wrap">
-                <div id="inv-fin-lock-hint" class="inv-fin-lock-hint hidden">🔒 أضف مادة واحدة على الأقل لتفعيل الحسم وحقول الدفع</div>
-
                 <div class="grid grid-2 mb-2" style="align-items:end;">
                   <div>
                     <label style="margin-bottom:6px;">المجموع الفرعي</label>
@@ -3134,7 +3133,6 @@
                     </div>
                   </div>
                   <div id="inv-pexp-body" class="inv-pexp-body hidden">
-                    <div class="inv-pexp-note">تُصرف مباشرةً من الصندوق وتُضاف إلى كلفة المخزون ولا تدخل في رصيد المورد نهائياً.</div>
                     <div class="grid grid-2 mb-2">
                       <div>
                         <label>مصاريف بالليرة (ل.س)</label>
@@ -3260,9 +3258,6 @@
 
               <!-- حقول إيداع المالك لزيادة رأس المال (عملة واحدة محددة بالسعر الرسمي) -->
               <div id="rcp-inject-wrap" class="hidden">
-                <div class="info-note-box">
-                  🏛️ يُضاف المبلغ مباشرةً إلى الصندوق المختار ويزيد حساب <strong>رأس مال المحل</strong> دون تسجيل ربح مبيعات أو فرق صرف.
-                </div>
                 <div class="grid grid-2 mb-2">
                   <div>
                     <label>الصندوق المستلم</label>
@@ -3289,15 +3284,16 @@
                 </div>
               </div>
 
-              <!-- سعر الصرف على أرض الواقع (قابل للتعديل) + معاينة الأثر المحاسبي -->
-              <div id="rcp-rate-wrap" class="inv-fx-rate-box">
-                <label>💱 سعر الصرف الفعلي على أرض الواقع (ل.س لكل 1$)</label>
+              <!-- سعر الصرف الفعلي (يظهر تلقائياً عند الحاجة فقط) -->
+              <div id="rcp-rate-wrap" class="inv-fx-rate-box hidden">
+                <label>💱 سعر الصرف الفعلي (ل.س / $)</label>
                 <div class="flex gap-1">
                   <input type="text" id="rcp-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onRcpDealRateInput()" style="flex:1;" />
-                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetRcpDealRate()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
+                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetRcpDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
                 </div>
-                <div id="rcp-fx-preview" class="inv-fx-rate-hint"></div>
+                <div id="rcp-fx-preview" class="inv-fx-rate-hint hidden"></div>
               </div>
+              <div id="rcp-status-hint" class="text-xs font-bold mb-2 hidden" style="color:var(--primary-dark);"></div>
 
               <div id="rcp-disc-wrap" class="mb-2 owner-only">
                 <label id="rcp-disc-lbl">حسم سداد / تصفية كسور (اختياري)</label>
@@ -3347,15 +3343,16 @@
                 </div>
               </div>
 
-              <!-- سعر الصرف الفعلي للدولار (قابل للتعديل) + معاينة الأثر المحاسبي -->
-              <div id="pay-rate-wrap" class="inv-fx-rate-box">
-                <label>💱 سعر الصرف الفعلي للدولار (ل.س لكل 1$)</label>
+              <!-- سعر الصرف الفعلي (يظهر تلقائياً عند الدفع بعملة مخالفة فقط) -->
+              <div id="pay-rate-wrap" class="inv-fx-rate-box hidden">
+                <label>💱 سعر الصرف الفعلي (ل.س / $)</label>
                 <div class="flex gap-1">
                   <input type="text" id="pay-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onPayDealRateInput()" style="flex:1;" />
-                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetPayDealRate()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
+                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetPayDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
                 </div>
-                <div id="pay-fx-preview" class="inv-fx-rate-hint"></div>
+                <div id="pay-fx-preview" class="inv-fx-rate-hint hidden"></div>
               </div>
+              <div id="pay-status-hint" class="text-xs font-bold mb-2 hidden" style="color:var(--primary-dark);"></div>
 
               <div id="pay-supp-disc-wrap" class="mb-2 hidden owner-only">
                 <label id="pay-disc-lbl">حسم سداد من المورد / تصفية كسور (اختياري)</label>
@@ -3392,14 +3389,13 @@
                 </div>
               </div>
 
-              <!-- سعر الصرف على أرض الواقع (مترابط ثلاثياً مع الداخل والخارج) -->
               <div id="ex-rate-wrap" class="inv-fx-rate-box">
-                <label>💱 سعر الصرف على أرض الواقع (ل.س لكل 1$)</label>
+                <label>💱 سعر التصريف (ل.س / $)</label>
                 <div class="flex gap-1">
                   <input type="text" id="ex-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onExTriInput('rate')" style="flex:1;" />
-                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetExDealRate()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
+                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetExDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
                 </div>
-                <div id="ex-fx-preview" class="inv-fx-rate-hint"></div>
+                <div id="ex-fx-preview" class="inv-fx-rate-hint hidden"></div>
               </div>
 
               <div class="mb-2">
@@ -3653,35 +3649,76 @@
             </div>
           </div>
 
-          <!-- الفرع 2: بطاقات المواد والأصناف -->
+          <!-- الفرع 4: بوابة بطاقات المواد والأصناف (3 أيقونات للمالك: الأصناف • وحدات القياس • المواد) -->
           <div id="items-sub-cards" class="hidden">
-            <!-- فتح وإدارة الأصناف -->
-            <div class="card owner-only">
-              <div class="card-title"><span>🗂️ فتح وإدارة الأصناف</span></div>
+            <div id="items-cards-hub" class="audit-hub-grid owner-only">
+              <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_cats')">
+                <div class="tile-icon" style="font-size:36px;">🗂️</div>
+                <div class="tile-title">الأصناف</div>
+                <div class="tile-sub">فتح وتعديل وحذف الأصناف</div>
+              </button>
+              <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_units')">
+                <div class="tile-icon" style="font-size:36px;">📏</div>
+                <div class="tile-title">وحدات القياس</div>
+                <div class="tile-sub">إضافة وتعديل وحذف الوحدات</div>
+              </button>
+              <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_items_hub')">
+                <div class="tile-icon" style="font-size:36px;">🏷️</div>
+                <div class="tile-title">المواد</div>
+                <div class="tile-sub">إضافة مادة • دليل المواد والأسعار</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- فرع 4-1: إدارة الأصناف -->
+          <div id="items-sub-cards_cats" class="hidden owner-only">
+            <div class="card">
+              <div class="card-title"><span>🗂️ الأصناف</span></div>
               <div class="flex gap-1">
                 <input type="text" id="new-cat-name" placeholder="اسم الصنف الجديد (مثال: معلبات، ألبان، منظفات...)" style="flex:1;" />
                 <button type="button" id="btn-create-cat" class="btn-primary" onclick="createStoreCategory()">➕ فتح صنف</button>
               </div>
               <div id="categories-chips-wrap" class="cat-chips"></div>
             </div>
+          </div>
 
-            <!-- فتح وإدارة وحدات القياس -->
-            <div class="card owner-only">
-              <div class="card-title"><span>📏 إدارة وحدات القياس</span></div>
+          <!-- فرع 4-2: إدارة وحدات القياس -->
+          <div id="items-sub-cards_units" class="hidden owner-only">
+            <div class="card">
+              <div class="card-title"><span>📏 وحدات القياس</span></div>
               <div class="flex gap-1">
-                <input type="text" id="new-unit-name" placeholder="اسم الوحدة الجديدة (مثال: قطعة، كغ، علبة، ليتر، جهاز...)" style="flex:1;" />
+                <input type="text" id="new-unit-name" placeholder="اسم الوحدة الجديدة (مثال: قطعة، كغ، علبة، ليتر...)" style="flex:1;" />
                 <button type="button" id="btn-create-unit" class="btn-primary" onclick="createStoreUnit()">➕ إضافة وحدة</button>
               </div>
               <div id="units-chips-wrap" class="cat-chips"></div>
             </div>
+          </div>
 
-            <!-- بطاقة مادة جديدة / تعديل مادة -->
-            <div class="card owner-only">
+          <!-- فرع 4-3: بوابة المواد (أيقونتان: إضافة مادة + دليل المواد) -->
+          <div id="items-sub-cards_items_hub" class="hidden owner-only">
+            <div class="sub-hub-grid">
+              <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_item_form')">
+                <div class="tile-icon" style="font-size:36px;">➕</div>
+                <div class="tile-title">إضافة مادة</div>
+                <div class="tile-sub">فتح بطاقة مادة وتسعيرها</div>
+              </button>
+              <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards_item_dir')">
+                <div class="tile-icon" style="font-size:36px;">📋</div>
+                <div class="tile-title">دليل المواد</div>
+                <div class="tile-sub">بحث • ترتيب • تعديل • تصدير PDF</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- فرع 4-3-أ: إضافة / تعديل بطاقة مادة -->
+          <div id="items-sub-cards_item_form" class="hidden owner-only">
+            <div class="card">
               <div class="card-title">
                 <span id="item-card-form-title">➕ بطاقة مادة جديدة</span>
-                <button type="button" id="btn-cancel-edit-item" class="btn-outline btn-sm hidden" onclick="resetItemCardForm()">إلغاء التعديل</button>
+                <button type="button" id="btn-cancel-edit-item" class="btn-outline btn-sm hidden" onclick="cancelEditItemCard()">إلغاء التعديل</button>
               </div>
               <input type="hidden" id="edit-item-id" value="" />
+              <div id="item-stock-lock-note" class="warn-note-box hidden"></div>
               <div class="grid grid-2 mb-2">
                 <div><label>اسم المادة</label><input type="text" id="new-it-name" placeholder="اسم المادة" /></div>
                 <div>
@@ -3706,13 +3743,12 @@
                     <option value="SYP">ليرة سورية (ل.س)</option>
                     <option value="USD">دولار أمريكي ($)</option>
                   </select>
-                  <div id="item-pmode-hint" class="text-xs text-muted mt-1"></div>
                 </div>
                 <div>
-                  <label>هل تقبل الكسور في الكمية؟</label>
+                  <label>قبول الكسور في الكمية</label>
                   <select id="new-it-decimals">
-                    <option value="true">✓ تقبل الكسور (كيلو / متر / وزن)</option>
-                    <option value="false">✗ لا تقبل الكسور (قطعة / علبة — أعداد صحيحة)</option>
+                    <option value="true">✓ تقبل الكسور</option>
+                    <option value="false">✗ لا تقبل الكسور (أعداد صحيحة)</option>
                   </select>
                 </div>
               </div>
@@ -3723,14 +3759,39 @@
               </div>
               <button type="button" id="btn-save-item" class="btn-primary" style="width:100%;" onclick="saveStoreItemCard()">💾 حفظ بطاقة المادة</button>
             </div>
+          </div>
 
-            <!-- قائمة بطاقات المواد مع زر تعديل -->
+          <!-- فرع 4-3-ب: دليل المواد (بحث + تصفية + ترتيب + لائحة أسعار PDF + تعديل للمالك) -->
+          <div id="items-sub-cards_item_dir" class="hidden">
             <div class="card">
-              <div class="card-title"><span>📋 دليل بطاقات المواد المسجّلة</span></div>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>📋 دليل المواد والأسعار</span>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportItemCardsPdf()">📄 PDF</button>
+              </div>
+              <div class="grid grid-3 mb-2">
+                <div class="span-2-mob">
+                  <label>بحث في الدليل</label>
+                  <input type="text" id="cards-dir-search" placeholder="🔍 اسم المادة أو الباركود أو الصنف..." oninput="renderItemCardsTable()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                </div>
+                <div>
+                  <label>تصفية حسب الصنف</label>
+                  <select id="cards-dir-cat-filter" onchange="renderItemCardsTable()">
+                    <option value="">-- كل الأصناف --</option>
+                  </select>
+                </div>
+                <div>
+                  <label>ترتيب العرض</label>
+                  <select id="cards-dir-sort" onchange="renderItemCardsTable()">
+                    <option value="cat_alpha">🗂️ حسب الصنف (أبجدياً ضمنه)</option>
+                    <option value="alpha">🔤 أبجدياً (أ - ي)</option>
+                    <option value="default">📋 الترتيب الافتراضي</option>
+                  </select>
+                </div>
+              </div>
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>المادة</th><th>الصنف / الوحدة</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th class="owner-only">تعديل</th></tr>
+                    <tr><th>المادة</th><th>الصنف / الوحدة</th><th>الباركود / المواصفة</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th class="owner-only">تعديل</th></tr>
                   </thead>
                   <tbody id="item-cards-tbody"></tbody>
                 </table>
@@ -3743,10 +3804,10 @@
         <div id="store-sec-parties" class="store-panel hidden">
           <!-- شاشة الأيقونتين داخل الزبائن والموردين -->
           <div id="parties-hub" class="sub-hub-grid">
-            <button type="button" class="sub-hub-tile" onclick="openPartiesSub('add')">
+            <button type="button" class="sub-hub-tile" onclick="openPartiesSub('add_hub')">
               <div class="tile-icon" style="font-size:36px;">➕</div>
               <div class="tile-title" id="pt-hub-add-title">إضافة ودليل الحسابات</div>
-              <div class="tile-sub">فتح بطاقة زبون أو مورد وعرض الأرصدة</div>
+              <div class="tile-sub">إضافة حساب جديد • سجل الزبائن والموردين</div>
             </button>
             <button type="button" class="sub-hub-tile" onclick="openPartiesSub('statement')">
               <div class="tile-icon" style="font-size:36px;">📄</div>
@@ -3765,10 +3826,24 @@
             </button>
           </div>
 
-          <!-- الفرع 1: إضافة ودليل الزبائن والموردين -->
-          <div id="parties-sub-add" class="hidden">
+          <!-- المستوى الفرعي للفرع 1: أيقونتان (إضافة حساب + سجل الزبائن والموردين) -->
+          <div id="parties-add-hub" class="sub-hub-grid hidden">
+            <button type="button" class="sub-hub-tile" onclick="openPartiesSub('add_new')">
+              <div class="tile-icon" style="font-size:36px;">➕</div>
+              <div class="tile-title" id="pt-sub-add-title">إضافة حساب جديد</div>
+              <div class="tile-sub" id="pt-sub-add-sub">فتح بطاقة زبون أو مورد جديد</div>
+            </button>
+            <button type="button" class="sub-hub-tile" onclick="openPartiesSub('directory')">
+              <div class="tile-icon" style="font-size:36px;">📋</div>
+              <div class="tile-title" id="pt-sub-dir-title">سجل الزبائن والموردين</div>
+              <div class="tile-sub" id="pt-sub-dir-sub">عرض الأرصدة والبحث وتعديل البطاقة</div>
+            </button>
+          </div>
+
+          <!-- الفرع 1-أ: إضافة حساب جديد -->
+          <div id="parties-sub-add-new" class="hidden">
             <div class="card">
-              <div class="card-title"><span>➕ إضافة حساب جديد</span></div>
+              <div class="card-title"><span id="pt-add-card-title">➕ إضافة حساب جديد</span></div>
               <div class="grid grid-4 mb-2">
                 <div>
                   <label>النوع</label>
@@ -3789,10 +3864,33 @@
               </div>
               <button type="button" class="btn-primary" style="width:100%;" onclick="createStoreParty()">💾 حفظ الحساب</button>
             </div>
+          </div>
+
+          <!-- الفرع 1-ب: سجل الزبائن والموردين + تعديل بطاقة (للمالك فقط) -->
+          <div id="parties-sub-directory" class="hidden">
+            <div id="party-edit-card" class="card hidden owner-only" style="border:2px solid var(--primary);">
+              <div class="card-title">
+                <span id="edit-pt-title">✏️ تعديل بطاقة حساب</span>
+                <button type="button" class="btn-outline btn-sm" onclick="closeEditPartyCard()">إلغاء</button>
+              </div>
+              <input type="hidden" id="edit-pt-id" value="" />
+              <div class="text-xs text-muted mb-2 font-bold" id="edit-pt-meta-note"></div>
+              <div class="grid grid-2 mb-2">
+                <div>
+                  <label>الاسم</label>
+                  <input type="text" id="edit-pt-name" placeholder="الاسم الجديد" />
+                </div>
+                <div>
+                  <label>الهاتف</label>
+                  <input type="text" id="edit-pt-phone" dir="ltr" placeholder="09xx..." />
+                </div>
+              </div>
+              <button type="button" id="btn-save-edit-pt" class="btn-primary" style="width:100%;" onclick="saveEditedPartyCard()">💾 حفظ التعديل</button>
+            </div>
 
             <div class="card">
               <div class="card-title">
-                <span>📋 دليل الحسابات المسجّلة</span>
+                <span id="pt-dir-card-title">📋 سجل الزبائن والموردين</span>
                 <div class="seg-tabs">
                   <button type="button" class="seg-btn active" id="pt-flt-all" onclick="setPartyDirFilter('all')">الكل</button>
                   <button type="button" class="seg-btn" id="pt-flt-customer" onclick="setPartyDirFilter('customer')">الزبائن</button>
@@ -3805,7 +3903,7 @@
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>العملة</th><th>الرصيد</th><th>كشف حساب</th></tr>
+                    <tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>العملة</th><th>الرصيد</th><th>إجراء</th></tr>
                   </thead>
                   <tbody id="parties-dir-tbody">
                     <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حسابات مسجّلة بعد</td></tr>
@@ -3921,10 +4019,6 @@
             <!-- تبويب 1: شطب دين زبون -->
             <div id="bd-tab-writeoff" class="card">
               <div class="card-title"><span>🚫 شطب دين متعذّر التحصيل</span></div>
-              <div class="info-note-box">
-                عند تعذّر تحصيل دين زبون، يُشطب المبلغ من رصيده ويُحسب ضمن خسائر «ديون غير محصّلة» دون أي حركة على الصندوق.
-              </div>
-
               <div class="mb-2">
                 <label>اختر الزبون</label>
                 <select id="bd-cust-sel" onchange="onBadDebtCustomerChosen()"></select>
@@ -3956,10 +4050,6 @@
             <!-- تبويب 2: تحصيل دين مشطوب سابقاً -->
             <div id="bd-tab-recover" class="card hidden">
               <div class="card-title"><span>💰 تحصيل دين مشطوب سابقاً</span></div>
-              <div class="info-note-box">
-                إذا عاد زبون وسدّد مبلغاً كان قد شُطب سابقاً، يُسجّل قيدان متلازمان (إعادة إثبات المبلغ وسداده فوراً في كشف الزبون) لتوثيق السداد في كشفه وإيداع المبلغ بالصندوق كإيراد دون تغيير صافي رصيده.
-              </div>
-
               <div class="mb-2">
                 <label>اختر الزبون</label>
                 <select id="bdr-cust-sel" onchange="onBadDebtRecoveryCustomerChosen()"></select>
@@ -4066,7 +4156,7 @@
             <div class="card">
               <div class="card-title"><span>👔 إدارة موظفي المحل وكلمات المرور</span></div>
               <div class="mb-2">
-                <label>إضافة موظف جديد للمحل (برقم الموبايل — 10 خانات إنكليزية، ويمكنك إيقافه في أي لحظة)</label>
+                <label>إضافة موظف جديد (رقم الموبايل 10 خانات)</label>
                 <div class="flex gap-1 flex-wrap">
                   <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
                   <input type="text" id="emp-username" dir="ltr" inputmode="numeric" maxlength="10" placeholder="رقم الموبايل (0912345678)" style="flex:1;min-width:130px;" oninput="sanitizeMobileInput(this); updateEmpUsernamePreview();" />
@@ -4115,9 +4205,9 @@
                 <div>
                   <label>سياسة أسعار البيع عند تغيّر الصرف</label>
                   <select id="st-pricing-mode">
-                    <option value="fixed_syp">ليرة ثابتة (لا تتغير أسعار البيع تلقائياً — مثالي للبقاليات)</option>
-                    <option value="linked_usd">مربوط بالدولار (تتحدث أسعار الليرة تلقائياً — للموبايلات)</option>
-                    <option value="hybrid">مختلط (حسب عملة كل بطاقة مادة)</option>
+                    <option value="fixed_syp">ليرة ثابتة</option>
+                    <option value="linked_usd">مربوط بالدولار</option>
+                    <option value="hybrid">مختلط (حسب كل مادة)</option>
                   </select>
                 </div>
               </div>
@@ -4180,10 +4270,6 @@
                 <span class="badge badge-info" id="cls-lock-badge">مفتوح</span>
               </div>
 
-              <div class="info-note-box">
-                عند تنفيذ الإقفال يقوم النظام تلقائياً بتسوية فروقات الصرف المفتوحة أولاً بسعر الصرف المعتمد، ثم ترحيل صافي الربح وقفل الفترة.
-              </div>
-
               <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
                 <div>
                   <label>تاريخ الإقفال</label>
@@ -4234,9 +4320,6 @@
           <div id="manage-sub-backup" class="hidden">
             <div class="card" id="manage-backup-card">
               <div class="card-title"><span>📦 النسخ الاحتياطي واستعادة البيانات</span></div>
-              <div class="info-note-box">
-                احتفظ بنسخة احتياطية دورية لبيانات محلك على جهازك. عند الاستعادة يتم استبدال بيانات المحل الحالية ببيانات النسخة المختارة بالكامل.
-              </div>
               <input type="file" id="inp-restore-backup-file" accept=".json,application/json" class="hidden" onchange="onRestoreBackupFileChosen(event)" />
               <div class="flex gap-2 flex-wrap">
                 <button type="button" id="btn-export-backup" class="btn-outline" style="flex:1;min-width:170px;" onclick="exportStoreBackupJson()">📦 تحميل نسخة احتياطية للمحل</button>
@@ -4681,9 +4764,9 @@
     <!-- 5-Button Sky-Blue Bottom Bar -->
     <nav id="store-bottom-nav" class="bottom-nav" aria-label="التنقل السريع">
       <div class="bottom-nav-inner">
-        <button type="button" class="bnav-btn" id="bnav-1" onclick="storeNavTap('invoices')">
-          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3H18V21L15 19L12 21L9 19L6 21V3Z"/></svg>
-          <span>الفواتير</span>
+        <button type="button" class="bnav-btn" id="bnav-1" onclick="storeNavTap('new_sale')">
+          <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H18V21L15 19L12 21L9 19L6 21V3Z"/><path d="M12 8V14M9 11H15"/></svg>
+          <span>بيع جديد</span>
         </button>
         <button type="button" class="bnav-btn" id="bnav-2" onclick="storeNavTap('cashbox')">
           <svg class="bnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M16 12.5H21.5"/></svg>
@@ -4711,7 +4794,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 24;
+    const APP_VERSION_NUM = 27;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -5301,6 +5384,16 @@
         }
         const addHubLbl = document.getElementById('pt-hub-add-title');
         if (addHubLbl) addHubLbl.textContent = isOwner ? 'إضافة ودليل الحسابات' : 'إضافة ودليل الزبائن';
+        const subAddLbl = document.getElementById('pt-sub-add-title');
+        if (subAddLbl) subAddLbl.textContent = isOwner ? 'إضافة حساب جديد' : 'إضافة زبون جديد';
+        const subAddSub = document.getElementById('pt-sub-add-sub');
+        if (subAddSub) subAddSub.textContent = isOwner ? 'فتح بطاقة زبون أو مورد جديد' : 'فتح بطاقة زبون جديد';
+        const subDirLbl = document.getElementById('pt-sub-dir-title');
+        if (subDirLbl) subDirLbl.textContent = isOwner ? 'سجل الزبائن والموردين' : 'سجل الزبائن';
+        const subDirSub = document.getElementById('pt-sub-dir-sub');
+        if (subDirSub) subDirSub.textContent = isOwner ? 'عرض الأرصدة والبحث وتعديل البطاقة' : 'عرض الأرصدة والبحث وكشف الحساب';
+        const dirCardTitle = document.getElementById('pt-dir-card-title');
+        if (dirCardTitle) dirCardTitle.textContent = isOwner ? '📋 سجل الزبائن والموردين' : '📋 سجل الزبائن';
         const cbRcpSub = document.getElementById('cb-hub-rcp-sub');
         if (cbRcpSub) cbRcpSub.textContent = isOwner ? 'قبض من زبون • إيرادات • زيادة رأس مال' : 'قبض دفعة نقدية من زبون';
         buildStoreHomeGrid(isOwner);
@@ -5970,11 +6063,11 @@
       const targetType = t === 'sale_return' ? 'sale' : (t === 'purchase_return' ? 'purchase' : '');
       const prev = sel.value;
       if (!targetType) {
-        sel.innerHTML = '<option value="">-- مرتجع عام (بدون ربط بفاتورة محددة) --</option>';
+        sel.innerHTML = '<option value="">-- مرتجع عام --</option>';
         return;
       }
       const list = invoicesList.filter(inv => inv.status === 'posted' && inv.invoice_type === targetType).slice(0, 80);
-      sel.innerHTML = '<option value="">-- مرتجع عام (بدون ربط بفاتورة محددة) --</option>' + list.map(inv => {
+      sel.innerHTML = '<option value="">-- مرتجع عام --</option>' + list.map(inv => {
         const pName = partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي';
         const amtTxt = inv.currency === 'SYP' ? fmtSyp(inv.net_total, 0) : '$' + fmt(inv.net_total, 2);
         return `<option value="${inv.id}">${escapeHtml(inv.doc_no)} — ${escapeHtml(pName)} (${amtTxt} • ${escapeHtml(inv.invoice_date)})</option>`;
@@ -6924,9 +7017,7 @@
       }
 
       if (lbl) {
-        lbl.textContent = calc.curr === 'SYP'
-          ? '💱 سعر صرف الدولار الفعلي (للمقبوض والمرجع — ل.س لكل 1$)'
-          : '💱 سعر صرف الليرة الفعلي (للمقبوض والمرجع — ل.س لكل 1$)';
+        lbl.textContent = '💱 سعر الصرف الفعلي (ل.س / $)';
       }
 
       const devPct = Math.abs(calc.payRate - calc.rate) / calc.rate;
@@ -7002,8 +7093,6 @@
       const puLbl = document.getElementById('inv-paid-usd-lbl');
       if (psLbl) psLbl.textContent = calc.isSale ? 'المقبوض بالليرة (SYP)' : 'المدفوع بالليرة (SYP)';
       if (puLbl) puLbl.textContent = calc.isSale ? 'المقبوض بالدولار (USD)' : 'المدفوع بالدولار (USD)';
-
-      document.getElementById('inv-fin-lock-hint')?.classList.toggle('hidden', calc.isDraw || calc.hasSubtotal);
 
       syncInvPayRateBox(calc);
 
@@ -7819,7 +7908,7 @@
       document.getElementById('rcp-disc-wrap')?.classList.toggle('hidden', !(isCust && me?.role === 'owner'));
       document.getElementById('rcp-inject-wrap')?.classList.toggle('hidden', !isInject);
       document.getElementById('rcp-dual-amt-wrap')?.classList.toggle('hidden', isInject);
-      document.getElementById('rcp-rate-wrap')?.classList.toggle('hidden', isInject);
+      if (isInject) { document.getElementById('rcp-rate-wrap')?.classList.add('hidden'); document.getElementById('rcp-status-hint')?.classList.add('hidden'); }
       if (isInject) {
         const injCurrSel = document.getElementById('rcp-inject-curr');
         if (injCurrSel && !injCurrSel.dataset.touched) injCurrSel.value = getSmartReportCurrency();
@@ -7883,43 +7972,72 @@
       const syp = Math.max(0, parseNum(document.getElementById('rcp-syp')?.value));
       const usd = Math.max(0, parseNum(document.getElementById('rcp-usd')?.value));
       const disc = (k === 'receipt_customer' && me?.role === 'owner') ? Math.max(0, parseNum(document.getElementById('rcp-disc')?.value)) : 0;
-      const rawRate = parseNum(document.getElementById('rcp-deal-rate')?.value);
-      const dealRate = rawRate > 0 ? rawRate : off;
-      if (k === 'owner_inject') return;
       const wrap = document.getElementById('rcp-rate-wrap');
       const hint = document.getElementById('rcp-fx-preview');
+      const statusEl = document.getElementById('rcp-status-hint');
       if (!wrap || !hint) return;
+      if (k === 'owner_inject') {
+        wrap.classList.add('hidden');
+        statusEl?.classList.add('hidden');
+        return;
+      }
 
+      const rateInp = document.getElementById('rcp-deal-rate');
+      const pid = Number(document.getElementById('rcp-party-sel')?.value || 0);
+      const p = k === 'receipt_customer' ? partiesList.find(x => x.id === pid) : null;
+
+      const needsRateBox = (k === 'other_income')
+        ? (syp > 0 && usd > 0)
+        : Boolean(p && ((p.currency === 'SYP' && usd > 0) || (p.currency === 'USD' && syp > 0)));
+
+      if (!needsRateBox) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('warn');
+        hint.classList.add('hidden');
+        hint.textContent = '';
+        if (rcpDealRateDirty || (rateInp && parseNum(rateInp.value) !== off)) {
+          rcpDealRateDirty = false;
+          if (rateInp) setFormattedNumInput(rateInp, off);
+        }
+      } else {
+        const wasHidden = wrap.classList.contains('hidden');
+        wrap.classList.remove('hidden');
+        if ((wasHidden || !rateInp?.value.trim()) && document.activeElement !== rateInp) {
+          setFormattedNumInput(rateInp, off);
+        }
+      }
+
+      const rawRate = parseNum(rateInp?.value);
+      const dealRate = (needsRateBox && rawRate > 0) ? rawRate : off;
       const sanity = checkDealRateSanity(dealRate, off);
-      if (!sanity.ok) {
+      if (needsRateBox && !sanity.ok) {
         wrap.classList.add('warn');
         hint.textContent = '⚠️ ' + sanity.hardMsg;
+        hint.classList.remove('hidden');
+        statusEl?.classList.add('hidden');
         return;
       }
 
       if (k === 'other_income') {
-        const effRate = (syp > 0 && usd === 0 && !rcpDealRateDirty) ? off : dealRate;
+        statusEl?.classList.add('hidden');
+        if (!needsRateBox) return;
         const bookUsd = (syp / off) + usd;
-        const econUsd = (syp / effRate) + usd;
+        const econUsd = (syp / dealRate) + usd;
         const fxDiff = roundClean(bookUsd - econUsd, 3);
-        wrap.classList.toggle('warn', Math.abs(effRate - off) / off > 0.05);
-        if (syp <= 0 && usd <= 0) {
-          hint.textContent = `السعر الرسمي المعتمد: ${fmtSyp(off, 0)} — يُسجّل الإيراد في بند «إيرادات متنوعة»`;
+        wrap.classList.toggle('warn', Math.abs(dealRate - off) / off > 0.05);
+        if (Math.abs(fxDiff) >= 0.005) {
+          hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
+          hint.classList.remove('hidden');
         } else {
-          const fxTxt = Math.abs(fxDiff) >= 0.005
-            ? ` • أثر الصرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`
-            : ' • دون فرق صرف';
-          hint.textContent = `القيمة الاقتصادية للإيراد: $${fmt(econUsd, 2)}${fxTxt}`;
+          hint.textContent = '';
+          hint.classList.add('hidden');
         }
         return;
       }
 
       // قبض من زبون
-      const pid = Number(document.getElementById('rcp-party-sel')?.value || 0);
-      const p = partiesList.find(x => x.id === pid);
       if (!p) {
-        wrap.classList.toggle('warn', sanity.highDev);
-        hint.textContent = `السعر الرسمي المعتمد: ${fmtSyp(off, 0)} — اختر الزبون لمعاينة تسديد الدين`;
+        statusEl?.classList.add('hidden');
         return;
       }
 
@@ -7930,23 +8048,34 @@
       const cashBookUsd = (syp / off) + usd;
       const partyBookUsd = p.currency === 'SYP' ? (appliedCash / off) : appliedCash;
       const fxDiff = roundClean(cashBookUsd - partyBookUsd, 3);
-
       const overDebt = totalApplied > bal + tol && totalApplied > 0;
-      wrap.classList.toggle('warn', overDebt || sanity.highDev);
 
-      if (totalApplied <= 0) {
-        hint.textContent = `السعر الرسمي: ${fmtSyp(off, 0)} • عملة الزبون: ${p.currency === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)'}`;
-        return;
+      if (needsRateBox) {
+        wrap.classList.toggle('warn', sanity.highDev);
+        if (Math.abs(fxDiff) >= 0.005) {
+          hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
+          hint.classList.remove('hidden');
+        } else {
+          hint.textContent = '';
+          hint.classList.add('hidden');
+        }
       }
-      if (overDebt) {
-        hint.textContent = `🚫 المجموع (${fmtCurrVal(totalApplied, p.currency)}) يتجاوز دين الزبون الحالي (${fmtCurrVal(Math.max(0, bal), p.currency)})!`;
-        return;
+
+      if (statusEl) {
+        if (totalApplied <= 0) {
+          statusEl.textContent = '';
+          statusEl.classList.add('hidden');
+        } else if (overDebt) {
+          statusEl.style.color = 'var(--danger)';
+          statusEl.textContent = `🚫 المجموع (${fmtCurrVal(totalApplied, p.currency)}) يتجاوز دين الزبون (${fmtCurrVal(Math.max(0, bal), p.currency)})`;
+          statusEl.classList.remove('hidden');
+        } else {
+          const remAfter = Math.max(0, bal - totalApplied);
+          statusEl.style.color = 'var(--primary-dark)';
+          statusEl.textContent = `المتبقي بعد القبض: ${fmtCurrVal(remAfter, p.currency)}`;
+          statusEl.classList.remove('hidden');
+        }
       }
-      const remAfter = Math.max(0, bal - totalApplied);
-      const fxTxt = Math.abs(fxDiff) >= 0.005
-        ? ` • فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`
-        : '';
-      hint.textContent = `يُطفأ من الدين: ${fmtCurrVal(totalApplied, p.currency)} • المتبقي بعد القبض: ${fmtCurrVal(remAfter, p.currency)}${fxTxt}`;
     }
 
     async function postCashboxReceipt() {
@@ -8116,7 +8245,7 @@
       document.getElementById('pay-exp-wrap')?.classList.toggle('hidden', !isExp);
       document.getElementById('pay-supp-wrap')?.classList.toggle('hidden', !isSupp);
       document.getElementById('pay-supp-disc-wrap')?.classList.toggle('hidden', !(isSupp && me?.role === 'owner'));
-      document.getElementById('pay-rate-wrap')?.classList.toggle('hidden', isDraw);
+      if (isDraw) { document.getElementById('pay-rate-wrap')?.classList.add('hidden'); document.getElementById('pay-status-hint')?.classList.add('hidden'); }
       recalcCashboxPayment();
     }
 
@@ -8136,65 +8265,97 @@
       const k = document.getElementById('pay-kind')?.value || 'expense';
       const syp = Math.max(0, parseNum(document.getElementById('pay-syp')?.value));
       const usd = Math.max(0, parseNum(document.getElementById('pay-usd')?.value));
-      const rawRate = parseNum(document.getElementById('pay-deal-rate')?.value);
-      const dealRate = rawRate > 0 ? rawRate : off;
       const wrap = document.getElementById('pay-rate-wrap');
       const hint = document.getElementById('pay-fx-preview');
+      const statusEl = document.getElementById('pay-status-hint');
       if (!wrap || !hint) return;
 
-      // للمصاريف والسحب الشخصي بالليرة فقط دون تعديل متعمّد للسعر: اعتماد السعر الرسمي تلقائياً دون فرق صرف
-      const isSypOnlyAutoOfficial = (k !== 'payment_supplier' && syp > 0 && usd === 0 && !payDealRateDirty);
-      const effRate = isSypOnlyAutoOfficial ? off : dealRate;
+      const rateInp = document.getElementById('pay-deal-rate');
+      const pid = Number(document.getElementById('pay-supp-sel')?.value || 0);
+      const p = k === 'payment_supplier' ? partiesList.find(x => x.id === pid) : null;
 
+      const needsRateBox = (k === 'payment_supplier')
+        ? Boolean(p && ((p.currency === 'SYP' && usd > 0) || (p.currency === 'USD' && syp > 0)))
+        : (k === 'expense' && syp > 0 && usd > 0);
+
+      if (!needsRateBox) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('warn');
+        hint.classList.add('hidden');
+        hint.textContent = '';
+        if (payDealRateDirty || (rateInp && parseNum(rateInp.value) !== off)) {
+          payDealRateDirty = false;
+          if (rateInp) setFormattedNumInput(rateInp, off);
+        }
+      } else {
+        const wasHidden = wrap.classList.contains('hidden');
+        wrap.classList.remove('hidden');
+        if ((wasHidden || !rateInp?.value.trim()) && document.activeElement !== rateInp) {
+          setFormattedNumInput(rateInp, off);
+        }
+      }
+
+      const rawRate = parseNum(rateInp?.value);
+      const effRate = (needsRateBox && rawRate > 0) ? rawRate : off;
       const sanity = checkDealRateSanity(effRate, off);
-      if (!sanity.ok) {
+      if (needsRateBox && !sanity.ok) {
         wrap.classList.add('warn');
         hint.textContent = '⚠️ ' + sanity.hardMsg;
+        hint.classList.remove('hidden');
+        statusEl?.classList.add('hidden');
         return;
       }
 
-      wrap.classList.toggle('warn', sanity.highDev && (k === 'payment_supplier' || syp > 0));
-
       if (k === 'payment_supplier') {
-        const pid = Number(document.getElementById('pay-supp-sel')?.value || 0);
-        const p = partiesList.find(x => x.id === pid);
         const disc = me?.role === 'owner' ? Math.max(0, parseNum(document.getElementById('pay-disc')?.value)) : 0;
         if (!p || (syp <= 0 && usd <= 0 && disc <= 0)) {
-          hint.textContent = `السعر الرسمي المعتمد: ${fmtSyp(off, 0)} — يُحتسب الدولار للمورد وفق السعر الفعلي أعلاه`;
+          statusEl?.classList.add('hidden');
           return;
         }
         const appliedCash = p.currency === 'SYP' ? (syp + usd * effRate) : (usd + syp / effRate);
         const cashBookUsd = (syp / off) + usd;
         const partyBookUsd = p.currency === 'SYP' ? (appliedCash / off) : appliedCash;
         const fxDiff = roundClean(partyBookUsd - cashBookUsd, 3);
-        const fxTxt = Math.abs(fxDiff) >= 0.005
-          ? ` • فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`
-          : ' • دون فرق صرف';
-        const curSuppBal = getPartyBalanceVal(p);
-        const excessAdv = Math.max(0, appliedCash - Math.max(0, curSuppBal));
-        const advTxt = excessAdv > (p.currency === 'SYP' ? 0.5 : 0.01)
-          ? ` • 💳 يُسجّل الفائض (${fmtCurrVal(excessAdv, p.currency)}) كسلفة لدى المورد`
-          : '';
-        hint.textContent = `يُطفأ من ذمة المورد: ${fmtCurrVal(appliedCash + disc, p.currency)}${fxTxt}${advTxt}`;
+        if (needsRateBox) {
+          wrap.classList.toggle('warn', sanity.highDev);
+          if (Math.abs(fxDiff) >= 0.005) {
+            hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
+            hint.classList.remove('hidden');
+          } else {
+            hint.textContent = '';
+            hint.classList.add('hidden');
+          }
+        }
+        if (statusEl) {
+          const curSuppBal = getPartyBalanceVal(p);
+          const excessAdv = Math.max(0, appliedCash - Math.max(0, curSuppBal));
+          if (excessAdv > (p.currency === 'SYP' ? 0.5 : 0.01)) {
+            statusEl.style.color = 'var(--pos)';
+            statusEl.textContent = `💳 الفائض (${fmtCurrVal(excessAdv, p.currency)}) يُسجّل سلفة لدى المورد`;
+            statusEl.classList.remove('hidden');
+          } else {
+            const remAfter = Math.max(0, curSuppBal - (appliedCash + disc));
+            statusEl.style.color = 'var(--primary-dark)';
+            statusEl.textContent = `المتبقي للمورد: ${fmtCurrVal(remAfter, p.currency)}`;
+            statusEl.classList.remove('hidden');
+          }
+        }
         return;
       }
 
-      // مصروف للمحل أو سحب شخصي للمالك
-      if (syp <= 0 && usd <= 0) {
-        hint.textContent = `السعر الرسمي: ${fmtSyp(off, 0)} — الدفع بالليرة فقط يعتمد الرسمي تلقائياً دون فرق صرف`;
-        return;
-      }
-      if (isSypOnlyAutoOfficial) {
-        hint.textContent = `الإجمالي: ${fmtSyp(syp, 0)} (≈ $${fmt(syp / off, 2)}) • على السعر الرسمي (دون فرق صرف)`;
-        return;
-      }
+      statusEl?.classList.add('hidden');
+      if (!needsRateBox) return;
       const bookUsd = (syp / off) + usd;
       const econUsd = (syp / effRate) + usd;
       const fxDiff = roundClean(econUsd - bookUsd, 3);
-      const fxTxt = Math.abs(fxDiff) >= 0.005
-        ? ` • فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`
-        : ' • دون فرق صرف';
-      hint.textContent = `القيمة الحقيقية: $${fmt(econUsd, 2)} (≈ ${fmtSyp(Math.round(econUsd * effRate), 0)})${fxTxt}`;
+      wrap.classList.toggle('warn', sanity.highDev);
+      if (Math.abs(fxDiff) >= 0.005) {
+        hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
+        hint.classList.remove('hidden');
+      } else {
+        hint.textContent = '';
+        hint.classList.add('hidden');
+      }
     }
 
     async function postCashboxPayment() {
@@ -8394,12 +8555,14 @@
       if (!sanity.ok) {
         wrap.classList.add('warn');
         hint.textContent = '⚠️ ' + sanity.hardMsg;
+        hint.classList.remove('hidden');
         return;
       }
 
       wrap.classList.toggle('warn', sanity.highDev);
       if (fromAmt <= 0 || toAmt <= 0) {
-        hint.textContent = `السعر الرسمي المعتمد: ${fmtSyp(off, 0)} — أدخل أي حقلين ليُحسب الثالث تلقائياً`;
+        hint.textContent = '';
+        hint.classList.add('hidden');
         return;
       }
 
@@ -8407,9 +8570,11 @@
       const inBookUsd = dir === 'SYP_TO_USD' ? toAmt : (toAmt / off);
       const fxDiff = roundClean(inBookUsd - outBookUsd, 3);
       if (Math.abs(fxDiff) < 0.005) {
-        hint.textContent = `مطابق للسعر الرسمي (${fmtSyp(off, 0)}) — دون فرق صرف`;
+        hint.textContent = '';
+        hint.classList.add('hidden');
       } else {
-        hint.textContent = `أثر فرق الصرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح فرق صرف' : 'خسارة فرق صرف'}) • الرسمي: ${fmtSyp(off, 0)}`;
+        hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
+        hint.classList.remove('hidden');
       }
     }
 
@@ -8724,10 +8889,11 @@
           ? categoriesList.map(c => `
               <span class="cat-chip">
                 <span>🏷️ ${escapeHtml(c.name)}</span>
+                <button type="button" class="cat-chip-edit" onclick="editStoreCategory(${c.id})" title="تعديل اسم الصنف">✏️</button>
                 <button type="button" class="cat-chip-del" onclick="deleteStoreCategory(${c.id})" title="حذف الصنف">✕</button>
               </span>
             `).join('')
-          : '<span class="text-xs text-muted">لا توجد أصناف مفتوحة بعد — أضف أول صنف من الأعلى</span>';
+          : '<span class="text-xs text-muted">لا توجد أصناف مسجّلة بعد</span>';
       }
       const catSel = document.getElementById('new-it-cat');
       if (catSel) {
@@ -8735,7 +8901,7 @@
         catSel.innerHTML = '<option value="">-- بدون صنف --</option>' + categoriesList.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
         if (prev && categoriesList.some(c => String(c.id) === prev)) catSel.value = prev;
       }
-      ['stock-cat-filter', 'low-cat-filter'].forEach(selId => {
+      ['stock-cat-filter', 'low-cat-filter', 'cards-dir-cat-filter'].forEach(selId => {
         const fltSel = document.getElementById(selId);
         if (fltSel) {
           const prev = fltSel.value;
@@ -8774,6 +8940,27 @@
       await refreshStoreData();
     }
 
+    async function editStoreCategory(catId) {
+      const c = categoriesList.find(x => Number(x.id) === Number(catId));
+      if (!c) return;
+      const raw = await skyPrompt('أدخل الاسم الجديد للصنف:', c.name, {
+        title: '✏️ تعديل اسم الصنف',
+        placeholder: 'اسم الصنف الجديد',
+        okText: 'حفظ',
+        tone: 'info'
+      });
+      if (raw === null) return;
+      const newName = raw.trim().replace(/\s+/g, ' ');
+      if (!newName) { toast('يرجى إدخال اسم الصنف', 'error'); return; }
+      if (newName === c.name) return;
+      const dup = categoriesList.some(x => Number(x.id) !== Number(catId) && normalizeSearchArabic(x.name) === normalizeSearchArabic(newName));
+      if (dup) { toast(`الصنف "${newName}" مسجّل مسبقاً`, 'error'); return; }
+      const { error } = await sb.from('categories').update({ name: newName }).eq('id', catId).eq('store_id', me.store_id);
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم تعديل الصنف إلى "${newName}" ✓`, 'success');
+      await refreshStoreData();
+    }
+
     async function deleteStoreCategory(catId) {
       if (!(await skyConfirm('هل أنت متأكد من حذف هذا الصنف؟'))) return;
       const { error } = await sb.from('categories').delete().eq('id', catId).eq('store_id', me.store_id);
@@ -8789,10 +8976,11 @@
           ? unitsList.map(u => `
               <span class="cat-chip">
                 <span>📏 ${escapeHtml(u.name)}</span>
+                <button type="button" class="cat-chip-edit" onclick="editStoreUnit(${u.id})" title="تعديل اسم الوحدة">✏️</button>
                 <button type="button" class="cat-chip-del" onclick="deleteStoreUnit(${u.id})" title="حذف الوحدة">✕</button>
               </span>
             `).join('')
-          : '<span class="text-xs text-muted">لا توجد وحدات مسجّلة بعد — أضف أول وحدة من الأعلى</span>';
+          : '<span class="text-xs text-muted">لا توجد وحدات مسجّلة بعد</span>';
       }
       const uSel = document.getElementById('new-it-unit');
       if (uSel) {
@@ -8820,6 +9008,27 @@
       if (error) { toast(error.message, 'error'); return; }
       toast(`تم إضافة الوحدة "${name}" ✓`, 'success');
       inp.value = '';
+      await refreshStoreData();
+    }
+
+    async function editStoreUnit(unitId) {
+      const u = unitsList.find(x => Number(x.id) === Number(unitId));
+      if (!u) return;
+      const raw = await skyPrompt('أدخل الاسم الجديد لوحدة القياس:', u.name, {
+        title: '✏️ تعديل وحدة القياس',
+        placeholder: 'اسم الوحدة الجديد',
+        okText: 'حفظ',
+        tone: 'info'
+      });
+      if (raw === null) return;
+      const newName = raw.trim().replace(/\s+/g, ' ');
+      if (!newName) { toast('يرجى إدخال اسم الوحدة', 'error'); return; }
+      if (newName === u.name) return;
+      const dup = unitsList.some(x => Number(x.id) !== Number(unitId) && normalizeSearchArabic(x.name) === normalizeSearchArabic(newName));
+      if (dup) { toast(`الوحدة "${newName}" مسجّلة مسبقاً`, 'error'); return; }
+      const { error } = await sb.from('units').update({ name: newName }).eq('id', unitId).eq('store_id', me.store_id);
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم تعديل الوحدة إلى "${newName}" ✓`, 'success');
       await refreshStoreData();
     }
 
@@ -8852,22 +9061,19 @@
         };
         specInp.placeholder = placeholders[storeBusinessType] || placeholders.general;
       }
-      const pHint = document.getElementById('item-pmode-hint');
-      if (pHint) {
-        const pMode = storeCfg.pricing_mode || 'fixed_syp';
-        pHint.textContent = pMode === 'fixed_syp'
-          ? 'سياسة المحل: أسعار الليرة ثابتة ولا تتغير تلقائياً مع الصرف.'
-          : pMode === 'linked_usd'
-            ? 'سياسة المحل: الأسعار بالدولار وتُحوَّل لليرة تلقائياً عند البيع.'
-            : 'سياسة المحل: مختلط — كل مادة تُحتسب حسب عملتها المختارة.';
-      }
+
     }
 
+    let itemEditReturnToDir = false;
+
     function resetItemCardForm() {
+      itemEditReturnToDir = false;
       document.getElementById('edit-item-id').value = '';
       document.getElementById('item-card-form-title').textContent = '➕ بطاقة مادة جديدة';
       document.getElementById('btn-save-item').textContent = '💾 حفظ بطاقة المادة';
       document.getElementById('btn-cancel-edit-item')?.classList.add('hidden');
+      const lockNote = document.getElementById('item-stock-lock-note');
+      if (lockNote) { lockNote.textContent = ''; lockNote.classList.add('hidden'); }
       ['new-it-name', 'new-it-bar', 'new-it-spec', 'new-it-ret', 'new-it-wh', 'new-it-min'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -8875,32 +9081,63 @@
       const catSel = document.getElementById('new-it-cat');
       if (catSel) catSel.value = '';
       const unitSel = document.getElementById('new-it-unit');
-      if (unitSel) unitSel.value = '';
+      if (unitSel) { unitSel.value = ''; unitSel.disabled = false; }
       const currSel = document.getElementById('new-it-curr');
       if (currSel) currSel.value = (storeCfg.pricing_mode === 'linked_usd') ? 'USD' : 'SYP';
       const decSel = document.getElementById('new-it-decimals');
-      if (decSel) decSel.value = 'false';
+      if (decSel) { decSel.value = 'false'; decSel.disabled = false; }
       applyBusinessTypeUIHints();
     }
 
+    function cancelEditItemCard() {
+      const goDir = itemEditReturnToDir;
+      resetItemCardForm();
+      if (goDir) openItemsSub('cards_item_dir');
+    }
+
     function startEditItemCard(itemId) {
-      const it = itemsList.find(x => x.id === itemId);
+      if (me?.role !== 'owner') return;
+      const it = itemsList.find(x => Number(x.id) === Number(itemId));
       if (!it) return;
+      openItemsSub('cards_item_form', itemId);
+    }
+
+    function populateEditItemCardForm(it) {
+      if (!it) return;
+      itemEditReturnToDir = true;
       document.getElementById('edit-item-id').value = String(it.id);
       document.getElementById('item-card-form-title').textContent = `✏️ تعديل بطاقة: ${it.name}`;
       document.getElementById('btn-save-item').textContent = '💾 حفظ التعديلات';
       document.getElementById('btn-cancel-edit-item')?.classList.remove('hidden');
       document.getElementById('new-it-name').value = it.name || '';
       document.getElementById('new-it-cat').value = it.category_id ? String(it.category_id) : '';
-      document.getElementById('new-it-unit').value = it.unit_id ? String(it.unit_id) : '';
+      const unitSel = document.getElementById('new-it-unit');
+      const decSel = document.getElementById('new-it-decimals');
+      if (unitSel) unitSel.value = it.unit_id ? String(it.unit_id) : '';
       document.getElementById('new-it-bar').value = it.barcode || '';
       document.getElementById('new-it-spec').value = it.specs || '';
       document.getElementById('new-it-curr').value = it.pricing_currency || 'SYP';
-      document.getElementById('new-it-decimals').value = itemAllowsDecimals(it) ? 'true' : 'false';
+      if (decSel) decSel.value = itemAllowsDecimals(it) ? 'true' : 'false';
       const isUsd = (it.pricing_currency === 'USD');
       setFormattedNumInput('new-it-ret', isUsd ? it.sale_price_usd : it.sale_price_syp);
       setFormattedNumInput('new-it-wh', isUsd ? it.wholesale_price_usd : it.wholesale_price_syp);
       setFormattedNumInput('new-it-min', it.min_stock);
+
+      const hasStock = Math.abs(Number(it.stock_qty || 0)) > 0.0001;
+      if (unitSel) unitSel.disabled = hasStock;
+      if (decSel) decSel.disabled = hasStock;
+      const lockNote = document.getElementById('item-stock-lock-note');
+      if (lockNote) {
+        if (hasStock) {
+          const uName = getUnitNameById(it.unit_id);
+          const qtyTxt = fmt(it.stock_qty, itemAllowsDecimals(it) ? 2 : 0) + (uName ? ' ' + uName : '');
+          lockNote.textContent = `🔒 وحدة القياس والكسور مقفلتان لوجود رصيد حالي (${qtyTxt})`;
+          lockNote.classList.remove('hidden');
+        } else {
+          lockNote.textContent = '';
+          lockNote.classList.add('hidden');
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -8908,10 +9145,13 @@
       const name = document.getElementById('new-it-name').value.trim();
       if (!name) { toast('أدخل اسم المادة', 'error'); return; }
       const editId = Number(document.getElementById('edit-item-id')?.value || 0);
+      const existingItem = editId ? itemsList.find(x => Number(x.id) === editId) : null;
+      const isStockLocked = Boolean(existingItem && Math.abs(Number(existingItem.stock_qty || 0)) > 0.0001);
+
       const catId = Number(document.getElementById('new-it-cat')?.value || 0) || null;
-      const unitId = Number(document.getElementById('new-it-unit')?.value || 0) || null;
+      const unitId = isStockLocked ? (existingItem.unit_id || null) : (Number(document.getElementById('new-it-unit')?.value || 0) || null);
       const curr = document.getElementById('new-it-curr').value;
-      const allowDec = document.getElementById('new-it-decimals').value === 'true';
+      const allowDec = isStockLocked ? itemAllowsDecimals(existingItem) : (document.getElementById('new-it-decimals').value === 'true');
       const ret = parseNum(document.getElementById('new-it-ret').value);
       const wh = parseNum(document.getElementById('new-it-wh').value);
       const minS = parseNum(document.getElementById('new-it-min').value);
@@ -8948,9 +9188,6 @@
           res = editId
             ? await sb.from('items').update(slimPayload).eq('id', editId).eq('store_id', me.store_id)
             : await sb.from('items').insert({ store_id: me.store_id, ...slimPayload });
-          if (!res.error) {
-            toast('تم حفظ المادة — لتفعيل حفظ الصنف والكسور نفّذ كود SQL المرفق في Supabase', 'info');
-          }
         }
       } catch (err) {
         res = { error: { message: err?.message || 'تعذّر الاتصال بالسيرفر' } };
@@ -8959,8 +9196,10 @@
       }
       if (res.error) { toast(res.error.message, 'error'); return; }
       toast(editId ? 'تم تحديث بطاقة المادة ✓' : 'تم حفظ بطاقة المادة ✓', 'success');
+      const goDirAfter = Boolean(editId && itemEditReturnToDir);
       resetItemCardForm();
       await refreshStoreData();
+      if (goDirAfter) openItemsSub('cards_item_dir');
     }
 
     function compareArabicNames(a, b) {
@@ -9171,25 +9410,164 @@
       });
     }
 
+    function getFilteredSortedCatalogItems() {
+      const q = normalizeSearchArabic(document.getElementById('cards-dir-search')?.value || '');
+      const tokens = q ? q.split(' ').filter(Boolean) : [];
+      const catFlt = document.getElementById('cards-dir-cat-filter')?.value || '';
+      const sortMode = document.getElementById('cards-dir-sort')?.value || 'cat_alpha';
+
+      const list = itemsList.filter(it => {
+        if (catFlt && String(it.category_id || '') !== catFlt) return false;
+        if (tokens.length) {
+          const hay = normalizeSearchArabic([
+            it.name,
+            it.barcode,
+            it.specs,
+            getCategoryNameById(it.category_id),
+            getUnitNameById(it.unit_id)
+          ].join(' '));
+          if (!tokens.every(tk => hay.includes(tk))) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'alpha') {
+        list.sort((a, b) => compareArabicNames(a.name, b.name));
+      } else if (sortMode === 'cat_alpha') {
+        list.sort((a, b) => {
+          const hasCatA = Boolean(a.category_id && getCategoryNameById(a.category_id) !== '—');
+          const hasCatB = Boolean(b.category_id && getCategoryNameById(b.category_id) !== '—');
+          if (hasCatA !== hasCatB) return hasCatA ? -1 : 1;
+          if (hasCatA && hasCatB) {
+            const catCmp = compareArabicNames(getCategoryNameById(a.category_id), getCategoryNameById(b.category_id));
+            if (catCmp !== 0) return catCmp;
+          }
+          return compareArabicNames(a.name, b.name);
+        });
+      }
+
+      return { list, catFlt, sortMode };
+    }
+
     function renderItemCardsTable() {
       const tb = document.getElementById('item-cards-tbody');
       if (!tb) return;
       const isOwner = me?.role === 'owner';
-      tb.innerHTML = itemsList.map(it => {
+      const colSpan = isOwner ? 7 : 6;
+      const { list, catFlt, sortMode } = getFilteredSortedCatalogItems();
+      if (!list.length) {
+        tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
+        return;
+      }
+
+      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
+      const catCounts = {};
+      if (showCatHeaders) {
+        list.forEach(it => {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          catCounts[cKey] = (catCounts[cKey] || 0) + 1;
+        });
+      }
+
+      let lastCat = null;
+      const rows = [];
+      list.forEach(it => {
+        if (showCatHeaders) {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          if (cKey !== lastCat) {
+            lastCat = cKey;
+            rows.push(`
+              <tr class="stock-cat-row">
+                <td colspan="${colSpan}" class="stock-cat-hdr">
+                  <span>🏷️ ${escapeHtml(cKey)}</span>
+                  <span class="badge badge-info num" style="margin-right:8px;">${fmt(catCounts[cKey], 0)} مادة</span>
+                </td>
+              </tr>
+            `);
+          }
+        }
         const allowDec = itemAllowsDecimals(it);
         const uName = getUnitNameById(it.unit_id);
         const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
-        return `
+        rows.push(`
           <tr>
             <td class="font-bold">${escapeHtml(it.name)}</td>
             <td>${escapeHtml(catUnit)}</td>
+            <td class="text-xs text-muted">${escapeHtml([it.barcode, it.specs].filter(Boolean).join(' • ') || '-')}</td>
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0)}</td>
             <td class="num">${it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0)}</td>
             ${isOwner ? `<td><button type="button" class="btn-outline btn-sm" onclick="startEditItemCard(${it.id})">✏️ تعديل</button></td>` : ''}
           </tr>
-        `;
-      }).join('') || `<tr><td colspan="${isOwner ? 6 : 5}" class="text-muted" style="text-align:center;">لا توجد بطاقات مواد بعد</td></tr>`;
+        `);
+      });
+      tb.innerHTML = rows.join('');
+    }
+
+    function exportItemCardsPdf() {
+      const { list, catFlt, sortMode } = getFilteredSortedCatalogItems();
+      if (!list.length) {
+        toast('لا توجد مواد في الدليل لتصديرها', 'error');
+        return;
+      }
+      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
+      const catCounts = {};
+      if (showCatHeaders) {
+        list.forEach(it => {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          catCounts[cKey] = (catCounts[cKey] || 0) + 1;
+        });
+      }
+      const sortLabels = {
+        cat_alpha: 'حسب الصنف (أبجدياً ضمنه)',
+        alpha: 'ترتيب أبجدي (أ - ي)',
+        default: 'الترتيب الافتراضي'
+      };
+      const catTitle = catFlt ? `الصنف: ${getCategoryNameById(catFlt)}` : 'كامل الأصناف';
+
+      let lastCat = null;
+      let seq = 0;
+      const rows = [];
+      list.forEach(it => {
+        if (showCatHeaders) {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          if (cKey !== lastCat) {
+            lastCat = cKey;
+            rows.push(`
+              <tr class="pdf-cat-row">
+                <td colspan="5">🏷️ ${escapeHtml(cKey)} (${fmt(catCounts[cKey], 0)} مادة)</td>
+              </tr>
+            `);
+          }
+        }
+        seq++;
+        const uName = getUnitNameById(it.unit_id);
+        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
+        const retStr = it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0);
+        const whStr = it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0);
+        const extraMeta = [it.specs, it.barcode ? `[${it.barcode}]` : ''].filter(Boolean).join(' • ');
+        rows.push(`
+          <tr>
+            <td class="pdf-code">${seq}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${extraMeta ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(extraMeta)}</span>` : ''}</td>
+            <td class="pdf-nowrap">${escapeHtml(catUnit)}</td>
+            <td class="num">${escapeHtml(retStr)}</td>
+            <td class="num">${escapeHtml(whStr)}</td>
+          </tr>
+        `);
+      });
+
+      openPdfPreviewSheet({
+        title: 'دليل المواد ولائحة الأسعار',
+        subtitle: catTitle,
+        periodTxt: `الترتيب: ${sortLabels[sortMode] || 'افتراضي'} • التاريخ: ${serverTodayStr || todayIso()}`,
+        summaryBoxes: [
+          { label: 'عدد المواد', value: `${fmt(list.length, 0)} مادة` },
+          { label: 'التصنيف', value: catTitle }
+        ],
+        headers: ['#', 'المادة', 'الصنف / الوحدة', 'مفرق', 'جملة'],
+        rowsHtml: rows.join('')
+      });
     }
 
 
@@ -9786,6 +10164,79 @@
       toast('تم حفظ الحساب ✓', 'success');
       document.getElementById('new-pt-name').value = '';
       document.getElementById('new-pt-phone').value = '';
+      await refreshStoreData();
+    }
+
+    function openEditPartyCard(partyId) {
+      if (me?.role !== 'owner') return;
+      const p = partiesList.find(x => Number(x.id) === Number(partyId));
+      if (!p) return;
+      const card = document.getElementById('party-edit-card');
+      document.getElementById('edit-pt-id').value = String(p.id);
+      document.getElementById('edit-pt-name').value = p.name || '';
+      document.getElementById('edit-pt-phone').value = p.phone || '';
+      const typeLbl = p.party_type === 'customer' ? 'زبون' : 'مورد';
+      const currLbl = p.currency === 'USD' ? 'دولار أمريكي ($)' : 'ليرة سورية (SYP)';
+      const titleEl = document.getElementById('edit-pt-title');
+      if (titleEl) titleEl.textContent = `✏️ تعديل بطاقة: ${p.name}`;
+      const metaEl = document.getElementById('edit-pt-meta-note');
+      if (metaEl) metaEl.textContent = `${typeLbl} • ${currLbl}`;
+      card?.classList.remove('hidden');
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setTimeout(() => document.getElementById('edit-pt-name')?.focus(), 60);
+    }
+
+    function closeEditPartyCard() {
+      document.getElementById('party-edit-card')?.classList.add('hidden');
+      const idEl = document.getElementById('edit-pt-id');
+      if (idEl) idEl.value = '';
+      ['edit-pt-name', 'edit-pt-phone'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    async function saveEditedPartyCard() {
+      if (me?.role !== 'owner') { toast('تعديل البطاقة متاح لصاحب المحل فقط', 'error'); return; }
+      const pid = Number(document.getElementById('edit-pt-id')?.value || 0);
+      const p = partiesList.find(x => Number(x.id) === pid);
+      if (!p) { toast('الحساب غير موجود', 'error'); return; }
+      const newName = (document.getElementById('edit-pt-name')?.value || '').trim().replace(/\s+/g, ' ');
+      const newPhone = (document.getElementById('edit-pt-phone')?.value || '').trim();
+      if (!newName) { toast('يرجى إدخال اسم الحساب', 'error'); return; }
+
+      const nameChanged = newName.toLowerCase() !== String(p.name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      if (nameChanged) {
+        try {
+          const simRes = await sb.rpc('rpc_check_similar_party', { p_name: newName, p_phone: newPhone, p_party_type: p.party_type });
+          const rawMatches = simRes?.data?.matches || (Array.isArray(simRes?.data) ? simRes.data : []);
+          const otherMatches = rawMatches.filter(m => Number(m.id) !== pid);
+          if (otherMatches.length > 0) {
+            const namesTxt = otherMatches.slice(0, 3).map(m => m.name + (m.phone ? ' (' + m.phone + ')' : '')).join('، ');
+            if (!(await skyConfirm(`تنبيه: يوجد حساب مشابه مسجّل مسبقاً (${namesTxt}).
+هل تريد اعتماد الاسم الجديد؟`))) return;
+          }
+        } catch {}
+      }
+
+      const btn = document.getElementById('btn-save-edit-pt');
+      if (btn) btn.disabled = true;
+      let error = null;
+      try {
+        const res = await sb.rpc('rpc_update_party_card', {
+          p_party_id: pid,
+          p_name: newName,
+          p_phone: newPhone
+        });
+        error = res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم تحديث بطاقة "${newName}" بنجاح ✓`, 'success');
+      closeEditPartyCard();
       await refreshStoreData();
     }
 
@@ -11514,8 +11965,11 @@
 
     function showPartiesHub(pushHist = false) {
       activePartiesSub = 'hub';
+      closeEditPartyCard();
       document.getElementById('parties-hub')?.classList.remove('hidden');
-      document.getElementById('parties-sub-add')?.classList.add('hidden');
+      document.getElementById('parties-add-hub')?.classList.add('hidden');
+      document.getElementById('parties-sub-add-new')?.classList.add('hidden');
+      document.getElementById('parties-sub-directory')?.classList.add('hidden');
       document.getElementById('parties-sub-statement')?.classList.add('hidden');
       document.getElementById('parties-sub-discount')?.classList.add('hidden');
       document.getElementById('parties-sub-baddebt')?.classList.add('hidden');
@@ -11525,19 +11979,31 @@
     }
 
     function openPartiesSub(subKey, preselectPartyId = null, fromPop = false) {
-      if ((subKey === 'discount' || subKey === 'baddebt') && me?.role !== 'owner') subKey = 'add';
+      if (subKey === 'add') subKey = 'add_hub';
+      if ((subKey === 'discount' || subKey === 'baddebt') && me?.role !== 'owner') subKey = 'add_hub';
       activePartiesSub = subKey;
+      closeEditPartyCard();
       document.getElementById('parties-hub')?.classList.add('hidden');
-      document.getElementById('parties-sub-add')?.classList.toggle('hidden', subKey !== 'add');
+      document.getElementById('parties-add-hub')?.classList.toggle('hidden', subKey !== 'add_hub');
+      document.getElementById('parties-sub-add-new')?.classList.toggle('hidden', subKey !== 'add_new');
+      document.getElementById('parties-sub-directory')?.classList.toggle('hidden', subKey !== 'directory');
       document.getElementById('parties-sub-statement')?.classList.toggle('hidden', subKey !== 'statement');
       document.getElementById('parties-sub-discount')?.classList.toggle('hidden', subKey !== 'discount');
       document.getElementById('parties-sub-baddebt')?.classList.toggle('hidden', subKey !== 'baddebt');
       let titleTxt = 'الزبائن والموردون';
-      if (subKey === 'add') {
+      if (subKey === 'add_hub') {
         titleTxt = me?.role === 'owner' ? 'إضافة ودليل الحسابات' : 'إضافة ودليل الزبائن';
         document.getElementById('sub-screen-title').textContent = titleTxt;
+      } else if (subKey === 'add_new') {
+        titleTxt = me?.role === 'owner' ? 'إضافة حساب جديد' : 'إضافة زبون جديد';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
         resetAddPartyForm();
-        renderPartiesDirectory();
+      } else if (subKey === 'directory') {
+        titleTxt = me?.role === 'owner' ? 'سجل الزبائن والموردين' : 'سجل الزبائن';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        const sInp = document.getElementById('pt-dir-search');
+        if (sInp) sInp.value = '';
+        setPartyDirFilter('all');
       } else if (subKey === 'statement') {
         titleTxt = 'كشف حساب تفصيلي';
         document.getElementById('sub-screen-title').textContent = titleTxt;
@@ -11603,7 +12069,10 @@
             <td dir="ltr" class="text-xs">${escapeHtml(p.phone || '-')}</td>
             <td class="num">${p.currency}</td>
             <td class="font-bold">${balHtml}</td>
-            <td><button type="button" class="btn-outline btn-sm" onclick="openPartiesSub('statement', ${p.id})">📄 كشف حساب</button></td>
+            <td class="flex gap-1">
+              <button type="button" class="btn-outline btn-sm" onclick="openPartiesSub('statement', ${p.id})">📄 كشف حساب</button>
+              ${me?.role === 'owner' ? `<button type="button" class="btn-outline btn-sm" onclick="openEditPartyCard(${p.id})" title="تعديل الاسم والهاتف">✏️ تعديل</button>` : ''}
+            </td>
           </tr>
         `;
       }).join('');
@@ -13224,10 +13693,12 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    const ITEMS_SUB_PANELS = ['stock', 'low_stock', 'ledger', 'cards', 'cards_cats', 'cards_units', 'cards_items_hub', 'cards_item_form', 'cards_item_dir'];
+
     function showItemsHub(pushHist = false) {
       activeItemsSub = 'hub';
       document.getElementById('items-hub')?.classList.remove('hidden');
-      ['stock', 'low_stock', 'ledger', 'cards'].forEach(k => {
+      ITEMS_SUB_PANELS.forEach(k => {
         document.getElementById('items-sub-' + k)?.classList.add('hidden');
       });
       updateLowStockAlertBadges();
@@ -13240,16 +13711,26 @@
         fromPop = preselectItemId;
         preselectItemId = null;
       }
+      // الموظف يذهب مباشرةً إلى دليل المواد والأسعار (بدون شاشات إضافة الأصناف والوحدات الخاصة بالمالك)
+      if (me?.role !== 'owner' && ['cards', 'cards_cats', 'cards_units', 'cards_items_hub', 'cards_item_form'].includes(subKey)) {
+        subKey = 'cards_item_dir';
+      }
+      if (!ITEMS_SUB_PANELS.includes(subKey)) subKey = 'cards';
       activeItemsSub = subKey;
       document.getElementById('items-hub')?.classList.add('hidden');
-      ['stock', 'low_stock', 'ledger', 'cards'].forEach(k => {
+      ITEMS_SUB_PANELS.forEach(k => {
         document.getElementById('items-sub-' + k)?.classList.toggle('hidden', k !== subKey);
       });
       const titles = {
         stock: 'موجودات المخزن',
         low_stock: 'نواقص المخزن',
         ledger: 'حركة مادة',
-        cards: 'بطاقات المواد والأصناف'
+        cards: 'بطاقات المواد والأصناف',
+        cards_cats: 'الأصناف',
+        cards_units: 'وحدات القياس',
+        cards_items_hub: 'المواد',
+        cards_item_form: preselectItemId ? 'تعديل بطاقة مادة' : 'إضافة مادة جديدة',
+        cards_item_dir: 'دليل المواد والأسعار'
       };
       const titleTxt = titles[subKey] || 'المخزن والمواد';
       document.getElementById('sub-screen-title').textContent = titleTxt;
@@ -13261,11 +13742,25 @@
       } else if (subKey === 'ledger') {
         filterLedgerItemSelect(preselectItemId);
         loadItemLedger();
-      } else {
+      } else if (subKey === 'cards_cats') {
+        const inp = document.getElementById('new-cat-name');
+        if (inp) inp.value = '';
+        renderCategoriesUI();
+      } else if (subKey === 'cards_units') {
+        const inp = document.getElementById('new-unit-name');
+        if (inp) inp.value = '';
+        renderUnitsUI();
+      } else if (subKey === 'cards_item_form') {
         renderCategoriesUI();
         renderUnitsUI();
         applyBusinessTypeUIHints();
-        resetItemCardScreenForms();
+        resetItemCardForm();
+        if (preselectItemId) {
+          const it = itemsList.find(x => Number(x.id) === Number(preselectItemId));
+          if (it) populateEditItemCardForm(it);
+        }
+      } else if (subKey === 'cards_item_dir') {
+        renderCategoriesUI();
         renderItemCardsTable();
       }
       if (!fromPop) pushAppHistoryState({ sec: 'items', sub: subKey, itemId: preselectItemId, title: titleTxt });
@@ -13416,8 +13911,18 @@
           showInvoicesModeHub(false);
         } else if (activeStoreSec === 'cashbox' && activeCashboxSub !== 'hub') {
           showCashboxHub(false);
+        } else if (activeStoreSec === 'items' && activeItemsSub === 'cards_item_form') {
+          if (itemEditReturnToDir) openItemsSub('cards_item_dir', null, true);
+          else openItemsSub('cards_items_hub', null, true);
+        } else if (activeStoreSec === 'items' && activeItemsSub === 'cards_item_dir') {
+          if (me?.role === 'owner') openItemsSub('cards_items_hub', null, true);
+          else showItemsHub(false);
+        } else if (activeStoreSec === 'items' && ['cards_cats', 'cards_units', 'cards_items_hub'].includes(activeItemsSub)) {
+          openItemsSub('cards', null, true);
         } else if (activeStoreSec === 'items' && activeItemsSub !== 'hub') {
           showItemsHub(false);
+        } else if (activeStoreSec === 'parties' && (activePartiesSub === 'add_new' || activePartiesSub === 'directory')) {
+          openPartiesSub('add_hub', null, true);
         } else if (activeStoreSec === 'parties' && activePartiesSub !== 'hub') {
           showPartiesHub(false);
         } else if (activeStoreSec === 'cockpit' && activeCockpitSub !== 'hub') {
@@ -13436,7 +13941,19 @@
       navigateOneStepBack();
     }
 
-    function storeNavTap(key) {
+    async function storeNavTap(key) {
+      if (key === 'new_sale') {
+        if (activeStoreSec === 'invoices' && activeInvoicesSub === 'new' && activeInvoiceMode === 'sales') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (!(await confirmLeaveUnsavedInvoice())) return;
+        const isPeerSwitch = (activeStoreSec !== 'home');
+        const routeState = { sec: 'invoices', sub: 'new', mode: 'sales', title: 'فاتورة بيع جديدة' };
+        applyStoreRoute(routeState);
+        pushAppHistoryState(routeState, isPeerSwitch);
+        return;
+      }
       const titles = {
         invoices: 'الفواتير',
         cashbox: 'الصندوق',
