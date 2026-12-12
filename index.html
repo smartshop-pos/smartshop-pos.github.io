@@ -397,6 +397,33 @@
         content: none;
         display: none;
       }
+      table tbody tr.stock-cat-row {
+        background: linear-gradient(90deg, #f0f9ff 0%, #dff2fe 100%) !important;
+        border: 1.5px solid #7dd3fc !important;
+        border-right: 4px solid var(--primary) !important;
+        border-radius: 10px !important;
+        padding: 2px 11px !important;
+        box-shadow: none !important;
+      }
+      table tbody tr.stock-cat-row td.stock-cat-hdr {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        text-align: right !important;
+        padding: 6px 0 !important;
+        color: var(--secondary) !important;
+        font-weight: 800;
+        font-size: 13.5px;
+      }
+    }
+
+    tr.stock-cat-row td.stock-cat-hdr {
+      background: #e0f2fe;
+      color: var(--secondary);
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 8px 12px;
+      border-right: 4px solid var(--primary);
     }
 
     .stat-box { background: #edf7fd; border: 1px solid #cbe6f7; border-radius: 10px; padding: 11px; }
@@ -524,6 +551,13 @@
       overflow-wrap: break-word !important;
     }
     .pdf-table tbody tr:nth-child(even) td { background: #f8fafc !important; }
+    .pdf-table tbody tr.pdf-cat-row td {
+      background: #e0f2fe !important;
+      color: #0c4a6e !important;
+      font-weight: 800 !important;
+      font-size: 12.5px !important;
+      padding: 7px 10px !important;
+    }
     .pdf-table td::before { content: none !important; display: none !important; }
     .pdf-footer {
       margin-top: 16px; padding-top: 10px; border-top: 1px dashed #94a3b8;
@@ -2828,16 +2862,27 @@
           <!-- الفرع 1: موجودات المخزن -->
           <div id="items-sub-stock" class="hidden">
             <div class="card">
-              <div class="card-title"><span>📦 موجودات المخزن والأسعار</span></div>
-              <div class="grid grid-2 mb-2">
-                <div>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>📦 موجودات المخزن والأسعار</span>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportStoreStockPdf()">📄 PDF</button>
+              </div>
+              <div class="grid grid-3 mb-2">
+                <div class="span-2-mob">
                   <label>بحث في المخزن</label>
-                  <input type="text" id="stock-search" placeholder="🔍 اسم المادة أو الباركود..." oninput="renderStoreItemsStock()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                  <input type="text" id="stock-search" placeholder="🔍 اسم المادة أو الباركود أو الصنف..." oninput="renderStoreItemsStock()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
                 </div>
                 <div>
                   <label>تصفية حسب الصنف</label>
                   <select id="stock-cat-filter" onchange="renderStoreItemsStock()">
                     <option value="">-- كل الأصناف --</option>
+                  </select>
+                </div>
+                <div>
+                  <label>ترتيب العرض</label>
+                  <select id="stock-sort" onchange="renderStoreItemsStock()">
+                    <option value="cat_alpha">🗂️ حسب الصنف (أبجدياً ضمنه)</option>
+                    <option value="alpha">🔤 أبجدياً (أ - ي)</option>
+                    <option value="default">📋 الترتيب الافتراضي</option>
                   </select>
                 </div>
               </div>
@@ -3070,10 +3115,15 @@
               <div class="tile-title">كشف حساب تفصيلي</div>
               <div class="tile-sub">الفواتير والدفعات والرصيد التراكمي</div>
             </button>
-            <button type="button" class="sub-hub-tile owner-only span-2-mob" onclick="openPartiesSub('discount')">
+            <button type="button" class="sub-hub-tile owner-only" onclick="openPartiesSub('discount')">
               <div class="tile-icon" style="font-size:36px;">🏷️</div>
               <div class="tile-title">حسم سداد وتصفية كسور</div>
               <div class="tile-sub">تخفيض ذمة زبون أو مورد دون حركة نقدية</div>
+            </button>
+            <button type="button" class="sub-hub-tile owner-only" onclick="openPartiesSub('baddebt')">
+              <div class="tile-icon" style="font-size:36px;">🚫</div>
+              <div class="tile-title">شطب ديون متعذّرة</div>
+              <div class="tile-sub">شطب دين لم يُحصّل • أو استرداده لاحقاً</div>
             </button>
           </div>
 
@@ -3220,6 +3270,91 @@
               </div>
 
               <button type="button" id="btn-post-dsc" class="btn-primary" style="width:100%;" onclick="postStandalonePaymentDiscount()">✅ اعتماد حسم السداد</button>
+            </div>
+          </div>
+
+          <!-- الفرع 4: شطب ديون متعذّرة وتحصيلها لاحقاً (للمالك فقط) -->
+          <div id="parties-sub-baddebt" class="hidden owner-only">
+            <div class="inv-paymode-bar">
+              <button type="button" id="bd-btn-writeoff" class="inv-paymode-btn active" onclick="setBadDebtTab('writeoff')">🚫 شطب دين زبون</button>
+              <button type="button" id="bd-btn-recover" class="inv-paymode-btn" onclick="setBadDebtTab('recover')">💰 تحصيل دين مشطوب سابقاً</button>
+            </div>
+
+            <!-- تبويب 1: شطب دين زبون -->
+            <div id="bd-tab-writeoff" class="card">
+              <div class="card-title"><span>🚫 شطب دين متعذّر التحصيل</span></div>
+              <div class="info-note-box">
+                عند تعذّر تحصيل دين زبون، يُشطب المبلغ من رصيده ويُحسب ضمن خسائر «ديون غير محصّلة» دون أي حركة على الصندوق.
+              </div>
+
+              <div class="mb-2">
+                <label>اختر الزبون</label>
+                <select id="bd-cust-sel" onchange="onBadDebtCustomerChosen()"></select>
+                <div id="bd-cust-bar" class="flex items-center justify-between gap-2 flex-wrap mt-1 hidden">
+                  <div id="bd-cust-hint" class="party-bal-hint" style="margin-top:0;"></div>
+                  <button type="button" id="btn-bd-fill-full" class="btn-outline btn-sm" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="fillFullBadDebt()">✨ تعبئة كامل الدين</button>
+                </div>
+              </div>
+
+              <div class="grid grid-2 mb-2" style="align-items:end;">
+                <div>
+                  <label id="bd-amt-lbl">مبلغ الشطب</label>
+                  <input type="text" id="bd-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <div>
+                  <label>التاريخ</label>
+                  <input type="date" id="bd-date" />
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label>سبب الشطب (إلزامي)</label>
+                <input type="text" id="bd-reason" placeholder="مثال: تعذّر التحصيل / انقطاع الزبون / مسامحة" />
+              </div>
+
+              <button type="button" id="btn-post-bd" class="btn-danger" style="width:100%;" onclick="postBadDebtWriteOff()">🚫 اعتماد شطب الدين</button>
+            </div>
+
+            <!-- تبويب 2: تحصيل دين مشطوب سابقاً -->
+            <div id="bd-tab-recover" class="card hidden">
+              <div class="card-title"><span>💰 تحصيل دين مشطوب سابقاً</span></div>
+              <div class="info-note-box">
+                إذا عاد زبون وسدّد مبلغاً كان قد شُطب سابقاً، يُضاف المبلغ مباشرةً إلى الصندوق كإيراد (تحصيل ديون مشطوبة سابقاً) دون تعديل رصيد الزبون الحالي.
+              </div>
+
+              <div class="mb-2">
+                <label>اختر الزبون</label>
+                <select id="bdr-cust-sel" onchange="onBadDebtRecoveryCustomerChosen()"></select>
+                <div id="bdr-cust-bar" class="flex items-center justify-between gap-2 flex-wrap mt-1 hidden">
+                  <div id="bdr-cust-hint" class="party-bal-hint" style="margin-top:0;"></div>
+                  <button type="button" id="btn-bdr-fill-rem" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="fillRemainingWrittenOffDebt()">✨ تعبئة المبلغ المشطوب</button>
+                </div>
+              </div>
+
+              <div class="grid grid-3 mb-2" style="align-items:end;">
+                <div>
+                  <label>الصندوق المستلم</label>
+                  <select id="bdr-curr">
+                    <option value="SYP">ليرة سورية (ل.س)</option>
+                    <option value="USD">دولار أمريكي ($)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>المبلغ المحصّل</label>
+                  <input type="text" id="bdr-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <div class="span-2-mob">
+                  <label>التاريخ</label>
+                  <input type="date" id="bdr-date" />
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label>ملاحظة (اختياري)</label>
+                <input type="text" id="bdr-notes" placeholder="مثال: سداد لاحق لدين كان مشطوباً" />
+              </div>
+
+              <button type="button" id="btn-post-bdr" class="btn-primary" style="width:100%;" onclick="postBadDebtRecovery()">💰 اعتماد التحصيل وإيداعه بالصندوق</button>
             </div>
           </div>
         </div>
@@ -3938,6 +4073,10 @@
     let pendingRcpDiscReqId = null;
     let pendingPayDiscReqId = null;
     let pendingDscReqId = null;
+    let pendingBadDebtReqId = null;
+    let pendingBadDebtRecReqId = null;
+    let activeBadDebtTab = 'writeoff'; // 'writeoff' | 'recover'
+    let lastBadDebtRemInfo = null;
     let lastLowStockData = null;
     let lastItemLedgerData = null;
     let rcpDealRateDirty = false;
@@ -4448,7 +4587,7 @@
           'cb-stmt-from', 'cb-stmt-to',
           'aud-from', 'aud-to',
           'inv-log-from', 'inv-log-to',
-          'dsc-date', 'opn-cash-date', 'opn-st-date', 'opn-pt-date', 'dmg-date'
+          'dsc-date', 'bd-date', 'bdr-date', 'opn-cash-date', 'opn-st-date', 'opn-pt-date', 'dmg-date'
         ].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.value = baseToday;
@@ -8112,27 +8251,90 @@
       await refreshStoreData();
     }
 
-    function renderStoreItemsStock() {
-      const tb = document.getElementById('store-items-tbody');
-      if (!tb) return;
-      const q = (document.getElementById('stock-search')?.value || '').trim().toLowerCase();
+    function compareArabicNames(a, b) {
+      const na = normalizeSearchArabic(a);
+      const nb = normalizeSearchArabic(b);
+      return na.localeCompare(nb, 'ar', { numeric: true, sensitivity: 'base' });
+    }
+
+    function getFilteredSortedStockItems() {
+      const q = normalizeSearchArabic(document.getElementById('stock-search')?.value || '');
+      const tokens = q ? q.split(' ').filter(Boolean) : [];
       const catFlt = document.getElementById('stock-cat-filter')?.value || '';
+      const sortMode = document.getElementById('stock-sort')?.value || 'cat_alpha';
+
       const list = itemsList.filter(it => {
         if (catFlt && String(it.category_id || '') !== catFlt) return false;
-        if (q) {
-          const cName = getCategoryNameById(it.category_id).toLowerCase();
-          if (!(it.name || '').toLowerCase().includes(q)
-              && !(it.barcode || '').toLowerCase().includes(q)
-              && !(it.specs || '').toLowerCase().includes(q)
-              && !cName.includes(q)) return false;
+        if (tokens.length) {
+          const hay = normalizeSearchArabic([
+            it.name,
+            it.barcode,
+            it.specs,
+            getCategoryNameById(it.category_id),
+            getUnitNameById(it.unit_id)
+          ].join(' '));
+          if (!tokens.every(tk => hay.includes(tk))) return false;
         }
         return true;
       });
-      tb.innerHTML = list.map(it => {
+
+      if (sortMode === 'alpha') {
+        list.sort((a, b) => compareArabicNames(a.name, b.name));
+      } else if (sortMode === 'cat_alpha') {
+        list.sort((a, b) => {
+          const hasCatA = Boolean(a.category_id && getCategoryNameById(a.category_id) !== '—');
+          const hasCatB = Boolean(b.category_id && getCategoryNameById(b.category_id) !== '—');
+          if (hasCatA !== hasCatB) return hasCatA ? -1 : 1;
+          if (hasCatA && hasCatB) {
+            const catCmp = compareArabicNames(getCategoryNameById(a.category_id), getCategoryNameById(b.category_id));
+            if (catCmp !== 0) return catCmp;
+          }
+          return compareArabicNames(a.name, b.name);
+        });
+      }
+
+      return { list, catFlt, sortMode };
+    }
+
+    function renderStoreItemsStock() {
+      const tb = document.getElementById('store-items-tbody');
+      if (!tb) return;
+      const { list, catFlt, sortMode } = getFilteredSortedStockItems();
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
+        return;
+      }
+
+      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
+      const catCounts = {};
+      if (showCatHeaders) {
+        list.forEach(it => {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          catCounts[cKey] = (catCounts[cKey] || 0) + 1;
+        });
+      }
+
+      let lastCat = null;
+      const rows = [];
+      list.forEach(it => {
+        if (showCatHeaders) {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          if (cKey !== lastCat) {
+            lastCat = cKey;
+            rows.push(`
+              <tr class="stock-cat-row">
+                <td colspan="8" class="stock-cat-hdr">
+                  <span>🏷️ ${escapeHtml(cKey)}</span>
+                  <span class="badge badge-info num" style="margin-right:8px;">${fmt(catCounts[cKey], 0)} مادة</span>
+                </td>
+              </tr>
+            `);
+          }
+        }
         const allowDec = itemAllowsDecimals(it);
         const uName = getUnitNameById(it.unit_id);
         const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
-        return `
+        rows.push(`
           <tr>
             <td class="font-bold">${escapeHtml(it.name)}</td>
             <td>${escapeHtml(catUnit)}</td>
@@ -8143,8 +8345,118 @@
             <td class="num font-bold">${fmt(it.stock_qty, allowDec ? 2 : 0)}${uName ? ' ' + uName : ''}</td>
             <td><button type="button" class="btn-outline btn-sm" onclick="openItemsSub('ledger', ${it.id})">📋 حركة</button></td>
           </tr>
-        `;
-      }).join('') || '<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
+        `);
+      });
+
+      tb.innerHTML = rows.join('');
+    }
+
+    function exportStoreStockPdf() {
+      const { list, catFlt, sortMode } = getFilteredSortedStockItems();
+      if (!list.length) {
+        toast('لا توجد مواد في القائمة الحالية لتصديرها', 'error');
+        return;
+      }
+
+      const isOwner = me?.role === 'owner';
+      const smartCurr = getSmartReportCurrency();
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const currTag = smartCurr === 'SYP' ? 'ل.س' : '$';
+      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
+      const colSpan = isOwner ? 7 : 6;
+
+      let availCnt = 0;
+      let outCnt = 0;
+      let totalValUsd = 0;
+      const catStats = {};
+
+      list.forEach(it => {
+        const qty = Number(it.stock_qty || 0);
+        const valUsd = qty * Number(it.avg_cost_usd || 0);
+        if (qty > 0.0001) availCnt++;
+        else outCnt++;
+        totalValUsd += valUsd;
+        if (showCatHeaders) {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          if (!catStats[cKey]) catStats[cKey] = { count: 0, valUsd: 0 };
+          catStats[cKey].count++;
+          catStats[cKey].valUsd += valUsd;
+        }
+      });
+
+      const sortLabels = {
+        cat_alpha: 'حسب الصنف (أبجدياً ضمنه)',
+        alpha: 'ترتيب أبجدي (أ - ي)',
+        default: 'الترتيب الافتراضي'
+      };
+      const catTitle = catFlt ? `الصنف: ${getCategoryNameById(catFlt)}` : 'كامل الأصناف';
+      const summaryBoxes = [
+        { label: 'عدد المواد', value: `${fmt(list.length, 0)} مادة` },
+        { label: 'متوفر / نافد', value: `متوفر: ${fmt(availCnt, 0)} • نافد: ${fmt(outCnt, 0)}` }
+      ];
+      if (isOwner) {
+        summaryBoxes.push({ label: 'قيمة المخزن بالتكلفة', value: fmtReportMoney(totalValUsd, smartCurr, rate) });
+      }
+
+      const headers = isOwner
+        ? ['#', 'المادة', 'الصنف / الوحدة', 'مفرق', 'جملة', 'الرصيد', `القيمة (${currTag})`]
+        : ['#', 'المادة', 'الصنف / الوحدة', 'مفرق', 'جملة', 'الرصيد'];
+
+      let lastCat = null;
+      let seq = 0;
+      const rows = [];
+      list.forEach(it => {
+        if (showCatHeaders) {
+          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+          if (cKey !== lastCat) {
+            lastCat = cKey;
+            const st = catStats[cKey];
+            const valPart = isOwner ? ` • القيمة: ${fmtReportMoney(st.valUsd, smartCurr, rate)}` : '';
+            rows.push(`
+              <tr class="pdf-cat-row">
+                <td colspan="${colSpan}">🏷️ ${escapeHtml(cKey)} (${fmt(st.count, 0)} مادة${escapeHtml(valPart)})</td>
+              </tr>
+            `);
+          }
+        }
+        seq++;
+        const allowDec = itemAllowsDecimals(it);
+        const uName = getUnitNameById(it.unit_id);
+        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
+        const retStr = it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0);
+        const whStr = it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0);
+        const qtyStr = fmt(it.stock_qty, allowDec ? 2 : 0) + (uName ? ' ' + uName : '');
+        const lineValUsd = Number(it.stock_qty || 0) * Number(it.avg_cost_usd || 0);
+        rows.push(isOwner ? `
+          <tr>
+            <td class="pdf-code">${seq}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${it.barcode ? ` <span style="color:#64748b;font-size:11px;">[${escapeHtml(it.barcode)}]</span>` : ''}</td>
+            <td class="pdf-nowrap">${escapeHtml(catUnit)}</td>
+            <td class="num">${escapeHtml(retStr)}</td>
+            <td class="num">${escapeHtml(whStr)}</td>
+            <td class="num"><strong>${escapeHtml(qtyStr)}</strong></td>
+            <td class="num">${escapeHtml(fmtReportMoney(lineValUsd, smartCurr, rate))}</td>
+          </tr>
+        ` : `
+          <tr>
+            <td class="pdf-code">${seq}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${it.barcode ? ` <span style="color:#64748b;font-size:11px;">[${escapeHtml(it.barcode)}]</span>` : ''}</td>
+            <td class="pdf-nowrap">${escapeHtml(catUnit)}</td>
+            <td class="num">${escapeHtml(retStr)}</td>
+            <td class="num">${escapeHtml(whStr)}</td>
+            <td class="num"><strong>${escapeHtml(qtyStr)}</strong></td>
+          </tr>
+        `);
+      });
+
+      openPdfPreviewSheet({
+        title: 'كشف موجودات المخزن والأسعار',
+        subtitle: `${catTitle} • الترتيب: ${sortLabels[sortMode] || sortLabels.cat_alpha}`,
+        periodTxt: `التاريخ: ${serverTodayStr || todayIso()} • سعر الصرف: ${fmtSyp(rate, 0)}`,
+        summaryBoxes,
+        headers,
+        rowsHtml: rows.join('')
+      });
     }
 
     function renderItemCardsTable() {
@@ -8497,6 +8809,241 @@
       document.getElementById('dsc-notes').value = '';
       await refreshAfterTransaction({ items: false, invoices: false });
       onDiscountPartyChosen();
+    }
+
+    // ---------------- شطب الديون المتعذّرة وتحصيلها لاحقاً (للمالك فقط) ----------------
+    function setBadDebtTab(tab) {
+      activeBadDebtTab = (tab === 'recover') ? 'recover' : 'writeoff';
+      document.getElementById('bd-btn-writeoff')?.classList.toggle('active', activeBadDebtTab === 'writeoff');
+      document.getElementById('bd-btn-recover')?.classList.toggle('active', activeBadDebtTab === 'recover');
+      document.getElementById('bd-tab-writeoff')?.classList.toggle('hidden', activeBadDebtTab !== 'writeoff');
+      document.getElementById('bd-tab-recover')?.classList.toggle('hidden', activeBadDebtTab !== 'recover');
+      if (activeBadDebtTab === 'writeoff') onBadDebtCustomerChosen();
+      else onBadDebtRecoveryCustomerChosen();
+    }
+
+    function populateBadDebtSelectors() {
+      const custs = partiesList.filter(p => p.party_type === 'customer');
+      const bdSel = document.getElementById('bd-cust-sel');
+      if (bdSel) {
+        const prev = bdSel.value;
+        bdSel.innerHTML = '<option value="">-- اختر الزبون --</option>' + custs.map(p => {
+          const bal = getPartyBalanceVal(p);
+          const balTag = bal > (p.currency === 'SYP' ? 0.5 : 0.01) ? ` — دين: ${fmtCurrVal(bal, p.currency)}` : '';
+          return `<option value="${p.id}">${escapeHtml(p.name)} (${p.currency})${escapeHtml(balTag)}</option>`;
+        }).join('');
+        if (prev && custs.some(p => String(p.id) === prev)) bdSel.value = prev;
+        onBadDebtCustomerChosen();
+      }
+      const bdrSel = document.getElementById('bdr-cust-sel');
+      if (bdrSel) {
+        const prev = bdrSel.value;
+        bdrSel.innerHTML = '<option value="">-- اختر الزبون --</option>' + custs.map(p =>
+          `<option value="${p.id}">${escapeHtml(p.name)} (${p.currency})</option>`
+        ).join('');
+        if (prev && custs.some(p => String(p.id) === prev)) bdrSel.value = prev;
+        if (activeStoreSec === 'parties' && activePartiesSub === 'baddebt' && activeBadDebtTab === 'recover') {
+          onBadDebtRecoveryCustomerChosen();
+        }
+      }
+    }
+
+    function onBadDebtCustomerChosen() {
+      const pid = Number(document.getElementById('bd-cust-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const bar = document.getElementById('bd-cust-bar');
+      const hint = document.getElementById('bd-cust-hint');
+      const fillBtn = document.getElementById('btn-bd-fill-full');
+      const amtLbl = document.getElementById('bd-amt-lbl');
+      if (!p) {
+        bar?.classList.add('hidden');
+        if (amtLbl) amtLbl.textContent = 'مبلغ الشطب';
+        return;
+      }
+      const bal = getPartyBalanceVal(p);
+      const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+      const sideTxt = bal > tol ? 'دين مستحق لنا عنده' : (bal < -tol ? 'له رصيد عندنا' : 'رصيد مصفّر');
+      if (hint) hint.textContent = `الرصيد الحالي: ${fmtCurrVal(Math.abs(bal), p.currency)} (${sideTxt})`;
+      bar?.classList.remove('hidden');
+      fillBtn?.classList.toggle('hidden', bal <= tol);
+      if (amtLbl) amtLbl.textContent = `مبلغ الشطب (${p.currency === 'USD' ? '$' : 'ل.س'})`;
+    }
+
+    function fillFullBadDebt() {
+      const pid = Number(document.getElementById('bd-cust-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      if (!p) return;
+      const bal = getPartyBalanceVal(p);
+      const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+      if (bal <= tol) { toast('لا يوجد دين مستحق على هذا الزبون لشطبه', 'info'); return; }
+      setFormattedNumInput('bd-amt', p.currency === 'SYP' ? Math.round(bal) : roundClean(bal, 2));
+      pendingBadDebtReqId = null;
+    }
+
+    async function postBadDebtWriteOff() {
+      if (me?.role !== 'owner') { toast('شطب الديون متاح لصاحب المحل فقط', 'error'); return; }
+      const pid = Number(document.getElementById('bd-cust-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid && x.party_type === 'customer');
+      const amt = parseNum(document.getElementById('bd-amt')?.value);
+      const dt = document.getElementById('bd-date')?.value || null;
+      const reason = (document.getElementById('bd-reason')?.value || '').trim();
+
+      if (!p) { toast('اختر الزبون أولاً', 'error'); return; }
+      if (amt <= 0) { toast('أدخل مبلغ الشطب أكبر من صفر', 'error'); return; }
+      if (!reason) {
+        toast('يرجى كتابة سبب شطب الدين (إلزامي)', 'error');
+        document.getElementById('bd-reason')?.focus();
+        return;
+      }
+      const bal = getPartyBalanceVal(p);
+      const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+      if (bal <= tol) { toast(`لا يوجد دين مستحق على الزبون "${p.name}" لشطبه`, 'error'); return; }
+      if (amt > bal + tol) { toast(`مبلغ الشطب يتجاوز الدين المستحق (${fmtCurrVal(bal, p.currency)})`, 'error'); return; }
+
+      const ok = await skyConfirm(
+        `هل أنت متأكد من شطب مبلغ (${fmtCurrVal(amt, p.currency)}) من ذمة الزبون "${p.name}"؟\nسيُخفّض رصيد الزبون ويُسجّل المبلغ ضمن خسائر «ديون غير محصّلة».`,
+        { title: 'تأكيد شطب الدين', okText: 'نعم، شطب الدين', tone: 'danger' }
+      );
+      if (!ok) return;
+
+      if (!pendingBadDebtReqId) pendingBadDebtReqId = genUuid();
+      const btn = document.getElementById('btn-post-bd');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const res = await sb.rpc('rpc_post_bad_debt', {
+          p_party_id: p.id,
+          p_amount: amt,
+          p_reason: reason,
+          p_voucher_date: dt,
+          p_client_request_id: pendingBadDebtReqId
+        });
+        data = res.data;
+        error = res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد شطب الدين مسبقاً (${data.doc_no}) ✓` : `تم شطب الدين عن "${p.name}" (${data.doc_no}) ✓`, 'success');
+      pendingBadDebtReqId = null;
+      document.getElementById('bd-amt').value = '';
+      document.getElementById('bd-reason').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      populateBadDebtSelectors();
+    }
+
+    async function onBadDebtRecoveryCustomerChosen() {
+      const pid = Number(document.getElementById('bdr-cust-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid && x.party_type === 'customer');
+      const bar = document.getElementById('bdr-cust-bar');
+      const hint = document.getElementById('bdr-cust-hint');
+      const fillBtn = document.getElementById('btn-bdr-fill-rem');
+      lastBadDebtRemInfo = null;
+
+      if (!p) {
+        bar?.classList.add('hidden');
+        fillBtn?.classList.add('hidden');
+        return;
+      }
+      const currSel = document.getElementById('bdr-curr');
+      if (currSel && (p.currency === 'SYP' || p.currency === 'USD')) currSel.value = p.currency;
+
+      if (hint) hint.textContent = 'جاري فحص الديون المشطوبة سابقاً لهذا الزبون...';
+      bar?.classList.remove('hidden');
+      fillBtn?.classList.add('hidden');
+
+      try {
+        const { data, error } = await sb
+          .from('vouchers')
+          .select('voucher_type, currency, amount')
+          .eq('store_id', me.store_id)
+          .eq('party_id', p.id)
+          .eq('status', 'posted')
+          .in('voucher_type', ['bad_debt', 'bad_debt_recovery']);
+
+        if (error) {
+          if (hint) hint.textContent = `العملة المعتادة للزبون: ${p.currency === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)'}`;
+          return;
+        }
+        let bdAmt = 0;
+        let recAmt = 0;
+        (data || []).forEach(v => {
+          if (v.currency !== p.currency) return;
+          if (v.voucher_type === 'bad_debt') bdAmt += Number(v.amount || 0);
+          else if (v.voucher_type === 'bad_debt_recovery') recAmt += Number(v.amount || 0);
+        });
+        const rem = Math.max(0, bdAmt - recAmt);
+        const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+        if (bdAmt > tol) {
+          if (hint) {
+            hint.textContent = recAmt > tol
+              ? `مشطوب سابقاً: ${fmtCurrVal(bdAmt, p.currency)} • محصّل منه: ${fmtCurrVal(recAmt, p.currency)} • المتبقي: ${fmtCurrVal(rem, p.currency)}`
+              : `إجمالي الديون المشطوبة سابقاً لهذا الزبون: ${fmtCurrVal(bdAmt, p.currency)}`;
+          }
+          if (rem > tol) {
+            lastBadDebtRemInfo = { amount: rem, currency: p.currency };
+            fillBtn?.classList.remove('hidden');
+          }
+        } else {
+          if (hint) hint.textContent = 'لا توجد سندات شطب سابقة مسجّلة على النظام لهذا الزبون (يمكنك تسجيل تحصيل لدين قديم قبل النظام)';
+        }
+      } catch {
+        if (hint) hint.textContent = `العملة المعتادة للزبون: ${p.currency === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)'}`;
+      }
+    }
+
+    function fillRemainingWrittenOffDebt() {
+      if (!lastBadDebtRemInfo) return;
+      const cSel = document.getElementById('bdr-curr');
+      if (cSel) cSel.value = lastBadDebtRemInfo.currency;
+      const val = lastBadDebtRemInfo.currency === 'SYP'
+        ? Math.round(lastBadDebtRemInfo.amount)
+        : roundClean(lastBadDebtRemInfo.amount, 2);
+      setFormattedNumInput('bdr-amt', val);
+      pendingBadDebtRecReqId = null;
+    }
+
+    async function postBadDebtRecovery() {
+      if (me?.role !== 'owner') { toast('تحصيل الديون المشطوبة متاح لصاحب المحل فقط', 'error'); return; }
+      const pid = Number(document.getElementById('bdr-cust-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid && x.party_type === 'customer');
+      const curr = document.getElementById('bdr-curr')?.value || 'SYP';
+      const amt = parseNum(document.getElementById('bdr-amt')?.value);
+      const dt = document.getElementById('bdr-date')?.value || null;
+      const notes = (document.getElementById('bdr-notes')?.value || '').trim();
+
+      if (!p) { toast('اختر الزبون أولاً', 'error'); return; }
+      if (amt <= 0) { toast('أدخل المبلغ المحصّل أكبر من صفر', 'error'); return; }
+
+      if (!pendingBadDebtRecReqId) pendingBadDebtRecReqId = genUuid();
+      const btn = document.getElementById('btn-post-bdr');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const res = await sb.rpc('rpc_post_bad_debt_recovery', {
+          p_party_id: p.id,
+          p_currency: curr,
+          p_amount: amt,
+          p_notes: notes,
+          p_voucher_date: dt,
+          p_client_request_id: pendingBadDebtRecReqId
+        });
+        data = res.data;
+        error = res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد التحصيل مسبقاً (${data.doc_no}) ✓` : `تم إيداع ${fmtCurrVal(amt, curr)} في الصندوق (تحصيل دين مشطوب • ${data.doc_no}) ✓`, 'success');
+      pendingBadDebtRecReqId = null;
+      document.getElementById('bdr-amt').value = '';
+      document.getElementById('bdr-notes').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      onBadDebtRecoveryCustomerChosen();
     }
 
     async function createStoreParty() {
@@ -10135,7 +10682,7 @@
       filterLedgerItemSelect();
       renderPartiesDirectory();
       populateStatementPartySelect();
-      if (me?.role === 'owner') populateDiscountPartySelect();
+      if (me?.role === 'owner') { populateDiscountPartySelect(); populateBadDebtSelectors(); }
       if (activeStoreSec === 'items' && activeItemsSub === 'low_stock') loadLowStockItems();
       if (activeStoreSec === 'items' && activeItemsSub === 'ledger') loadItemLedger();
 
@@ -10257,18 +10804,20 @@
       document.getElementById('parties-sub-add')?.classList.add('hidden');
       document.getElementById('parties-sub-statement')?.classList.add('hidden');
       document.getElementById('parties-sub-discount')?.classList.add('hidden');
+      document.getElementById('parties-sub-baddebt')?.classList.add('hidden');
       const titleTxt = me?.role === 'owner' ? 'الزبائن والموردون' : 'الزبائن';
       document.getElementById('sub-screen-title').textContent = titleTxt;
       if (pushHist) pushAppHistoryState({ sec: 'parties', sub: 'hub', title: titleTxt });
     }
 
     function openPartiesSub(subKey, preselectPartyId = null, fromPop = false) {
-      if (subKey === 'discount' && me?.role !== 'owner') subKey = 'add';
+      if ((subKey === 'discount' || subKey === 'baddebt') && me?.role !== 'owner') subKey = 'add';
       activePartiesSub = subKey;
       document.getElementById('parties-hub')?.classList.add('hidden');
       document.getElementById('parties-sub-add')?.classList.toggle('hidden', subKey !== 'add');
       document.getElementById('parties-sub-statement')?.classList.toggle('hidden', subKey !== 'statement');
       document.getElementById('parties-sub-discount')?.classList.toggle('hidden', subKey !== 'discount');
+      document.getElementById('parties-sub-baddebt')?.classList.toggle('hidden', subKey !== 'baddebt');
       let titleTxt = 'الزبائن والموردون';
       if (subKey === 'add') {
         titleTxt = me?.role === 'owner' ? 'إضافة ودليل الحسابات' : 'إضافة ودليل الزبائن';
@@ -10283,6 +10832,11 @@
         titleTxt = 'حسم سداد وتصفية كسور';
         document.getElementById('sub-screen-title').textContent = titleTxt;
         populateDiscountPartySelect();
+      } else if (subKey === 'baddebt') {
+        titleTxt = 'شطب ديون متعذّرة';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        populateBadDebtSelectors();
+        setBadDebtTab(activeBadDebtTab || 'writeoff');
       }
       if (!fromPop) {
         pushAppHistoryState({ sec: 'parties', sub: subKey, partyId: preselectPartyId, title: titleTxt });
@@ -11376,7 +11930,9 @@
         opening_party: '<span class="badge badge-info">افتتاحي طرف</span>',
         owner_inject: '<span class="badge badge-success">زيادة رأس مال (إيداع)</span>',
         cash_overage: '<span class="badge badge-success">زيادة جرد صندوق</span>',
-        cash_shortage: '<span class="badge badge-danger">عجز جرد صندوق</span>'
+        cash_shortage: '<span class="badge badge-danger">عجز جرد صندوق</span>',
+        bad_debt: '<span class="badge badge-danger">شطب دين غير محصّل</span>',
+        bad_debt_recovery: '<span class="badge badge-success">تحصيل دين مشطوب</span>'
       };
       document.getElementById('aud-vch-tbody').innerHTML = lastAuditVouchers.length ? lastAuditVouchers.map(v => {
         const sideTag = v.voucher_type === 'opening_party'
@@ -11526,7 +12082,7 @@
       const dFrom = document.getElementById('aud-from')?.value || '';
       const dTo = document.getElementById('aud-to')?.value || '';
       const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
-      const tNames = { opening_cash: 'افتتاحي صندوق', opening_party: 'افتتاحي طرف', owner_inject: 'زيادة رأس مال (إيداع)', cash_overage: 'زيادة جرد صندوق', cash_shortage: 'عجز جرد صندوق' };
+      const tNames = { opening_cash: 'افتتاحي صندوق', opening_party: 'افتتاحي طرف', owner_inject: 'زيادة رأس مال (إيداع)', cash_overage: 'زيادة جرد صندوق', cash_shortage: 'عجز جرد صندوق', bad_debt: 'شطب دين غير محصّل', bad_debt_recovery: 'تحصيل دين مشطوب سابقاً' };
       const rowsHtml = lastAuditVouchers.map(v => {
         const desc = [v.party_name || '', v.notes || ''].filter(Boolean).join(' — ') || '—';
         return `
@@ -11937,6 +12493,8 @@
         else if (rcpIds.includes(id)) { pendingRcpReqId = null; pendingRcpDiscReqId = null; }
         else if (payIds.includes(id)) { pendingPayReqId = null; pendingPayDiscReqId = null; }
         else if (id.startsWith('dsc-')) { pendingDscReqId = null; }
+        else if (id.startsWith('bd-')) { pendingBadDebtReqId = null; }
+        else if (id.startsWith('bdr-')) { pendingBadDebtRecReqId = null; }
         else if (exIds.includes(id)) { pendingExReqId = null; }
         else if (id.startsWith('opn-cash-')) { pendingOpnCashReqId = null; }
         else if (id.startsWith('opn-st-')) { pendingOpnStockReqId = null; }
