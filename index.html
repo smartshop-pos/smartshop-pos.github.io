@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v27 -->
+<!-- SMART SHOP POS ("السماوي") Multi-Tenant PWA v28 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1916,7 +1916,7 @@
       <div style="text-align:center; margin-bottom:18px;">
         <img id="login-logo-img" alt="SMART SHOP POS" style="width:118px;height:118px;display:inline-block;margin-bottom:8px;background:transparent;border:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(3,105,161,0.18));" />
         <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--secondary);">SMART SHOP POS</h2>
-        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v27</p>
+        <p class="text-muted text-sm" style="margin:4px 0 0;">إدارة المحلات ونقاط البيع • ليرة ودولار • السماوي v28</p>
       </div>
       <form id="login-form">
         <div class="mb-2">
@@ -1987,7 +1987,7 @@
             <img id="hdr-logo-img" alt="Sky" />
             <script>(function(){try{var s=document.getElementById('boot-splash-img');if(!s)return;['login-logo-img','hdr-logo-img'].forEach(function(id){var e=document.getElementById(id);if(e)e.src=s.src;});}catch{}})();</script>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v27</span>
+            <span class="ver-pill">v28</span>
           </div>
           <div class="flex items-center gap-1" style="flex-shrink:0;">
             <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
@@ -3470,6 +3470,16 @@
         <div id="store-sec-items" class="store-panel hidden">
           <!-- شاشة الأيقونات الأربع داخل المخزن والمواد -->
           <div id="items-hub" class="sub-hub-grid">
+            <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards')">
+              <div class="tile-icon" style="font-size:36px;">🏷️</div>
+              <div class="tile-title">بطاقات المواد والأصناف</div>
+              <div class="tile-sub">الأصناف • الوحدات • دليل المواد</div>
+            </button>
+            <button type="button" class="sub-hub-tile" onclick="openItemsSub('ledger')">
+              <div class="tile-icon" style="font-size:36px;">📋</div>
+              <div class="tile-title">حركة مادة</div>
+              <div class="tile-sub">كشف الوارد والصادر والرصيد التراكمي</div>
+            </button>
             <button type="button" class="sub-hub-tile" onclick="openItemsSub('stock')">
               <div class="tile-icon" style="font-size:36px;">📦</div>
               <div class="tile-title">موجودات المخزن</div>
@@ -3480,16 +3490,6 @@
               <div class="tile-title">نواقص المخزن</div>
               <div class="tile-sub">مواد وصلت للحد الأدنى وطلبية المورد</div>
               <span class="tile-alert-badge num hidden" id="items-hub-low-badge">0</span>
-            </button>
-            <button type="button" class="sub-hub-tile" onclick="openItemsSub('ledger')">
-              <div class="tile-icon" style="font-size:36px;">📋</div>
-              <div class="tile-title">حركة مادة</div>
-              <div class="tile-sub">كشف الوارد والصادر والرصيد التراكمي</div>
-            </button>
-            <button type="button" class="sub-hub-tile" onclick="openItemsSub('cards')">
-              <div class="tile-icon" style="font-size:36px;">🏷️</div>
-              <div class="tile-title">بطاقات المواد والأصناف</div>
-              <div class="tile-sub">فتح صنف جديد • بطاقة مادة • الكسور</div>
             </button>
           </div>
 
@@ -4794,7 +4794,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 27;
+    const APP_VERSION_NUM = 28;
 
     let sb = null;
     let me = null; // user_profiles row
