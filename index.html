@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v33 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v34 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -955,6 +955,15 @@
     }
 
     /* Quick Pricing Workbench (تعديل الأسعار السريع ومراقبة التكلفة المزدوجة) */
+    .prb-top-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 640px) {
+      .prb-top-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     .prb-banner {
       border-radius: 12px;
       padding: 10px 12px;
@@ -977,6 +986,64 @@
       border: 1.5px solid #fcd34d;
       color: #92400e;
     }
+    .prb-summary-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .prb-sum-card {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1.5px solid #cbe6f7;
+      background: #edf7fd;
+      color: var(--secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      text-align: right;
+      box-shadow: none;
+    }
+    .prb-sum-card.clickable { cursor: pointer; }
+    .prb-sum-card.clickable:hover { border-color: var(--primary); }
+    .prb-sum-card.active-flt {
+      border-width: 2px;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16);
+    }
+    .prb-sum-card.tone-green {
+      background: var(--tone-green-bg);
+      border-color: var(--tone-green-bd);
+      color: var(--tone-green-ink);
+    }
+    .prb-sum-card.tone-red {
+      background: var(--tone-red-bg);
+      border-color: var(--tone-red-bd);
+      color: var(--tone-red-ink);
+    }
+    .prb-sum-card.tone-blue {
+      background: var(--tone-blue-bg2);
+      border-color: var(--tone-blue-bd);
+      color: var(--primary-dark);
+    }
+    .prb-sum-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .prb-sum-num {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 4px;
+    }
     .prb-cat-hdr {
       display: flex;
       align-items: center;
@@ -984,32 +1051,32 @@
       background: linear-gradient(90deg, #f0f9ff 0%, #dff2fe 100%);
       border: 1.5px solid #7dd3fc;
       border-right: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 7px 11px;
-      margin: 12px 0 7px;
-      font-size: 13.5px;
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin: 12px 0 8px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--secondary);
     }
     .prb-card {
       background: #fbfdff;
       border: 1.5px solid #bae0f5;
-      border-radius: 13px;
-      padding: 11px 12px;
-      margin-bottom: 9px;
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
       box-shadow: 0 2px 8px rgba(2, 132, 199, 0.06);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
     .prb-card.prb-loss {
-      background: #fef2f2;
-      border-color: #f87171;
+      background: #fff9f9;
+      border: 1.5px solid #fca5a5;
       border-right: 4px solid #dc2626;
     }
     .prb-card.prb-thin {
-      background: #fffbeb;
-      border-color: #fbbf24;
+      background: #fffdf5;
+      border: 1.5px solid #fcd34d;
       border-right: 4px solid #d97706;
     }
     .prb-card.prb-edited {
@@ -1023,37 +1090,93 @@
       gap: 8px;
     }
     .prb-card-name {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--secondary);
-      line-height: 1.3;
+      line-height: 1.32;
     }
-    .prb-cost-strip {
+    .prb-status-row {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+    .prb-pending-pill {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
     }
-    .prb-cost-pill {
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: #edf7fd;
-      border: 1px solid #cbe6f7;
+    .prb-undo-link {
+      background: transparent;
+      border: none;
+      min-height: auto;
+      padding: 0 2px;
       color: var(--secondary);
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: underline;
     }
-    .prb-cost-pill.active-ref {
-      background: #e0f2fe;
-      border-color: #38bdf8;
-      color: #0369a1;
-    }
-    .prb-inputs-grid {
+    .prb-cost-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
-    .prb-inputs-grid label { font-size: 11.5px; margin-bottom: 3px; }
-    .prb-inputs-grid input { min-height: 40px; padding: 7px 10px; font-size: 14px; }
+    .prb-cost-box {
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f4fafe;
+      border: 1px solid #d8edf9;
+      text-align: right;
+    }
+    .prb-cost-box.active-ref {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+    }
+    .prb-cost-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .prb-cost-main {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.3;
+    }
+    .prb-cost-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .prb-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .prb-inputs-grid label { font-size: 12px; margin-bottom: 4px; }
+    .prb-inputs-grid input { min-height: 42px; padding: 7px 10px; font-size: 14.5px; }
+    .prb-field-eq {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .prb-field-prev {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
     .prb-sticky-bar {
       position: sticky;
       bottom: 72px;
@@ -1070,7 +1193,20 @@
       gap: 7px;
       flex-wrap: wrap;
     }
-
+    body.theme-dark .prb-sum-card { background: #142840; border-color: #244366; color: var(--secondary); }
+    body.theme-dark .prb-sum-card.tone-green { background: #0f2c27; border-color: #1f6b5a; color: #a7f3d0; }
+    body.theme-dark .prb-sum-card.tone-red { background: #381822; border-color: #7f2b3c; color: #fecaca; }
+    body.theme-dark .prb-sum-card.tone-blue { background: #112d4a; border-color: #2b6ea3; color: #bae6fd; }
+    body.theme-dark .prb-cat-hdr { background: linear-gradient(90deg, #132a46 0%, #193a5e 100%); border-color: #2d5d8c; border-right-color: #38bdf8; color: #bae6fd; }
+    body.theme-dark .prb-card { background: #14273f; border-color: #244366; }
+    body.theme-dark .prb-card.prb-loss { background: #331720; border-color: #993448; border-right-color: #f87171; }
+    body.theme-dark .prb-card.prb-thin { background: #332410; border-color: #8f6523; border-right-color: #fbbf24; }
+    body.theme-dark .prb-card.prb-edited { border-color: #34d399; }
+    body.theme-dark .prb-pending-pill { background: #382812; border-color: #7c581c; color: #fcd34d; }
+    body.theme-dark .prb-undo-link { color: #fde68a; }
+    body.theme-dark .prb-cost-box { background: #0f2034; border-color: #213d5e; }
+    body.theme-dark .prb-cost-box.active-ref { background: #163659; border-color: #38bdf8; }
+    body.theme-dark .prb-sticky-bar { background: linear-gradient(135deg, #071324, #0f2947); border: 1px solid #2b5b8c; }
     .btn-pdf { background: #0c4a6e; color: #fff; }
     .btn-pdf:hover:not(:disabled) { background: #075985; }
     .date-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -2779,7 +2915,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v33</span>
+          <span class="login-ver-badge" dir="ltr">v34</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -2851,7 +2987,7 @@
           <div class="brand">
             <span class="brand-capsule" aria-hidden="true"><svg class="brand-cap-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2.9"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.36" stroke="#7dd3fc" stroke-width="2.4"/><circle cx="16.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.3" fill="#ffffff"/><rect x="29.5" y="24.2" width="4.6" height="12.6" rx="2.2" fill="#7dd3fc"/></svg></span>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v33</span>
+            <span class="ver-pill">v34</span>
           </div>
           <div class="flex items-center gap-1" style="flex-shrink:0;">
             <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
@@ -4712,62 +4848,65 @@
             <div class="card">
               <div class="card-title">
                 <span>🏷️ تعديل الأسعار السريع (ل.س)</span>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportPricingSessionPdf('internal')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تعديلات داخلية</span></button>
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportPricingSessionPdf('wholesale')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تعديلات الجملة</span></button>
-                  <button type="button" class="btn-outline btn-sm" onclick="resetPricingSession()" title="جلسة جديدة / تصفير قائمة التعديلات">🔄 جلسة جديدة</button>
-                </div>
+                <button type="button" class="btn-outline btn-sm" onclick="resetPricingSession()" title="بدء جلسة جديدة / تصفير قائمة التعديلات">🔄 جلسة جديدة</button>
               </div>
 
-              <div class="report-stat-grid mb-2">
-                <div class="stat-box">
-                  <div class="stat-label">📦 المواد المعروضة</div>
-                  <div class="stat-val num" id="prb-stat-shown">0</div>
-                </div>
-                <div class="stat-box" style="background:var(--tone-green-bg);border-color:var(--tone-green-bd);">
-                  <div class="stat-label" style="color:var(--tone-green-ink);">✏️ معدّلة بالجلسة</div>
-                  <div class="stat-val num" style="color:var(--tone-green-ink);" id="prb-stat-edited">0</div>
-                </div>
-                <div class="stat-box" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);">
-                  <div class="stat-label" style="color:var(--tone-red-ink);">⚠️ خسارة / هامش ضيق</div>
-                  <div class="stat-val num" style="color:var(--tone-red-ink);" id="prb-stat-risk">0</div>
-                </div>
-                <div class="stat-box" style="background:var(--tone-blue-bg2);border-color:var(--tone-blue-bd);">
-                  <div class="stat-label" style="color:var(--primary-dark);">💱 الصرف للمراقبة</div>
-                  <div class="stat-val num" style="color:var(--primary-dark);" id="prb-stat-rate">15,000</div>
-                </div>
+              <div class="prb-top-actions">
+                <button type="button" id="btn-prb-refresh-costs" class="btn-outline" onclick="refreshPricingCostsAndItems()">🔄 تحديث الأسعار والكلف</button>
+                <button type="button" class="btn-pdf" onclick="exportPricingSessionPdf('internal')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>النشرة الكاملة / التعديلات PDF</span></button>
               </div>
 
               <div class="grid grid-2 mb-2">
                 <div>
-                  <label>بحث بالاسم أو الباركود</label>
-                  <input type="text" id="prb-search" placeholder="🔍 ابحث عن مادة..." oninput="renderPricingWorkbench()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                  <label>الصنف</label>
+                  <select id="prb-cat-filter" onchange="renderPricingWorkbench()">
+                    <option value="">-- كافة الأصناف --</option>
+                  </select>
                 </div>
                 <div>
-                  <label>تصفية حسب الصنف</label>
-                  <select id="prb-cat-filter" onchange="renderPricingWorkbench()">
-                    <option value="">-- كل الأصناف --</option>
+                  <label>عرض المواد</label>
+                  <select id="prb-view-filter" onchange="setPricingQuickFilter(this.value)">
+                    <option value="all">كافة المواد القابلة للبيع</option>
+                    <option value="edited">✏️ المعدّلة في هذه الجلسة فقط</option>
+                    <option value="risk">🔴 تنبيه خسارة أو هامش ضيق (&lt; 5%)</option>
                   </select>
                 </div>
               </div>
 
-              <div class="audit-sub-tabs" style="margin-bottom:0;">
-                <button type="button" class="audit-tab-btn active" id="prb-flt-all" onclick="setPricingQuickFilter('all')">الكل</button>
-                <button type="button" class="audit-tab-btn" id="prb-flt-risk" onclick="setPricingQuickFilter('risk')">⚠️ خسارة / هامش &lt;5%</button>
-                <button type="button" class="audit-tab-btn" id="prb-flt-edited" onclick="setPricingQuickFilter('edited')">✏️ معدّلة بالجلسة</button>
+              <div class="mb-2">
+                <label>بحث سريع</label>
+                <input type="text" id="prb-search" placeholder="🔍 ابحث باسم المادة أو الصنف أو الباركود..." oninput="renderPricingWorkbench()" style="min-height:40px;padding:7px 11px;font-size:13.5px;" />
+              </div>
+
+              <div class="prb-summary-2x2">
+                <button type="button" class="prb-sum-card clickable" id="prb-box-shown" onclick="setPricingQuickFilter('all')">
+                  <div class="prb-sum-top"><span>المواد المعروضة</span><span>📦</span></div>
+                  <div class="prb-sum-num num" id="prb-stat-shown">0</div>
+                </button>
+                <button type="button" class="prb-sum-card tone-green clickable" id="prb-box-edited" onclick="setPricingQuickFilter('edited')">
+                  <div class="prb-sum-top"><span>معدّلة بهذه الجلسة</span><span>✏️</span></div>
+                  <div class="prb-sum-num num" id="prb-stat-edited">0</div>
+                </button>
+                <button type="button" class="prb-sum-card tone-red clickable" id="prb-box-risk" onclick="setPricingQuickFilter('risk')">
+                  <div class="prb-sum-top"><span>خسارة / هامش ضيق</span><span>🔴</span></div>
+                  <div class="prb-sum-num num" id="prb-stat-risk">0</div>
+                </button>
+                <div class="prb-sum-card tone-blue">
+                  <div class="prb-sum-top"><span>سعر الصرف للمراقبة</span><span>💱</span></div>
+                  <div class="prb-sum-num num" id="prb-stat-rate">15,000</div>
+                </div>
               </div>
             </div>
 
             <div id="prb-list"></div>
 
             <div id="prb-sticky-bar" class="prb-sticky-bar hidden">
-              <button type="button" id="btn-prb-save-all" class="btn-primary btn-sm" style="flex:1;min-width:140px;" onclick="saveAllPricingWorkbenchChanges()">💾 حفظ التعديلات (0)</button>
+              <button type="button" id="btn-prb-save-all" class="btn-primary btn-sm" style="flex:1;min-width:150px;" onclick="saveAllPricingWorkbenchChanges()">💾 حفظ التعديلات (0)</button>
               <button type="button" class="btn-outline btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="exportPricingSessionPdf('internal')">📄 داخلية PDF</button>
               <button type="button" class="btn-outline btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="exportPricingSessionPdf('wholesale')">📲 جملة PDF</button>
             </div>
           </div>
         </div>
-
         <!-- Dedicated Customers & Suppliers Section (Two Main Icons: Add/Directory + Statement) -->
         <div id="store-sec-parties" class="store-panel hidden">
           <!-- شاشة الأيقونتين داخل الزبائن والموردين -->
@@ -5771,7 +5910,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 33;
+    const APP_VERSION_NUM = 34;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -13134,6 +13273,3095 @@
       toast('تم التحديث ✓', 'success');
     }
 
+    // ---------------- PARTIES HUB, DIRECTORY & ACCOUNT STATEMENT ----------------
+    function getVisibleParties() {
+      if (me?.role === 'owner') return partiesList;
+      return partiesList.filter(p => p.party_type === 'customer');
+    }
+
+    function showPartiesHub(pushHist = false) {
+      activePartiesSub = 'hub';
+      closeEditPartyCard();
+      document.getElementById('parties-hub')?.classList.remove('hidden');
+      document.getElementById('parties-add-hub')?.classList.add('hidden');
+      document.getElementById('parties-sub-add-new')?.classList.add('hidden');
+      document.getElementById('parties-sub-directory')?.classList.add('hidden');
+      document.getElementById('parties-sub-statement')?.classList.add('hidden');
+      document.getElementById('parties-sub-discount')?.classList.add('hidden');
+      document.getElementById('parties-sub-baddebt')?.classList.add('hidden');
+      const titleTxt = me?.role === 'owner' ? 'الزبائن والموردون' : 'الزبائن';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      if (pushHist) pushAppHistoryState({ sec: 'parties', sub: 'hub', title: titleTxt });
+    }
+
+    function openPartiesSub(subKey, preselectPartyId = null, fromPop = false) {
+      if (subKey === 'add') subKey = 'add_hub';
+      if ((subKey === 'discount' || subKey === 'baddebt') && me?.role !== 'owner') subKey = 'add_hub';
+      activePartiesSub = subKey;
+      closeEditPartyCard();
+      document.getElementById('parties-hub')?.classList.add('hidden');
+      document.getElementById('parties-add-hub')?.classList.toggle('hidden', subKey !== 'add_hub');
+      document.getElementById('parties-sub-add-new')?.classList.toggle('hidden', subKey !== 'add_new');
+      document.getElementById('parties-sub-directory')?.classList.toggle('hidden', subKey !== 'directory');
+      document.getElementById('parties-sub-statement')?.classList.toggle('hidden', subKey !== 'statement');
+      document.getElementById('parties-sub-discount')?.classList.toggle('hidden', subKey !== 'discount');
+      document.getElementById('parties-sub-baddebt')?.classList.toggle('hidden', subKey !== 'baddebt');
+      let titleTxt = 'الزبائن والموردون';
+      if (subKey === 'add_hub') {
+        titleTxt = me?.role === 'owner' ? 'إضافة ودليل الحسابات' : 'إضافة ودليل الزبائن';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+      } else if (subKey === 'add_new') {
+        titleTxt = me?.role === 'owner' ? 'إضافة حساب جديد' : 'إضافة زبون جديد';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        resetAddPartyForm();
+      } else if (subKey === 'directory') {
+        titleTxt = me?.role === 'owner' ? 'سجل الزبائن والموردين' : 'سجل الزبائن';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        const sInp = document.getElementById('pt-dir-search');
+        if (sInp) sInp.value = '';
+        setPartyDirFilter('all');
+      } else if (subKey === 'statement') {
+        titleTxt = 'كشف حساب تفصيلي';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        populateStatementPartySelect(preselectPartyId);
+        loadPartyStatement();
+      } else if (subKey === 'discount') {
+        titleTxt = 'حسم سداد وتصفية كسور';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        resetPaymentDiscountForm();
+      } else if (subKey === 'baddebt') {
+        titleTxt = 'شطب ديون متعذّرة';
+        document.getElementById('sub-screen-title').textContent = titleTxt;
+        populateBadDebtSelectors();
+        resetBadDebtForms();
+        setBadDebtTab('writeoff');
+      }
+      if (!fromPop) {
+        pushAppHistoryState({ sec: 'parties', sub: subKey, partyId: preselectPartyId, title: titleTxt });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPartyDirFilter(flt) {
+      partyDirFilter = flt;
+      ['all', 'customer', 'supplier'].forEach(k => {
+        document.getElementById('pt-flt-' + k)?.classList.toggle('active', k === flt);
+      });
+      renderPartiesDirectory();
+    }
+
+    function renderPartiesDirectory() {
+      const tb = document.getElementById('parties-dir-tbody');
+      if (!tb) return;
+      const q = (document.getElementById('pt-dir-search')?.value || '').trim().toLowerCase();
+      const base = getVisibleParties().filter(p => {
+        if (partyDirFilter !== 'all' && p.party_type !== partyDirFilter) return false;
+        if (q && !(p.name || '').toLowerCase().includes(q) && !(p.phone || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!base.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حسابات مطابقة</td></tr>';
+        return;
+      }
+      tb.innerHTML = base.map(p => {
+        const bal = getPartyBalanceVal(p);
+        const typeLbl = p.party_type === 'customer' ? 'زبون' : 'مورد';
+        const typeCls = p.party_type === 'customer' ? 'badge-info' : 'badge-warning';
+        const isSuppAdv = (p.party_type === 'supplier' && bal < -0.005);
+        const sideTxt = Math.abs(bal) <= 0.005
+          ? ''
+          : (p.party_type === 'customer'
+              ? (bal > 0 ? 'لنا عنده' : 'دفعة مقدمة')
+              : (bal > 0 ? 'علينا له' : 'سلفة لدى المورد'));
+        const balHtml = Math.abs(bal) <= 0.005
+          ? fmtCurrVal(0, p.currency)
+          : (isSuppAdv
+              ? `${fmtCurrVal(Math.abs(bal), p.currency)} <span class="badge badge-success">💳 سلفة لدى المورد</span>`
+              : `${fmtCurrVal(Math.abs(bal), p.currency)} <span class="text-xs text-muted">(${sideTxt})</span>`);
+        return `
+          <tr>
+            <td class="font-bold">${escapeHtml(p.name)}</td>
+            <td><span class="badge ${typeCls}">${typeLbl}</span></td>
+            <td dir="ltr" class="text-xs">${escapeHtml(p.phone || '-')}</td>
+            <td class="num">${p.currency}</td>
+            <td class="font-bold">${balHtml}</td>
+            <td class="flex gap-1">
+              <button type="button" class="btn-outline btn-sm" onclick="openPartiesSub('statement', ${p.id})">${UI_OUTLINE_ICONS.pdf}<span>كشف حساب</span></button>
+              ${me?.role === 'owner' ? `<button type="button" class="btn-outline btn-sm" onclick="openEditPartyCard(${p.id})" title="تعديل الاسم والهاتف">${UI_OUTLINE_ICONS.edit}<span>تعديل</span></button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateStatementPartySelect(forceId = null) {
+      const sel = document.getElementById('stmt-party-sel');
+      if (!sel) return;
+      const prev = forceId != null ? String(forceId) : sel.value;
+      const list = getVisibleParties();
+      sel.innerHTML = '<option value="">-- اختر حساباً --</option>' + list.map(p => {
+        const tag = p.party_type === 'customer' ? 'زبون' : 'مورد';
+        return `<option value="${p.id}">${escapeHtml(p.name)} — ${tag} (${escapeHtml(p.currency)})</option>`;
+      }).join('');
+      if (prev && list.some(p => String(p.id) === prev)) sel.value = prev;
+      else if (list.length === 1) sel.value = String(list[0].id);
+    }
+
+    function convertAmtToCurr(amount, fromCurr, toCurr, rate) {
+      const r = Math.max(1, Number(rate || storeCfg.exchange_rate || 15000));
+      if (fromCurr === toCurr) return Number(amount || 0);
+      return toCurr === 'USD' ? Number(amount || 0) / r : Number(amount || 0) * r;
+    }
+
+    async function loadPartyStatement() {
+      const sel = document.getElementById('stmt-party-sel');
+      const tb = document.getElementById('stmt-tbody');
+      if (!sel || !tb) return;
+      const pid = Number(sel.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      lastStatementParty = p || null;
+      lastStatementRows = [];
+
+      if (!p) {
+        document.getElementById('stmt-tot-debit').textContent = '0';
+        document.getElementById('stmt-tot-credit').textContent = '0';
+        document.getElementById('stmt-lbl-bal').textContent = 'الرصيد النهائي';
+        document.getElementById('stmt-final-bal').textContent = '0';
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشف حسابه</td></tr>';
+        return;
+      }
+
+      tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">جاري تحميل كشف الحساب...</td></tr>';
+      const dFrom = document.getElementById('stmt-from')?.value || '';
+      const dTo = document.getElementById('stmt-to')?.value || '';
+
+      // القراءة المباشرة من دالة القيد المزدوج rpc_get_party_statement لضمان المطابقة 100% مع الموقف المالي
+      const { data, error } = await sb.rpc('rpc_get_party_statement', {
+        p_party_id: pid,
+        p_date_from: dFrom || null,
+        p_date_to: dTo || null
+      });
+
+      if (error || !data) {
+        toast('تعذّر تحميل كشف الحساب: ' + (error?.message || 'خطأ غير متوقع'), 'error');
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">تعذّر تحميل كشف الحساب</td></tr>';
+        return;
+      }
+
+      const pCurr = data.currency || p.currency || 'SYP';
+      const isCust = (data.party_type || p.party_type) === 'customer';
+      const openingBal = Number(data.opening_balance ?? 0);
+      const totDebit = Number(data.total_debit ?? 0);
+      const totCredit = Number(data.total_credit ?? 0);
+      const endingBal = Number(data.ending_balance ?? openingBal);
+      const rpcRows = Array.isArray(data.rows) ? data.rows : [];
+
+      const displayRows = [];
+      if (Math.abs(openingBal) > 0.0005) {
+        displayRows.push({
+          date: dFrom || '—',
+          ref: 'رصيد',
+          desc: 'رصيد مدوّر سابق للفترة',
+          debit: (isCust && openingBal > 0) || (!isCust && openingBal < 0) ? Math.abs(openingBal) : 0,
+          credit: (isCust && openingBal < 0) || (!isCust && openingBal > 0) ? Math.abs(openingBal) : 0,
+          balance: openingBal
+        });
+      }
+
+      rpcRows.forEach(r => {
+        displayRows.push({
+          date: String(r.entry_date ?? '').slice(0, 10),
+          ref: r.doc_no || '—',
+          desc: r.memo || 'حركة حساب',
+          debit: Number(r.debit ?? 0),
+          credit: Number(r.credit ?? 0),
+          balance: Number(r.balance ?? 0)
+        });
+      });
+
+      lastStatementRows = displayRows;
+      const sideLabel = data.balance_classification || (Math.abs(endingBal) <= 0.005
+        ? 'متوازن'
+        : (isCust
+            ? (endingBal > 0 ? 'لنا عنده' : 'دفعة مقدمة من الزبون')
+            : (endingBal > 0 ? 'علينا للمورد' : 'سلفة / دفعة مقدمة لدى المورد')));
+
+      lastPartyStmtSummary = { totDebit, totCredit, endingBal, sideLabel, pCurr };
+      document.getElementById('stmt-tot-debit').textContent = fmtCurrVal(totDebit, pCurr);
+      document.getElementById('stmt-tot-credit').textContent = fmtCurrVal(totCredit, pCurr);
+      document.getElementById('stmt-lbl-bal').textContent = `الرصيد النهائي (${sideLabel})`;
+      document.getElementById('stmt-final-bal').textContent = fmtCurrVal(Math.abs(endingBal), pCurr);
+
+      if (!displayRows.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجّلة لهذا الحساب خلال الفترة المحددة</td></tr>';
+        return;
+      }
+
+      tb.innerHTML = displayRows.map(r => `
+        <tr>
+          <td class="num text-xs">${escapeHtml(r.date || '—')}</td>
+          <td class="num font-bold">${escapeHtml(r.ref)}</td>
+          <td>${escapeHtml(r.desc)}</td>
+          <td class="num">${r.debit > 0.0005 ? fmtCurrVal(r.debit, pCurr) : '—'}</td>
+          <td class="num">${r.credit > 0.0005 ? fmtCurrVal(r.credit, pCurr) : '—'}</td>
+          <td class="num font-bold">${fmtCurrVal(r.balance, pCurr)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportPartyStatementPdf() {
+      if (!lastStatementParty || !lastStatementRows.length) {
+        toast('لا توجد حركات لتصديرها في كشف الحساب', 'error');
+        return;
+      }
+      const pCurr = lastPartyStmtSummary.pCurr || lastStatementParty.currency || 'SYP';
+      const dFrom = document.getElementById('stmt-from')?.value || '';
+      const dTo = document.getElementById('stmt-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const typeTag = lastStatementParty.party_type === 'customer' ? 'زبون' : 'مورد';
+      const rowsHtml = lastStatementRows.map(r => `
+        <tr>
+          <td class="pdf-code">${escapeHtml(r.date || '—')}</td>
+          <td class="pdf-code"><strong>${escapeHtml(r.ref)}</strong></td>
+          <td class="pdf-desc">${escapeHtml(r.desc)}</td>
+          <td class="num">${r.debit > 0.0005 ? escapeHtml(fmtCurrVal(r.debit, pCurr)) : '—'}</td>
+          <td class="num">${r.credit > 0.0005 ? escapeHtml(fmtCurrVal(r.credit, pCurr)) : '—'}</td>
+          <td class="num"><strong>${escapeHtml(fmtCurrVal(r.balance, pCurr))}</strong></td>
+        </tr>
+      `).join('');
+
+      openPdfPreviewSheet({
+        title: 'كشف حساب تفصيلي',
+        subtitle: `${lastStatementParty.name} (${typeTag} — ${pCurr})`,
+        periodTxt,
+        summaryBoxes: [
+          { label: 'إجمالي عليه (مدين)', value: fmtCurrVal(lastPartyStmtSummary.totDebit, pCurr) },
+          { label: 'إجمالي له (دائن)', value: fmtCurrVal(lastPartyStmtSummary.totCredit, pCurr) },
+          { label: `الرصيد النهائي (${lastPartyStmtSummary.sideLabel || ''})`, value: fmtCurrVal(Math.abs(lastPartyStmtSummary.endingBal || 0), pCurr) }
+        ],
+        headers: ['التاريخ', 'المرجع', 'البيان', 'مدين (عليه)', 'دائن (له)', 'الرصيد'],
+        rowsHtml
+      });
+    }
+
+
+    // ---------------- AUDIT, OPENING BALANCES & RECONCILIATION (الرقابة والتسويات) ----------------
+    function showAuditHub(pushHist = false) {
+      activeAuditSub = 'hub';
+      document.getElementById('audit-hub')?.classList.remove('hidden');
+      document.getElementById('audit-sub-opening')?.classList.add('hidden');
+      document.getElementById('audit-sub-reconcile')?.classList.add('hidden');
+      document.getElementById('audit-sub-logs')?.classList.add('hidden');
+      document.getElementById('sub-screen-title').textContent = 'الرقابة والتسويات';
+      if (pushHist) pushAppHistoryState({ sec: 'audit', sub: 'hub', title: 'الرقابة والتسويات' });
+    }
+
+    function openAuditSub(subKey, fromPop = false) {
+      if (me?.role !== 'owner') return;
+      activeAuditSub = subKey;
+      document.getElementById('audit-hub')?.classList.add('hidden');
+      document.getElementById('audit-sub-opening')?.classList.toggle('hidden', subKey !== 'opening');
+      document.getElementById('audit-sub-reconcile')?.classList.toggle('hidden', subKey !== 'reconcile');
+      document.getElementById('audit-sub-logs')?.classList.toggle('hidden', subKey !== 'logs');
+      const titles = {
+        opening: '🏦 رأس المال والأرصدة الافتتاحية',
+        reconcile: '⚖️ التسويات الجردية',
+        logs: '🔍 الرقابة والتدقيق'
+      };
+      const titleTxt = titles[subKey] || 'الرقابة والتسويات';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      populateAuditSelectors();
+      if (subKey === 'opening') {
+        resetOpeningForms();
+        setOpeningTab('cash');
+      } else if (subKey === 'reconcile') {
+        resetReconcileForms();
+        setReconcileTab('cash');
+      } else if (subKey === 'logs') {
+        setAuditLogTab(activeAuditLogTab || 'prices');
+        loadAuditLogs();
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'audit', sub: subKey, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setOpeningTab(tab) {
+      activeOpeningTab = tab;
+      ['cash', 'stock', 'party'].forEach(k => {
+        document.getElementById('opn-btn-' + k)?.classList.toggle('active', k === tab);
+        document.getElementById('opn-tab-' + k)?.classList.toggle('hidden', k !== tab);
+      });
+      if (tab === 'cash') updateOpeningCashHint();
+      if (tab === 'stock') { filterOpeningStockSelect(); renderOpeningStockCart(); }
+      if (tab === 'party') populateOpeningPartySelect();
+    }
+
+    function setReconcileTab(tab) {
+      activeReconcileTab = tab;
+      ['cash', 'stock', 'damage'].forEach(k => {
+        document.getElementById('rec-btn-' + k)?.classList.toggle('active', k === tab);
+        document.getElementById('rec-tab-' + k)?.classList.toggle('hidden', k !== tab);
+      });
+      if (tab === 'cash') syncReconcileCashView();
+      if (tab === 'stock') { filterRecStockSelect(); renderRecStockCart(); }
+      if (tab === 'damage') { filterDamageSelect(); renderDamageCart(); }
+    }
+
+    function setAuditLogTab(tab) {
+      activeAuditLogTab = tab;
+      ['prices', 'vouchers', 'stock'].forEach(k => {
+        document.getElementById('aud-btn-' + k)?.classList.toggle('active', k === tab);
+        document.getElementById('aud-tab-' + k)?.classList.toggle('hidden', k !== tab);
+      });
+    }
+
+    function populateAuditSelectors() {
+      if (me?.role !== 'owner') return;
+      updateOpeningCashHint();
+      filterOpeningStockSelect();
+      populateOpeningPartySelect();
+      syncReconcileCashView();
+      filterRecStockSelect();
+      filterDamageSelect();
+    }
+
+    // --- 1A) Opening Cash ---
+    function updateOpeningCashHint() {
+      const curr = document.getElementById('opn-cash-curr')?.value || 'SYP';
+      const hint = document.getElementById('opn-cash-cur-hint');
+      if (!hint) return;
+      const curBal = curr === 'USD' ? Number(cashboxes.USD || 0) : Number(cashboxes.SYP || 0);
+      hint.textContent = fmtCurrVal(curBal, curr);
+    }
+
+    async function postOpeningCash() {
+      const curr = document.getElementById('opn-cash-curr')?.value || 'SYP';
+      const amt = parseNum(document.getElementById('opn-cash-amt')?.value);
+      const dt = document.getElementById('opn-cash-date')?.value || null;
+      const notes = (document.getElementById('opn-cash-notes')?.value || '').trim();
+      if (amt <= 0) { toast('أدخل المبلغ الافتتاحي أكبر من صفر', 'error'); return; }
+
+      if (!pendingOpnCashReqId) pendingOpnCashReqId = genUuid();
+      const btn = document.getElementById('btn-post-opn-cash');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const __res = await sb.rpc('rpc_post_voucher', {
+          p_voucher_type: 'opening_cash',
+          p_currency: curr,
+          p_amount: amt,
+          p_account_id: null,
+          p_party_id: null,
+          p_target_currency: null,
+          p_target_amount: null,
+          p_deal_rate: null,
+          p_notes: notes,
+          p_voucher_date: dt,
+          p_client_request_id: pendingOpnCashReqId,
+          p_opening_side: null
+        });
+          data = __res.data; error = __res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد المستند مسبقاً (${data.doc_no}) ✓` : `تم ترحيل الرصيد الافتتاحي للصندوق (${data.doc_no}) ✓`, 'success');
+      pendingOpnCashReqId = null;
+      document.getElementById('opn-cash-amt').value = '';
+      document.getElementById('opn-cash-notes').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      updateOpeningCashHint();
+    }
+
+    // --- 1B) Opening Stock (Weighted Average Merge + Zero-Cost Protection) ---
+    function filterOpeningStockSelect() {
+      const inp = document.getElementById('opn-st-item');
+      if (inp && inp.value && !itemsList.some(it => String(it.id) === String(inp.value))) inp.value = '';
+      renderItemPicker('opn');
+      onOpeningStockItemChosen();
+    }
+
+    function onOpeningStockItemChosen() {
+      const id = Number(document.getElementById('opn-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qtyEl = document.getElementById('opn-st-qty');
+      if (!it) { document.getElementById('opn-st-hint')?.classList.add('hidden'); return; }
+      const allowDec = itemAllowsDecimals(it);
+      if (qtyEl) qtyEl.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
+      const currSel = document.getElementById('opn-st-curr');
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      if (Number(it.avg_cost_usd || 0) > 0 && !parseNum(document.getElementById('opn-st-cost')?.value)) {
+        const c = currSel?.value || 'SYP';
+        setFormattedNumInput('opn-st-cost', c === 'USD' ? Number(it.avg_cost_usd) : Math.round(Number(it.avg_cost_usd) * rate));
+      }
+      updateOpeningStockPreview();
+    }
+
+    function updateOpeningStockPreview() {
+      const id = Number(document.getElementById('opn-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const hint = document.getElementById('opn-st-hint');
+      if (!it || !hint) return;
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const qty = parseNum(document.getElementById('opn-st-qty')?.value);
+      const costVal = parseNum(document.getElementById('opn-st-cost')?.value);
+      const costCurr = document.getElementById('opn-st-curr')?.value || 'SYP';
+      const costUsd = costCurr === 'USD' ? costVal : (costVal / rate);
+      const curQty = Number(it.stock_qty || 0);
+      const curAvg = Number(it.avg_cost_usd || 0);
+      let txt = `المتوفر: ${fmt(curQty, itemAllowsDecimals(it) ? 2 : 0)} • التكلفة الحالية: $${fmt(curAvg, 3)}`;
+      if (qty > 0 && costUsd > 0 && curQty > 0) {
+        const mergedAvg = ((curQty * curAvg) + (qty * costUsd)) / (curQty + qty);
+        txt += ` ← التكلفة الجديدة: $${fmt(mergedAvg, 3)}`;
+      }
+      hint.textContent = txt;
+      hint.classList.remove('hidden');
+    }
+
+    function addOpeningStockLine() {
+      const id = Number(document.getElementById('opn-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qty = parseNum(document.getElementById('opn-st-qty')?.value);
+      const costVal = parseNum(document.getElementById('opn-st-cost')?.value);
+      const costCurr = document.getElementById('opn-st-curr')?.value || 'SYP';
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+
+      if (!it) { toast('اختر المادة أولاً', 'error'); return; }
+      if (qty <= 0) { toast('أدخل الكمية الافتتاحية', 'error'); return; }
+      if (!itemAllowsDecimals(it) && !Number.isInteger(qty)) {
+        toast(`المادة "${it.name}" لا تقبل الكسور — أدخل عدداً صحيحاً`, 'error');
+        return;
+      }
+      if (costVal <= 0) {
+        toast('أدخل تكلفة الوحدة أكبر من صفر (إلزامي لبضاعة أول المدة)', 'error');
+        document.getElementById('opn-st-cost')?.focus();
+        return;
+      }
+
+      const costUsd = costCurr === 'USD' ? roundClean(costVal, 6) : roundClean(costVal / rate, 6);
+      const lineObj = {
+        item_id: it.id,
+        name: it.name,
+        unit_name: getUnitNameById(it.unit_id),
+        allow_decimals: itemAllowsDecimals(it),
+        qty,
+        cost_curr: costCurr,
+        cost_orig: costVal,
+        cost_usd: costUsd,
+        cost_syp: costCurr === 'SYP' ? costVal : 0,
+        line_usd: roundClean(qty * costUsd, 4)
+      };
+
+      const exIdx = opnStockCart.findIndex(x => x.item_id === it.id);
+      if (exIdx >= 0) opnStockCart[exIdx] = lineObj;
+      else opnStockCart.push(lineObj);
+
+      pendingOpnStockReqId = null;
+      document.getElementById('opn-st-qty').value = '';
+      document.getElementById('opn-st-cost').value = '';
+      setItemPickerValue('opn', '', false);
+      document.getElementById('opn-st-hint')?.classList.add('hidden');
+      renderOpeningStockCart();
+    }
+
+    function removeOpeningStockLine(idx) {
+      opnStockCart.splice(idx, 1);
+      pendingOpnStockReqId = null;
+      renderOpeningStockCart();
+    }
+
+    function renderOpeningStockCart() {
+      const wrap = document.getElementById('opn-st-cart-wrap');
+      const listEl = document.getElementById('opn-st-cart-list');
+      const cntEl = document.getElementById('opn-st-cnt');
+      const totEl = document.getElementById('opn-st-tot-lbl');
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      if (cntEl) cntEl.textContent = `${fmt(opnStockCart.length, 0)} مادة`;
+      if (!wrap || !listEl) return;
+      if (!opnStockCart.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const smartCurr = getSmartReportCurrency();
+      const totUsd = opnStockCart.reduce((acc, ln) => acc + Number(ln.line_usd || 0), 0);
+      if (totEl) totEl.textContent = fmtReportMoney(totUsd, smartCurr, rate);
+      listEl.innerHTML = opnStockCart.map((ln, idx) => {
+        const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0) + (ln.unit_name ? ` ${ln.unit_name}` : '');
+        const cStr = ln.cost_curr === 'USD' ? `$${fmt(ln.cost_orig, 3)}` : fmtSyp(ln.cost_orig, 0);
+        const lineDisp = ln.cost_curr === 'USD' ? `$${fmt(ln.line_usd, 2)}` : fmtSyp(Math.round(ln.qty * ln.cost_orig), 0);
+        return `
+          <div class="inv-cart-row">
+            <div class="inv-cart-main">
+              <div class="inv-cart-name">${idx + 1}. ${escapeHtml(ln.name)}</div>
+              <div class="inv-cart-meta">${escapeHtml(qtyStr)} × ${cStr}</div>
+            </div>
+            <div class="inv-cart-right">
+              <span class="inv-cart-total num">${escapeHtml(lineDisp)}</span>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeOpeningStockLine(${idx})" title="حذف">${UI_OUTLINE_ICONS.trash}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postOpeningStock() {
+      if (!opnStockCart.length) { toast('أضف مادة واحدة على الأقل إلى قائمة الافتتاحي', 'error'); return; }
+      const dt = document.getElementById('opn-st-date')?.value || null;
+      const reason = (document.getElementById('opn-st-reason')?.value || '').trim() || 'رصيد بضاعة أول المدة';
+      if (!pendingOpnStockReqId) pendingOpnStockReqId = genUuid();
+
+      const btn = document.getElementById('btn-post-opn-stock');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const __res = await sb.rpc('rpc_post_stock_adjustment', {
+          p_adj_type: 'in',
+          p_impact_target: 'capital',
+          p_reason: reason,
+          p_items: opnStockCart.map(ln => ({
+            item_id: ln.item_id,
+            qty: ln.qty,
+            cost_usd: ln.cost_curr === 'USD' ? ln.cost_orig : 0,
+            cost_syp: ln.cost_curr === 'SYP' ? ln.cost_orig : 0
+          })),
+          p_adj_date: dt,
+          p_client_request_id: pendingOpnStockReqId
+        });
+          data = __res.data; error = __res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد بضاعة أول المدة مسبقاً (${data.doc_no}) ✓` : `تم ترحيل بضاعة أول المدة (${data.doc_no}) بنجاح ✓`, 'success');
+      pendingOpnStockReqId = null;
+      opnStockCart = [];
+      document.getElementById('opn-st-reason').value = '';
+      renderOpeningStockCart();
+      await refreshAfterTransaction({ items: true, invoices: false });
+    }
+
+    // --- 1C) Opening Party (Customer / Supplier with direction debit/credit) ---
+    function populateOpeningPartySelect() {
+      const flt = document.getElementById('opn-pt-flt')?.value || 'all';
+      const sel = document.getElementById('opn-pt-sel');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = partiesList.filter(p => flt === 'all' || p.party_type === flt);
+      sel.innerHTML = '<option value="">-- اختر الزبون أو المورد --</option>' + list.map(p => {
+        const tag = p.party_type === 'customer' ? 'زبون' : 'مورد';
+        return `<option value="${p.id}">${escapeHtml(p.name)} — ${tag} (${escapeHtml(p.currency)})</option>`;
+      }).join('');
+      if (prev && list.some(p => String(p.id) === prev)) sel.value = prev;
+      onOpeningPartyChosen();
+    }
+
+    function onOpeningPartyChosen() {
+      const pid = Number(document.getElementById('opn-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const hint = document.getElementById('opn-pt-hint');
+      const amtLbl = document.getElementById('opn-pt-amt-lbl');
+      const sideSel = document.getElementById('opn-pt-side');
+      if (!p) {
+        hint?.classList.add('hidden');
+        if (amtLbl) amtLbl.textContent = 'المبلغ';
+        return;
+      }
+      const isCust = p.party_type === 'customer';
+      if (sideSel) {
+        sideSel.innerHTML = isCust
+          ? '<option value="debit">عليه لنا (ذمة على الزبون)</option><option value="credit">له عندنا (سلفة مدفوعة مقدماً)</option>'
+          : '<option value="credit">له علينا (ذمة للمورد)</option><option value="debit">لنا عنده (سلفة مدفوعة للمورد)</option>';
+        sideSel.value = isCust ? 'debit' : 'credit';
+      }
+      if (amtLbl) amtLbl.textContent = `المبلغ (${p.currency === 'USD' ? '$' : 'ل.س'})`;
+      if (hint) {
+        const bal = getPartyBalanceVal(p);
+        const sideTxt = isCust ? (bal >= 0 ? 'لنا عنده' : 'له عندنا') : (bal >= 0 ? 'علينا له' : 'لنا عنده');
+        hint.textContent = `العملة المعتمدة للحساب: ${p.currency} • الرصيد الحالي: ${fmtCurrVal(Math.abs(bal), p.currency)} (${sideTxt})`;
+        hint.classList.remove('hidden');
+      }
+    }
+
+    async function postOpeningParty() {
+      const pid = Number(document.getElementById('opn-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const side = document.getElementById('opn-pt-side')?.value || 'debit';
+      const amt = parseNum(document.getElementById('opn-pt-amt')?.value);
+      const dt = document.getElementById('opn-pt-date')?.value || null;
+      const notes = (document.getElementById('opn-pt-notes')?.value || '').trim();
+      if (!p) { toast('اختر الزبون أو المورد أولاً', 'error'); return; }
+      if (amt <= 0) { toast('أدخل قيمة الرصيد الافتتاحي أكبر من صفر', 'error'); return; }
+
+      if (!pendingOpnPartyReqId) pendingOpnPartyReqId = genUuid();
+      const btn = document.getElementById('btn-post-opn-party');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const __res = await sb.rpc('rpc_post_voucher', {
+          p_voucher_type: 'opening_party',
+          p_currency: p.currency,
+          p_amount: amt,
+          p_account_id: null,
+          p_party_id: p.id,
+          p_target_currency: null,
+          p_target_amount: null,
+          p_deal_rate: null,
+          p_notes: notes,
+          p_voucher_date: dt,
+          p_client_request_id: pendingOpnPartyReqId,
+          p_opening_side: side
+        });
+          data = __res.data; error = __res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد الرصيد مسبقاً (${data.doc_no}) ✓` : `تم ترحيل الرصيد الافتتاحي لـ "${p.name}" (${data.doc_no}) ✓`, 'success');
+      pendingOpnPartyReqId = null;
+      document.getElementById('opn-pt-amt').value = '';
+      document.getElementById('opn-pt-notes').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      onOpeningPartyChosen();
+    }
+
+    // --- 2A) Cashbox Physical Reconciliation (FOR UPDATE + expected_book_balance) ---
+    function syncReconcileCashView() {
+      const curr = document.getElementById('rec-cash-curr')?.value || 'SYP';
+      recCashExpectedBook = curr === 'USD' ? Number(cashboxes.USD || 0) : Number(cashboxes.SYP || 0);
+      const lbl = document.getElementById('rec-cash-book-lbl');
+      if (lbl) lbl.textContent = fmtCurrVal(recCashExpectedBook, curr);
+      recalcCashReconcile();
+    }
+
+    async function refreshReconcileCashBook() {
+      const { data, error } = await sb.from('cashboxes').select('*').eq('store_id', me.store_id);
+      if (!error && data) {
+        cashboxes = { SYP: 0, USD: 0 };
+        data.forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
+        document.getElementById('hdr-val-1').textContent = fmtSyp(cashboxes.SYP, 0);
+        document.getElementById('hdr-val-2').textContent = `$${fmt(cashboxes.USD, 3)}`;
+      }
+      syncReconcileCashView();
+      toast('تم تحديث الرصيد الدفتري للصندوق ✓', 'success');
+    }
+
+    function recalcCashReconcile() {
+      const curr = document.getElementById('rec-cash-curr')?.value || 'SYP';
+      const rawStr = (document.getElementById('rec-cash-actual')?.value || '').trim();
+      const box = document.getElementById('rec-cash-diff-box');
+      const lbl = document.getElementById('rec-cash-diff-lbl');
+      const val = document.getElementById('rec-cash-diff-val');
+      if (!box || !lbl || !val) return;
+      if (rawStr === '') {
+        box.classList.add('hidden');
+        return;
+      }
+      const actual = parseNum(rawStr);
+      const diff = actual - recCashExpectedBook;
+      const tol = curr === 'SYP' ? 0.5 : 0.005;
+      box.classList.remove('hidden', 'over', 'short');
+      if (Math.abs(diff) <= tol) {
+        lbl.textContent = '✅ الصندوق مطابق تماماً (لا يوجد فرق)';
+        val.textContent = fmtCurrVal(0, curr);
+      } else if (diff > 0) {
+        box.classList.add('over');
+        lbl.textContent = '📈 زيادة في الصندوق:';
+        val.textContent = '+' + fmtCurrVal(diff, curr);
+      } else {
+        box.classList.add('short');
+        lbl.textContent = '📉 عجز في الصندوق:';
+        val.textContent = '-' + fmtCurrVal(Math.abs(diff), curr);
+      }
+    }
+
+    async function postReconcileCashbox() {
+      const curr = document.getElementById('rec-cash-curr')?.value || 'SYP';
+      const rawStr = (document.getElementById('rec-cash-actual')?.value || '').trim();
+      const reason = (document.getElementById('rec-cash-reason')?.value || '').trim();
+      if (rawStr === '') { toast('أدخل الرصيد الفعلي المعدود في الدرج', 'error'); return; }
+      const actual = parseNum(rawStr);
+      if (!reason) { toast('يرجى كتابة سبب أو ملاحظة الجرد', 'error'); return; }
+
+      if (!pendingRecCashReqId) pendingRecCashReqId = genUuid();
+      const btn = document.getElementById('btn-post-rec-cash');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const __res = await sb.rpc('rpc_reconcile_cashbox', {
+          p_currency: curr,
+          p_actual_balance: actual,
+          p_expected_book_balance: recCashExpectedBook,
+          p_reason: reason,
+          p_client_request_id: pendingRecCashReqId
+        });
+          data = __res.data; error = __res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) {
+        toast(error.message, 'error');
+        return;
+      }
+      toast(data?.idempotent_replay ? `تم تأكيد تسوية الصندوق مسبقاً (${data.doc_no}) ✓` : `تم اعتماد تسوية جرد الصندوق (${data.doc_no}) ✓`, 'success');
+      pendingRecCashReqId = null;
+      document.getElementById('rec-cash-actual').value = '';
+      document.getElementById('rec-cash-reason').value = '';
+      await refreshAfterTransaction({ items: false, invoices: false });
+      syncReconcileCashView();
+    }
+
+    // --- 2B) Stock Physical Reconciliation (FOR UPDATE + expected_book_qty + Zero-Cost Guard) ---
+    async function refreshReconcileStockSnapshot() {
+      const { data, error } = await sb.rpc('rpc_get_items_catalog');
+      if (!error && data) {
+        itemsList = data;
+        if (recStockCart.length > 0) {
+          let changedNames = [];
+          recStockCart.forEach(ln => {
+            const fresh = itemsList.find(x => x.id === ln.item_id);
+            if (fresh && Math.abs(Number(fresh.stock_qty) - ln.expected_book_qty) > 0.0001) {
+              changedNames.push(ln.name);
+              ln.expected_book_qty = Number(fresh.stock_qty);
+              ln.diff_qty = roundClean(ln.actual_qty - ln.expected_book_qty, 4);
+            }
+          });
+          renderRecStockCart();
+          if (changedNames.length) toast(`تنبيه: تغيّر الرصيد الدفتري لـ (${changedNames.join('، ')}) وتم تحديثه في القائمة`, 'info');
+        }
+        filterRecStockSelect();
+        renderStoreItemsStock();
+        toast('تم تحديث أرصدة المواد ✓', 'success');
+      }
+    }
+
+    function filterRecStockSelect() {
+      const inp = document.getElementById('rec-st-item');
+      if (inp && inp.value && !itemsList.some(it => String(it.id) === String(inp.value))) inp.value = '';
+      renderItemPicker('rec');
+      onRecStockItemChosen();
+    }
+
+    function onRecStockItemChosen() {
+      const id = Number(document.getElementById('rec-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const actInp = document.getElementById('rec-st-actual');
+      if (!it) {
+        document.getElementById('rec-st-book-lbl').textContent = '0';
+        document.getElementById('rec-st-avg-lbl').textContent = fmtReportMoney(0, getSmartReportCurrency(), storeCfg.exchange_rate);
+        document.getElementById('rec-st-diff-hint')?.classList.add('hidden');
+        document.getElementById('rec-st-cost-wrap')?.classList.add('hidden');
+        return;
+      }
+      const allowDec = itemAllowsDecimals(it);
+      const uTxt = getUnitNameById(it.unit_id);
+      if (actInp) actInp.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
+      document.getElementById('rec-st-book-lbl').textContent = `${fmt(it.stock_qty, allowDec ? 2 : 0)}${uTxt ? ' ' + uTxt : ''}`;
+      document.getElementById('rec-st-avg-lbl').textContent = fmtReportMoney(it.avg_cost_usd, getSmartReportCurrency(), storeCfg.exchange_rate);
+      onRecStockActualInput();
+    }
+
+    function onRecStockActualInput() {
+      const id = Number(document.getElementById('rec-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const rawStr = (document.getElementById('rec-st-actual')?.value || '').trim();
+      const hint = document.getElementById('rec-st-diff-hint');
+      const costWrap = document.getElementById('rec-st-cost-wrap');
+      const costMsg = document.getElementById('rec-st-cost-msg');
+      if (!it || !hint || !costWrap) return;
+
+      if (rawStr === '') {
+        hint.classList.add('hidden');
+        costWrap.classList.add('hidden');
+        return;
+      }
+
+      const actual = parseNum(rawStr);
+      const book = Number(it.stock_qty || 0);
+      const diff = roundClean(actual - book, 4);
+      const allowDec = itemAllowsDecimals(it);
+      hint.classList.remove('hidden');
+
+      if (Math.abs(diff) <= 0.0001) {
+        hint.textContent = '✅ مطابق للدفتري تماماً (لا يوجد فرق)';
+        hint.style.color = 'var(--tone-green-ink2)';
+        costWrap.classList.add('hidden');
+      } else if (diff > 0) {
+        hint.textContent = `📈 زيادة جرد: +${fmt(diff, allowDec ? 2 : 0)}`;
+        hint.style.color = 'var(--pos-strong)';
+        costWrap.classList.remove('hidden');
+        if (Number(it.avg_cost_usd || 0) <= 0) {
+          costMsg.textContent = '⚠️ أدخل تكلفة الوحدة لهذه المادة:';
+        } else {
+          costMsg.textContent = `تكلفة الوحدة (اختياري — الحالية $${fmt(it.avg_cost_usd, 3)}):`;
+        }
+      } else {
+        const shortQty = Math.abs(diff);
+        const shortVal = shortQty * Number(it.avg_cost_usd || 0);
+        hint.textContent = `📉 عجز جرد: -${fmt(shortQty, allowDec ? 2 : 0)} (القيمة: $${fmt(shortVal, 2)})`;
+        hint.style.color = 'var(--danger)';
+        costWrap.classList.add('hidden');
+      }
+    }
+
+    function addRecStockLine() {
+      const id = Number(document.getElementById('rec-st-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const rawStr = (document.getElementById('rec-st-actual')?.value || '').trim();
+      if (!it) { toast('اختر المادة أولاً', 'error'); return; }
+      if (rawStr === '') { toast('أدخل الكمية الفعلية الموجودة على الرف', 'error'); return; }
+
+      const actual = parseNum(rawStr);
+      if (!itemAllowsDecimals(it) && !Number.isInteger(actual)) {
+        toast(`المادة "${it.name}" لا تقبل الكسور — أدخل كمية صحيحة`, 'error');
+        return;
+      }
+
+      const book = Number(it.stock_qty || 0);
+      const diff = roundClean(actual - book, 4);
+      if (Math.abs(diff) <= 0.0001) {
+        toast('الكمية الفعلية مطابقة للدفترية — لا حاجة لتسوية هذه المادة', 'info');
+        return;
+      }
+
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      let costUsd = Number(it.avg_cost_usd || 0);
+      let costCurr = 'USD';
+      let costOrig = costUsd;
+      if (diff > 0) {
+        const enteredCost = parseNum(document.getElementById('rec-st-cost-val')?.value);
+        const enteredCurr = document.getElementById('rec-st-cost-curr')?.value || 'SYP';
+        if (enteredCost > 0) {
+          costCurr = enteredCurr;
+          costOrig = enteredCost;
+          costUsd = enteredCurr === 'USD' ? enteredCost : roundClean(enteredCost / rate, 6);
+        }
+        if (costUsd <= 0) {
+          toast('تكلفة المادة صفر — يجب إدخال تكلفة الوحدة لإضافة زيادة الجرد', 'error');
+          document.getElementById('rec-st-cost-val')?.focus();
+          return;
+        }
+      }
+
+      const lineObj = {
+        item_id: it.id,
+        name: it.name,
+        unit_name: getUnitNameById(it.unit_id),
+        allow_decimals: itemAllowsDecimals(it),
+        expected_book_qty: book,
+        actual_qty: actual,
+        diff_qty: diff,
+        cost_curr: costCurr,
+        cost_orig: costOrig,
+        cost_usd: costUsd,
+        line_usd: roundClean(Math.abs(diff) * costUsd, 4)
+      };
+
+      const exIdx = recStockCart.findIndex(x => x.item_id === it.id);
+      if (exIdx >= 0) recStockCart[exIdx] = lineObj;
+      else recStockCart.push(lineObj);
+
+      pendingRecStockReqId = null;
+      document.getElementById('rec-st-actual').value = '';
+      document.getElementById('rec-st-cost-val').value = '';
+      setItemPickerValue('rec', '', false);
+      onRecStockItemChosen();
+      renderRecStockCart();
+    }
+
+    function removeRecStockLine(idx) {
+      recStockCart.splice(idx, 1);
+      pendingRecStockReqId = null;
+      renderRecStockCart();
+    }
+
+    function renderRecStockCart() {
+      const wrap = document.getElementById('rec-st-cart-wrap');
+      const listEl = document.getElementById('rec-st-cart-list');
+      if (!wrap || !listEl) return;
+      if (!recStockCart.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      let overUsd = 0, shortUsd = 0;
+      recStockCart.forEach(ln => {
+        if (ln.diff_qty > 0) overUsd += ln.line_usd;
+        else shortUsd += ln.line_usd;
+      });
+      const smartCurr = getSmartReportCurrency();
+      const recRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      document.getElementById('rec-st-over-lbl').textContent = `+${fmtReportMoney(overUsd, smartCurr, recRate)}`;
+      document.getElementById('rec-st-short-lbl').textContent = `-${fmtReportMoney(shortUsd, smartCurr, recRate)}`;
+
+      listEl.innerHTML = recStockCart.map((ln, idx) => {
+        const dec = ln.allow_decimals ? 2 : 0;
+        const isOver = ln.diff_qty > 0;
+        const diffBadge = isOver
+          ? `<span class="badge badge-success num">+${fmt(ln.diff_qty, dec)}</span>`
+          : `<span class="badge badge-danger num">-${fmt(Math.abs(ln.diff_qty), dec)}</span>`;
+        return `
+          <div class="inv-cart-row">
+            <div class="inv-cart-main">
+              <div class="inv-cart-name">${idx + 1}. ${escapeHtml(ln.name)} ${diffBadge}</div>
+              <div class="inv-cart-meta">دفتري: ${fmt(ln.expected_book_qty, dec)} ⬅️ فعلي: ${fmt(ln.actual_qty, dec)}</div>
+            </div>
+            <div class="inv-cart-right">
+              <span class="inv-cart-total num" style="color:${isOver ? 'var(--pos-strong)' : 'var(--danger)'};">${isOver ? '+' : '-'}${escapeHtml(fmtReportMoney(ln.line_usd, smartCurr, recRate))}</span>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeRecStockLine(${idx})" title="حذف">${UI_OUTLINE_ICONS.trash}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postReconcileStock() {
+      if (!recStockCart.length) { toast('أضف مادة واحدة على الأقل إلى كشف الجرد', 'error'); return; }
+      const reason = (document.getElementById('rec-st-reason')?.value || '').trim();
+      if (!reason) { toast('يرجى كتابة سبب أو بيان الجرد', 'error'); return; }
+
+      if (!pendingRecStockReqId) pendingRecStockReqId = genUuid();
+      const btn = document.getElementById('btn-post-rec-stock');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const __res = await sb.rpc('rpc_reconcile_stock', {
+          p_reason: reason,
+          p_items: recStockCart.map(ln => ({
+            item_id: ln.item_id,
+            actual_qty: ln.actual_qty,
+            expected_book_qty: ln.expected_book_qty,
+            cost_usd: ln.diff_qty > 0 && ln.cost_curr === 'USD' ? ln.cost_orig : 0,
+            cost_syp: ln.diff_qty > 0 && ln.cost_curr === 'SYP' ? ln.cost_orig : 0
+          })),
+          p_client_request_id: pendingRecStockReqId
+        });
+          data = __res.data; error = __res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد جرد المخزن مسبقاً (${data.doc_no}) ✓` : `تم اعتماد وترحيل جرد المخزن (${data.doc_no}) ✓`, 'success');
+      pendingRecStockReqId = null;
+      recStockCart = [];
+      document.getElementById('rec-st-reason').value = '';
+      renderRecStockCart();
+      await refreshAfterTransaction({ items: true, invoices: false });
+    }
+
+    // --- 2C) Direct Damaged Goods Out (Non-Negative Strict) ---
+    function filterDamageSelect() {
+      const inp = document.getElementById('dmg-item');
+      if (inp && inp.value && !itemsList.some(it => String(it.id) === String(inp.value))) inp.value = '';
+      renderItemPicker('dmg');
+      onDamageItemChosen();
+    }
+
+    function onDamageItemChosen() {
+      const id = Number(document.getElementById('dmg-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qtyEl = document.getElementById('dmg-qty');
+      const hint = document.getElementById('dmg-item-hint');
+      if (!it) { hint?.classList.add('hidden'); return; }
+      const allowDec = itemAllowsDecimals(it);
+      if (qtyEl) qtyEl.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
+      if (hint) {
+        const uTxt = getUnitNameById(it.unit_id);
+        hint.textContent = `المتوفر بالمخزن: ${fmt(it.stock_qty, allowDec ? 2 : 0)}${uTxt ? ' ' + uTxt : ''} • التكلفة: $${fmt(it.avg_cost_usd, 3)}`;
+        hint.classList.remove('hidden');
+      }
+    }
+
+    function addDamageLine() {
+      const id = Number(document.getElementById('dmg-item')?.value || 0);
+      const it = itemsList.find(x => x.id === id);
+      const qty = parseNum(document.getElementById('dmg-qty')?.value);
+      if (!it) { toast('اختر المادة أولاً', 'error'); return; }
+      if (qty <= 0) { toast('أدخل الكمية التالفة', 'error'); return; }
+      if (!itemAllowsDecimals(it) && !Number.isInteger(qty)) {
+        toast(`المادة "${it.name}" لا تقبل الكسور — أدخل عدداً صحيحاً`, 'error');
+        return;
+      }
+      if (qty > Number(it.stock_qty || 0) + 0.0001) {
+        toast(`الكمية التالفة (${qty}) تتجاوز المتوفر بالمخزن (${fmt(it.stock_qty, 2)})`, 'error');
+        return;
+      }
+
+      const costUsd = Number(it.avg_cost_usd || 0);
+      const lineObj = {
+        item_id: it.id,
+        name: it.name,
+        unit_name: getUnitNameById(it.unit_id),
+        allow_decimals: itemAllowsDecimals(it),
+        qty,
+        cost_usd: costUsd,
+        line_usd: roundClean(qty * costUsd, 4)
+      };
+
+      const exIdx = dmgStockCart.findIndex(x => x.item_id === it.id);
+      if (exIdx >= 0) dmgStockCart[exIdx] = lineObj;
+      else dmgStockCart.push(lineObj);
+
+      pendingDmgStockReqId = null;
+      document.getElementById('dmg-qty').value = '';
+      setItemPickerValue('dmg', '', false);
+      onDamageItemChosen();
+      renderDamageCart();
+    }
+
+    function removeDamageLine(idx) {
+      dmgStockCart.splice(idx, 1);
+      pendingDmgStockReqId = null;
+      renderDamageCart();
+    }
+
+    function renderDamageCart() {
+      const wrap = document.getElementById('dmg-cart-wrap');
+      const listEl = document.getElementById('dmg-cart-list');
+      const badge = document.getElementById('dmg-cnt-badge');
+      const totEl = document.getElementById('dmg-tot-lbl');
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      if (badge) badge.textContent = `${fmt(dmgStockCart.length, 0)} مادة`;
+      if (!wrap || !listEl) return;
+      if (!dmgStockCart.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const smartCurr = getSmartReportCurrency();
+      const totUsd = dmgStockCart.reduce((acc, ln) => acc + ln.line_usd, 0);
+      if (totEl) totEl.textContent = fmtReportMoney(totUsd, smartCurr, rate);
+      listEl.innerHTML = dmgStockCart.map((ln, idx) => {
+        const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0) + (ln.unit_name ? ` ${ln.unit_name}` : '');
+        return `
+          <div class="inv-cart-row">
+            <div class="inv-cart-main">
+              <div class="inv-cart-name">${idx + 1}. ${escapeHtml(ln.name)}</div>
+              <div class="inv-cart-meta">تالف: ${escapeHtml(qtyStr)} × ${escapeHtml(fmtReportMoney(ln.cost_usd, smartCurr, rate))}</div>
+            </div>
+            <div class="inv-cart-right">
+              <span class="inv-cart-total num" style="color:var(--danger);">-${escapeHtml(fmtReportMoney(ln.line_usd, smartCurr, rate))}</span>
+              <button type="button" class="inv-cart-ico-btn del" onclick="removeDamageLine(${idx})" title="حذف">${UI_OUTLINE_ICONS.trash}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postDamageStock() {
+      if (!dmgStockCart.length) { toast('أضف مادة تالفة واحدة على الأقل', 'error'); return; }
+      const dt = document.getElementById('dmg-date')?.value || null;
+      const reason = (document.getElementById('dmg-reason')?.value || '').trim();
+      if (!reason) { toast('يرجى كتابة سبب الإتلاف', 'error'); return; }
+
+      if (!pendingDmgStockReqId) pendingDmgStockReqId = genUuid();
+      const btn = document.getElementById('btn-post-dmg');
+      btn.disabled = true;
+      let data = null, error = null;
+      try {
+        const __res = await sb.rpc('rpc_post_stock_adjustment', {
+          p_adj_type: 'out',
+          p_impact_target: 'expense',
+          p_reason: reason,
+          p_items: dmgStockCart.map(ln => ({ item_id: ln.item_id, qty: ln.qty })),
+          p_adj_date: dt,
+          p_client_request_id: pendingDmgStockReqId
+        });
+          data = __res.data; error = __res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
+      } finally {
+        btn.disabled = false;
+      }
+      if (error) { toast(error.message, 'error'); return; }
+      toast(data?.idempotent_replay ? `تم تأكيد سند التالف مسبقاً (${data.doc_no}) ✓` : `تم ترحيل إخراج التالف (${data.doc_no}) ✓`, 'success');
+      pendingDmgStockReqId = null;
+      dmgStockCart = [];
+      document.getElementById('dmg-reason').value = '';
+      renderDamageCart();
+      await refreshAfterTransaction({ items: true, invoices: false });
+    }
+
+    // --- 3) Audit & Logs (Price Overrides + Opening & Cash Reconciliations + Stock Adjustments + Reverse) ---
+    async function loadAuditLogs() {
+      if (me?.role !== 'owner') return;
+      const f = document.getElementById('aud-from')?.value || null;
+      const t = document.getElementById('aud-to')?.value || null;
+
+      const [priceRes, adjRes] = await Promise.all([
+        sb.rpc('rpc_get_sales_price_audit', { p_date_from: f, p_date_to: t, p_only_overrides: true }).then(r => r).catch(err => ({ data: { rows: [] }, error: err })),
+        sb.rpc('rpc_list_opening_and_adjustments', { p_date_from: f, p_date_to: t, p_limit: 150 }).then(r => r).catch(err => ({ data: { vouchers: [], stock_adjustments: [] }, error: err }))
+      ]);
+      if (priceRes?.error) toast('تعذّر تحميل سجل تعديلات الأسعار: ' + (priceRes.error.message || ''), 'error');
+      if (adjRes?.error) toast('تعذّر تحميل سجل الافتتاحي والتسويات: ' + (adjRes.error.message || ''), 'error');
+
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+
+      // 1) Price overrides
+      lastAuditPriceRows = priceRes?.data?.rows || [];
+      document.getElementById('aud-ov-count').textContent = `${fmt(lastAuditPriceRows.length, 0)} تعديل`;
+      document.getElementById('aud-price-tbody').innerHTML = lastAuditPriceRows.length ? lastAuditPriceRows.map(r => `
+        <tr>
+          <td class="num font-bold">${escapeHtml(r.doc_no)}</td>
+          <td>${escapeHtml(r.employee_name)}</td>
+          <td>${escapeHtml(r.item_name)}</td>
+          <td class="num">${fmt(r.official_price, 2)}</td>
+          <td class="num font-bold">${fmt(r.actual_price, 2)}</td>
+          <td class="num">${escapeHtml(fmtReportMoney(r.diff_usd, audCurr, audRate))}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تعديلات أسعار مسجّلة خلال الفترة</td></tr>';
+
+      // 2) Opening & cash reconciliation vouchers (+ owner_inject)
+      lastAuditVouchers = adjRes?.data?.vouchers || [];
+      document.getElementById('aud-vch-count').textContent = `${fmt(lastAuditVouchers.length, 0)} مستند`;
+      const vTypeLabels = {
+        opening_cash: '<span class="badge badge-info">افتتاحي صندوق</span>',
+        opening_party: '<span class="badge badge-info">افتتاحي طرف</span>',
+        owner_inject: '<span class="badge badge-success">زيادة رأس مال (إيداع)</span>',
+        cash_overage: '<span class="badge badge-success">زيادة جرد صندوق</span>',
+        cash_shortage: '<span class="badge badge-danger">عجز جرد صندوق</span>',
+        bad_debt: '<span class="badge badge-danger">شطب دين غير محصّل</span>',
+        bad_debt_recovery: '<span class="badge badge-success">تحصيل دين مشطوب</span>'
+      };
+      document.getElementById('aud-vch-tbody').innerHTML = lastAuditVouchers.length ? lastAuditVouchers.map(v => {
+        const sideTag = v.voucher_type === 'opening_party'
+          ? ` (${v.opening_side === 'debit' ? 'عليه' : 'له'})`
+          : '';
+        const desc = [v.party_name ? `${v.party_name}${sideTag}` : '', v.notes || ''].filter(Boolean).join(' — ') || '—';
+        const actHtml = v.status !== 'posted'
+          ? `<span class="badge badge-gray">ملغى</span>`
+          : `<button type="button" class="btn-outline btn-sm" onclick="reverseAuditVoucher(${v.id}, '${escapeHtml(v.doc_no)}')">↩️ إلغاء عكسي</button>`;
+        return `
+          <tr>
+            <td class="num font-bold">${escapeHtml(v.doc_no)}</td>
+            <td>${vTypeLabels[v.voucher_type] || escapeHtml(v.voucher_type)}</td>
+            <td>${escapeHtml(desc)}</td>
+            <td class="num font-bold">${fmtCurrVal(v.amount, v.currency)}</td>
+            <td class="num text-xs">${escapeHtml(v.voucher_date)}</td>
+            <td>${actHtml}</td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد مستندات افتتاحي أو جرد صندوق</td></tr>';
+
+      // 3) Stock adjustments (opening stock, physical stock count, direct damage)
+      lastAuditStockAdjs = adjRes?.data?.stock_adjustments || [];
+      document.getElementById('aud-stk-count').textContent = `${fmt(lastAuditStockAdjs.length, 0)} مستند`;
+      document.getElementById('aud-stk-tbody').innerHTML = lastAuditStockAdjs.length ? lastAuditStockAdjs.map(sa => {
+        const badge = sa.impact_target === 'capital'
+          ? '<span class="badge badge-info">افتتاحي مخزن</span>'
+          : sa.adj_type === 'reconcile'
+            ? '<span class="badge badge-warning">جرد فعلي</span>'
+            : sa.adj_type === 'out'
+              ? '<span class="badge badge-danger">تالف مخزن</span>'
+              : '<span class="badge badge-success">زيادة مخزن</span>';
+        const itemsCnt = Array.isArray(sa.items_snapshot) ? sa.items_snapshot.length : 0;
+        const cancelBtn = sa.status !== 'posted'
+          ? '<span class="badge badge-gray">ملغى</span>'
+          : `<button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation(); reverseAuditStockAdj(${sa.id}, '${escapeHtml(sa.doc_no)}')">↩️ عكس</button>`;
+        return `
+          <tr style="cursor:pointer;" onclick="previewStockAdjustmentPdf(${sa.id})" title="انقر لمعاينة المستند PDF">
+            <td class="num font-bold">${escapeHtml(sa.doc_no)}</td>
+            <td>${badge}</td>
+            <td>${escapeHtml(sa.reason || '—')} <span class="text-xs text-muted">(${itemsCnt} مادة)</span></td>
+            <td class="num font-bold">${escapeHtml(fmtReportMoney(sa.total_usd, audCurr, audRate))}</td>
+            <td class="num text-xs">${escapeHtml(sa.adj_date)}</td>
+            <td class="flex gap-1">
+              <button type="button" class="btn-pdf btn-sm" onclick="event.stopPropagation(); previewStockAdjustmentPdf(${sa.id})">${UI_OUTLINE_ICONS.eye}<span>معاينة</span></button>
+              ${cancelBtn}
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد تسويات مخزن مسجّلة</td></tr>';
+    }
+
+    async function reverseAuditVoucher(vchId, docNo) {
+      const reason = await skyPrompt(`إلغاء عكسي للمستند (${docNo}) — اكتب سبب الإلغاء:`);
+      if (!reason || !reason.trim()) return;
+      const { error } = await sb.rpc('rpc_reverse_voucher', { p_voucher_id: vchId, p_reason: reason.trim() });
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم الإلغاء العكسي للمستند (${docNo}) ✓`, 'success');
+      await refreshAfterTransaction({ items: false, invoices: false });
+      await loadAuditLogs();
+    }
+
+    async function reverseAuditStockAdj(adjId, docNo) {
+      const reason = await skyPrompt(`إلغاء عكسي لتسوية المخزون (${docNo}) — اكتب سبب الإلغاء:`);
+      if (!reason || !reason.trim()) return;
+      const { error } = await sb.rpc('rpc_reverse_stock_adjustment', { p_adjustment_id: adjId, p_reason: reason.trim() });
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`تم الإلغاء العكسي لتسوية المخزون (${docNo}) واستعادة الأرصدة ✓`, 'success');
+      await refreshAfterTransaction({ items: true, invoices: false });
+      await loadAuditLogs();
+    }
+
+    function previewStockAdjustmentPdf(adjId) {
+      const sa = lastAuditStockAdjs.find(x => Number(x.id) === Number(adjId));
+      if (!sa) return;
+      const typeLbl = sa.impact_target === 'capital' ? 'رصيد افتتاحي للمخزن'
+        : sa.adj_type === 'reconcile' ? 'مستند جرد مخزون فعلي'
+        : sa.adj_type === 'out' ? 'مستند إخراج تالف مخزون'
+        : 'مستند تسوية زيادة مخزون';
+      const statusTag = sa.status !== 'posted' ? ' — [ملغى]' : '';
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const currTag = audCurr === 'SYP' ? 'ل.س' : '$';
+      const lines = Array.isArray(sa.items_snapshot) ? sa.items_snapshot : [];
+      const rowsHtml = lines.map((ln, idx) => {
+        const dirTxt = ln.dir === 'out' ? 'نقص / إخراج (-)' : 'زيادة / إدخال (+)';
+        const valUsd = Number(ln.qty || 0) * Number(ln.cost_usd || 0);
+        return `
+          <tr>
+            <td class="pdf-code">${idx + 1}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(ln.item_name || ('#' + ln.item_id))}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(dirTxt)}</td>
+            <td class="num">${fmt(ln.qty, 2)}</td>
+            <td class="num">${escapeHtml(fmtReportMoney(ln.cost_usd, audCurr, audRate))}</td>
+            <td class="num"><strong>${escapeHtml(fmtReportMoney(valUsd, audCurr, audRate))}</strong></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد بنود</td></tr>';
+
+      openPdfPreviewSheet({
+        title: `${typeLbl}${statusTag}`,
+        subtitle: `رقم: ${sa.doc_no} • ${sa.reason || ''}`,
+        periodTxt: `التاريخ: ${sa.adj_date || '—'}`,
+        summaryBoxes: [
+          { label: 'عدد المواد', value: `${fmt(lines.length, 0)} مادة` },
+          { label: 'إجمالي القيمة بالتكلفة', value: fmtReportMoney(sa.total_usd, audCurr, audRate) }
+        ],
+        headers: ['#', 'المادة', 'الحركة', 'الكمية', `التكلفة (${currTag})`, `القيمة (${currTag})`],
+        rowsHtml
+      });
+    }
+
+    function exportPriceAuditPdf() {
+      if (!lastAuditPriceRows.length) { toast('لا توجد تعديلات أسعار لتصديرها', 'error'); return; }
+      const dFrom = document.getElementById('aud-from')?.value || '';
+      const dTo = document.getElementById('aud-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const currTag = audCurr === 'SYP' ? 'ل.س' : '$';
+      const totDiff = lastAuditPriceRows.reduce((a, r) => a + Number(r.diff_usd || 0), 0);
+      const rowsHtml = lastAuditPriceRows.map(r => `
+        <tr>
+          <td class="pdf-code"><strong>${escapeHtml(r.doc_no)}</strong></td>
+          <td class="pdf-desc">${escapeHtml(r.employee_name)}</td>
+          <td class="pdf-desc">${escapeHtml(r.item_name)}</td>
+          <td class="num">${fmt(r.official_price, 2)}</td>
+          <td class="num"><strong>${fmt(r.actual_price, 2)}</strong></td>
+          <td class="num"><strong>${escapeHtml(fmtReportMoney(r.diff_usd, audCurr, audRate))}</strong></td>
+        </tr>
+      `).join('');
+      openPdfPreviewSheet({
+        title: 'تقرير رقابة تعديلات أسعار البيع',
+        subtitle: `إجمالي التعديلات: ${fmt(lastAuditPriceRows.length, 0)}`,
+        periodTxt,
+        summaryBoxes: [
+          { label: 'عدد التعديلات', value: `${fmt(lastAuditPriceRows.length, 0)}` },
+          { label: `صافي الفرق (${currTag})`, value: fmtReportMoney(totDiff, audCurr, audRate) }
+        ],
+        headers: ['الفاتورة', 'الموظف', 'المادة', 'الرسمي', 'الفعلي', `الفرق (${currTag})`],
+        rowsHtml
+      });
+    }
+
+    function exportOpeningVouchersPdf() {
+      if (!lastAuditVouchers.length) { toast('لا توجد مستندات لتصديرها', 'error'); return; }
+      const dFrom = document.getElementById('aud-from')?.value || '';
+      const dTo = document.getElementById('aud-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const tNames = { opening_cash: 'افتتاحي صندوق', opening_party: 'افتتاحي طرف', owner_inject: 'زيادة رأس مال (إيداع)', cash_overage: 'زيادة جرد صندوق', cash_shortage: 'عجز جرد صندوق', bad_debt: 'شطب دين غير محصّل', bad_debt_recovery: 'تحصيل دين مشطوب سابقاً' };
+      const rowsHtml = lastAuditVouchers.map(v => {
+        const desc = [v.party_name || '', v.notes || ''].filter(Boolean).join(' — ') || '—';
+        return `
+          <tr>
+            <td class="pdf-code">${escapeHtml(v.voucher_date)}</td>
+            <td class="pdf-code"><strong>${escapeHtml(v.doc_no)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(tNames[v.voucher_type] || v.voucher_type)}</td>
+            <td class="pdf-desc">${escapeHtml(desc)}</td>
+            <td class="num"><strong>${escapeHtml(fmtCurrVal(v.amount, v.currency))}</strong></td>
+            <td class="pdf-nowrap">${v.status === 'posted' ? 'مُرحّل' : 'ملغى'}</td>
+          </tr>
+        `;
+      }).join('');
+      openPdfPreviewSheet({
+        title: 'سجل الأرصدة الافتتاحية وجرد الصندوق',
+        subtitle: `عدد المستندات: ${fmt(lastAuditVouchers.length, 0)}`,
+        periodTxt,
+        summaryBoxes: [{ label: 'إجمالي المستندات', value: `${fmt(lastAuditVouchers.length, 0)}` }],
+        headers: ['التاريخ', 'الرقم', 'النوع', 'البيان / الطرف', 'المبلغ', 'الحالة'],
+        rowsHtml
+      });
+    }
+
+    function exportStockAdjustmentsListPdf() {
+      if (!lastAuditStockAdjs.length) { toast('لا توجد تسويات مخزن لتصديرها', 'error'); return; }
+      const dFrom = document.getElementById('aud-from')?.value || '';
+      const dTo = document.getElementById('aud-to')?.value || '';
+      const periodTxt = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const audCurr = getSmartReportCurrency();
+      const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const currTag = audCurr === 'SYP' ? 'ل.س' : '$';
+      const rowsHtml = lastAuditStockAdjs.map(sa => {
+        const tLbl = sa.impact_target === 'capital' ? 'افتتاحي / رأس مال مخزن' : sa.adj_type === 'reconcile' ? 'جرد فعلي' : sa.adj_type === 'out' ? 'تالف مخزن' : 'زيادة مخزن';
+        return `
+          <tr>
+            <td class="pdf-code">${escapeHtml(sa.adj_date)}</td>
+            <td class="pdf-code"><strong>${escapeHtml(sa.doc_no)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(tLbl)}</td>
+            <td class="pdf-desc">${escapeHtml(sa.reason || '—')}</td>
+            <td class="num"><strong>${escapeHtml(fmtReportMoney(sa.total_usd, audCurr, audRate))}</strong></td>
+            <td class="pdf-nowrap">${sa.status === 'posted' ? 'مُرحّل' : 'ملغى'}</td>
+          </tr>
+        `;
+      }).join('');
+      openPdfPreviewSheet({
+        title: 'سجل افتتاحي وجرد وتالف المخزون',
+        subtitle: `عدد المستندات: ${fmt(lastAuditStockAdjs.length, 0)}`,
+        periodTxt,
+        summaryBoxes: [{ label: 'إجمالي المستندات', value: `${fmt(lastAuditStockAdjs.length, 0)}` }],
+        headers: ['التاريخ', 'الرقم', 'النوع', 'البيان', `القيمة (${currTag})`, 'الحالة'],
+        rowsHtml
+      });
+    }
+
+    // ---------------- UNIFIED BROWSER BACK & HISTORY NAVIGATION (مثل النعناعي) ----------------
+    function initAppHistoryGuard() {
+      if (navHistoryReady) return;
+      navHistoryReady = true;
+      try {
+        history.replaceState({ app: 'sky', exitAnchor: true }, '');
+        history.pushState({ app: 'sky', sec: 'home', sub: 'hub', title: 'الرئيسية' }, '');
+      } catch {}
+    }
+
+    function pushAppHistoryState(stateObj, replaceOnly = false) {
+      const payload = { app: 'sky', ...stateObj };
+      try {
+        if (replaceOnly) history.replaceState(payload, '');
+        else history.pushState(payload, '');
+      } catch {}
+    }
+
+    function syncBottomNavActive(secKey) {
+      document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+      if (secKey === 'home') {
+        document.getElementById('bnav-home')?.classList.add('active');
+        return;
+      }
+      const map = {
+        invoices: 'bnav-1',
+        cashbox: 'bnav-2',
+        items: 'bnav-3',
+        manage: 'bnav-4',
+        parties: me?.role === 'owner' ? 'bnav-home' : 'bnav-4'
+      };
+      document.getElementById(map[secKey] || 'bnav-home')?.classList.add('active');
+    }
+
+    // ---------------- SUB-HUB SWITCHERS (الفواتير: مبيعات/مشتريات -> فاتورة/سجل) ----------------
+    // ---------------- التصفير التلقائي لشاشات الإدخال + تنبيه الفاتورة غير المُرحّلة ----------------
+    function hasUnsavedInvoiceWork() {
+      if (activeStoreSec !== 'invoices' || activeInvoicesSub !== 'new') return false;
+      if (invCart.length > 0) return true;
+      if (readCurrentEntryLine() !== null) return true;
+      return false;
+    }
+
+    async function confirmLeaveUnsavedInvoice() {
+      if (!hasUnsavedInvoiceWork()) return true;
+      if (invGuardPromptOpen) return false;
+      invGuardPromptOpen = true;
+      try {
+        const isPurch = (activeInvoiceMode === 'purchases' && me?.role === 'owner');
+        const lbl = isPurch ? 'فاتورة المشتريات' : 'فاتورة المبيعات';
+        const cnt = invCart.length || 1;
+        const ok = await skyConfirm(
+          `لديك ${lbl} غير مُرحّلة (${fmt(cnt, 0)} ${cnt === 1 ? 'مادة' : 'مواد'}).\nهل تريد إفراغها والمغادرة؟`,
+          { title: 'فاتورة غير مُرحّلة', okText: 'إفراغ والمغادرة', cancelText: 'البقاء بالفاتورة', tone: 'warn' }
+        );
+        if (ok) {
+          resetInvoiceFormToModeDefault(true);
+          return true;
+        }
+        return false;
+      } finally {
+        invGuardPromptOpen = false;
+      }
+    }
+
+    function resetCashboxReceiptForm() {
+      pendingRcpReqId = null;
+      pendingRcpDiscReqId = null;
+      rcpDealRateDirty = false;
+      const kSel = document.getElementById('rcp-kind');
+      if (kSel) kSel.value = 'receipt_customer';
+      const pSel = document.getElementById('rcp-party-sel');
+      if (pSel) pSel.value = '';
+      const injCurr = document.getElementById('rcp-inject-curr');
+      if (injCurr) { delete injCurr.dataset.touched; injCurr.value = getSmartReportCurrency(); }
+      ['rcp-inject-amt', 'rcp-syp', 'rcp-usd', 'rcp-disc', 'rcp-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      syncCashboxDefaultRates();
+      onCashboxPartyHint('rcp-party-sel', 'rcp-party-hint');
+      onRcpKindSwitch();
+    }
+
+    function resetCashboxPaymentForm() {
+      pendingPayReqId = null;
+      pendingPayDiscReqId = null;
+      payDealRateDirty = false;
+      const kSel = document.getElementById('pay-kind');
+      if (kSel) kSel.value = 'expense';
+      const sSel = document.getElementById('pay-supp-sel');
+      if (sSel) sSel.value = '';
+      const eSel = document.getElementById('pay-exp-sel');
+      if (eSel && eSel.options.length) eSel.selectedIndex = 0;
+      ['pay-syp', 'pay-usd', 'pay-disc', 'pay-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      syncCashboxDefaultRates();
+      onCashboxPartyHint('pay-supp-sel', 'pay-supp-hint');
+      onPayKindSwitch();
+    }
+
+    function resetCashboxExchangeForm() {
+      pendingExReqId = null;
+      exDealRateDirty = false;
+      const dirSel = document.getElementById('ex-dir');
+      if (dirSel) dirSel.value = 'SYP_TO_USD';
+      ['ex-from-amt', 'ex-to-amt', 'ex-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      syncCashboxDefaultRates();
+      onExDirSwitch();
+    }
+
+    function resetAddPartyForm() {
+      const tSel = document.getElementById('new-pt-type');
+      if (tSel) tSel.value = 'customer';
+      const cSel = document.getElementById('new-pt-curr');
+      if (cSel) cSel.value = 'SYP';
+      ['new-pt-name', 'new-pt-phone'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    function resetPaymentDiscountForm() {
+      pendingDscReqId = null;
+      const baseToday = serverTodayStr || todayIso();
+      const flt = document.getElementById('dsc-pt-flt');
+      if (flt) flt.value = 'all';
+      populateDiscountPartySelect();
+      const sel = document.getElementById('dsc-pt-sel');
+      if (sel) sel.value = '';
+      ['dsc-amt', 'dsc-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const dtEl = document.getElementById('dsc-date');
+      if (dtEl) dtEl.value = baseToday;
+      onDiscountPartyChosen();
+    }
+
+    function resetBadDebtForms(tabOnly = null) {
+      const baseToday = serverTodayStr || todayIso();
+      if (!tabOnly || tabOnly === 'writeoff') {
+        pendingBadDebtReqId = null;
+        const s1 = document.getElementById('bd-cust-sel');
+        if (s1) s1.value = '';
+        ['bd-amt', 'bd-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const d1 = document.getElementById('bd-date');
+        if (d1) d1.value = baseToday;
+        document.getElementById('bd-cust-bar')?.classList.add('hidden');
+        const lbl = document.getElementById('bd-amt-lbl');
+        if (lbl) lbl.textContent = 'مبلغ الشطب';
+      }
+      if (!tabOnly || tabOnly === 'recover') {
+        pendingBadDebtRecReqId = null;
+        lastBadDebtRemInfo = null;
+        const s2 = document.getElementById('bdr-cust-sel');
+        if (s2) s2.value = '';
+        const c2 = document.getElementById('bdr-curr');
+        if (c2) c2.value = 'SYP';
+        ['bdr-amt', 'bdr-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const d2 = document.getElementById('bdr-date');
+        if (d2) d2.value = baseToday;
+        document.getElementById('bdr-cust-bar')?.classList.add('hidden');
+        document.getElementById('btn-bdr-fill-rem')?.classList.add('hidden');
+      }
+    }
+
+    function resetItemCardScreenForms() {
+      resetItemCardForm();
+      ['new-cat-name', 'new-unit-name'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    function resetOpeningForms() {
+      const baseToday = serverTodayStr || todayIso();
+      pendingOpnCashReqId = null;
+      pendingOpnStockReqId = null;
+      pendingOpnPartyReqId = null;
+      opnStockCart = [];
+
+      const cCurr = document.getElementById('opn-cash-curr');
+      if (cCurr) cCurr.value = 'SYP';
+      ['opn-cash-amt', 'opn-cash-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      const cDt = document.getElementById('opn-cash-date');
+      if (cDt) cDt.value = baseToday;
+
+      setItemPickerValue('opn', '', false);
+      const stCurr = document.getElementById('opn-st-curr');
+      if (stCurr) stCurr.value = 'SYP';
+      ['opn-st-qty', 'opn-st-cost', 'opn-st-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      const stDt = document.getElementById('opn-st-date');
+      if (stDt) stDt.value = baseToday;
+      document.getElementById('opn-st-hint')?.classList.add('hidden');
+      renderOpeningStockCart();
+
+      const pFlt = document.getElementById('opn-pt-flt');
+      if (pFlt) pFlt.value = 'all';
+      populateOpeningPartySelect();
+      const pSel = document.getElementById('opn-pt-sel');
+      if (pSel) pSel.value = '';
+      const pSide = document.getElementById('opn-pt-side');
+      if (pSide) pSide.value = 'debit';
+      ['opn-pt-amt', 'opn-pt-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      const pDt = document.getElementById('opn-pt-date');
+      if (pDt) pDt.value = baseToday;
+      document.getElementById('opn-pt-hint')?.classList.add('hidden');
+    }
+
+    function resetReconcileForms() {
+      const baseToday = serverTodayStr || todayIso();
+      pendingRecCashReqId = null;
+      pendingRecStockReqId = null;
+      pendingDmgStockReqId = null;
+      recStockCart = [];
+      dmgStockCart = [];
+
+      const rcCurr = document.getElementById('rec-cash-curr');
+      if (rcCurr) rcCurr.value = 'SYP';
+      ['rec-cash-actual', 'rec-cash-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('rec-cash-diff-box')?.classList.add('hidden');
+
+      setItemPickerValue('rec', '', false);
+      const rsCurr = document.getElementById('rec-st-cost-curr');
+      if (rsCurr) rsCurr.value = 'SYP';
+      ['rec-st-actual', 'rec-st-cost-val', 'rec-st-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('rec-st-diff-hint')?.classList.add('hidden');
+      document.getElementById('rec-st-cost-wrap')?.classList.add('hidden');
+      onRecStockItemChosen();
+      renderRecStockCart();
+
+      setItemPickerValue('dmg', '', false);
+      ['dmg-qty', 'dmg-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      const dDt = document.getElementById('dmg-date');
+      if (dDt) dDt.value = baseToday;
+      document.getElementById('dmg-item-hint')?.classList.add('hidden');
+      renderDamageCart();
+    }
+
+    function resetManageTransientForms() {
+      const baseToday = serverTodayStr || todayIso();
+      ['emp-full-name', 'emp-username', 'emp-password', 'cls-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const prev = document.getElementById('emp-user-preview');
+      if (prev) prev.textContent = '';
+      closeEmpPasswordReset();
+      const clsDt = document.getElementById('cls-date');
+      if (clsDt) clsDt.value = baseToday;
+      document.getElementById('cls-preview-box')?.classList.add('hidden');
+      document.getElementById('fx-preview-wrap')?.classList.add('hidden');
+      pendingFxRevalReqId = null;
+      pendingClosePeriodReqId = null;
+      cancelRestoreStoreBackup();
+    }
+
+    function showInvoicesModeHub(pushHist = false) {
+      // الموظف يذهب مباشرة إلى شاشة المبيعات بدون شاشة اختيار مبيعات/مشتريات
+      if (me?.role !== 'owner') {
+        openInvoicesMode('sales', true);
+        return;
+      }
+      activeInvoicesSub = 'mode_hub';
+      document.getElementById('invoices-mode-hub')?.classList.remove('hidden');
+      document.getElementById('invoices-action-hub')?.classList.add('hidden');
+      document.getElementById('invoices-sub-new')?.classList.add('hidden');
+      document.getElementById('invoices-sub-log')?.classList.add('hidden');
+      document.getElementById('sub-screen-title').textContent = 'الفواتير';
+      if (pushHist) pushAppHistoryState({ sec: 'invoices', sub: 'mode_hub', mode: activeInvoiceMode, title: 'الفواتير' });
+    }
+
+    function showInvoicesHub(pushHist = false) {
+      showInvoicesModeHub(pushHist);
+    }
+
+    function openInvoicesMode(mode, fromPop = false) {
+      const effMode = (me?.role === 'owner' && mode === 'purchases') ? 'purchases' : 'sales';
+      activeInvoiceMode = effMode;
+      activeInvoicesSub = 'action_hub';
+      const isPurch = (effMode === 'purchases');
+
+      document.getElementById('invoices-mode-hub')?.classList.add('hidden');
+      document.getElementById('invoices-action-hub')?.classList.remove('hidden');
+      document.getElementById('invoices-sub-new')?.classList.add('hidden');
+      document.getElementById('invoices-sub-log')?.classList.add('hidden');
+
+      const invNewIcoEl = document.getElementById('inv-act-new-ico');
+      if (invNewIcoEl) {
+        invNewIcoEl.innerHTML = isPurch ? UI_DUO_ICONS.inv_new_purch : UI_DUO_ICONS.inv_new_sale;
+        invNewIcoEl.className = 'tile-icon ' + (isPurch ? 'sb-indigo' : 'sb-sky');
+      }
+      document.getElementById('inv-act-new-title').textContent = isPurch ? 'فاتورة شراء جديدة' : 'فاتورة بيع جديدة';
+      document.getElementById('inv-act-new-sub').textContent = isPurch
+        ? 'شراء بضاعة • مرتجع شراء'
+        : (me?.role === 'owner' ? 'بيع • مرتجع بيع • مسحوبات شخصية' : 'بيع • مرتجع بيع');
+      document.getElementById('inv-act-log-title').textContent = isPurch ? 'سجل المشتريات' : 'سجل المبيعات';
+      document.getElementById('inv-act-log-sub').textContent = isPurch
+        ? 'استعراض فواتير الشراء ومرتجعاتها ومعاينة PDF'
+        : 'استعراض فواتير البيع ومرتجعاتها ومعاينة PDF';
+
+      const titleTxt = isPurch ? 'المشتريات' : 'المبيعات';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      if (!fromPop) pushAppHistoryState({ sec: 'invoices', sub: 'action_hub', mode: effMode, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openInvoicesSub(subKey, fromPop = false, forcedMode = null) {
+      if (forcedMode) {
+        activeInvoiceMode = (me?.role === 'owner' && forcedMode === 'purchases') ? 'purchases' : 'sales';
+      }
+      activeInvoicesSub = subKey;
+      const isPurch = (activeInvoiceMode === 'purchases' && me?.role === 'owner');
+      document.getElementById('invoices-mode-hub')?.classList.add('hidden');
+      document.getElementById('invoices-action-hub')?.classList.add('hidden');
+      document.getElementById('invoices-sub-new')?.classList.toggle('hidden', subKey !== 'new');
+      document.getElementById('invoices-sub-log')?.classList.toggle('hidden', subKey !== 'log');
+      const titleTxt = subKey === 'new'
+        ? (isPurch ? 'فاتورة شراء جديدة' : 'فاتورة بيع جديدة')
+        : (isPurch ? 'سجل المشتريات' : 'سجل المبيعات');
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+
+      if (subKey === 'new') {
+        document.getElementById('inv-last-posted-bar')?.classList.add('hidden');
+        resetInvoiceFormToModeDefault(true);
+      } else if (subKey === 'log') {
+        invLogFilter = 'all';
+        ['all', 'sale', 'sale_return', 'owner_draw', 'purchase', 'purchase_return'].forEach(k => {
+          document.getElementById('inv-flt-' + k)?.classList.toggle('active', k === 'all');
+        });
+        loadInvoicesLog();
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'invoices', sub: subKey, mode: activeInvoiceMode, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showCashboxHub(pushHist = false) {
+      activeCashboxSub = 'hub';
+      document.getElementById('cashbox-hub')?.classList.remove('hidden');
+      ['receipt', 'payment', 'exchange', 'statement'].forEach(k => {
+        document.getElementById('cashbox-sub-' + k)?.classList.add('hidden');
+      });
+      document.getElementById('sub-screen-title').textContent = 'الصندوق';
+      if (pushHist) pushAppHistoryState({ sec: 'cashbox', sub: 'hub', title: 'الصندوق' });
+    }
+
+    function openCashboxSub(subKey, fromPop = false) {
+      activeCashboxSub = subKey;
+      document.getElementById('cashbox-hub')?.classList.add('hidden');
+      ['receipt', 'payment', 'exchange', 'statement'].forEach(k => {
+        document.getElementById('cashbox-sub-' + k)?.classList.toggle('hidden', k !== subKey);
+      });
+      const titles = { receipt: 'سند قبض', payment: 'سند دفع ومصاريف', exchange: 'تصريف عملة', statement: 'كشف الصندوق' };
+      const titleTxt = titles[subKey] || 'الصندوق';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      if (subKey === 'statement') {
+        loadCashboxStatement();
+      } else {
+        populateCashboxSelectors();
+        if (subKey === 'receipt') resetCashboxReceiptForm();
+        else if (subKey === 'payment') resetCashboxPaymentForm();
+        else if (subKey === 'exchange') resetCashboxExchangeForm();
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'cashbox', sub: subKey, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const ITEMS_SUB_PANELS = ['stock', 'low_stock', 'ledger', 'cards', 'cards_cats', 'cards_units', 'cards_items_hub', 'cards_item_form', 'cards_item_dir', 'pricing_hub', 'pricing_bench'];
+
+    function showItemsHub(pushHist = false) {
+      activeItemsSub = 'hub';
+      document.getElementById('items-hub')?.classList.remove('hidden');
+      ITEMS_SUB_PANELS.forEach(k => {
+        document.getElementById('items-sub-' + k)?.classList.add('hidden');
+      });
+      updateLowStockAlertBadges();
+      document.getElementById('sub-screen-title').textContent = 'المخزن والمواد';
+      if (pushHist) pushAppHistoryState({ sec: 'items', sub: 'hub', title: 'المخزن والمواد' });
+    }
+
+    function openItemsSub(subKey, preselectItemId = null, fromPop = false) {
+      if (typeof preselectItemId === 'boolean') {
+        fromPop = preselectItemId;
+        preselectItemId = null;
+      }
+      // الموظف يذهب مباشرةً إلى دليل المواد والأسعار (بدون شاشات إضافة الأصناف والوحدات الخاصة بالمالك)
+      if (me?.role !== 'owner' && ['cards', 'cards_cats', 'cards_units', 'cards_items_hub', 'cards_item_form', 'pricing_hub', 'pricing_bench'].includes(subKey)) {
+        subKey = 'cards_item_dir';
+      }
+      if (!ITEMS_SUB_PANELS.includes(subKey)) subKey = 'cards';
+      activeItemsSub = subKey;
+      document.getElementById('items-hub')?.classList.add('hidden');
+      ITEMS_SUB_PANELS.forEach(k => {
+        document.getElementById('items-sub-' + k)?.classList.toggle('hidden', k !== subKey);
+      });
+      const titles = {
+        stock: 'موجودات المخزن',
+        low_stock: 'نواقص المخزن',
+        ledger: 'حركة مادة',
+        cards: 'بطاقات المواد والأصناف',
+        cards_cats: 'الأصناف',
+        cards_units: 'وحدات القياس',
+        cards_items_hub: 'المواد',
+        cards_item_form: preselectItemId ? 'تعديل بطاقة مادة' : 'إضافة مادة جديدة',
+        cards_item_dir: 'دليل المواد والأسعار',
+        pricing_hub: 'التسعير والنشرات',
+        pricing_bench: 'تعديل الأسعار السريع'
+      };
+      const titleTxt = titles[subKey] || 'المخزن والمواد';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      if (subKey === 'stock') {
+        renderStoreItemsStock();
+      } else if (subKey === 'low_stock') {
+        renderCategoriesUI();
+        loadLowStockItems();
+      } else if (subKey === 'ledger') {
+        filterLedgerItemSelect(preselectItemId);
+        loadItemLedger();
+      } else if (subKey === 'cards_cats') {
+        const inp = document.getElementById('new-cat-name');
+        if (inp) inp.value = '';
+        renderCategoriesUI();
+      } else if (subKey === 'cards_units') {
+        const inp = document.getElementById('new-unit-name');
+        if (inp) inp.value = '';
+        renderUnitsUI();
+      } else if (subKey === 'cards_item_form') {
+        renderCategoriesUI();
+        renderUnitsUI();
+        applyBusinessTypeUIHints();
+        resetItemCardForm();
+        if (preselectItemId) {
+          const it = itemsList.find(x => Number(x.id) === Number(preselectItemId));
+          if (it) populateEditItemCardForm(it);
+        }
+      } else if (subKey === 'cards_item_dir') {
+        renderCategoriesUI();
+        renderItemCardsTable();
+      } else if (subKey === 'pricing_bench') {
+        renderCategoriesUI();
+        loadLastPurchaseCosts();
+        loadPricingSessionEdits();
+        setPricingQuickFilter(pricingQuickFilter);
+        if (!Object.keys(lastPurchaseCostMap || {}).length) {
+          syncLatestPurchaseCostsFromServer().then(() => renderPricingWorkbench());
+        }
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'items', sub: subKey, itemId: preselectItemId, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showManageHub(pushHist = false) {
+      if (me?.role !== 'owner') return;
+      activeManageSub = 'hub';
+      document.getElementById('manage-hub')?.classList.remove('hidden');
+      ['branding', 'staff', 'rate', 'fx', 'closing', 'backup'].forEach(k => {
+        document.getElementById('manage-sub-' + k)?.classList.add('hidden');
+      });
+      document.getElementById('sub-screen-title').textContent = 'الإدارة والإعدادات';
+      if (pushHist) pushAppHistoryState({ sec: 'manage', sub: 'hub', title: 'الإدارة والإعدادات' });
+    }
+
+    function openManageSub(subKey, fromPop = false) {
+      if (me?.role !== 'owner') return;
+      const valid = ['branding', 'staff', 'rate', 'fx', 'closing', 'backup'];
+      if (!valid.includes(subKey)) { showManageHub(!fromPop); return; }
+      activeManageSub = subKey;
+      document.getElementById('manage-hub')?.classList.add('hidden');
+      valid.forEach(k => {
+        document.getElementById('manage-sub-' + k)?.classList.toggle('hidden', k !== subKey);
+      });
+      const titles = {
+        branding: 'ترويسة الكشوفات والفواتير',
+        staff: 'إدارة الموظفين',
+        rate: 'سعر الصرف',
+        fx: 'إعادة التقييم',
+        closing: 'الإقفال',
+        backup: 'النسخ الاحتياطي والاستعادة'
+      };
+      const titleTxt = titles[subKey] || 'الإدارة والإعدادات';
+      document.getElementById('sub-screen-title').textContent = titleTxt;
+      resetManageTransientForms();
+      if (subKey === 'rate' || subKey === 'fx' || subKey === 'closing') {
+        loadFxAndClosingsPanel();
+      }
+      if (!fromPop) pushAppHistoryState({ sec: 'manage', sub: subKey, title: titleTxt });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyStoreRoute(st) {
+      if (!st || st.sec === 'home') {
+        activeStoreSec = 'home';
+        activeInvoicesSub = 'hub';
+        activeCashboxSub = 'hub';
+        activeItemsSub = 'hub';
+        activePartiesSub = 'hub';
+        activeAuditSub = 'hub';
+        activeCockpitSub = 'hub';
+        activeManageSub = 'hub';
+        document.querySelectorAll('.store-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('sub-screen-bar').classList.add('hidden');
+        document.getElementById('store-home-grid').classList.remove('hidden');
+        syncBottomNavActive('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const secKey = st.sec;
+      const defaultTitles = {
+        cockpit: 'التقارير المالية',
+        invoices: 'الفواتير',
+        cashbox: 'الصندوق',
+        items: 'المخزن والمواد',
+        parties: me?.role === 'owner' ? 'الزبائن والموردون' : 'الزبائن',
+        manage: 'الإدارة والإعدادات',
+        audit: 'الرقابة والتسويات'
+      };
+      const titleText = st.title || defaultTitles[secKey] || 'القسم';
+
+      activeStoreSec = secKey;
+      document.getElementById('store-home-grid').classList.add('hidden');
+      document.querySelectorAll('.store-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('store-sec-' + secKey)?.classList.remove('hidden');
+      document.getElementById('sub-screen-title').textContent = titleText;
+      document.getElementById('sub-screen-bar').classList.remove('hidden');
+      syncBottomNavActive(secKey);
+
+      if (secKey === 'cockpit') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showCockpitHub(false);
+        else openCockpitSub(sub, true);
+      }
+      if (secKey === 'manage' && me?.role === 'owner') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showManageHub(false);
+        else openManageSub(sub, true);
+      }
+      if (secKey === 'invoices') {
+        const sub = st.sub || 'mode_hub';
+        const mode = st.mode || activeInvoiceMode || 'sales';
+        if (sub === 'hub' || sub === 'mode_hub') showInvoicesModeHub(false);
+        else if (sub === 'action_hub') openInvoicesMode(mode, true);
+        else openInvoicesSub(sub, true, mode);
+      }
+      if (secKey === 'cashbox') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showCashboxHub(false);
+        else openCashboxSub(sub, true);
+      }
+      if (secKey === 'items') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showItemsHub(false);
+        else openItemsSub(sub, st.itemId ?? null, true);
+      }
+      if (secKey === 'parties') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showPartiesHub(false);
+        else openPartiesSub(sub, st.partyId ?? null, true);
+      }
+      if (secKey === 'audit') {
+        const sub = st.sub || 'hub';
+        if (sub === 'hub') showAuditHub(false);
+        else openAuditSub(sub, true);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function openStoreSection(secKey, titleText, replaceOnly = false) {
+      if (!(await confirmLeaveUnsavedInvoice())) return;
+      const hasHub = ['cockpit', 'invoices', 'cashbox', 'items', 'parties', 'audit', 'manage'].includes(secKey);
+      const sameSec = (activeStoreSec === secKey && !hasHub);
+      applyStoreRoute({ sec: secKey, sub: 'hub', title: titleText });
+      pushAppHistoryState({ sec: secKey, sub: 'hub', title: titleText }, replaceOnly || sameSec);
+    }
+
+    async function storeGoHome() {
+      if (activeStoreSec === 'home') return;
+      if (!(await confirmLeaveUnsavedInvoice())) return;
+      applyStoreRoute({ sec: 'home', sub: 'hub', title: 'الرئيسية' });
+      pushAppHistoryState({ sec: 'home', sub: 'hub', title: 'الرئيسية' }, true);
+    }
+
+    async function navigateOneStepBack() {
+      if (!me) return;
+      if (me.role === 'super_admin') { supGoBack(); return; }
+      if (!(await confirmLeaveUnsavedInvoice())) return;
+      if (activeStoreSec !== 'home') {
+        if (history.state && history.state.app === 'sky' && !history.state.exitAnchor && history.state.sec !== 'home') {
+          history.back();
+        } else if (activeStoreSec === 'invoices' && (activeInvoicesSub === 'new' || activeInvoicesSub === 'log')) {
+          openInvoicesMode(activeInvoiceMode, true);
+        } else if (activeStoreSec === 'invoices' && activeInvoicesSub === 'action_hub' && me?.role === 'owner') {
+          showInvoicesModeHub(false);
+        } else if (activeStoreSec === 'cashbox' && activeCashboxSub !== 'hub') {
+          showCashboxHub(false);
+        } else if (activeStoreSec === 'items' && activeItemsSub === 'cards_item_form') {
+          if (itemEditReturnToDir) openItemsSub('cards_item_dir', null, true);
+          else openItemsSub('cards_items_hub', null, true);
+        } else if (activeStoreSec === 'items' && activeItemsSub === 'cards_item_dir') {
+          if (me?.role === 'owner') openItemsSub('cards_items_hub', null, true);
+          else showItemsHub(false);
+        } else if (activeStoreSec === 'items' && activeItemsSub === 'pricing_bench') {
+          openItemsSub('pricing_hub', null, true);
+        } else if (activeStoreSec === 'items' && ['cards_cats', 'cards_units', 'cards_items_hub'].includes(activeItemsSub)) {
+          openItemsSub('cards', null, true);
+        } else if (activeStoreSec === 'items' && activeItemsSub !== 'hub') {
+          showItemsHub(false);
+        } else if (activeStoreSec === 'parties' && (activePartiesSub === 'add_new' || activePartiesSub === 'directory')) {
+          openPartiesSub('add_hub', null, true);
+        } else if (activeStoreSec === 'parties' && activePartiesSub !== 'hub') {
+          showPartiesHub(false);
+        } else if (activeStoreSec === 'cockpit' && activeCockpitSub !== 'hub') {
+          showCockpitHub(false);
+        } else if (activeStoreSec === 'audit' && activeAuditSub !== 'hub') {
+          showAuditHub(false);
+        } else if (activeStoreSec === 'manage' && activeManageSub !== 'hub') {
+          showManageHub(false);
+        } else {
+          applyStoreRoute({ sec: 'home', sub: 'hub', title: 'الرئيسية' });
+        }
+      }
+    }
+
+    function storeGoBack() {
+      navigateOneStepBack();
+    }
+
+    async function storeNavTap(key) {
+      if (key === 'new_sale') {
+        if (activeStoreSec === 'invoices' && activeInvoicesSub === 'new' && activeInvoiceMode === 'sales') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (!(await confirmLeaveUnsavedInvoice())) return;
+        const isPeerSwitch = (activeStoreSec !== 'home');
+        const routeState = { sec: 'invoices', sub: 'new', mode: 'sales', title: 'فاتورة بيع جديدة' };
+        applyStoreRoute(routeState);
+        pushAppHistoryState(routeState, isPeerSwitch);
+        return;
+      }
+      const titles = {
+        invoices: 'الفواتير',
+        cashbox: 'الصندوق',
+        items: 'المخزن والمواد',
+        parties: me?.role === 'owner' ? 'الزبائن والموردون' : 'الزبائن',
+        manage: 'الإدارة والإعدادات'
+      };
+      const isPeerSwitch = (activeStoreSec !== 'home');
+      openStoreSection(key, titles[key] || 'القسم', isPeerSwitch);
+    }
+
+    window.addEventListener('popstate', (ev) => {
+      if (skySelectClosingViaBack) {
+        skySelectClosingViaBack = false;
+        return;
+      }
+      if (skyItemSheetClosingViaBack) {
+        skyItemSheetClosingViaBack = false;
+        return;
+      }
+      if (isSkyItemSheetOpen()) {
+        closeSkyItemSheet(true);
+        return;
+      }
+      if (isSkySelectSheetOpen()) {
+        closeSkySelectSheet(true);
+        return;
+      }
+      if (!me) return;
+      const st = ev.state;
+
+      // حماية الفاتورة غير المُرحّلة (مبيعات أو مشتريات) عند ضغط زر الرجوع في الهاتف
+      if (me.role !== 'super_admin' && hasUnsavedInvoiceWork()) {
+        const isPurch = (activeInvoiceMode === 'purchases' && me?.role === 'owner');
+        const curTitle = isPurch ? 'فاتورة شراء جديدة' : 'فاتورة بيع جديدة';
+        pushAppHistoryState({ sec: 'invoices', sub: 'new', mode: activeInvoiceMode, title: curTitle }, false);
+        confirmLeaveUnsavedInvoice().then(ok => {
+          if (ok) history.back();
+        });
+        return;
+      }
+
+      // Guard against accidental single-tap exit from Home (or Super Admin dashboard)
+      if (!st || st.exitAnchor) {
+        if (me.role !== 'super_admin' && activeStoreSec !== 'home') {
+          applyStoreRoute({ sec: 'home', sub: 'hub', title: 'الرئيسية' });
+          pushAppHistoryState({ sec: 'home', sub: 'hub', title: 'الرئيسية' }, false);
+          return;
+        }
+        const now = Date.now();
+        if (now - lastBackExitTs < 2200) {
+          // Second quick back press -> allow browser/PWA to exit cleanly
+          history.back();
+          return;
+        }
+        lastBackExitTs = now;
+        pushAppHistoryState({ sec: 'home', sub: 'hub', title: 'الرئيسية' }, false);
+        toast('اضغط زر الرجوع مرة أخرى للخروج من التطبيق', 'info');
+        return;
+      }
+
+      if (st.app === 'sky' && me.role === 'super_admin') {
+        if (String(st.sec || '').startsWith('sup_') && st.supSec) applySuperRoute({ sec: st.supSec });
+        else applySuperRoute({ sec: 'hub' });
+        return;
+      }
+
+      if (st.app === 'sky' && me.role !== 'super_admin') {
+        applyStoreRoute(st);
+      }
+    });
+
+    function initDraftAndIdempotencyWatchers() {
+      const invIds = ['inv-type','inv-party-sel','inv-curr','inv-tier','inv-notes','inv-item-sel','inv-qty','inv-price','inv-total','inv-discount','inv-paid-syp','inv-paid-usd','inv-paid-usd-rate','inv-change-syp','inv-change-usd','inv-pexp-syp','inv-pexp-usd','inv-pexp-method','inv-ret-reason'];
+      const rcpIds = ['rcp-kind','rcp-party-sel','rcp-syp','rcp-usd','rcp-deal-rate','rcp-disc','rcp-notes'];
+      const payIds = ['pay-kind','pay-exp-sel','pay-supp-sel','pay-syp','pay-usd','pay-deal-rate','pay-disc','pay-notes'];
+      const exIds = ['ex-dir','ex-from-amt','ex-to-amt','ex-deal-rate','ex-notes'];
+      const onFormEdit = (ev) => {
+        const id = ev.target?.id;
+        if (!id) return;
+        if (invIds.includes(id)) { pendingInvReqId = null; saveInvoiceDraft(); }
+        else if (rcpIds.includes(id)) { pendingRcpReqId = null; pendingRcpDiscReqId = null; }
+        else if (payIds.includes(id)) { pendingPayReqId = null; pendingPayDiscReqId = null; }
+        else if (id.startsWith('dsc-')) { pendingDscReqId = null; }
+        else if (id.startsWith('bd-')) { pendingBadDebtReqId = null; }
+        else if (id.startsWith('bdr-')) { pendingBadDebtRecReqId = null; }
+        else if (exIds.includes(id)) { pendingExReqId = null; }
+        else if (id.startsWith('opn-cash-')) { pendingOpnCashReqId = null; }
+        else if (id.startsWith('opn-st-')) { pendingOpnStockReqId = null; }
+        else if (id.startsWith('opn-pt-')) { pendingOpnPartyReqId = null; }
+        else if (id.startsWith('rec-cash-')) { pendingRecCashReqId = null; }
+        else if (id.startsWith('rec-st-')) { pendingRecStockReqId = null; }
+        else if (id.startsWith('dmg-')) { pendingDmgStockReqId = null; }
+        else if (id.startsWith('cls-')) { pendingClosePeriodReqId = null; }
+      };
+      document.addEventListener('input', onFormEdit, true);
+      document.addEventListener('change', onFormEdit, true);
+    }
+
+    function applyThemeMode(mode) {
+      const isDark = (mode === 'dark');
+      document.body.classList.toggle('theme-dark', isDark);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#071324' : '#0284c7');
+      ['btn-theme-toggle', 'btn-login-theme-toggle'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.innerHTML = isDark ? UI_OUTLINE_ICONS.sun : UI_OUTLINE_ICONS.moon;
+          b.title = isDark ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي';
+        }
+      });
+    }
+
+    function toggleDarkMode() {
+      const next = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
+      try { localStorage.setItem('sky_pos_theme', next); } catch {}
+      applyThemeMode(next);
+    }
+
+    function initThemePreference() {
+      let saved = 'light';
+      try { saved = localStorage.getItem('sky_pos_theme') || 'light'; } catch {}
+      applyThemeMode(saved);
+    }
+
+    // ---------------- UNIFIED SELECT BOTTOM SHEET (بديل موحّد للقوائم المنسدلة بلمسة السماوي) ----------------
+    let skySelectTarget = null;
+    let skySelectItemsCache = [];
+    let skySelectHistoryPushed = false;
+    let skySelectClosingViaBack = false;
+    let skySelectLastTouchOpenTs = 0;
+
+    function isSkySelectSheetOpen() {
+      const el = document.getElementById('sky-select-sheet');
+      return Boolean(el && !el.classList.contains('hidden'));
+    }
+
+    function getSelectSheetTitle(sel) {
+      if (!sel) return 'اختر من القائمة';
+      const explicit = sel.getAttribute('aria-label') || sel.dataset?.sheetTitle;
+      if (explicit && explicit.trim()) return explicit.trim();
+      if (sel.id) {
+        const linked = document.querySelector(`label[for="${CSS.escape(sel.id)}"]`);
+        if (linked && linked.textContent.trim()) return linked.textContent.trim();
+      }
+      const parent = sel.parentElement;
+      if (parent) {
+        const lbl = parent.querySelector(':scope > label');
+        if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+      }
+      return 'اختر من القائمة';
+    }
+
+    function isOptionVisibleForSheet(opt) {
+      if (!opt) return false;
+      if (opt.hidden) return false;
+      if (opt.classList.contains('hidden')) return false;
+      if (opt.classList.contains('owner-only') && document.body.classList.contains('role-employee')) return false;
+      if (opt.style && opt.style.display === 'none') return false;
+      return true;
+    }
+
+    function buildSkySelectModel(sel) {
+      const entries = [];
+      let visibleCount = 0;
+      const pushOption = (opt, groupLabel) => {
+        if (!isOptionVisibleForSheet(opt)) return;
+        visibleCount++;
+        const txt = (opt.textContent || '').trim();
+        entries.push({
+          kind: 'option',
+          index: opt.index,
+          value: opt.value,
+          label: txt,
+          norm: normalizeSearchArabic(txt),
+          disabled: Boolean(opt.disabled || (opt.parentElement?.tagName === 'OPTGROUP' && opt.parentElement.disabled)),
+          selected: opt.selected,
+          group: groupLabel || ''
+        });
+      };
+      Array.from(sel.children).forEach(child => {
+        if (child.tagName === 'OPTGROUP') {
+          if (child.hidden || child.classList.contains('hidden')) return;
+          const gLabel = (child.label || '').trim();
+          const groupOpts = [];
+          Array.from(child.children).forEach(opt => {
+            if (opt.tagName === 'OPTION' && isOptionVisibleForSheet(opt)) groupOpts.push(opt);
+          });
+          if (groupOpts.length) {
+            entries.push({ kind: 'group', label: gLabel });
+            groupOpts.forEach(opt => pushOption(opt, gLabel));
+          }
+        } else if (child.tagName === 'OPTION') {
+          pushOption(child, '');
+        }
+      });
+      return { entries, visibleCount };
+    }
+
+    function renderSkySelectOptions(query = '') {
+      const listEl = document.getElementById('sky-sel-list');
+      if (!listEl) return;
+      const normQ = normalizeSearchArabic(query || '');
+      const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
+      const chkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+
+      const htmlParts = [];
+      let pendingGroupHtml = '';
+      let matchedCount = 0;
+
+      for (const item of skySelectItemsCache) {
+        if (item.kind === 'group') {
+          pendingGroupHtml = `<div class="sky-sel-grp">${escapeHtml(item.label)}</div>`;
+          continue;
+        }
+        if (tokens.length && !tokens.every(tk => item.norm.includes(tk))) continue;
+        if (pendingGroupHtml) {
+          htmlParts.push(pendingGroupHtml);
+          pendingGroupHtml = '';
+        }
+        matchedCount++;
+        const cls = ['sky-sel-opt'];
+        if (item.selected) cls.push('selected');
+        if (item.disabled) cls.push('disabled');
+        htmlParts.push(`
+          <button type="button" class="${cls.join(' ')}" role="option" aria-selected="${item.selected ? 'true' : 'false'}" data-opt-index="${item.index}" ${item.disabled ? 'disabled' : ''}>
+            <span class="sky-sel-opt-lbl">${escapeHtml(item.label)}</span>
+            <span class="sky-sel-chk">${chkSvg}</span>
+          </button>
+        `);
+      }
+
+      listEl.innerHTML = matchedCount
+        ? htmlParts.join('')
+        : '<div class="sky-sel-empty">لا توجد نتائج مطابقة للبحث</div>';
+    }
+
+    function openSkySelectSheet(sel) {
+      if (!sel || sel.disabled || sel.dataset?.nativeSelect === 'true') return;
+      const sheet = document.getElementById('sky-select-sheet');
+      const titleEl = document.getElementById('sky-sel-title');
+      const searchWrap = document.getElementById('sky-sel-search-wrap');
+      const searchInp = document.getElementById('sky-sel-search');
+      if (!sheet || !titleEl || !searchWrap || !searchInp) return;
+
+      const model = buildSkySelectModel(sel);
+      if (model.visibleCount === 0) return;
+
+      skySelectTarget = sel;
+      skySelectItemsCache = model.entries;
+      titleEl.textContent = getSelectSheetTitle(sel);
+
+      const showSearch = model.visibleCount >= 8;
+      searchInp.value = '';
+      searchWrap.classList.toggle('hidden', !showSearch);
+
+      renderSkySelectOptions('');
+      sheet.classList.remove('hidden');
+
+      if (!skySelectHistoryPushed) {
+        try {
+          history.pushState({ app: 'sky', selectSheet: true }, '');
+          skySelectHistoryPushed = true;
+        } catch {}
+      }
+
+      requestAnimationFrame(() => {
+        const listEl = document.getElementById('sky-sel-list');
+        const selBtn = listEl?.querySelector('.sky-sel-opt.selected');
+        if (selBtn) {
+          try { selBtn.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+          catch { try { selBtn.scrollIntoView({ block: 'center' }); } catch {} }
+        } else if (listEl) {
+          listEl.scrollTop = 0;
+        }
+      });
+    }
+
+    function closeSkySelectSheet(fromPopstate = false) {
+      const sheet = document.getElementById('sky-select-sheet');
+      if (!sheet) return;
+      const wasOpen = !sheet.classList.contains('hidden');
+      sheet.classList.add('hidden');
+      skySelectTarget = null;
+      skySelectItemsCache = [];
+      const searchInp = document.getElementById('sky-sel-search');
+      if (searchInp) searchInp.value = '';
+
+      if (fromPopstate) {
+        skySelectHistoryPushed = false;
+      } else if (wasOpen && skySelectHistoryPushed) {
+        skySelectHistoryPushed = false;
+        skySelectClosingViaBack = true;
+        try { history.back(); } catch { skySelectClosingViaBack = false; }
+      }
+    }
+
+    function initUnifiedSelectBottomSheet() {
+      const listEl = document.getElementById('sky-sel-list');
+      const searchInp = document.getElementById('sky-sel-search');
+      if (searchInp) {
+        searchInp.addEventListener('input', () => {
+          renderSkySelectOptions(searchInp.value);
+        });
+      }
+      if (listEl) {
+        listEl.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('.sky-sel-opt');
+          if (!btn || btn.disabled || !skySelectTarget) return;
+          const idx = Number(btn.getAttribute('data-opt-index'));
+          const sel = skySelectTarget;
+          const changed = (sel.selectedIndex !== idx);
+          closeSkySelectSheet(false);
+          if (Number.isInteger(idx) && idx >= 0 && idx < sel.options.length && changed) {
+            sel.selectedIndex = idx;
+            sel.dispatchEvent(new Event('input', { bubbles: true }));
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      }
+
+      // Touch handling: passive touchstart/touchmove so vertical scrolling NEVER stutters;
+      // opens bottom sheet ONLY on steady tap (< 10px movement)
+      let activeTouch = null;
+      document.addEventListener('touchstart', (ev) => {
+        if (ev.touches.length !== 1) { activeTouch = null; return; }
+        const sel = ev.target?.tagName === 'SELECT' ? ev.target : null;
+        if (!sel || sel.disabled || sel.dataset?.nativeSelect === 'true') { activeTouch = null; return; }
+        const t = ev.touches[0];
+        activeTouch = { el: sel, x: t.clientX, y: t.clientY, moved: false };
+      }, { passive: true, capture: true });
+
+      document.addEventListener('touchmove', (ev) => {
+        if (!activeTouch || !ev.touches.length) return;
+        const t = ev.touches[0];
+        if (Math.hypot(t.clientX - activeTouch.x, t.clientY - activeTouch.y) >= 10) {
+          activeTouch.moved = true;
+        }
+      }, { passive: true, capture: true });
+
+      document.addEventListener('touchcancel', () => { activeTouch = null; }, { passive: true, capture: true });
+
+      document.addEventListener('touchend', (ev) => {
+        if (!activeTouch) return;
+        const rec = activeTouch;
+        activeTouch = null;
+        if (rec.moved) return;
+        const t = ev.changedTouches?.[0];
+        if (t && Math.hypot(t.clientX - rec.x, t.clientY - rec.y) >= 10) return;
+        if (rec.el && !rec.el.disabled) {
+          ev.preventDefault();
+          skySelectLastTouchOpenTs = Date.now();
+          try { rec.el.blur(); } catch {}
+          openSkySelectSheet(rec.el);
+        }
+      }, { passive: false, capture: true });
+
+      // Desktop mouse click interception
+      document.addEventListener('mousedown', (ev) => {
+        if (ev.button !== 0) return;
+        const sel = ev.target?.tagName === 'SELECT' ? ev.target : null;
+        if (!sel || sel.disabled || sel.dataset?.nativeSelect === 'true') return;
+        if (Date.now() - skySelectLastTouchOpenTs < 450) {
+          ev.preventDefault();
+          return;
+        }
+        ev.preventDefault();
+        openSkySelectSheet(sel);
+      }, true);
+
+      document.addEventListener('click', (ev) => {
+        const sel = ev.target?.tagName === 'SELECT' ? ev.target : null;
+        if (!sel || sel.disabled || sel.dataset?.nativeSelect === 'true') return;
+        if (Date.now() - skySelectLastTouchOpenTs < 450) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      }, true);
+
+      // Keyboard open & Esc close
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && isSkyItemSheetOpen()) {
+          ev.preventDefault();
+          closeSkyItemSheet(false);
+          return;
+        }
+        if (ev.key === 'Escape' && isSkySelectSheetOpen()) {
+          ev.preventDefault();
+          closeSkySelectSheet(false);
+          return;
+        }
+        const sel = ev.target?.tagName === 'SELECT' ? ev.target : null;
+        if (!sel || sel.disabled || sel.dataset?.nativeSelect === 'true') return;
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          openSkySelectSheet(sel);
+        }
+      }, true);
+    }
+
+    initFormattedNumberInputs();
+    initMobileTableObserver();
+    initDraftAndIdempotencyWatchers();
+    initThemePreference();
+
+    // ---------------- v33: CLICKABLE EXCHANGE RATE CARD IN TOPBAR ----------------
+    async function onHeaderRateCardTap() {
+      if (!me || me.role !== 'owner') return;
+      if (activeStoreSec === 'manage' && activeManageSub === 'rate') return;
+      if (!(await confirmLeaveUnsavedInvoice())) return;
+      const isPeer = (activeStoreSec !== 'home');
+      const st = { sec: 'manage', sub: 'rate', title: 'سعر الصرف' };
+      applyStoreRoute(st);
+      pushAppHistoryState(st, isPeer);
+    }
+
+    // ---------------- v33: DRAFT PDF PREVIEW FOR OPENING / RECONCILE / DAMAGE STOCK ----------------
+    function previewDraftStockAdjPdf(kind) {
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      let title = 'معاينة مسودة تسوية مخزنية';
+      let dateVal = serverTodayStr || todayIso();
+      let reason = '';
+      let rows = [];
+      let totalUsd = 0;
+
+      if (kind === 'opening') {
+        if (!opnStockCart.length) { toast('أضف مادة واحدة على الأقل لمعاينة المسودة', 'error'); return; }
+        title = 'مسودة رصيد افتتاحي للمخزن [قبل الاعتماد]';
+        dateVal = document.getElementById('opn-st-date')?.value || dateVal;
+        reason = (document.getElementById('opn-st-reason')?.value || 'بضاعة أول المدة').trim();
+        rows = opnStockCart.map((ln, idx) => {
+          totalUsd += Number(ln.line_usd || 0);
+          const uSyp = roundSypByStep(Number(ln.cost_usd || 0) * rate);
+          const lSyp = Math.round(Number(ln.line_usd || 0) * rate);
+          return `
+            <tr>
+              <td class="pdf-code">${idx + 1}</td>
+              <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
+              <td class="pdf-nowrap">إدخال افتتاحي (+)</td>
+              <td class="num">${fmt(ln.qty, ln.allow_decimals ? 2 : 0)}</td>
+              <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
+              <td class="num"><strong>$${fmt(ln.line_usd, 2)}</strong><div style="font-size:10.5px;color:#475569;">${fmtSyp(lSyp, 0)}</div></td>
+            </tr>
+          `;
+        });
+      } else if (kind === 'reconcile') {
+        if (!recStockCart.length) { toast('أضف مادة واحدة على الأقل لكشف الجرد قبل المعاينة', 'error'); return; }
+        title = 'مسودة جرد مخزون فعلي [قبل الاعتماد]';
+        reason = (document.getElementById('rec-st-reason')?.value || 'جرد مخزن').trim();
+        rows = recStockCart.map((ln, idx) => {
+          const isOver = Number(ln.diff_qty || 0) > 0;
+          const absDiff = Math.abs(Number(ln.diff_qty || 0));
+          totalUsd += isOver ? Number(ln.line_usd || 0) : -Number(ln.line_usd || 0);
+          const uSyp = roundSypByStep(Number(ln.cost_usd || 0) * rate);
+          const lSyp = Math.round(Number(ln.line_usd || 0) * rate);
+          const dec = ln.allow_decimals ? 2 : 0;
+          return `
+            <tr>
+              <td class="pdf-code">${idx + 1}</td>
+              <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong><div style="font-size:10.5px;color:#64748b;">دفتري: ${fmt(ln.expected_book_qty, dec)} ← فعلي: ${fmt(ln.actual_qty, dec)}</div></td>
+              <td class="pdf-nowrap">${isOver ? 'زيادة جرد (+)' : 'عجز جرد (-)'}</td>
+              <td class="num">${isOver ? '+' : '-'}${fmt(absDiff, dec)}</td>
+              <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
+              <td class="num"><strong>${isOver ? '+' : '-'}$${fmt(ln.line_usd, 2)}</strong><div style="font-size:10.5px;color:#475569;">${fmtSyp(lSyp, 0)}</div></td>
+            </tr>
+          `;
+        });
+      } else if (kind === 'damage') {
+        if (!dmgStockCart.length) { toast('أضف مادة تالفة واحدة على الأقل قبل المعاينة', 'error'); return; }
+        title = 'مسودة إخراج بضاعة تالفة [قبل الاعتماد]';
+        dateVal = document.getElementById('dmg-date')?.value || dateVal;
+        reason = (document.getElementById('dmg-reason')?.value || 'إخراج تالف').trim();
+        rows = dmgStockCart.map((ln, idx) => {
+          totalUsd += Number(ln.line_usd || 0);
+          const uSyp = roundSypByStep(Number(ln.cost_usd || 0) * rate);
+          const lSyp = Math.round(Number(ln.line_usd || 0) * rate);
+          return `
+            <tr>
+              <td class="pdf-code">${idx + 1}</td>
+              <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
+              <td class="pdf-nowrap">إخراج تالف (-)</td>
+              <td class="num">${fmt(ln.qty, ln.allow_decimals ? 2 : 0)}</td>
+              <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
+              <td class="num"><strong>$${fmt(ln.line_usd, 2)}</strong><div style="font-size:10.5px;color:#475569;">${fmtSyp(lSyp, 0)}</div></td>
+            </tr>
+          `;
+        });
+      } else {
+        return;
+      }
+
+      const totSyp = Math.round(Math.abs(totalUsd) * rate);
+      const signPrefix = (kind === 'reconcile' && totalUsd < 0) ? '-' : ((kind === 'reconcile' && totalUsd > 0) ? '+' : '');
+      openPdfPreviewSheet({
+        title,
+        subtitle: `البيان: ${reason || '—'}`,
+        periodTxt: `التاريخ: ${dateVal} • سعر الصرف: ${fmtSyp(rate, 0)}`,
+        summaryBoxes: [
+          { label: 'عدد المواد', value: `${fmt(rows.length, 0)} مادة` },
+          { label: kind === 'reconcile' ? 'صافي الأثر ($)' : 'الإجمالي ($)', value: `${signPrefix}$${fmt(Math.abs(totalUsd), 2)}` },
+          { label: 'المعادل بالليرة', value: `${signPrefix}${fmtSyp(totSyp, 0)}` }
+        ],
+        headers: ['#', 'المادة', 'الحركة', 'الكمية', 'تكلفة الوحدة', 'الإجمالي'],
+        rowsHtml: rows.join('')
+      });
+    }
+
+    // ---------------- v33: QUICK PRICING WORKBENCH + DUAL-COST GUARD + PRICE LISTS PDF ----------------
+    function getItemSafetyCost(it) {
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const avgUsd = Math.max(0, Number(it?.avg_cost_usd || 0));
+      const lastUsd = Math.max(0, Number(lastPurchaseCostMap?.[it?.id] || 0));
+      const safeUsd = Math.max(avgUsd, lastUsd);
+      return {
+        avgUsd,
+        avgSyp: avgUsd > 0 ? roundSypByStep(avgUsd * rate) : 0,
+        lastUsd,
+        lastSyp: lastUsd > 0 ? roundSypByStep(lastUsd * rate) : 0,
+        safeUsd,
+        safeSyp: safeUsd > 0 ? roundSypByStep(safeUsd * rate) : 0,
+        refSource: (lastUsd > avgUsd + 0.0001) ? 'last' : 'avg'
+      };
+    }
+
+    function evaluatePricingMargin(retSyp, whSyp, safeSyp) {
+      if (safeSyp <= 0) return { state: 'ok', marginPct: null, label: 'بلا كلفة مسجّلة' };
+      if (retSyp <= 0) return { state: 'loss', marginPct: -100, label: 'غير مسعّر' };
+      const retMargin = ((retSyp - safeSyp) / safeSyp) * 100;
+      const whMargin = whSyp > 0 ? ((whSyp - safeSyp) / safeSyp) * 100 : null;
+      const minMargin = (whMargin !== null) ? Math.min(retMargin, whMargin) : retMargin;
+      if (minMargin < 0) {
+        return { state: 'loss', marginPct: retMargin, label: `🔴 أقل من التكلفة (${fmt(retMargin, 1)}%)` };
+      }
+      if (minMargin < 5) {
+        return { state: 'thin', marginPct: retMargin, label: `🟠 هامش ضيق (${fmt(retMargin, 1)}%)` };
+      }
+      return { state: 'ok', marginPct: retMargin, label: `🟢 هامش ${fmt(retMargin, 1)}%` };
+    }
+
+    async function refreshPricingCostsAndItems() {
+      const btn = document.getElementById('btn-prb-refresh-costs');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التحديث...'; }
+      try {
+        await refreshStoreData();
+        await syncLatestPurchaseCostsFromServer();
+        renderCategoriesUI();
+        renderPricingWorkbench();
+        toast('تم تحديث الأسعار والكلف بنجاح ✓', 'success');
+      } catch (err) {
+        toast(err?.message || 'تعذّر تحديث الكلف', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 تحديث الأسعار والكلف'; }
+      }
+    }
+
+    async function syncLatestPurchaseCostsFromServer() {
+      if (!sb || !me?.store_id) return;
+      try {
+        const { data: purchInvs, error: invErr } = await sb
+          .from('invoices')
+          .select('id, invoice_date, created_at, net_total_usd, subtotal, purchase_expense_usd_total, expense_alloc_method')
+          .eq('store_id', me.store_id)
+          .eq('invoice_type', 'purchase')
+          .eq('status', 'posted')
+          .order('invoice_date', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(60);
+        if (invErr || !Array.isArray(purchInvs) || !purchInvs.length) return;
+
+        const invIds = purchInvs.map(x => x.id);
+        const { data: pItems, error: itErr } = await sb
+          .from('invoice_items')
+          .select('invoice_id, item_id, qty, line_total, cost_usd_snapshot')
+          .eq('store_id', me.store_id)
+          .in('invoice_id', invIds);
+        if (itErr || !Array.isArray(pItems) || !pItems.length) return;
+
+        const invMap = {};
+        purchInvs.forEach(inv => { invMap[inv.id] = inv; });
+
+        const sortedLines = pItems.slice().sort((a, b) => {
+          const ia = invMap[a.invoice_id];
+          const ib = invMap[b.invoice_id];
+          const da = `${ia?.invoice_date || ''}_${String(a.invoice_id).padStart(10, '0')}`;
+          const db = `${ib?.invoice_date || ''}_${String(b.invoice_id).padStart(10, '0')}`;
+          return db.localeCompare(da);
+        });
+
+        let changed = false;
+        sortedLines.forEach(ln => {
+          const iid = Number(ln.item_id);
+          if (!iid || lastPurchaseCostMap[iid]) return;
+          const qty = Number(ln.qty || 0);
+          const snap = Number(ln.cost_usd_snapshot || 0);
+          if (snap > 0) {
+            lastPurchaseCostMap[iid] = roundClean(snap, 4);
+            changed = true;
+          } else if (qty > 0) {
+            const inv = invMap[ln.invoice_id];
+            const sub = Number(inv?.subtotal || 0);
+            const netUsd = Number(inv?.net_total_usd || 0);
+            const expUsd = Number(inv?.purchase_expense_usd_total || 0);
+            const merchLineUsd = sub > 0 ? (netUsd * (Number(ln.line_total || 0) / sub)) : 0;
+            const unitUsd = roundClean((merchLineUsd + expUsd * (sub > 0 ? Number(ln.line_total || 0) / sub : 0)) / qty, 4);
+            if (unitUsd > 0) {
+              lastPurchaseCostMap[iid] = unitUsd;
+              changed = true;
+            }
+          }
+        });
+        if (changed) saveLastPurchaseCosts();
+      } catch {}
+    }
+
+    function setPricingQuickFilter(flt) {
+      pricingQuickFilter = ['all', 'risk', 'edited'].includes(flt) ? flt : 'all';
+      const viewSel = document.getElementById('prb-view-filter');
+      if (viewSel && viewSel.value !== pricingQuickFilter) viewSel.value = pricingQuickFilter;
+      document.getElementById('prb-box-shown')?.classList.toggle('active-flt', pricingQuickFilter === 'all');
+      document.getElementById('prb-box-edited')?.classList.toggle('active-flt', pricingQuickFilter === 'edited');
+      document.getElementById('prb-box-risk')?.classList.toggle('active-flt', pricingQuickFilter === 'risk');
+      renderPricingWorkbench();
+    }
+
+    function clearPricingInvoiceFilter() {
+      pricingInvFilter = null;
+      renderPricingWorkbench();
+    }
+
+    function getPricingWorkbenchCurrentValues(it) {
+      const ep = getItemEffectivePrices(it);
+      const draft = pricingDraftEdits[it.id];
+      const retSyp = draft && draft.retSyp !== undefined ? draft.retSyp : ep.retailSyp;
+      const whSyp = draft && draft.whSyp !== undefined ? draft.whSyp : ep.wholesaleSyp;
+      const dirty = Boolean(
+        draft && (
+          Math.abs(Number(draft.retSyp || 0) - ep.retailSyp) > 0.01 ||
+          Math.abs(Number(draft.whSyp || 0) - ep.wholesaleSyp) > 0.01 ||
+          !ep.isSypLocked
+        )
+      );
+      return { ep, retSyp, whSyp, dirty };
+    }
+
+    function formatPriceDeltaHint(newVal, oldVal) {
+      const n = Math.round(Number(newVal || 0));
+      const o = Math.round(Number(oldVal || 0));
+      if (!o || o <= 0 || n === o) return '';
+      const pct = ((n - o) / o) * 100;
+      const sign = pct > 0 ? '+' : '';
+      const arrow = pct < 0 ? '↓' : '↑';
+      return `${arrow} كان ${fmt(o, 0)} (${sign}${fmt(pct, 1)}%)`;
+    }
+
+    function renderPricingWorkbench() {
+      const listWrap = document.getElementById('prb-list');
+      if (!listWrap) return;
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+
+      const invBar = document.getElementById('prb-inv-filter-bar');
+      const invTxt = document.getElementById('prb-inv-filter-txt');
+      if (invBar && invTxt) {
+        if (pricingInvFilter && pricingInvFilter.itemIds?.size) {
+          invTxt.textContent = `🧾 عرض مواد فاتورة الشراء (${pricingInvFilter.docNo || 'الأخيرة'}) — ${fmt(pricingInvFilter.itemIds.size, 0)} مادة`;
+          invBar.classList.remove('hidden');
+        } else {
+          invBar.classList.add('hidden');
+        }
+      }
+
+      const usdItems = itemsList.filter(it => it.pricing_currency === 'USD');
+      const usdBar = document.getElementById('prb-usd-lock-bar');
+      const usdTxt = document.getElementById('prb-usd-lock-txt');
+      if (usdBar && usdTxt) {
+        if (usdItems.length > 0) {
+          usdTxt.textContent = `⚠️ يوجد ${fmt(usdItems.length, 0)} مادة ما زالت مرتبطة بسعر الصرف ($) — يمكنك تثبيتها بالليرة دفعة واحدة`;
+          usdBar.classList.remove('hidden');
+        } else {
+          usdBar.classList.add('hidden');
+        }
+      }
+
+      const q = normalizeSearchArabic(document.getElementById('prb-search')?.value || '');
+      const tokens = q ? q.split(' ').filter(Boolean) : [];
+      const catFlt = document.getElementById('prb-cat-filter')?.value || '';
+
+      let totalRiskAll = 0;
+      const basePool = itemsList.filter(it => {
+        if (pricingInvFilter && pricingInvFilter.itemIds?.size && !pricingInvFilter.itemIds.has(Number(it.id))) return false;
+        if (catFlt && String(it.category_id || '') !== catFlt) return false;
+        if (tokens.length) {
+          const hay = normalizeSearchArabic([
+            it.name, it.barcode, it.specs, getCategoryNameById(it.category_id), getUnitNameById(it.unit_id)
+          ].join(' '));
+          if (!tokens.every(tk => hay.includes(tk))) return false;
+        }
+        return true;
+      });
+
+      const enriched = basePool.map(it => {
+        const cur = getPricingWorkbenchCurrentValues(it);
+        const cost = getItemSafetyCost(it);
+        const evalM = evaluatePricingMargin(cur.retSyp, cur.whSyp, cost.safeSyp);
+        const isSessEdited = Boolean(pricingSessionEdits[it.id]);
+        if (evalM.state === 'loss' || evalM.state === 'thin') totalRiskAll++;
+        return { it, cur, cost, evalM, isSessEdited };
+      });
+
+      const shown = enriched.filter(row => {
+        if (pricingQuickFilter === 'risk') return row.evalM.state === 'loss' || row.evalM.state === 'thin';
+        if (pricingQuickFilter === 'edited') return row.isSessEdited || row.cur.dirty;
+        return true;
+      });
+
+      shown.sort((a, b) => {
+        const cA = (a.it.category_id && getCategoryNameById(a.it.category_id) !== '—') ? getCategoryNameById(a.it.category_id) : 'بدون صنف';
+        const cB = (b.it.category_id && getCategoryNameById(b.it.category_id) !== '—') ? getCategoryNameById(b.it.category_id) : 'بدون صنف';
+        if (cA !== cB) {
+          if (cA === 'بدون صنف') return 1;
+          if (cB === 'بدون صنف') return -1;
+          return compareArabicNames(cA, cB);
+        }
+        return compareArabicNames(a.it.name, b.it.name);
+      });
+
+      const sessCount = Object.keys(pricingSessionEdits).length;
+      const dirtyCount = Object.keys(pricingDraftEdits).filter(id => {
+        const itObj = itemsList.find(x => String(x.id) === String(id));
+        return itObj ? getPricingWorkbenchCurrentValues(itObj).dirty : false;
+      }).length;
+      document.getElementById('prb-stat-shown').textContent = fmt(shown.length, 0);
+      document.getElementById('prb-stat-edited').textContent = fmt(sessCount, 0);
+      document.getElementById('prb-stat-risk').textContent = fmt(totalRiskAll, 0);
+      document.getElementById('prb-stat-rate').textContent = fmtSyp(rate, 0);
+
+      const stickyBar = document.getElementById('prb-sticky-bar');
+      const saveAllBtn = document.getElementById('btn-prb-save-all');
+      if (stickyBar && saveAllBtn) {
+        if (dirtyCount > 0 || sessCount > 0) {
+          stickyBar.classList.remove('hidden');
+          saveAllBtn.textContent = dirtyCount > 0 ? `💾 حفظ التعديلات (${fmt(dirtyCount, 0)})` : `✓ تم الحفظ (${fmt(sessCount, 0)} بالجلسة)`;
+          saveAllBtn.disabled = (dirtyCount === 0);
+        } else {
+          stickyBar.classList.add('hidden');
+        }
+      }
+
+      if (!shown.length) {
+        listWrap.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:22px;">لا توجد مواد مطابقة للتصفية الحالية</div>';
+        return;
+      }
+
+      const catCounts = {};
+      shown.forEach(r => {
+        const cKey = (r.it.category_id && getCategoryNameById(r.it.category_id) !== '—') ? getCategoryNameById(r.it.category_id) : 'بدون صنف';
+        catCounts[cKey] = (catCounts[cKey] || 0) + 1;
+      });
+
+      let lastCat = null;
+      const htmlParts = [];
+      shown.forEach(({ it, cur, cost, evalM, isSessEdited }) => {
+        const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
+        if (cKey !== lastCat) {
+          lastCat = cKey;
+          htmlParts.push(`<div class="prb-cat-hdr"><span>🏷️ ${escapeHtml(cKey)}</span><span class="badge badge-info num">${fmt(catCounts[cKey], 0)} مادة</span></div>`);
+        }
+
+        const uName = getUnitNameById(it.unit_id);
+        const cardCls = ['prb-card'];
+        if (evalM.state === 'loss') cardCls.push('prb-loss');
+        else if (evalM.state === 'thin') cardCls.push('prb-thin');
+        else if (isSessEdited || cur.dirty) cardCls.push('prb-edited');
+
+        const marginBadgeCls = evalM.state === 'loss' ? 'badge-danger' : (evalM.state === 'thin' ? 'badge-warning' : 'badge-success');
+        const retValStr = cur.retSyp > 0 ? formatNumInputStr(String(Math.round(cur.retSyp)), false) : '';
+        const whValStr = cur.whSyp > 0 ? formatNumInputStr(String(Math.round(cur.whSyp)), false) : '';
+        const retUsdEq = cur.retSyp > 0 ? `معادل: $${fmt(cur.retSyp / rate, 3)}` : 'معادل: —';
+        const whUsdEq = cur.whSyp > 0 ? `معادل: $${fmt(cur.whSyp / rate, 3)}` : 'معادل: —';
+        const canUndo = cur.dirty || isSessEdited;
+        const sessObj = pricingSessionEdits[it.id];
+        const baseRet = cur.dirty ? cur.ep.retailSyp : (sessObj ? sessObj.old_ret : cur.ep.retailSyp);
+        const baseWh = cur.dirty ? cur.ep.wholesaleSyp : (sessObj ? sessObj.old_wh : cur.ep.wholesaleSyp);
+        const retDeltaTxt = formatPriceDeltaHint(cur.retSyp, baseRet);
+        const whDeltaTxt = formatPriceDeltaHint(cur.whSyp, baseWh);
+
+        htmlParts.push(`
+          <div class="${cardCls.join(' ')}" id="prb-card-${it.id}">
+            <div class="prb-card-top">
+              <div>
+                <div class="prb-card-name">${escapeHtml(it.name)}${uName ? ` <span class="text-xs text-muted">(${escapeHtml(uName)})</span>` : ''}</div>
+              </div>
+              <div class="flex items-center gap-1" style="flex-shrink:0;">
+                <span class="badge ${marginBadgeCls}" id="prb-mgn-${it.id}">${escapeHtml(evalM.label)}</span>
+                ${cur.dirty ? `<button type="button" class="btn-primary btn-sm" onclick="saveSinglePrbItem(${it.id})">💾 حفظ</button>` : ''}
+              </div>
+            </div>
+
+            <div class="prb-status-row" id="prb-strow-${it.id}">
+              ${cur.dirty ? `
+                <span class="prb-pending-pill">
+                  <span>✏️ معدّل (بانتظار الحفظ)</span>
+                  <button type="button" class="prb-undo-link" onclick="undoSinglePrbItem(${it.id})">↻ تراجع</button>
+                </span>
+              ` : (isSessEdited ? `
+                <span class="badge badge-info">✓ معدّل في هذه الجلسة</span>
+                ${canUndo ? `<button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="undoSinglePrbItem(${it.id})">↻ تراجع</button>` : ''}
+              ` : `
+                <span class="badge ${cur.ep.isSypLocked ? 'badge-success' : 'badge-warning'}">${cur.ep.isSypLocked ? 'ليرة ثابتة' : 'مرتبط بالصرف'}</span>
+              `)}
+            </div>
+
+            <div class="prb-cost-grid">
+              <div class="prb-cost-box ${cost.refSource === 'avg' && cost.safeUsd > 0 ? 'active-ref' : ''}">
+                <div class="prb-cost-lbl">📊 المتوسط المرجّح</div>
+                <div class="prb-cost-main num">${cost.avgUsd > 0 ? `$${fmt(cost.avgUsd, 3)}` : '—'}</div>
+                <div class="prb-cost-sub num">${cost.avgSyp > 0 ? fmtSyp(cost.avgSyp, 0) : 'لا توجد كلفة'}</div>
+              </div>
+              <div class="prb-cost-box ${cost.refSource === 'last' && cost.safeUsd > 0 ? 'active-ref' : ''}">
+                <div class="prb-cost-lbl">🧾 آخر سعر شراء</div>
+                <div class="prb-cost-main num">${cost.lastUsd > 0 ? `$${fmt(cost.lastUsd, 3)}` : 'لا توجد فاتورة شراء'}</div>
+                <div class="prb-cost-sub num">${cost.lastSyp > 0 ? fmtSyp(cost.lastSyp, 0) : ''}</div>
+              </div>
+            </div>
+
+            <div class="prb-inputs-grid">
+              <div>
+                <label>سعر المفرق (ل.س)</label>
+                <input type="text" id="prb-ret-${it.id}" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" value="${escapeHtml(retValStr)}" placeholder="0" oninput="onPrbInput(${it.id})" />
+                <div class="prb-field-eq num" id="prb-req-${it.id}">${escapeHtml(retUsdEq)}</div>
+                <div class="prb-field-prev num" id="prb-rdlt-${it.id}">${escapeHtml(retDeltaTxt)}</div>
+              </div>
+              <div>
+                <label>سعر الجملة (ل.س) <span class="text-muted">اختياري</span></label>
+                <input type="text" id="prb-wh-${it.id}" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" value="${escapeHtml(whValStr)}" placeholder="0" oninput="onPrbInput(${it.id})" />
+                <div class="prb-field-eq num" id="prb-weq-${it.id}">${escapeHtml(whUsdEq)}</div>
+                <div class="prb-field-prev num" id="prb-wdlt-${it.id}">${escapeHtml(whDeltaTxt)}</div>
+              </div>
+            </div>
+          </div>
+        `);
+      });
+
+      listWrap.innerHTML = htmlParts.join('');
+    }
+
+    function onPrbInput(itemId) {
+      const it = itemsList.find(x => Number(x.id) === Number(itemId));
+      if (!it) return;
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const retSyp = Math.max(0, Math.round(parseNum(document.getElementById(`prb-ret-${itemId}`)?.value)));
+      const whSyp = Math.max(0, Math.round(parseNum(document.getElementById(`prb-wh-${itemId}`)?.value)));
+      pricingDraftEdits[itemId] = { retSyp, whSyp };
+
+      const ep = getItemEffectivePrices(it);
+      const isDirty = (Math.abs(retSyp - ep.retailSyp) > 0.01 || Math.abs(whSyp - ep.wholesaleSyp) > 0.01 || !ep.isSypLocked);
+      if (!isDirty) delete pricingDraftEdits[itemId];
+
+      const reqEl = document.getElementById(`prb-req-${itemId}`);
+      const weqEl = document.getElementById(`prb-weq-${itemId}`);
+      if (reqEl) reqEl.textContent = retSyp > 0 ? `معادل: $${fmt(retSyp / rate, 3)}` : 'معادل: —';
+      if (weqEl) weqEl.textContent = whSyp > 0 ? `معادل: $${fmt(whSyp / rate, 3)}` : 'معادل: —';
+
+      const sessObj = pricingSessionEdits[itemId];
+      const baseRet = isDirty ? ep.retailSyp : (sessObj ? sessObj.old_ret : ep.retailSyp);
+      const baseWh = isDirty ? ep.wholesaleSyp : (sessObj ? sessObj.old_wh : ep.wholesaleSyp);
+      const rdltEl = document.getElementById(`prb-rdlt-${itemId}`);
+      const wdltEl = document.getElementById(`prb-wdlt-${itemId}`);
+      if (rdltEl) rdltEl.textContent = formatPriceDeltaHint(retSyp, baseRet);
+      if (wdltEl) wdltEl.textContent = formatPriceDeltaHint(whSyp, baseWh);
+
+      const cost = getItemSafetyCost(it);
+      const evalM = evaluatePricingMargin(retSyp, whSyp, cost.safeSyp);
+      const mgnEl = document.getElementById(`prb-mgn-${itemId}`);
+      const cardEl = document.getElementById(`prb-card-${itemId}`);
+      const stRowEl = document.getElementById(`prb-strow-${itemId}`);
+      const isSessEdited = Boolean(sessObj);
+      if (mgnEl) {
+        mgnEl.textContent = evalM.label;
+        mgnEl.className = 'badge ' + (evalM.state === 'loss' ? 'badge-danger' : (evalM.state === 'thin' ? 'badge-warning' : 'badge-success'));
+      }
+      if (cardEl) {
+        cardEl.classList.remove('prb-loss', 'prb-thin', 'prb-edited');
+        if (evalM.state === 'loss') cardEl.classList.add('prb-loss');
+        else if (evalM.state === 'thin') cardEl.classList.add('prb-thin');
+        else if (isDirty || isSessEdited) cardEl.classList.add('prb-edited');
+      }
+      if (stRowEl) {
+        const canUndo = isDirty || isSessEdited;
+        if (isDirty) {
+          stRowEl.innerHTML = `<span class="prb-pending-pill"><span>✏️ معدّل (بانتظار الحفظ)</span><button type="button" class="prb-undo-link" onclick="undoSinglePrbItem(${itemId})">↻ تراجع</button></span>`;
+        } else if (isSessEdited) {
+          stRowEl.innerHTML = `<span class="badge badge-info">✓ معدّل في هذه الجلسة</span>${canUndo ? `<button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" onclick="undoSinglePrbItem(${itemId})">↻ تراجع</button>` : ''}`;
+        } else {
+          stRowEl.innerHTML = `<span class="badge ${ep.isSypLocked ? 'badge-success' : 'badge-warning'}">${ep.isSypLocked ? 'ليرة ثابتة' : 'مرتبط بالصرف'}</span>`;
+        }
+      }
+
+      const dirtyCount = Object.keys(pricingDraftEdits).length;
+      const sessCount = Object.keys(pricingSessionEdits).length;
+      const stickyBar = document.getElementById('prb-sticky-bar');
+      const saveAllBtn = document.getElementById('btn-prb-save-all');
+      if (stickyBar && saveAllBtn) {
+        stickyBar.classList.toggle('hidden', dirtyCount === 0 && sessCount === 0);
+        saveAllBtn.textContent = dirtyCount > 0 ? `💾 حفظ التعديلات (${fmt(dirtyCount, 0)})` : `✓ تم الحفظ (${fmt(sessCount, 0)} بالجلسة)`;
+        saveAllBtn.disabled = (dirtyCount === 0);
+      }
+    }
+
+    async function persistItemSypPrices(it, newRetSyp, newWhSyp) {
+      const oldEp = getItemEffectivePrices(it);
+      const payload = {
+        pricing_currency: 'SYP',
+        sale_price_syp: newRetSyp,
+        wholesale_price_syp: newWhSyp,
+        sale_price_usd: 0,
+        wholesale_price_usd: 0
+      };
+      const { error } = await sb.from('items').update(payload).eq('id', it.id).eq('store_id', me.store_id);
+      if (error) throw error;
+
+      it.pricing_currency = 'SYP';
+      it.sale_price_syp = newRetSyp;
+      it.wholesale_price_syp = newWhSyp;
+      it.sale_price_usd = 0;
+      it.wholesale_price_usd = 0;
+
+      const prevSess = pricingSessionEdits[it.id];
+      pricingSessionEdits[it.id] = {
+        item_id: it.id,
+        name: it.name,
+        category_id: it.category_id || null,
+        cat_name: (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف',
+        unit_name: getUnitNameById(it.unit_id),
+        old_ret: prevSess ? prevSess.old_ret : oldEp.retailSyp,
+        new_ret: newRetSyp,
+        old_wh: prevSess ? prevSess.old_wh : oldEp.wholesaleSyp,
+        new_wh: newWhSyp
+      };
+      delete pricingDraftEdits[it.id];
+      savePricingSessionEdits();
+    }
+
+    async function saveSinglePrbItem(itemId) {
+      const it = itemsList.find(x => Number(x.id) === Number(itemId));
+      const draft = pricingDraftEdits[itemId];
+      if (!it || !draft) return;
+      try {
+        await persistItemSypPrices(it, draft.retSyp, draft.whSyp);
+        toast(`تم تحديث سعر "${it.name}" بالليرة الثابتة ✓`, 'success');
+        renderPricingWorkbench();
+        renderItemCardsTable();
+        renderStoreItemsStock();
+        refreshAllItemPickers();
+      } catch (err) {
+        toast(err?.message || 'تعذّر حفظ السعر', 'error');
+      }
+    }
+
+    async function undoSinglePrbItem(itemId) {
+      const it = itemsList.find(x => Number(x.id) === Number(itemId));
+      if (!it) return;
+      if (pricingDraftEdits[itemId]) {
+        delete pricingDraftEdits[itemId];
+        renderPricingWorkbench();
+        return;
+      }
+      const sess = pricingSessionEdits[itemId];
+      if (!sess) return;
+      const ok = await skyConfirm(`هل تريد التراجع عن تعديل "${it.name}" وإعادته إلى السعر السابق (${fmtSyp(sess.old_ret, 0)})؟`);
+      if (!ok) return;
+      try {
+        const { error } = await sb.from('items').update({
+          pricing_currency: 'SYP',
+          sale_price_syp: sess.old_ret,
+          wholesale_price_syp: sess.old_wh,
+          sale_price_usd: 0,
+          wholesale_price_usd: 0
+        }).eq('id', it.id).eq('store_id', me.store_id);
+        if (error) throw error;
+        it.pricing_currency = 'SYP';
+        it.sale_price_syp = sess.old_ret;
+        it.wholesale_price_syp = sess.old_wh;
+        it.sale_price_usd = 0;
+        it.wholesale_price_usd = 0;
+        delete pricingSessionEdits[itemId];
+        savePricingSessionEdits();
+        toast(`تم التراجع عن تعديل "${it.name}" ✓`, 'info');
+        renderPricingWorkbench();
+        renderItemCardsTable();
+        renderStoreItemsStock();
+        refreshAllItemPickers();
+      } catch (err) {
+        toast(err?.message || 'تعذّر التراجع عن السعر', 'error');
+      }
+    }
+
+    async function saveAllPricingWorkbenchChanges() {
+      const ids = Object.keys(pricingDraftEdits);
+      if (!ids.length) { toast('لا توجد تعديلات غير محفوظة', 'info'); return; }
+      const btn = document.getElementById('btn-prb-save-all');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
+      let okCnt = 0;
+      let errMsg = '';
+      for (const idStr of ids) {
+        const it = itemsList.find(x => String(x.id) === String(idStr));
+        const draft = pricingDraftEdits[idStr];
+        if (!it || !draft) continue;
+        try {
+          await persistItemSypPrices(it, draft.retSyp, draft.whSyp);
+          okCnt++;
+        } catch (err) {
+          errMsg = err?.message || 'خطأ أثناء الحفظ';
+        }
+      }
+      if (errMsg) toast(`تم حفظ ${okCnt} مادة، وتعذّر بعضها: ${errMsg}`, 'error');
+      else toast(`تم حفظ وتثبيت أسعار ${fmt(okCnt, 0)} مادة بالليرة السورية ✓`, 'success');
+      renderPricingWorkbench();
+      renderItemCardsTable();
+      renderStoreItemsStock();
+      refreshAllItemPickers();
+    }
+
+    async function lockAllUsdItemsToSyp() {
+      const usdItems = itemsList.filter(it => it.pricing_currency === 'USD');
+      if (!usdItems.length) { toast('جميع المواد مثبّتة بالليرة مسبقاً', 'info'); return; }
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const ok = await skyConfirm(
+        `سيتم تحويل ${fmt(usdItems.length, 0)} مادة مرتبطة بالدولار إلى «ليرة سورية ثابتة» على أسعارها الظاهرة حالياً (وفق صرف ${fmtSyp(rate, 0)}) بحيث لا تتغير تلقائياً مستقبلاً.
+هل تريد المتابعة؟`,
+        { title: '🔒 تثبيت البطاقات بالليرة', okText: 'تثبيت الكل بالليرة' }
+      );
+      if (!ok) return;
+      const btn = document.getElementById('btn-lock-all-syp');
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري التثبيت...'; }
+      let okCnt = 0;
+      try {
+        for (const it of usdItems) {
+          const ep = getItemEffectivePrices(it, rate);
+          const { error } = await sb.from('items').update({
+            pricing_currency: 'SYP',
+            sale_price_syp: ep.retailSyp,
+            wholesale_price_syp: ep.wholesaleSyp,
+            sale_price_usd: 0,
+            wholesale_price_usd: 0
+          }).eq('id', it.id).eq('store_id', me.store_id);
+          if (!error) {
+            it.pricing_currency = 'SYP';
+            it.sale_price_syp = ep.retailSyp;
+            it.wholesale_price_syp = ep.wholesaleSyp;
+            it.sale_price_usd = 0;
+            it.wholesale_price_usd = 0;
+            okCnt++;
+          }
+        }
+        toast(`تم تثبيت ${fmt(okCnt, 0)} مادة على الليرة السورية بنجاح ✓`, 'success');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔒 تثبيت البطاقات الحالية بالليرة الآن'; }
+      }
+      renderPricingWorkbench();
+      renderItemCardsTable();
+      renderStoreItemsStock();
+      refreshAllItemPickers();
+    }
+
+    async function resetPricingSession() {
+      const cnt = Object.keys(pricingSessionEdits).length + Object.keys(pricingDraftEdits).length;
+      if (!cnt) { toast('قائمة الجلسة فارغة مسبقاً', 'info'); return; }
+      const ok = await skyConfirm('هل تريد بدء جلسة تسعير جديدة وتصفير قائمة المواد المعدّلة للنشرات؟
+(لن تُلغى الأسعار المحفوظة في قاعدة البيانات)');
+      if (!ok) return;
+      pricingSessionEdits = {};
+      pricingDraftEdits = {};
+      savePricingSessionEdits();
+      toast('تم بدء جلسة تسعير جديدة ✓', 'info');
+      renderPricingWorkbench();
+    }
     // ---------------- PARTIES HUB, DIRECTORY & ACCOUNT STATEMENT ----------------
     function getVisibleParties() {
       if (me?.role === 'owner') return partiesList;
