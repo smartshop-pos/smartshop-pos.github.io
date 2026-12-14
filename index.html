@@ -2783,7 +2783,7 @@
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
-      <form id="login-form">
+      <form id="login-form" action="javascript:void(0)">
         <div class="login-field">
           <label>رقم الموبايل (10 خانات) أو اسم المستخدم</label>
           <input type="text" id="login-email" dir="ltr" required placeholder="0912345678" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
@@ -7815,7 +7815,6 @@
       renderInvCart();
       recalcInv();
       saveInvoiceDraft();
-      setTimeout(() => document.getElementById('ipk-q-inv')?.focus(), 30);
     }
 
     function editInvCartLine(idx) {
@@ -16049,8 +16048,7 @@
       if (!usdItems.length) { toast('جميع المواد مثبّتة بالليرة مسبقاً', 'info'); return; }
       const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
       const ok = await skyConfirm(
-        `سيتم تحويل ${fmt(usdItems.length, 0)} مادة مرتبطة بالدولار إلى «ليرة سورية ثابتة» على أسعارها الظاهرة حالياً (وفق صرف ${fmtSyp(rate, 0)}) بحيث لا تتغير تلقائياً مستقبلاً.
-هل تريد المتابعة؟`,
+        `سيتم تحويل ${fmt(usdItems.length, 0)} مادة مرتبطة بالدولار إلى «ليرة سورية ثابتة» على أسعارها الظاهرة حالياً (وفق صرف ${fmtSyp(rate, 0)}) بحيث لا تتغير تلقائياً مستقبلاً.\nهل تريد المتابعة؟`,
         { title: '🔒 تثبيت البطاقات بالليرة', okText: 'تثبيت الكل بالليرة' }
       );
       if (!ok) return;
@@ -16089,8 +16087,7 @@
     async function resetPricingSession() {
       const cnt = Object.keys(pricingSessionEdits).length + Object.keys(pricingDraftEdits).length;
       if (!cnt) { toast('قائمة الجلسة فارغة مسبقاً', 'info'); return; }
-      const ok = await skyConfirm('هل تريد بدء جلسة تسعير جديدة وتصفير قائمة المواد المعدّلة للنشرات؟
-(لن تُلغى الأسعار المحفوظة في قاعدة البيانات)');
+      const ok = await skyConfirm('هل تريد بدء جلسة تسعير جديدة وتصفير قائمة المواد المعدّلة للنشرات؟\n(لن تُلغى الأسعار المحفوظة في قاعدة البيانات)');
       if (!ok) return;
       pricingSessionEdits = {};
       pricingDraftEdits = {};
@@ -16288,9 +16285,7 @@
 
       if (affectedIds.size > 0) {
         const goReview = await skyConfirm(
-          `تم ترحيل فاتورة الشراء (${docNo}) بنجاح.
-تأثرت كلفة أو هامش ربح (${fmt(affectedIds.size, 0)}) مادة في هذه الفاتورة (ارتفاع تكلفة > 1% أو هامش < 5%).
-هل تريد مراجعة وتحديث أسعارها الآن؟`,
+          `تم ترحيل فاتورة الشراء (${docNo}) بنجاح.\nتأثرت كلفة أو هامش ربح (${fmt(affectedIds.size, 0)}) مادة في هذه الفاتورة (ارتفاع تكلفة > 1% أو هامش < 5%).\nهل تريد مراجعة وتحديث أسعارها الآن؟`,
           {
             title: '🏷️ تنبيه أثر التكلفة على الأسعار',
             okText: '🏷️ مراجعة الأسعار الآن',
