@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v44 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v45 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -668,8 +668,8 @@
       background: linear-gradient(135deg, #0284c7 0%, #0369a1 56%, #0c4a6e 100%);
       border: 1.5px solid rgba(186, 230, 253, 0.52);
       border-radius: 20px;
-      padding: 24px 16px 20px;
-      margin-bottom: 36px;
+      padding: 12px 14px 20px;
+      margin-bottom: 32px;
       text-align: center;
       color: #ffffff;
       box-shadow: 0 12px 28px rgba(2, 132, 199, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -686,11 +686,36 @@
       background: radial-gradient(circle at 82% 14%, rgba(186, 230, 253, 0.22), transparent 52%);
       pointer-events: none;
     }
-    .login-theme-glass {
-      position: absolute;
-      top: 11px;
-      left: 11px;
+    .login-hero-top {
+      position: relative;
       z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .login-support-glass {
+      height: 36px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(12, 74, 110, 0.18);
+      white-space: nowrap;
+    }
+    .login-support-glass:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+    .login-theme-glass {
       width: 36px;
       height: 36px;
       min-height: 36px;
@@ -702,10 +727,23 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 2px 8px rgba(12, 74, 110, 0.18);
+      flex-shrink: 0;
     }
     .login-theme-glass:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.26);
       border-color: rgba(255, 255, 255, 0.48);
+    }
+    .sup-phone-pill {
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      color: #0c4a6e;
+      border-radius: 12px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin: 10px 0 12px;
     }
     .login-icon-frame {
       position: relative;
@@ -3068,14 +3106,21 @@
       border-color: rgba(125, 211, 252, 0.42);
       box-shadow: 0 0 16px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
-    body.theme-dark .login-theme-glass {
+    body.theme-dark .login-theme-glass,
+    body.theme-dark .login-support-glass {
       background: rgba(56, 189, 248, 0.14);
       border-color: rgba(125, 211, 252, 0.34);
       color: #e0f2fe;
     }
-    body.theme-dark .login-theme-glass:hover:not(:disabled) {
+    body.theme-dark .login-theme-glass:hover:not(:disabled),
+    body.theme-dark .login-support-glass:hover:not(:disabled) {
       background: rgba(56, 189, 248, 0.24);
       border-color: rgba(125, 211, 252, 0.55);
+    }
+    body.theme-dark .sup-phone-pill {
+      background: #112d4a;
+      border-color: #2b6ea3;
+      color: #e0f2fe;
     }
     body.theme-dark .login-ver-badge {
       background: rgba(56, 189, 248, 0.18);
@@ -3315,7 +3360,7 @@
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v44):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v45):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -3354,7 +3399,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v44]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v45]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -3450,6 +3495,33 @@
     </div>
   </div>
 
+  <!-- CONTACT SUPPORT MODAL (تواصل معنا / الدعم الفني) -->
+  <div id="support-contact-modal" class="sky-sel-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sup-contact-title" onclick="closeSupportContactModal()">
+    <div class="sky-dialog-card" style="text-align:right;max-width:410px;" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between gap-2 mb-2" style="border-bottom:1px solid var(--border);padding-bottom:8px;">
+        <h3 id="sup-contact-title" class="sky-dialog-title" style="margin:0;font-size:16px;">🎧 الدعم الفني — تواصل معنا</h3>
+        <button type="button" class="sky-sel-close" onclick="closeSupportContactModal()" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="sup-contact-has-phone" class="hidden">
+        <div class="text-sm text-muted" style="text-align:center;">للاستفسار أو الدعم الفني أو تجديد الاشتراك:</div>
+        <div id="sup-contact-phone-lbl" class="sup-phone-pill num" dir="ltr"></div>
+        <div class="sky-dialog-actions">
+          <a id="sup-contact-call-btn" href="#" class="btn btn-primary" style="text-decoration:none;width:100%;">📞 اتصال هاتفي</a>
+          <a id="sup-contact-wa-btn" href="#" target="_blank" rel="noopener" class="btn pdf-wa-btn" style="text-decoration:none;width:100%;">💬 واتساب</a>
+        </div>
+        <div class="flex gap-2 mt-2">
+          <button type="button" class="btn-outline" style="flex:1;" onclick="copySupportPhoneNumber()">📋 نسخ الرقم</button>
+          <button type="button" class="btn-outline" style="min-width:96px;" onclick="closeSupportContactModal()">إغلاق</button>
+        </div>
+      </div>
+      <div id="sup-contact-no-phone" class="hidden" style="text-align:center;padding:10px 4px;">
+        <div class="text-sm font-bold mb-2" style="color:var(--secondary);">لم يتم تسجيل رقم دعم فني بعد.</div>
+        <div class="text-xs text-muted mb-2">يرجى التواصل مع مدير النظام لإضافة رقم الدعم من «إعدادات النظام العامة».</div>
+        <button type="button" class="btn-primary" style="width:100%;" onclick="closeSupportContactModal()">حسناً</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- UNIFIED SKY SELECT BOTTOM SHEET (عنصر واحد مشترك لجميع القوائم المنسدلة) -->
   <div id="sky-select-sheet" class="sky-sel-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sky-sel-title" onclick="closeSkySelectSheet(false)">
@@ -3489,11 +3561,14 @@
   <script>(function(){try{localStorage.removeItem('sky_pos_pass');document.body.classList.add('auth-view');}catch{}})();</script>
     <div class="card login-box">
       <div class="login-hero-capsule">
-        <button type="button" id="btn-login-theme-toggle" class="login-theme-glass" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+        <div class="login-hero-top">
+          <button type="button" id="btn-login-support" class="login-support-glass" onclick="openSupportContactModal()" title="التواصل مع الدعم الفني" aria-label="تواصل معنا"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg><span>تواصل معنا</span></button>
+          <button type="button" id="btn-login-theme-toggle" class="login-theme-glass" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+        </div>
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v44</span>
+          <span class="login-ver-badge" dir="ltr">v45</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -3578,10 +3653,11 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v44</span>
+                  <span class="ver-pill" dir="ltr">v45</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
+                <button type="button" id="btn-hdr-support" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSupportContactModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg><span>الدعم الفني — تواصل معنا</span></button>
                 <div class="hdr-menu-sep"></div>
                 <button type="button" class="hdr-menu-item danger" role="menuitem" onclick="closeHdrMenu(); logoutUser();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>تسجيل الخروج</span></button>
               </div>
@@ -6781,7 +6857,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 44;
+    const APP_VERSION_NUM = 45;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -7206,7 +7282,7 @@
       closeHdrMenu();
     });
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape') closeHdrMenu();
+      if (ev.key === 'Escape') { closeHdrMenu(); closeSupportContactModal(); }
     });
     window.addEventListener('online', updateConn);
     window.addEventListener('offline', updateConn);
@@ -7444,8 +7520,8 @@
         return;
       }
       const sysStatus = stRes.data;
-      if (sysStatus.support_phone) {
-        globalSupportPhone = sysStatus.support_phone;
+      if (typeof sysStatus.support_phone === 'string') {
+        globalSupportPhone = sysStatus.support_phone.trim();
         try { localStorage.setItem('sky_pos_support_phone', globalSupportPhone); } catch {}
       }
       if (sysStatus.server_today) serverTodayStr = String(sysStatus.server_today).slice(0, 10);
@@ -7581,7 +7657,7 @@
       const supWrap = document.getElementById('sub-lock-support-wrap');
       if (phone && supWrap) {
         const cleanDigits = normalizeDigits(phone).replace(/[^0-9+]/g, '');
-        const waDigits = cleanDigits.replace(/^\+/, '').replace(/^00/, '');
+        const waDigits = formatWhatsAppDigits(phone);
         document.getElementById('sub-lock-call-btn').href = `tel:${cleanDigits}`;
         document.getElementById('sub-lock-wa-btn').href = `https://wa.me/${waDigits}`;
         supWrap.classList.remove('hidden');
@@ -7677,6 +7753,99 @@
       box.classList.remove('hidden');
     }
 
+    function formatWhatsAppDigits(rawPhone) {
+      const clean = normalizeDigits(String(rawPhone || '')).replace(/[^0-9+]/g, '');
+      if (!clean) return '';
+      if (clean.startsWith('+')) return clean.slice(1);
+      if (clean.startsWith('00')) return clean.slice(2);
+      if (/^09[0-9]{8}$/.test(clean)) return '963' + clean.slice(1);
+      return clean.replace(/^0+/, '');
+    }
+
+    async function fetchPublicSupportPhone() {
+      try {
+        if (!initClient() || !navigator.onLine) return globalSupportPhone;
+        const { data, error } = await sb.rpc('rpc_get_public_support_info');
+        if (!error && data && typeof data.support_phone === 'string') {
+          const p = data.support_phone.trim();
+          globalSupportPhone = p;
+          try { localStorage.setItem('sky_pos_support_phone', p); } catch {}
+        }
+      } catch {}
+      return globalSupportPhone;
+    }
+
+    function renderSupportContactModalBody() {
+      const hasBox = document.getElementById('sup-contact-has-phone');
+      const noBox = document.getElementById('sup-contact-no-phone');
+      const lbl = document.getElementById('sup-contact-phone-lbl');
+      const callBtn = document.getElementById('sup-contact-call-btn');
+      const waBtn = document.getElementById('sup-contact-wa-btn');
+      const phone = String(globalSupportPhone || '').trim();
+      if (phone) {
+        const cleanDigits = normalizeDigits(phone).replace(/[^0-9+]/g, '');
+        const waDigits = formatWhatsAppDigits(phone);
+        if (lbl) lbl.textContent = phone;
+        if (callBtn) callBtn.href = `tel:${cleanDigits}`;
+        if (waBtn) waBtn.href = `https://wa.me/${waDigits}`;
+        hasBox?.classList.remove('hidden');
+        noBox?.classList.add('hidden');
+      } else {
+        hasBox?.classList.add('hidden');
+        noBox?.classList.remove('hidden');
+      }
+    }
+
+    async function openSupportContactModal() {
+      const modal = document.getElementById('support-contact-modal');
+      if (!modal) return;
+      renderSupportContactModalBody();
+      modal.classList.remove('hidden');
+      if (!String(globalSupportPhone || '').trim()) {
+        await fetchPublicSupportPhone();
+        if (!modal.classList.contains('hidden')) renderSupportContactModalBody();
+      }
+    }
+
+    function closeSupportContactModal() {
+      document.getElementById('support-contact-modal')?.classList.add('hidden');
+    }
+
+    function copySupportPhoneNumber() {
+      const phone = String(globalSupportPhone || '').trim();
+      if (!phone) return;
+      const onCopied = () => toast('تم نسخ رقم الدعم الفني ✓', 'success');
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(phone).then(onCopied, () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = phone;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            onCopied();
+          } catch {}
+        });
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = phone;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          onCopied();
+        } catch {}
+      }
+    }
+
     function applySuperRoute(st) {
       const sec = st?.sec || 'hub';
       activeSupSec = sec;
@@ -7762,7 +7931,7 @@
       const gc = data.global_config || {};
       globalMaintEnabled = Boolean(gc.maintenance_mode);
       globalSupportPhone = gc.support_phone || '';
-      try { if (globalSupportPhone) localStorage.setItem('sky_pos_support_phone', globalSupportPhone); } catch {}
+      try { localStorage.setItem('sky_pos_support_phone', globalSupportPhone); } catch {}
       document.getElementById('sup-maint-msg').value = gc.maintenance_message || '';
       syncAppVersionUi();
       setFormattedNumInput('sup-min-ver', gc.min_app_version || 1);
@@ -19433,6 +19602,7 @@
             await enterApp(session.user);
             return;
           }
+          if (typeof fetchPublicSupportPhone === 'function') fetchPublicSupportPhone();
         }
       } catch {}
       if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
