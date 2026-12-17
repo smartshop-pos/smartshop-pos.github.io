@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v43 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v44 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1653,8 +1653,8 @@
     }
     .toast .toast-ico { width: 19px; height: 19px; flex-shrink: 0; margin-top: 1px; color: #0284c7; }
     .toast .toast-txt { flex: 1; min-width: 0; word-break: break-word; }
-    .toast.success { background: rgba(236, 253, 245, 0.97); color: #065f46; border-color: #a7f3d0; border-right-color: #059669; }
-    .toast.success .toast-ico { color: #059669; }
+    .toast.success { background: rgba(224, 242, 254, 0.97); color: #0c4a6e; border-color: #7dd3fc; border-right-color: #0284c7; }
+    .toast.success .toast-ico { color: #0284c7; }
     .toast.error { background: rgba(254, 242, 242, 0.97); color: #991b1b; border-color: #fecaca; border-right-color: #dc2626; }
     .toast.error .toast-ico { color: #dc2626; }
     .toast.warning { background: rgba(255, 251, 235, 0.97); color: #92400e; border-color: #fde68a; border-right-color: #d97706; }
@@ -1814,21 +1814,21 @@
 
     .inv-change-bar {
       display: flex; flex-direction: column; gap: 8px;
-      background: #ecfdf5; border: 1.5px solid #86efac; border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 12px; color: #166534;
+      background: #e0f2fe; border: 1.5px solid #7dd3fc; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px; color: #0c4a6e;
     }
     .inv-change-top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-    .inv-change-bar .rem-val { font-size: 16px; font-weight: 800; color: #15803d; }
+    .inv-change-bar .rem-val { font-size: 16px; font-weight: 800; color: #0284c7; }
     .inv-change-inputs {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
     }
     .inv-change-inputs label {
-      font-size: 11.5px; color: #065f46; margin-bottom: 3px;
+      font-size: 11.5px; color: #0369a1; margin-bottom: 3px;
     }
     .inv-change-inputs input {
-      min-height: 40px; padding: 7px 10px; background: #fff; border-color: #86efac;
+      min-height: 40px; padding: 7px 10px; background: #fff; border-color: #7dd3fc;
     }
     .inv-change-err {
       font-size: 12px; font-weight: 700; color: #b91c1c;
@@ -1846,7 +1846,7 @@
       border: none;
     }
     .inv-disc-btn.active-amt {
-      background: #0d9488; color: #fff;
+      background: #0284c7; color: #fff;
     }
     .inv-disc-btn.active-pct {
       background: #d97706; color: #fff;
@@ -1947,18 +1947,18 @@
     }
     .ipk-selected-card {
       display: flex; align-items: center; justify-content: space-between; gap: 9px;
-      background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 12px;
-      padding: 9px 12px; color: #065f46;
+      background: #e0f2fe; border: 1.5px solid #7dd3fc; border-radius: 12px;
+      padding: 9px 12px; color: #0c4a6e;
     }
     .ipk-sel-main { min-width: 0; flex: 1; }
-    .ipk-sel-name { font-size: 14.5px; font-weight: 800; color: #065f46; line-height: 1.3; word-break: break-word; }
-    .ipk-sel-meta { font-size: 12px; font-weight: 700; color: #047857; margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ipk-sel-name { font-size: 14.5px; font-weight: 800; color: #0c4a6e; line-height: 1.3; word-break: break-word; }
+    .ipk-sel-meta { font-size: 12px; font-weight: 700; color: #0369a1; margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ipk-change-btn {
       flex-shrink: 0; min-height: 34px; padding: 5px 12px; border-radius: 9px;
-      background: #fff; color: #065f46; border: 1.5px solid #6ee7b7;
+      background: #fff; color: #0c4a6e; border: 1.5px solid #7dd3fc;
       font-size: 12.5px; font-weight: 800;
     }
-    .ipk-change-btn:hover { background: #d1fae5; }
+    .ipk-change-btn:hover { background: #bae6fd; }
     .inv-overpay-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: #fee2e2; border: 1.5px solid #fca5a5; border-radius: 11px;
@@ -1979,7 +1979,7 @@
     }
     .inv-last-posted {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      background: #dcfce7; border: 1.5px solid #86efac; color: #166534;
+      background: #e0f2fe; border: 1.5px solid #7dd3fc; color: #0c4a6e;
       border-radius: 12px; padding: 9px 12px; margin-bottom: 11px; font-size: 13px; font-weight: 700;
     }
     .inv-hdr-card.type-draw { border-right: 4px solid #7c3aed; }
@@ -2773,15 +2773,15 @@
       color: #ffffff;
     }
     body.theme-dark .inv-change-bar {
-      background: #0f2e26;
-      border-color: #1f7258;
-      color: #86efac;
+      background: #112d4a;
+      border-color: #2b6ea3;
+      color: #bae6fd;
     }
-    body.theme-dark .inv-change-bar .rem-val { color: #4ade80; }
-    body.theme-dark .inv-change-inputs label { color: #6ee7b7; }
+    body.theme-dark .inv-change-bar .rem-val { color: #38bdf8; }
+    body.theme-dark .inv-change-inputs label { color: #7dd3fc; }
     body.theme-dark .inv-change-inputs input {
-      background: #0b201c;
-      border-color: #1f7258;
+      background: #0d1f33;
+      border-color: #2b6ea3;
       color: #e6f1ff;
     }
     body.theme-dark .inv-change-err { color: #fca5a5; }
@@ -2806,9 +2806,9 @@
       border-color: #38bdf8;
     }
     body.theme-dark .inv-last-posted {
-      background: #103229;
-      border-color: #22795e;
-      color: #86efac;
+      background: #112d4a;
+      border-color: #2b6ea3;
+      color: #bae6fd;
     }
     body.theme-dark .inv-draw-info {
       background: #231942;
@@ -2820,7 +2820,7 @@
       border-color: #26486e;
     }
     body.theme-dark .inv-disc-btn { color: #cfe4fa; }
-    body.theme-dark .inv-disc-btn.active-amt { background: #0f766e; color: #fff; }
+    body.theme-dark .inv-disc-btn.active-amt { background: #0284c7; color: #fff; }
     body.theme-dark .inv-disc-btn.active-pct { background: #b45309; color: #fff; }
     body.theme-dark input.disc-pct-mode {
       border-color: #d97706 !important;
@@ -2880,18 +2880,18 @@
     body.theme-dark .ipk-stock-badge.ok { background: #103229; color: #86efac; }
     body.theme-dark .ipk-stock-badge.out { background: #3b1822; color: #fca5a5; }
     body.theme-dark .ipk-selected-card {
-      background: #0f2c27;
-      border-color: #1f7258;
-      color: #86efac;
+      background: #112d4a;
+      border-color: #2b6ea3;
+      color: #bae6fd;
     }
-    body.theme-dark .ipk-sel-name { color: #a7f3d0; }
-    body.theme-dark .ipk-sel-meta { color: #6ee7b7; }
+    body.theme-dark .ipk-sel-name { color: #e0f2fe; }
+    body.theme-dark .ipk-sel-meta { color: #7dd3fc; }
     body.theme-dark .ipk-change-btn {
-      background: #123830;
-      color: #a7f3d0;
-      border-color: #238064;
+      background: #153557;
+      color: #e0f2fe;
+      border-color: #2e6ca3;
     }
-    body.theme-dark .ipk-change-btn:hover { background: #18493f; }
+    body.theme-dark .ipk-change-btn:hover { background: #1d4670; }
 
     /* Financial Reports Suite (Dark Harmonious Navy Palette) */
     body.theme-dark .fx-alert-banner {
@@ -3265,8 +3265,8 @@
     /* Soft Toast & Visual Polish Utilities (Dark Mode) */
     body.theme-dark .toast { background: rgba(16, 38, 63, 0.96); color: #e0f2fe; border-color: #285a8a; border-right-color: #38bdf8; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
     body.theme-dark .toast .toast-ico { color: #38bdf8; }
-    body.theme-dark .toast.success { background: rgba(15, 44, 39, 0.97); color: #a7f3d0; border-color: #1f6b5a; border-right-color: #34d399; }
-    body.theme-dark .toast.success .toast-ico { color: #34d399; }
+    body.theme-dark .toast.success { background: rgba(16, 45, 74, 0.97); color: #e0f2fe; border-color: #2b6ea3; border-right-color: #38bdf8; }
+    body.theme-dark .toast.success .toast-ico { color: #38bdf8; }
     body.theme-dark .toast.error { background: rgba(56, 24, 34, 0.97); color: #fecaca; border-color: #7f2b3c; border-right-color: #f87171; }
     body.theme-dark .toast.error .toast-ico { color: #f87171; }
     body.theme-dark .toast.warning { background: rgba(51, 38, 17, 0.97); color: #fde68a; border-color: #7c581c; border-right-color: #fbbf24; }
@@ -3315,7 +3315,7 @@
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v43):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v44):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -3354,7 +3354,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v43]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v44]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -3493,7 +3493,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v43</span>
+          <span class="login-ver-badge" dir="ltr">v44</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -3578,7 +3578,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v43</span>
+                  <span class="ver-pill" dir="ltr">v44</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -3925,18 +3925,21 @@
         <div id="sup-sec-settings" class="sup-panel hidden">
           <div class="card">
             <div class="card-title"><span>🛠️ الصيانة العامة وإلزام إصدار الواجهة والدعم</span></div>
-            <div class="grid grid-3 mb-2" style="align-items:end;">
+            <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
               <div>
                 <label>رسالة الصيانة العامة</label>
                 <input type="text" id="sup-maint-msg" placeholder="النظام قيد التحديث..." />
               </div>
               <div>
-                <label>أدنى إصدار مسموح للواجهة</label>
-                <input type="text" id="sup-min-ver" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
-              </div>
-              <div>
                 <label>هاتف الدعم الفني (للمحلات)</label>
                 <input type="text" id="sup-support-phone" dir="ltr" placeholder="09xx..." />
+              </div>
+            </div>
+            <div class="mb-2">
+              <label id="sup-min-ver-lbl">أدنى إصدار مسموح للواجهة</label>
+              <div class="flex items-center" style="gap:6px;">
+                <input type="text" id="sup-min-ver" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" style="flex:1;min-width:0;" />
+                <button type="button" id="btn-sup-set-cur-ver" class="btn-primary btn-sm" style="white-space:nowrap;flex-shrink:0;min-height:44px;padding:0 12px;" onclick="superSetCurrentAppVersion()">⬆️ ضبط على الإصدار الحالي</button>
               </div>
             </div>
             <div class="grid grid-2 mb-2">
@@ -4694,11 +4697,11 @@
                 <!-- شريط الباقي المرجع للزبون بالعملتين (يظهر تلقائياً في فواتير البيع فقط عندما المقبوض > الصافي) -->
                 <div id="inv-change-bar" class="inv-change-bar hidden">
                   <div class="inv-change-top">
-                    <div class="inv-rem-info" style="color:var(--tone-green-ink2);">
+                    <div class="inv-rem-info" style="color:var(--tone-blue-ink);">
                       <span>💵 الباقي المرجع للزبون:</span>
                       <span class="num rem-val" id="inv-change-lbl">&#x2067;&#x2066;0&#x2069;&nbsp;ل.س&#x2069;</span>
                     </div>
-                    <button type="button" class="btn-pay-full" style="border-color:var(--tone-green-bd2);color:var(--tone-green-ink2);" onclick="payFullInvoiceCash()">ضبط مطابق</button>
+                    <button type="button" class="btn-pay-full" style="border-color:var(--tone-blue-bd);color:var(--tone-blue-ink);" onclick="payFullInvoiceCash()">ضبط مطابق</button>
                   </div>
                   <div class="inv-change-inputs">
                     <div>
@@ -6778,7 +6781,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 43;
+    const APP_VERSION_NUM = 44;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -7701,6 +7704,8 @@
       if (sec === 'list') {
         renderSuperStoresTable();
         renderSuperPaymentsTable();
+      } else if (sec === 'settings') {
+        syncAppVersionUi();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -7759,6 +7764,7 @@
       globalSupportPhone = gc.support_phone || '';
       try { if (globalSupportPhone) localStorage.setItem('sky_pos_support_phone', globalSupportPhone); } catch {}
       document.getElementById('sup-maint-msg').value = gc.maintenance_message || '';
+      syncAppVersionUi();
       setFormattedNumInput('sup-min-ver', gc.min_app_version || 1);
       const spInp = document.getElementById('sup-support-phone');
       if (spInp) spInp.value = gc.support_phone || '';
@@ -8031,10 +8037,35 @@
       await loadSuperAdmin();
     }
 
+    function syncAppVersionUi() {
+      const lbl = document.getElementById('sup-min-ver-lbl');
+      if (lbl) lbl.textContent = `أدنى إصدار مسموح للواجهة (v${APP_VERSION_NUM})`;
+      const btn = document.getElementById('btn-sup-set-cur-ver');
+      if (btn) btn.textContent = `⬆️ ضبط على v${APP_VERSION_NUM}`;
+    }
+
+    async function superSetCurrentAppVersion() {
+      const btn = document.getElementById('btn-sup-set-cur-ver');
+      if (btn) btn.disabled = true;
+      try {
+        setFormattedNumInput('sup-min-ver', APP_VERSION_NUM);
+        await superSaveGlobalConfig();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function superSaveGlobalConfig() {
       const msg = document.getElementById('sup-maint-msg').value.trim();
       const ver = Math.max(1, Math.round(parseNum(document.getElementById('sup-min-ver').value) || 1));
       const phone = (document.getElementById('sup-support-phone')?.value || '').trim();
+      if (ver > APP_VERSION_NUM) {
+        const ok = await skyConfirm(
+          `أدنى إصدار أدخلته (v${ver}) أحدث من الإصدار المفتوح لديك الآن (v${APP_VERSION_NUM}). تأكد من أنك رفعت v${ver} فعلياً على GitHub قبل الحفظ!`,
+          { title: 'تحذير: إصدار أعلى من الحالي', okText: 'تأكيد الحفظ', cancelText: 'تراجع', tone: 'warn' }
+        );
+        if (!ok) return;
+      }
       const { error } = await sb.rpc('rpc_super_set_global_status', { p_maintenance_message: msg, p_min_app_version: ver, p_support_phone: phone });
       if (error) { toast(error.message, 'error'); return; }
       globalSupportPhone = phone;
@@ -19387,6 +19418,7 @@
     if (typeof initUnifiedSelectBottomSheet === 'function') initUnifiedSelectBottomSheet();
     if (typeof initSkyItemSheetUX === 'function') initSkyItemSheetUX();
     if (typeof initSessionKeepAlive === 'function') initSessionKeepAlive();
+    if (typeof syncAppVersionUi === 'function') syncAppVersionUi();
     if (typeof scheduleHtml2CanvasBackgroundPreload === 'function') scheduleHtml2CanvasBackgroundPreload();
 
     // Auto-login if saved
