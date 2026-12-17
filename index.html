@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v42 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v43 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -168,7 +168,7 @@
       padding-bottom: 8px;
     }
 
-    .grid { display: grid; gap: 11px; }
+    .grid { display: grid; gap: 11px; align-items: end; }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); }
     .grid-3 { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
     .grid-4 { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
@@ -193,6 +193,7 @@
     }
     .brand { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-capsule {
+      position: relative;
       width: 34px;
       height: 34px;
       border-radius: 10px;
@@ -203,6 +204,97 @@
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(12, 74, 110, 0.32));
       border: 1.5px solid rgba(186, 230, 253, 0.55);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(12, 74, 110, 0.22);
+    }
+    .conn-cap-dot {
+      position: absolute;
+      bottom: -3px;
+      left: -3px;
+      width: 11px !important;
+      height: 11px !important;
+      border: 2px solid #0284c7;
+    }
+    .hdr-ico-btn {
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .hdr-ico-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .hdr-menu-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .hdr-menu-pop {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 215px;
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid #bae0f5;
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 14px 36px rgba(12, 74, 110, 0.26);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      animation: skyPopIn 0.14s ease;
+    }
+    .hdr-menu-ver {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px 7px;
+      border-bottom: 1px solid #d8edf9;
+      margin-bottom: 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .hdr-menu-ver .ver-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      opacity: 1;
+      font-size: 11px;
+      padding: 1px 7px;
+    }
+    .hdr-menu-item {
+      width: 100%;
+      min-height: 40px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+      justify-content: flex-start;
+      gap: 9px;
+      text-align: right;
+    }
+    .hdr-menu-item:hover:not(:disabled) {
+      background: #edf7fd;
+      color: var(--primary-dark);
+    }
+    .hdr-menu-sep {
+      height: 1px;
+      background: #d8edf9;
+      margin: 3px 4px;
+    }
+    .hdr-menu-item.danger {
+      color: #b91c1c;
+    }
+    .hdr-menu-item.danger:hover:not(:disabled) {
+      background: #fee2e2;
+      color: #991b1b;
     }
     .brand-cap-svg { width: 22px; height: 22px; display: block; }
     .pw-wrap { position: relative; display: flex; align-items: center; }
@@ -2375,6 +2467,48 @@
       border-color: rgba(56, 189, 248, 0.55);
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
+    body.theme-dark .conn-cap-dot {
+      border-color: #091a30;
+    }
+    body.theme-dark .hdr-ico-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(125, 211, 252, 0.26);
+      color: #e0f2fe;
+    }
+    body.theme-dark .hdr-ico-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+    }
+    body.theme-dark .hdr-menu-pop {
+      background: #122338;
+      border-color: #284c73;
+      color: #e6f1ff;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.56);
+    }
+    body.theme-dark .hdr-menu-ver {
+      border-bottom-color: #234060;
+      color: #8fb0d1;
+    }
+    body.theme-dark .hdr-menu-ver .ver-pill {
+      background: #163659;
+      color: #7dd3fc;
+    }
+    body.theme-dark .hdr-menu-item {
+      color: #dbeafe;
+    }
+    body.theme-dark .hdr-menu-item:hover:not(:disabled) {
+      background: #183252;
+      color: #7dd3fc;
+    }
+    body.theme-dark .hdr-menu-sep {
+      background: #234060;
+    }
+    body.theme-dark .hdr-menu-item.danger {
+      color: #fca5a5;
+    }
+    body.theme-dark .hdr-menu-item.danger:hover:not(:disabled) {
+      background: #3b1822;
+      color: #fecaca;
+    }
     body.theme-dark .hdr-stat-card {
       background: rgba(56, 189, 248, 0.1);
       border-color: rgba(125, 211, 252, 0.2);
@@ -3181,7 +3315,7 @@
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v42):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v43):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -3220,7 +3354,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v42]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v43]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -3359,7 +3493,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v42</span>
+          <span class="login-ver-badge" dir="ltr">v43</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -3430,19 +3564,28 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="topbar-row1">
-          <div class="brand">
-            <span class="brand-capsule" aria-hidden="true"><svg class="brand-cap-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2.9"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.36" stroke="#7dd3fc" stroke-width="2.4"/><circle cx="16.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.3" fill="#ffffff"/><rect x="29.5" y="24.2" width="4.6" height="12.6" rx="2.2" fill="#7dd3fc"/></svg></span>
+          <div class="brand" style="flex:1;">
+            <span class="brand-capsule" id="conn-badge" title="متصل بالإنترنت" aria-label="متصل بالإنترنت">
+              <svg class="brand-cap-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2.9"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.36" stroke="#7dd3fc" stroke-width="2.4"/><circle cx="16.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.3" fill="#ffffff"/><rect x="29.5" y="24.2" width="4.6" height="12.6" rx="2.2" fill="#7dd3fc"/></svg>
+              <span class="dot-online conn-cap-dot" id="conn-dot"></span>
+            </span>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v42</span>
           </div>
           <div class="flex items-center gap-1" style="flex-shrink:0;">
-            <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
-              <span class="dot-online" id="conn-dot"></span>
-            </span>
-            <button type="button" id="btn-theme-toggle" class="btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;min-width:36px;" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-            <button type="button" id="btn-self-pw-open" class="btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;min-width:36px;" onclick="openSelfPasswordModal()" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></button>
-            <button type="button" class="btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="refreshCurrentRoleData()" title="تحديث" aria-label="تحديث"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-            <button type="button" class="btn-sm" style="background:#b91c1c;color:#fff;" onclick="logoutUser()">خروج</button>
+            <button type="button" class="hdr-ico-btn" onclick="refreshCurrentRoleData()" title="تحديث البيانات" aria-label="تحديث البيانات"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+            <div class="hdr-menu-wrap">
+              <button type="button" id="btn-hdr-menu" class="hdr-ico-btn" onclick="toggleHdrMenu(event)" title="القائمة" aria-label="القائمة" aria-expanded="false"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg></button>
+              <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
+                <div class="hdr-menu-ver">
+                  <span dir="ltr">SMART SHOP POS</span>
+                  <span class="ver-pill" dir="ltr">v43</span>
+                </div>
+                <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
+                <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
+                <div class="hdr-menu-sep"></div>
+                <button type="button" class="hdr-menu-item danger" role="menuitem" onclick="closeHdrMenu(); logoutUser();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>تسجيل الخروج</span></button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3550,7 +3693,7 @@
               </div>
             </div>
 
-            <div class="grid grid-4 mb-2">
+            <div class="grid grid-4 mb-2" style="align-items:start;">
               <div>
                 <label>خطة الاشتراك</label>
                 <select id="sup-store-plan">
@@ -5266,7 +5409,11 @@
                   <input type="text" id="new-it-wh" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateItemCardPriceEquiv()" />
                   <div id="new-it-wh-eq" class="item-eq-hint"></div>
                 </div>
-                <div class="span-2-mob"><label>الحد الأدنى للتنبيه</label><input type="text" id="new-it-min" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" /></div>
+                <div class="span-2-mob">
+                  <label>الحد الأدنى للتنبيه</label>
+                  <input type="text" id="new-it-min" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                  <div class="item-eq-hint"></div>
+                </div>
               </div>
               <div class="grid grid-2 mb-2">
                 <div>
@@ -5937,13 +6084,13 @@
           <div id="manage-sub-branding" class="hidden">
             <div class="card">
               <div class="card-title"><span>🖨️ ترويسة الكشوفات والفواتير (PDF)</span></div>
-              <div class="grid grid-2 mb-2">
+              <div class="grid grid-2 grid-1-mob mb-2">
                 <div>
-                  <label>اسم المحل الظاهر في الترويسة</label>
+                  <label>اسم المحل</label>
                   <input type="text" id="st-brand-name" placeholder="مثال: بقالية النور" />
                 </div>
                 <div>
-                  <label>رقم هاتف المحل</label>
+                  <label>رقم الهاتف</label>
                   <input type="text" id="st-brand-phone" dir="ltr" placeholder="09xx..." />
                 </div>
                 <div>
@@ -5951,7 +6098,7 @@
                   <input type="text" id="st-brand-address" placeholder="المدينة — الشارع..." />
                 </div>
                 <div>
-                  <label>عبارة التذييل أسفل الكشف</label>
+                  <label>تذييل الكشف</label>
                   <input type="text" id="st-brand-footer" placeholder="شكراً لتعاملكم معنا" />
                 </div>
               </div>
@@ -6631,7 +6778,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 42;
+    const APP_VERSION_NUM = 43;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -7022,7 +7169,7 @@
     function updateConn() {
       const on = navigator.onLine;
       const dot = document.getElementById('conn-dot');
-      if (dot) dot.className = on ? 'dot-online' : 'dot-offline';
+      if (dot) dot.className = (on ? 'dot-online' : 'dot-offline') + ' conn-cap-dot';
       const badge = document.getElementById('conn-badge');
       if (badge) {
         const lbl = on ? 'متصل بالإنترنت' : 'غير متصل بالإنترنت';
@@ -7030,6 +7177,34 @@
         badge.setAttribute('aria-label', lbl);
       }
     }
+
+    function toggleHdrMenu(ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      const menu = document.getElementById('hdr-menu-dropdown');
+      const btn = document.getElementById('btn-hdr-menu');
+      if (!menu) return;
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    function closeHdrMenu() {
+      const menu = document.getElementById('hdr-menu-dropdown');
+      const btn = document.getElementById('btn-hdr-menu');
+      if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (ev) => {
+      const menu = document.getElementById('hdr-menu-dropdown');
+      if (!menu || menu.classList.contains('hidden')) return;
+      const wrap = menu.closest('.hdr-menu-wrap');
+      if (wrap && wrap.contains(ev.target)) return;
+      closeHdrMenu();
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') closeHdrMenu();
+    });
     window.addEventListener('online', updateConn);
     window.addEventListener('offline', updateConn);
     updateConn();
@@ -16876,13 +17051,18 @@
       document.body.classList.toggle('theme-dark', isDark);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', isDark ? '#071324' : '#0284c7');
-      ['btn-theme-toggle', 'btn-login-theme-toggle'].forEach(id => {
-        const b = document.getElementById(id);
-        if (b) {
-          b.innerHTML = isDark ? UI_OUTLINE_ICONS.sun : UI_OUTLINE_ICONS.moon;
-          b.title = isDark ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي';
-        }
-      });
+      const loginBtn = document.getElementById('btn-login-theme-toggle');
+      if (loginBtn) {
+        loginBtn.innerHTML = isDark ? UI_OUTLINE_ICONS.sun : UI_OUTLINE_ICONS.moon;
+        loginBtn.title = isDark ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي';
+      }
+      const menuBtn = document.getElementById('btn-theme-toggle');
+      if (menuBtn) {
+        const ico = isDark ? UI_OUTLINE_ICONS.sun : UI_OUTLINE_ICONS.moon;
+        const lbl = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+        menuBtn.innerHTML = `${ico}<span>${lbl}</span>`;
+        menuBtn.title = isDark ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي';
+      }
     }
 
     function toggleDarkMode() {
