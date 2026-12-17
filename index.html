@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v41 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v42 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3181,7 +3181,7 @@
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v41):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v42):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -3220,7 +3220,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v41]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v42]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -3359,7 +3359,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v41</span>
+          <span class="login-ver-badge" dir="ltr">v42</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -3408,7 +3408,7 @@
 
   <!-- PDF PRINT PREVIEW MODAL -->
   <div id="pdf-preview-modal" class="hidden" role="dialog" aria-modal="true" aria-label="معاينة التصدير PDF">
-    <div class="pdf-modal-bar">
+    <div id="pdf-preview-bar" class="pdf-modal-bar">
       <span class="pdf-modal-bar-title">📄 معاينة PDF</span>
       <div class="pdf-modal-actions">
         <button type="button" id="btn-pdf-wa-pdf" class="btn-sm pdf-wa-btn" onclick="sharePdfPreviewViaWhatsApp('pdf')" title="مشاركة ملف PDF عبر واتساب"><span>💬 واتساب PDF</span></button>
@@ -3433,7 +3433,7 @@
           <div class="brand">
             <span class="brand-capsule" aria-hidden="true"><svg class="brand-cap-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2.9"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.36" stroke="#7dd3fc" stroke-width="2.4"/><circle cx="16.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.3" fill="#ffffff"/><rect x="29.5" y="24.2" width="4.6" height="12.6" rx="2.2" fill="#7dd3fc"/></svg></span>
             <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-            <span class="ver-pill">v41</span>
+            <span class="ver-pill">v42</span>
           </div>
           <div class="flex items-center gap-1" style="flex-shrink:0;">
             <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
@@ -6631,7 +6631,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 41;
+    const APP_VERSION_NUM = 42;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -6753,6 +6753,11 @@
     let priceListSnapshotsCache = { retail_all: null, wholesale: null, loadedStoreId: null };
     let majorUnitOverrides = {};
     let sessionKeepAliveTimer = null;
+    let pdfPreRenderToken = 0;
+    let pdfPreRenderTimer = null;
+    let pdfPreRenderPromise = null;
+    let pdfCachedImageResult = null;
+    let html2canvasPreloadScheduled = false;
 
     function genUuid() {
       if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -9739,14 +9744,16 @@
       const notes = (document.getElementById('inv-notes')?.value || '').trim();
       const retReason = (document.getElementById('inv-ret-reason')?.value || '').trim();
 
-      const previewLines = calc.isDraw
-        ? calc.effectiveLines.map(ln => {
-            const it = itemsList.find(x => x.id === ln.item_id);
-            const cUsd = Number(it?.avg_cost_usd || 0);
-            const up = calc.curr === 'USD' ? roundClean(cUsd, 3) : Math.round(cUsd * calc.rate);
-            return { ...ln, unit_price: up, line_total: roundClean(ln.qty * up, calc.curr === 'SYP' ? 0 : 3) };
-          })
-        : calc.effectiveLines;
+      const previewLines = calc.effectiveLines.map(ln => {
+        const it = itemsList.find(x => Number(x.id) === Number(ln.item_id));
+        const unitName = ln.unit_name || (it ? getUnitNameById(it.unit_id) : '');
+        if (calc.isDraw) {
+          const cUsd = Number(it?.avg_cost_usd || 0);
+          const up = calc.curr === 'USD' ? roundClean(cUsd, 3) : Math.round(cUsd * calc.rate);
+          return { ...ln, unit_name: unitName, unit_price: up, line_total: roundClean(ln.qty * up, calc.curr === 'SYP' ? 0 : 3) };
+        }
+        return { ...ln, unit_name: unitName };
+      });
 
       renderInvoicePdfSheet({
         doc_no: 'مسودة (قبل الترحيل)',
@@ -9791,10 +9798,11 @@
 
       const partyName = inv.invoice_type === 'owner_draw' ? 'مسحوبات المالك (بالتكلفة)' : (partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي');
       const mappedLines = (rows || []).map(r => {
-        const it = itemsList.find(x => x.id === r.item_id);
+        const it = itemsList.find(x => Number(x.id) === Number(r.item_id));
         return {
-          name: it ? it.name : `مادة #${r.item_id}`,
-          unit_name: it ? getUnitNameById(it.unit_id) : '',
+          item_id: r.item_id,
+          name: r.item_name || (it ? it.name : `مادة #${r.item_id}`),
+          unit_name: r.unit_name || (it ? getUnitNameById(it.unit_id) : ''),
           allow_decimals: it ? itemAllowsDecimals(it) : true,
           qty: Number(r.qty || 0),
           unit_price: Number(r.unit_price || 0),
@@ -9832,7 +9840,10 @@
       const curr = inv.currency || 'SYP';
       const fmtVal = v => curr === 'USD' ? `$${fmt(v, 2)}` : fmtSyp(v, 0);
       const typeTitle = INV_TYPE_LABELS[inv.invoice_type] || 'فاتورة';
-      const statusTag = inv.status === 'reversed' ? ' — [ملغاة]' : (inv.status === 'draft' ? ' — [مسودة]' : '');
+      const invStatus = String(inv.status || 'posted').toLowerCase();
+      const isDraftInv = invStatus === 'draft';
+      const isReversedInv = invStatus !== 'posted' && !isDraftInv;
+      const statusTag = isDraftInv ? ' — [مسودة]' : (isReversedInv ? ' — [ملغاة]' : '');
 
       const paidParts = [];
       if (inv.paid_syp > 0.005) paidParts.push(fmtSyp(inv.paid_syp, 0));
@@ -9880,19 +9891,28 @@
         }
       }
 
+      if (isDraftInv) {
+        summaryBoxes.push({ label: 'الحالة', value: 'مسودة (قبل الترحيل)' });
+      } else if (isReversedInv) {
+        summaryBoxes.push({ label: 'الحالة', value: 'ملغاة عكسياً' });
+      }
+
       const rowsHtml = (inv.lines || []).map((ln, idx) => {
-        const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0) + (ln.unit_name ? ` ${ln.unit_name}` : '');
+        const itObj = ln.item_id ? itemsList.find(x => Number(x.id) === Number(ln.item_id)) : null;
+        const unitTxt = String(ln.unit_name || (itObj ? getUnitNameById(itObj.unit_id) : '') || '').trim() || '—';
+        const qtyStr = fmt(ln.qty, ln.allow_decimals ? 2 : 0);
         const prStr = curr === 'USD' ? `$${fmt(ln.unit_price, 3)}` : fmtSyp(ln.unit_price, 0);
         return `
           <tr>
             <td class="pdf-code">${idx + 1}</td>
             <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(unitTxt)}</td>
             <td class="num">${escapeHtml(qtyStr)}</td>
             <td class="num">${escapeHtml(prStr)}</td>
             <td class="num"><strong>${escapeHtml(fmtVal(ln.line_total))}</strong></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد بنود</td></tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد بنود</td></tr>';
 
       const noteLine = [
         inv.return_reason ? `سبب المرتجع: ${inv.return_reason}` : '',
@@ -9904,7 +9924,7 @@
         subtitle: `رقم: ${inv.doc_no} • الطرف: ${inv.party_name}`,
         periodTxt: `التاريخ: ${inv.invoice_date || '—'}${noteLine ? ' • ' + noteLine : ''}`,
         summaryBoxes,
-        headers: ['#', 'المادة', 'الكمية', 'سعر الوحدة', 'الإجمالي'],
+        headers: ['#', 'المادة', 'الوحدة', 'الكمية', 'سعر الوحدة', 'الإجمالي'],
         rowsHtml
       });
     }
@@ -11164,11 +11184,14 @@
       document.body.style.overflow = 'hidden';
       modal.classList.remove('hidden');
       if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
+      if (typeof invalidatePdfImagePreRender === 'function') invalidatePdfImagePreRender();
       applyPdfPreviewScale();
       requestAnimationFrame(() => applyPdfPreviewScale());
+      if (typeof schedulePdfImagePreRender === 'function') schedulePdfImagePreRender();
     }
 
     function closePdfPreview() {
+      if (typeof invalidatePdfImagePreRender === 'function') invalidatePdfImagePreRender();
       document.getElementById('pdf-preview-modal')?.classList.add('hidden');
       document.body.style.overflow = '';
     }
@@ -15965,7 +15988,10 @@
         : sa.adj_type === 'reconcile' ? 'مستند جرد مخزون فعلي'
         : sa.adj_type === 'out' ? 'مستند إخراج تالف مخزون'
         : 'مستند تسوية زيادة مخزون';
-      const statusTag = sa.status !== 'posted' ? ' — [ملغى]' : '';
+      const saStatus = String(sa.status || 'posted').toLowerCase();
+      const isDraftSa = saStatus === 'draft';
+      const isRevSa = saStatus !== 'posted' && !isDraftSa;
+      const statusTag = isDraftSa ? ' — [مسودة]' : (isRevSa ? ' — [ملغى]' : '');
       const audCurr = getSmartReportCurrency();
       const audRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
       const currTag = audCurr === 'SYP' ? 'ل.س' : '$';
@@ -15991,7 +16017,8 @@
         periodTxt: `التاريخ: ${sa.adj_date || '—'}`,
         summaryBoxes: [
           { label: 'عدد المواد', value: `${fmt(lines.length, 0)} مادة` },
-          { label: 'إجمالي القيمة بالتكلفة', value: fmtReportMoney(sa.total_usd, audCurr, audRate) }
+          { label: 'إجمالي القيمة بالتكلفة', value: fmtReportMoney(sa.total_usd, audCurr, audRate) },
+          ...(isDraftSa ? [{ label: 'الحالة', value: 'مسودة (قبل الترحيل)' }] : (isRevSa ? [{ label: 'الحالة', value: 'ملغى عكسياً' }] : []))
         ],
         headers: ['#', 'المادة', 'الحركة', 'الكمية', `التكلفة (${currTag})`, `القيمة (${currTag})`],
         rowsHtml
@@ -17245,7 +17272,8 @@
         summaryBoxes: [
           { label: 'عدد المواد', value: `${fmt(rows.length, 0)} مادة` },
           { label: kind === 'reconcile' ? 'صافي الأثر ($)' : 'الإجمالي ($)', value: `${signPrefix}$${fmt(Math.abs(totalUsd), 2)}` },
-          { label: 'المعادل بالليرة', value: `${signPrefix}${fmtSyp(totSyp, 0)}` }
+          { label: 'المعادل بالليرة', value: `${signPrefix}${fmtSyp(totSyp, 0)}` },
+          { label: 'الحالة', value: 'مسودة (قبل الترحيل)' }
         ],
         headers: ['#', 'المادة', 'الحركة', 'الكمية', 'تكلفة الوحدة', 'الإجمالي'],
         rowsHtml: rows.join('')
@@ -18623,6 +18651,148 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
+    function shouldIgnoreForPdfCapture(el) {
+      if (!el || el.nodeType !== 1) return false;
+      if (el.id === 'pdf-preview-bar' || (el.classList && el.classList.contains('pdf-modal-bar'))) return true;
+      if (el.id === 'toast-container' || el.id === 'sky-err-banner' || el.id === 'sky-dialog-modal' || el.id === 'self-pw-modal' || el.id === 'sky-select-sheet' || el.id === 'sky-item-sheet') return true;
+      const modal = document.getElementById('pdf-preview-modal');
+      if (modal && el.parentElement === document.body && el !== modal && el.tagName !== 'STYLE' && el.tagName !== 'LINK') return true;
+      if (el.classList && el.classList.contains('hidden')) return true;
+      return false;
+    }
+
+    function prepareClonedPdfSheet(clonedDoc) {
+      const cModal = clonedDoc.getElementById('pdf-preview-modal');
+      if (cModal) {
+        cModal.style.position = 'static';
+        cModal.style.overflow = 'visible';
+        cModal.style.background = '#ffffff';
+      }
+      const cStage = clonedDoc.getElementById('pdf-stage');
+      if (cStage) {
+        cStage.style.overflow = 'visible';
+        cStage.style.padding = '0';
+      }
+      const cShell = clonedDoc.getElementById('pdf-scale-shell');
+      if (cShell) {
+        cShell.style.width = '760px';
+        cShell.style.height = 'auto';
+        cShell.style.margin = '0';
+      }
+      const cSheet = clonedDoc.getElementById('pdf-print-sheet');
+      if (cSheet) {
+        cSheet.style.position = 'static';
+        cSheet.style.top = '';
+        cSheet.style.left = '';
+        cSheet.style.transform = 'none';
+        cSheet.style.width = '760px';
+        cSheet.style.margin = '0';
+        cSheet.style.boxShadow = 'none';
+        cSheet.style.borderRadius = '0';
+      }
+    }
+
+    function getPdfCaptureScale(naturalHeight, kind = 'image') {
+      const h = Math.max(0, Number(naturalHeight || 0));
+      if (kind === 'image') {
+        if (h > 5500) return 1.0;
+        if (h > 3800) return 1.2;
+        if (h > 2500) return 1.4;
+        return 1.65;
+      }
+      if (h > 5000) return 1.35;
+      if (h > 3200) return 1.55;
+      return 1.85;
+    }
+
+    function buildPdfSafeFileBase() {
+      const safeBase = (document.querySelector('#pdf-print-sheet .pdf-doc-title')?.textContent || lastPdfExportTitle || 'report')
+        .replace(/[^a-zA-Z0-9\u0600-\u06FF_-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 48) || 'report';
+      const stamp = (serverTodayStr || todayIso());
+      return `${safeBase}_${stamp}`;
+    }
+
+    async function capturePdfSheetCanvas(sheet, kind = 'image') {
+      const naturalH = Math.max(sheet.offsetHeight || 0, sheet.scrollHeight || 0);
+      const effScale = getPdfCaptureScale(naturalH, kind);
+      return await window.html2canvas(sheet, {
+        scale: effScale,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        windowWidth: 820,
+        ignoreElements: shouldIgnoreForPdfCapture,
+        onclone: prepareClonedPdfSheet
+      });
+    }
+
+    async function renderPdfSheetToJpegPackage(sheet) {
+      await ensurePdfShareLibs(false);
+      const canvas = await capturePdfSheetCanvas(sheet, 'image');
+      const mimeType = 'image/jpeg';
+      const fileName = `${buildPdfSafeFileBase()}.jpg`;
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, mimeType, 0.90));
+      if (!blob) throw new Error('تعذّر إنشاء الصورة للمشاركة');
+      const fileObj = new File([blob], fileName, { type: mimeType });
+      return { fileObj, blob, fileName, mimeType };
+    }
+
+    function invalidatePdfImagePreRender() {
+      pdfPreRenderToken++;
+      if (pdfPreRenderTimer) {
+        clearTimeout(pdfPreRenderTimer);
+        pdfPreRenderTimer = null;
+      }
+      pdfPreRenderPromise = null;
+      pdfCachedImageResult = null;
+    }
+
+    function schedulePdfImagePreRender() {
+      const modal = document.getElementById('pdf-preview-modal');
+      const sheet = document.getElementById('pdf-print-sheet');
+      if (!modal || modal.classList.contains('hidden') || !sheet || !sheet.innerHTML.trim()) return;
+      if (navigator.onLine) {
+        ensurePdfShareLibs(false).catch(() => {});
+      }
+      const myToken = pdfPreRenderToken;
+      pdfPreRenderTimer = setTimeout(() => {
+        pdfPreRenderTimer = null;
+        if (myToken !== pdfPreRenderToken) return;
+        const mNow = document.getElementById('pdf-preview-modal');
+        const sNow = document.getElementById('pdf-print-sheet');
+        if (!mNow || mNow.classList.contains('hidden') || !sNow || !sNow.innerHTML.trim()) return;
+        const txtSnap = sNow.textContent || '';
+        if (txtSnap.includes('جاري التحميل')) return;
+        const naturalH = Math.max(sNow.offsetHeight || 0, sNow.scrollHeight || 0);
+        if (naturalH <= 0 || naturalH >= 3600) return;
+
+        const job = (async () => {
+          try {
+            const pkg = await renderPdfSheetToJpegPackage(sNow);
+            if (myToken !== pdfPreRenderToken) return null;
+            pdfCachedImageResult = { token: myToken, ...pkg };
+            return pdfCachedImageResult;
+          } catch {
+            return null;
+          } finally {
+            if (myToken === pdfPreRenderToken) pdfPreRenderPromise = null;
+          }
+        })();
+        pdfPreRenderPromise = job;
+      }, 220);
+    }
+
+    function scheduleHtml2CanvasBackgroundPreload() {
+      if (html2canvasPreloadScheduled) return;
+      html2canvasPreloadScheduled = true;
+      setTimeout(() => {
+        if (!navigator.onLine || typeof window.html2canvas === 'function') return;
+        ensurePdfShareLibs(false).catch(() => {});
+      }, 4500);
+    }
+
     async function sharePdfPreviewViaWhatsApp(kind = 'pdf') {
       const sheet = document.getElementById('pdf-print-sheet');
       if (!sheet || !sheet.innerHTML.trim()) {
@@ -18632,42 +18802,57 @@
       const btnId = kind === 'image' ? 'btn-pdf-wa-img' : 'btn-pdf-wa-pdf';
       const btn = document.getElementById(btnId);
       const origHtml = btn ? btn.innerHTML : '';
+
+      // المسار الفائق السرعة لوضع الصورة: استخدام النسخة المجهّزة استباقياً فوراً بلا أي انتظار
+      if (kind === 'image' && pdfCachedImageResult && pdfCachedImageResult.token === pdfPreRenderToken && pdfCachedImageResult.fileObj) {
+        const cached = pdfCachedImageResult;
+        if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare({ files: [cached.fileObj] })) {
+          try {
+            await navigator.share({
+              files: [cached.fileObj],
+              title: storeCfg.shop_name || 'SMART SHOP POS'
+            });
+            toast('تمت المشاركة بنجاح ✓', 'success');
+            return;
+          } catch (shareErr) {
+            if (shareErr?.name === 'AbortError') return;
+          }
+        }
+        triggerBlobDownload(cached.blob, cached.fileName);
+        toast('تم حفظ الصورة على جهازك — يمكنك إرسالها عبر واتساب ✓', 'success');
+        return;
+      }
+
       if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ جاري التجهيز...</span>'; }
 
-      const prevPos = sheet.style.position;
-      const prevTransform = sheet.style.transform;
-      const prevWidth = sheet.style.width;
       try {
-        await ensurePdfShareLibs(kind === 'pdf');
-        sheet.style.position = 'static';
-        sheet.style.transform = 'none';
-        sheet.style.width = '760px';
-
-        const canvas = await window.html2canvas(sheet, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff',
-          logging: false,
-          windowWidth: 820
-        });
-
-        const safeBase = (document.querySelector('#pdf-print-sheet .pdf-doc-title')?.textContent || lastPdfExportTitle || 'report')
-          .replace(/[^a-zA-Z0-9\u0600-\u06FF_-]+/g, '_')
-          .replace(/^_+|_+$/g, '')
-          .slice(0, 48) || 'report';
-        const stamp = (serverTodayStr || todayIso());
-
         let blob = null;
         let fileName = '';
         let mimeType = '';
+        let fileObj = null;
 
         if (kind === 'image') {
-          mimeType = 'image/png';
-          fileName = `${safeBase}_${stamp}.png`;
-          blob = await new Promise((resolve) => canvas.toBlob(resolve, mimeType, 0.96));
+          let pkg = null;
+          if (pdfPreRenderPromise) {
+            const awaited = await pdfPreRenderPromise;
+            if (awaited && awaited.token === pdfPreRenderToken && awaited.fileObj) pkg = awaited;
+          }
+          if (!pkg) {
+            const curTok = pdfPreRenderToken;
+            pkg = await renderPdfSheetToJpegPackage(sheet);
+            if (curTok === pdfPreRenderToken) {
+              pdfCachedImageResult = { token: curTok, ...pkg };
+            }
+          }
+          blob = pkg.blob;
+          fileName = pkg.fileName;
+          mimeType = pkg.mimeType;
+          fileObj = pkg.fileObj;
         } else {
+          await ensurePdfShareLibs(true);
+          const canvas = await capturePdfSheetCanvas(sheet, 'pdf');
           mimeType = 'application/pdf';
-          fileName = `${safeBase}_${stamp}.pdf`;
+          fileName = `${buildPdfSafeFileBase()}.pdf`;
           const { jsPDF } = window.jspdf;
           const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
           const pageW = pdf.internal.pageSize.getWidth();
@@ -18679,7 +18864,7 @@
           const imgH = (canvas.height * imgW) / canvas.width;
 
           if (imgH <= usableH) {
-            pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', margin, margin, imgW, imgH, undefined, 'FAST');
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, imgH, undefined, 'FAST');
           } else {
             const pageCanvasH = Math.floor((usableH * canvas.width) / imgW);
             let yOffset = 0;
@@ -18695,16 +18880,15 @@
               sCtx.drawImage(canvas, 0, yOffset, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
               const sliceImgH = (sliceH * imgW) / canvas.width;
               if (pageIdx > 0) pdf.addPage();
-              pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.94), 'JPEG', margin, margin, imgW, sliceImgH, undefined, 'FAST');
+              pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, sliceImgH, undefined, 'FAST');
               yOffset += sliceH;
               pageIdx++;
             }
           }
           blob = pdf.output('blob');
+          if (!blob) throw new Error('تعذّر إنشاء الملف للمشاركة');
+          fileObj = new File([blob], fileName, { type: mimeType });
         }
-
-        if (!blob) throw new Error('تعذّر إنشاء الملف للمشاركة');
-        const fileObj = new File([blob], fileName, { type: mimeType });
 
         if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare({ files: [fileObj] })) {
           try {
@@ -18724,10 +18908,6 @@
       } catch (err) {
         toast(err?.message || 'تعذّر تجهيز ملف المشاركة', 'error');
       } finally {
-        sheet.style.position = prevPos;
-        sheet.style.transform = prevTransform;
-        sheet.style.width = prevWidth;
-        applyPdfPreviewScale();
         if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
       }
     }
@@ -18749,7 +18929,8 @@
             periodTxt: `التاريخ: ${todayStr} • سعر الصرف: ${fmtSyp(rate, 0)}`,
             summaryBoxes: [
               { label: 'الصندوق المستلم', value: curr === 'USD' ? 'صندوق الدولار ($)' : 'صندوق الليرة (ل.س)' },
-              { label: 'المبلغ المودع', value: fmtCurrVal(amt, curr) }
+              { label: 'المبلغ المودع', value: fmtCurrVal(amt, curr) },
+              { label: 'الحالة', value: 'مسودة (قبل الترحيل)' }
             ],
             headers: ['البيان', 'العملة', 'المبلغ'],
             rowsHtml: `<tr><td class="pdf-desc">${escapeHtml(notes || 'زيادة رأس مال المحل')}</td><td class="pdf-code">${curr}</td><td class="num"><strong>${escapeHtml(fmtCurrVal(amt, curr))}</strong></td></tr>`
@@ -18772,6 +18953,7 @@
         if (usd > 0) summaryBoxes.push({ label: 'المقبوض ($)', value: `$${fmt(usd, 2)}` });
         if (disc > 0 && p) summaryBoxes.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) });
         summaryBoxes.push({ label: 'سعر الصرف', value: fmtSyp(dealRate, 0) });
+        summaryBoxes.push({ label: 'الحالة', value: 'مسودة (قبل الترحيل)' });
         openPdfPreviewSheet({
           title: (k === 'other_income' ? 'سند قبض إيرادات متنوعة' : 'سند قبض من زبون') + ' — [مسودة]',
           subtitle: k === 'other_income' ? 'إيرادات متنوعة' : `الزبون: ${p ? p.name : 'غير محدد'}`,
@@ -18816,6 +18998,7 @@
         if (usd > 0) summaryBoxes.push({ label: 'المدفوع ($)', value: `$${fmt(usd, 2)}` });
         if (disc > 0 && p) summaryBoxes.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) });
         summaryBoxes.push({ label: 'سعر الصرف', value: fmtSyp(k === 'owner_draw' ? rate : dealRate, 0) });
+        summaryBoxes.push({ label: 'الحالة', value: 'مسودة (قبل الترحيل)' });
         openPdfPreviewSheet({
           title: `${title} — [مسودة]`,
           subtitle,
@@ -18843,7 +19026,8 @@
           summaryBoxes: [
             { label: 'المبلغ الخارج', value: fmtCurrVal(fromAmt, fromCurr) },
             { label: 'المبلغ الداخل', value: fmtCurrVal(toAmt, toCurr) },
-            { label: 'سعر التصريف الفعلي', value: fmtSyp(impliedRate, 0) }
+            { label: 'سعر التصريف الفعلي', value: fmtSyp(impliedRate, 0) },
+            { label: 'الحالة', value: 'مسودة (قبل الترحيل)' }
           ],
           headers: ['الاتجاه', 'العملة', 'المبلغ'],
           rowsHtml: `
@@ -18866,17 +19050,22 @@
         bad_debt: 'سند شطب دين غير محصّل',
         bad_debt_recovery: 'سند تحصيل دين مشطوب سابقاً'
       };
-      const statusTag = v.status !== 'posted' ? ' — [ملغى]' : '';
+      const vStatus = String(v.status || 'posted').toLowerCase();
+      const isDraftVch = vStatus === 'draft';
+      const isRevVch = vStatus !== 'posted' && !isDraftVch;
+      const statusTag = isDraftVch ? ' — [مسودة]' : (isRevVch ? ' — [ملغى]' : '');
       const sideTag = v.voucher_type === 'opening_party' ? (v.opening_side === 'debit' ? ' (عليه لنا)' : ' (له علينا)') : '';
+      const vSummaryBoxes = [
+        { label: 'رقم المستند', value: v.doc_no || '—' },
+        { label: 'المبلغ', value: fmtCurrVal(v.amount, v.currency) }
+      ];
+      if (isDraftVch) vSummaryBoxes.push({ label: 'الحالة', value: 'مسودة (قبل الترحيل)' });
+      else if (isRevVch) vSummaryBoxes.push({ label: 'الحالة', value: 'ملغى عكسياً' });
       openPdfPreviewSheet({
         title: `${vTypeLabels[v.voucher_type] || 'سند مالي'}${statusTag}`,
         subtitle: `رقم: ${v.doc_no}${v.party_name ? ' • الحساب: ' + v.party_name + sideTag : ''}`,
         periodTxt: `التاريخ: ${v.voucher_date || '—'} • سعر الصرف: ${fmtSyp(v.exchange_rate || getOfficialRate(), 0)}`,
-        summaryBoxes: [
-          { label: 'رقم المستند', value: v.doc_no || '—' },
-          { label: 'المبلغ', value: fmtCurrVal(v.amount, v.currency) },
-          { label: 'الحالة', value: v.status === 'posted' ? 'مُرحّل' : 'ملغى عكسياً' }
-        ],
+        summaryBoxes: vSummaryBoxes,
         headers: ['رقم السند', 'البيان / الملاحظة', 'العملة', 'المبلغ'],
         rowsHtml: `<tr>
           <td class="pdf-code"><strong>${escapeHtml(v.doc_no)}</strong></td>
@@ -19018,6 +19207,7 @@
     if (typeof initUnifiedSelectBottomSheet === 'function') initUnifiedSelectBottomSheet();
     if (typeof initSkyItemSheetUX === 'function') initSkyItemSheetUX();
     if (typeof initSessionKeepAlive === 'function') initSessionKeepAlive();
+    if (typeof scheduleHtml2CanvasBackgroundPreload === 'function') scheduleHtml2CanvasBackgroundPreload();
 
     // Auto-login if saved
     (async function autoBoot() {
