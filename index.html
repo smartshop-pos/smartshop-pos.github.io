@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v39 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v40 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
@@ -1703,6 +1703,22 @@ width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 8px;
 background: #edf7fd; border: 1px solid #bae0f5; font-size: 14px;
 }
 .inv-cart-ico-btn.del { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+.inv-nb-toggle {
+min-height: 30px;
+padding: 3px 9px;
+border-radius: 999px;
+font-size: 11.5px;
+font-weight: 800;
+background: #edf7fd;
+color: var(--secondary);
+border: 1.5px solid #bae0f5;
+white-space: nowrap;
+}
+.inv-nb-toggle.active {
+background: #0284c7;
+color: #ffffff;
+border-color: #0284c7;
+}
 
 .inv-change-bar {
 display: flex; flex-direction: column; gap: 8px;
@@ -2593,6 +2609,16 @@ background: #17304d;
 border-color: #2a4f78;
 color: #e6f1ff;
 }
+body.theme-dark .inv-nb-toggle {
+background: #102136;
+color: #cfe4fa;
+border-color: #254466;
+}
+body.theme-dark .inv-nb-toggle.active {
+background: #0284c7;
+color: #ffffff;
+border-color: #38bdf8;
+}
 body.theme-dark .inv-cart-ico-btn.del {
 background: #3b1822;
 border-color: #7f2b3c;
@@ -3281,7 +3307,7 @@ document.body.classList.add('auth-view');
 <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
 <div class="login-title-row">
 <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-<span class="login-ver-badge" dir="ltr">v39</span>
+<span class="login-ver-badge" dir="ltr">v40</span>
 </div>
 <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
 </div>
@@ -3355,7 +3381,7 @@ document.body.classList.add('auth-view');
 <div class="brand">
 <span class="brand-capsule" aria-hidden="true"><svg class="brand-cap-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2.9"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.36" stroke="#7dd3fc" stroke-width="2.4"/><circle cx="16.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.3" fill="#ffffff"/><rect x="29.5" y="24.2" width="4.6" height="12.6" rx="2.2" fill="#7dd3fc"/></svg></span>
 <span class="title-txt" id="hdr-title">SMART SHOP POS</span>
-<span class="ver-pill">v39</span>
+<span class="ver-pill">v40</span>
 </div>
 <div class="flex items-center gap-1" style="flex-shrink:0;">
 <span class="conn-badge" id="conn-badge" title="متصل" aria-label="متصل">
@@ -4349,8 +4375,9 @@ document.body.classList.add('auth-view');
 <!-- البطاقة 2: جسم الفاتورة (إدخال المواد + السلة) -->
 <div class="card">
 <div class="card-title">
-<span>📦 جسم الفاتورة والمواد</span>
-<div class="flex items-center gap-1">
+<span>📦 المواد والبنود</span>
+<div class="flex items-center gap-1 flex-wrap">
+<button type="button" id="btn-inv-notebook-mode" class="inv-nb-toggle" onclick="toggleInvNotebookMode()">📓 وضع الدفتر</button>
 <span id="inv-cart-count-badge" class="badge badge-info num">0 مادة</span>
 <button type="button" id="btn-clear-inv-cart" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 8px;font-size:11.5px;color:var(--danger);" onclick="clearInvCart()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>إفراغ</span></button>
 </div>
@@ -5201,18 +5228,17 @@ document.body.classList.add('auth-view');
 </div>
 <div class="major-unit-box">
 <div class="major-unit-hdr">
-<span>📦 الوحدة الكبرى لكشف الأسعار ($) — اختياري</span>
-<span class="text-xs text-muted">للعرض وPDF فقط (لا تؤثر على المخزون أو الفواتير)</span>
+<span>📦 الوحدة الكبرى ($)</span>
 </div>
 <div class="grid grid-2">
 <div>
-<label>الوحدة الكبرى (مثال: طرد / كيس / طن)</label>
+<label>الوحدة الكبرى</label>
 <select id="new-it-major-unit">
 <option value="">-- بدون وحدة كبرى --</option>
 </select>
 </div>
 <div>
-<label>معامل التحويل (كم وحدة صغرى بالكبرى)</label>
+<label>معامل التحويل</label>
 <input type="text" id="new-it-major-factor" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 12 أو 1000" />
 </div>
 </div>
@@ -5293,7 +5319,7 @@ document.body.classList.add('auth-view');
 </div>
 
 <div id="prb-usd-lock-bar" class="prb-banner usd-lock hidden">
-<span id="prb-usd-lock-txt">🔗 يمكنك ربط جملة البطاقات الثابتة بالدولار أو تثبيتها بالليرة دفعة واحدة</span>
+<span id="prb-usd-lock-txt"></span>
 <div class="flex gap-1 flex-wrap">
 <button type="button" id="btn-link-all-wh-usd" class="btn-primary btn-sm hidden" onclick="linkAllWholesaleToUsd()">🔗 ربط جملة الكل بالدولار ($)</button>
 <button type="button" id="btn-lock-all-syp" class="btn-warning btn-sm hidden" onclick="lockAllUsdItemsToSyp()">🔒 تثبيت جملة الكل بالليرة</button>
@@ -5386,7 +5412,7 @@ document.body.classList.add('auth-view');
 <button type="button" class="btn-pdf btn-sm" onclick="exportFullPriceListPdf('retail')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
 </div>
 </div>
-<div id="pl-ret-ref-meta" class="info-note-box">📌 لم يُعتمد مرجع مقارنة بعد — اضغط «اعتماد مرجع موحّد» لتثبيت الأسعار الحالية كمرجع لإظهار أسهم التغيّر (▲ / ▼).</div>
+<div id="pl-ret-ref-meta" class="info-note-box hidden"></div>
 <div class="grid grid-3 mb-2" style="align-items:end;">
 <div class="span-2-mob">
 <label>بحث في النشرة</label>
@@ -5426,7 +5452,7 @@ document.body.classList.add('auth-view');
 <button type="button" class="btn-pdf btn-sm" onclick="exportFullPriceListPdf('wholesale')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF واتساب</span></button>
 </div>
 </div>
-<div id="pl-wh-ref-meta" class="info-note-box">📌 لم يُعتمد مرجع مقارنة بعد — اضغط «اعتماد مرجع موحّد» لتثبيت الأسعار الحالية كمرجع لإظهار أسهم التغيّر (▲ / ▼).</div>
+<div id="pl-wh-ref-meta" class="info-note-box hidden"></div>
 <div class="grid grid-3 mb-2" style="align-items:end;">
 <div class="span-2-mob">
 <label>بحث في نشرة الجملة</label>
@@ -5466,7 +5492,6 @@ document.body.classList.add('auth-view');
 <button type="button" class="btn-pdf btn-sm" onclick="exportMajorUnitsPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
 </div>
 </div>
-<div class="info-note-box">💡 هذا الكشف مخصّص للعرض وتصدير PDF بالدولار للوحدات الكبرى (طرد / كيس / طن...) فقط — أي تعديل هنا عرضي ومحلي ولا يؤثر على المخزون أو الفواتير أو البطاقات.</div>
 <div class="grid grid-4 mb-2">
 <div>
 <label>مصدر السعر</label>
@@ -6554,7 +6579,7 @@ const RAW_SB_ENDPOINT = 'https://ygdmcrvtutprzouapvbv.supabase.co';
 const DEFAULT_BRIDGE_URL = '';
 const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
 const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-const APP_VERSION_NUM = 39;
+const APP_VERSION_NUM = 40;
 
 let sb = null;
 let me = null; // user_profiles row
@@ -6645,6 +6670,7 @@ let lastInvCurrency = 'SYP';
 let invDiscountMode = 'amount'; // 'amount' | 'pct' (purchase / purchase_return only)
 let invChangeEditedSide = null; // null | 'usd' | 'syp'
 let invPurchExpExpanded = false;
+let invNotebookMode = false;
 const itemPickerStates = {
 inv: { catId: '', query: '', browseOpen: false },
 ldg: { catId: '', query: '', browseOpen: false },
@@ -8669,6 +8695,36 @@ if (el) el.value = '';
 setItemPickerValue('inv', '', false);
 }
 
+function syncInvNotebookModeBtn() {
+const btn = document.getElementById('btn-inv-notebook-mode');
+if (!btn) return;
+btn.classList.toggle('active', Boolean(invNotebookMode));
+btn.textContent = invNotebookMode ? '📓 وضع الدفتر ✓' : '📓 وضع الدفتر';
+}
+
+function toggleInvNotebookMode() {
+invNotebookMode = !invNotebookMode;
+syncInvNotebookModeBtn();
+saveInvoiceDraft();
+}
+
+function mergeInvoiceLinesForPost(lines, curr) {
+if (!Array.isArray(lines) || lines.length <= 1) return Array.isArray(lines) ? lines.slice() : [];
+const tol = curr === 'SYP' ? 0.5 : 0.002;
+const dec = curr === 'SYP' ? 2 : 3;
+const merged = [];
+lines.forEach(ln => {
+const exist = merged.find(x => Number(x.item_id) === Number(ln.item_id) && Math.abs(Number(x.unit_price) - Number(ln.unit_price)) <= tol);
+if (exist) {
+exist.qty = roundClean(Number(exist.qty) + Number(ln.qty), 4);
+exist.line_total = roundClean(exist.qty * Number(exist.unit_price), dec);
+} else {
+merged.push({ ...ln, qty: roundClean(Number(ln.qty), 4), line_total: roundClean(Number(ln.qty) * Number(ln.unit_price), dec) });
+}
+});
+return merged;
+}
+
 function addOrUpdateInvCartLine() {
 const itemId = Number(document.getElementById('inv-item-sel')?.value || 0);
 const it = itemsList.find(x => x.id === itemId);
@@ -8696,6 +8752,8 @@ line_total: roundClean(qty * pr, curr === 'SYP' ? 2 : 3)
 if (invEditLineIdx >= 0 && invEditLineIdx < invCart.length) {
 invCart[invEditLineIdx] = lineObj;
 toast(`تم تحديث "${it.name}" في الفاتورة ✓`, 'success');
+} else if (invNotebookMode) {
+invCart.push(lineObj);
 } else {
 const tol = curr === 'SYP' ? 0.5 : 0.002;
 const existIdx = invCart.findIndex(x => x.item_id === itemId && Math.abs(x.unit_price - pr) <= tol);
@@ -9342,6 +9400,7 @@ try {
 const draft = {
 invType: document.getElementById('inv-type')?.value || (activeInvoiceMode === 'purchases' ? 'purchase' : 'sale'),
 payMode: invPayMode,
+notebookMode: invNotebookMode,
 partyId: document.getElementById('inv-party-sel')?.value || '',
 curr: document.getElementById('inv-curr')?.value || 'SYP',
 tier: document.getElementById('inv-tier')?.value || 'retail',
@@ -9401,6 +9460,8 @@ if (tierSel && d.tier) tierSel.value = d.tier;
 if (d.notes && document.getElementById('inv-notes')) document.getElementById('inv-notes').value = d.notes;
 if (d.discountMode) setInvDiscountMode(d.discountMode, true);
 if (d.discount && document.getElementById('inv-discount')) document.getElementById('inv-discount').value = d.discount;
+invNotebookMode = Boolean(d.notebookMode);
+syncInvNotebookModeBtn();
 if (Array.isArray(d.cart)) invCart = d.cart;
 
 if (d.itemId && itemsList.some(it => String(it.id) === String(d.itemId))) {
@@ -9432,6 +9493,8 @@ pendingInvReqId = null;
 invCart = [];
 invEditLineIdx = -1;
 invPayMode = 'normal';
+invNotebookMode = false;
+syncInvNotebookModeBtn();
 invDiscountMode = 'amount';
 invChangeEditedSide = null;
 lastInvCurrency = 'SYP';
@@ -9479,6 +9542,8 @@ if (!linesToPost.length) {
 toast('أضف مادة واحدة على الأقل إلى الفاتورة', 'error');
 return;
 }
+const _postCurr = document.getElementById('inv-curr')?.value || 'SYP';
+linesToPost = mergeInvoiceLinesForPost(linesToPost, _postCurr);
 
 for (const ln of linesToPost) {
 if (!ln.allow_decimals && !Number.isInteger(ln.qty)) {
@@ -17293,7 +17358,7 @@ const linkAllBtn = document.getElementById('btn-link-all-wh-usd');
 const lockAllBtn = document.getElementById('btn-lock-all-syp');
 if (usdBar && usdTxt) {
 if (sypWhItems.length > 0 || usdWhItems.length > 0) {
-usdTxt.textContent = `🔗 جملة بالدولار: ${fmt(usdWhItems.length, 0)} مادة • جملة ثابتة بالليرة: ${fmt(sypWhItems.length, 0)} مادة (المفرق ثابت بالليرة دائماً)`;
+usdTxt.textContent = `جملة $: ${fmt(usdWhItems.length, 0)} • جملة ل.س: ${fmt(sypWhItems.length, 0)}`;
 usdBar.classList.remove('hidden');
 linkAllBtn?.classList.toggle('hidden', sypWhItems.length === 0);
 lockAllBtn?.classList.toggle('hidden', usdWhItems.length === 0);
@@ -18113,9 +18178,11 @@ if (!tb) return;
 const snapMeta = priceListSnapshotsCache.wholesale || priceListSnapshotsCache.retail_all;
 if (metaEl) {
 if (snapMeta && snapMeta.updated_at) {
-metaEl.innerHTML = `📌 المرجع الموحّد المعتمد: ${formatDateTime24Html(snapMeta.updated_at, snapMeta.updated_at)} • على صرف <strong class="num">${fmtSyp(snapMeta.exchange_rate || getOfficialRate(), 0)}</strong> — الأسهم (▲/▼) متطابقة 100% بين نشرة البيع ونشرة الجملة.`;
+metaEl.innerHTML = `📌 المرجع: ${formatDateTime24Html(snapMeta.updated_at, snapMeta.updated_at)} • صرف <strong class="num">${fmtSyp(snapMeta.exchange_rate || getOfficialRate(), 0)}</strong>`;
+metaEl.classList.remove('hidden');
 } else {
-metaEl.textContent = '📌 لم يُعتمد مرجع مقارنة بعد — اضغط «اعتماد مرجع موحّد» لتثبيت الأسعار الحالية كمرجع لإظهار أسهم التغيّر (▲ / ▼).';
+metaEl.textContent = '';
+metaEl.classList.add('hidden');
 }
 }
 
