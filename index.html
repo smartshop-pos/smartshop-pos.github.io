@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v46 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v47 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1216,6 +1216,27 @@
     .prb-undo-link {
       background: transparent; border: none; min-height: auto; padding: 0 2px;
       color: var(--secondary); font-size: 12px; font-weight: 800; text-decoration: underline;
+    }
+    .prb-banner.restored {
+      background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e;
+    }
+    .prb-stale-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 8px;
+      background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .prb-undo-btn {
+      min-height: 26px; padding: 2px 8px; border-radius: 7px;
+      background: #ffffff; border: 1px solid #f59e0b; color: #92400e;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    }
+    .prb-undo-btn:hover:not(:disabled) { background: #fef3c7; }
+    .prb-undo-btn.is-muted {
+      background: #edf7fd; border-color: #bae0f5; color: var(--muted);
+    }
+    .prb-undo-btn.is-muted:hover:not(:disabled) {
+      background: #fee2e2; border-color: #fca5a5; color: #991b1b;
     }
     .prb-mode-pill {
       min-height: 28px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
@@ -3271,6 +3292,12 @@
     body.theme-dark .prb-card.prb-high { background: #102944; border-color: #2b6ea3; border-right-color: #38bdf8; }
     body.theme-dark .prb-pending-pill { background: #382812; border-color: #7c581c; color: #fcd34d; }
     body.theme-dark .prb-undo-link { color: #fde68a; }
+    body.theme-dark .prb-banner.restored { background: #332611; border-color: #7c581c; color: #fcd34d; }
+    body.theme-dark .prb-stale-pill { background: #3b1822; border-color: #7f2b3c; color: #fca5a5; }
+    body.theme-dark .prb-undo-btn { background: #1c2c3f; border-color: #8f6523; color: #fcd34d; }
+    body.theme-dark .prb-undo-btn:hover:not(:disabled) { background: #382812; }
+    body.theme-dark .prb-undo-btn.is-muted { background: #142840; border-color: #244366; color: #8fb0d1; }
+    body.theme-dark .prb-undo-btn.is-muted:hover:not(:disabled) { background: #3b1822; border-color: #7f2b3c; color: #fca5a5; }
     body.theme-dark .prb-mode-pill { background: #153150; color: #7dd3fc; border-color: #295b8a; }
     body.theme-dark .prb-mode-pill.is-usd { background: #382812; color: #fcd34d; border-color: #7c581c; }
     body.theme-dark .prb-cost-box { background: #0f2034; border-color: #213d5e; }
@@ -3387,7 +3414,7 @@
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v46):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v47):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -3426,7 +3453,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v46]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v47]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -3595,7 +3622,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v46</span>
+          <span class="login-ver-badge" dir="ltr">v47</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -3680,7 +3707,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v46</span>
+                  <span class="ver-pill" dir="ltr">v47</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -4793,7 +4820,6 @@
                   </div>
                   <div class="flex items-center gap-1" style="flex-shrink:0;">
                     <button type="button" id="btn-inv-pay-syp" class="btn-pay-syp-quick hidden" onclick="payFullInvoiceSyp()" disabled title="تعبئة التسديد الكامل بالليرة السورية">💵 بالليرة</button>
-                    <button type="button" id="btn-inv-pay-full" class="btn-pay-full" onclick="payFullInvoiceCash()" disabled>تسديد كامل نقداً</button>
                   </div>
                 </div>
 
@@ -5631,10 +5657,18 @@
               </div>
             </div>
 
+            <div id="prb-restored-banner" class="prb-banner restored hidden">
+              <span id="prb-restored-txt">⏳ لديك مسودة تسعير محفوظة تلقائياً منذ أكثر من 48 ساعة.</span>
+              <div class="flex gap-1 flex-wrap">
+                <button type="button" class="btn-primary btn-sm" onclick="dismissPricingRestoredBanner()">متابعة العمل</button>
+                <button type="button" class="btn-outline btn-sm" style="color:var(--danger);border-color:var(--tone-red-bd);" onclick="discardAllPricingDrafts()">🗑️ تصفير المسودة</button>
+              </div>
+            </div>
+
             <div class="card">
               <div class="card-title">
                 <span>🏷️ تعديل الأسعار السريع (ل.س / $)</span>
-                <button type="button" class="btn-outline btn-sm" onclick="resetPricingSession()" title="بدء جلسة تسعير جديدة وتصفير القائمة">🔄 جلسة جديدة</button>
+                <button type="button" class="btn-outline btn-sm" onclick="resetPricingSession()" title="بدء جلسة تسعير جديدة وتصفير المسودة وقائمة النشرات">✨ جلسة جديدة</button>
               </div>
 
               <div class="prb-top-actions">
@@ -5701,7 +5735,8 @@
             <div id="prb-list"></div>
 
             <div id="prb-sticky-bar" class="prb-sticky-bar hidden">
-              <button type="button" id="btn-prb-save-all" class="btn-primary btn-sm" style="flex:1;min-width:150px;" onclick="saveAllPricingWorkbenchChanges()">💾 حفظ التعديلات (0)</button>
+              <button type="button" id="btn-prb-save-all" class="btn-primary btn-sm" style="flex:1;min-width:140px;" onclick="saveAllPricingWorkbenchChanges()">💾 حفظ التعديلات (0)</button>
+              <button type="button" id="btn-prb-discard-all" class="btn-outline btn-sm hidden" style="background:rgba(254,226,226,0.18);color:#fecaca;border-color:rgba(252,165,165,0.5);" onclick="discardAllPricingDrafts()">↺ تراجع عن الكل</button>
               <button type="button" class="btn-outline btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="exportPricingSessionPdf('internal')">📄 داخلية PDF</button>
               <button type="button" class="btn-outline btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="exportPricingSessionPdf('wholesale')">📲 جملة PDF</button>
             </div>
@@ -6884,7 +6919,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 46;
+    const APP_VERSION_NUM = 47;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -6997,6 +7032,8 @@
     let pricingInvFilter = null;    // null | { docNo, itemIds: Set, affectedIds: Set }
     let pricingDraftEdits = {};     // { [itemId]: { retSyp, whSyp } } unsaved edits
     let pricingSessionEdits = {};   // { [itemId]: { item_id, name, cat_name, unit_name, old_ret, new_ret, old_wh, new_wh } }
+    let pricingSessionMeta = { savedRate: 0, updatedAt: 0 };
+    let pricingRestoredBannerDismissed = false;
     let lastPurchaseCostMap = {};   // { [itemId]: last_cost_usd } persisted per store
     let skyItemSheetKey = null;
     let skyItemSheetHistoryPushed = false;
@@ -8687,23 +8724,131 @@
     }
 
     function getPricingSessionKey() {
+      return `sky_pos_pricing_session_v1:${me?.store_id || '0'}:${me?.id || '0'}`;
+    }
+
+    function getLegacyPricingSessionKey() {
       return `sky_pos_pricing_sess_${me?.store_id || '0'}`;
     }
 
-    function loadPricingSessionEdits() {
+    function savePricingSessionToStorage() {
       try {
-        const raw = localStorage.getItem(getPricingSessionKey());
-        const parsed = raw ? JSON.parse(raw) : {};
-        pricingSessionEdits = (parsed && typeof parsed === 'object') ? parsed : {};
-      } catch {
-        pricingSessionEdits = {};
-      }
+        const key = getPricingSessionKey();
+        const hasDrafts = Object.keys(pricingDraftEdits || {}).length > 0;
+        const hasSaved = Object.keys(pricingSessionEdits || {}).length > 0;
+        if (!hasDrafts && !hasSaved) {
+          localStorage.removeItem(key);
+          localStorage.removeItem(getLegacyPricingSessionKey());
+          pricingSessionMeta = { savedRate: 0, updatedAt: 0 };
+          return;
+        }
+        const curRate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+        if (hasDrafts) {
+          if (!pricingSessionMeta.savedRate) pricingSessionMeta.savedRate = curRate;
+          pricingSessionMeta.updatedAt = Date.now();
+        } else {
+          pricingSessionMeta = { savedRate: curRate, updatedAt: 0 };
+        }
+        const payload = {
+          version: 1,
+          drafts: pricingDraftEdits || {},
+          saved: pricingSessionEdits || {},
+          savedRate: pricingSessionMeta.savedRate || curRate,
+          updatedAt: pricingSessionMeta.updatedAt || 0
+        };
+        localStorage.setItem(key, JSON.stringify(payload));
+      } catch {}
     }
 
     function savePricingSessionEdits() {
+      savePricingSessionToStorage();
+    }
+
+    function markStalePricingDrafts() {
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const savedRate = Number(pricingSessionMeta?.savedRate || 0);
+      const rateDrifted = savedRate > 0 && (Math.abs(rate - savedRate) / savedRate) > 0.005;
+      const validIds = new Set(itemsList.filter(x => x && x.is_active !== false).map(x => String(x.id)));
+      let mutated = false;
+
+      Object.keys(pricingDraftEdits || {}).forEach(idStr => {
+        if (!validIds.has(String(idStr))) {
+          delete pricingDraftEdits[idStr];
+          mutated = true;
+          return;
+        }
+        const it = itemsList.find(x => String(x.id) === String(idStr));
+        const d = pricingDraftEdits[idStr];
+        if (!it || !d || typeof d !== 'object') {
+          delete pricingDraftEdits[idStr];
+          mutated = true;
+          return;
+        }
+        const ep = getItemEffectivePrices(it, rate);
+        const curOrigMode = ep.isWholesaleUsd ? 'USD' : 'SYP';
+        const curOrigWhVal = curOrigMode === 'USD' ? ep.wholesaleUsd : Math.round(ep.wholesaleSyp);
+        const curOrigRet = Math.round(ep.retailSyp);
+        const origChanged = (
+          (d.origRetSyp !== undefined && Math.abs(Number(d.origRetSyp) - curOrigRet) > 0.5) ||
+          (d.origWhMode !== undefined && d.origWhMode !== curOrigMode) ||
+          (d.origWhVal !== undefined && Math.abs(Number(d.origWhVal) - curOrigWhVal) > (curOrigMode === 'USD' ? 0.0009 : 0.5))
+        );
+        d._stale = Boolean(rateDrifted || origChanged);
+      });
+
+      Object.keys(pricingSessionEdits || {}).forEach(idStr => {
+        if (!validIds.has(String(idStr))) {
+          delete pricingSessionEdits[idStr];
+          mutated = true;
+        }
+      });
+
+      if (mutated) savePricingSessionToStorage();
+    }
+
+    function restorePricingSessionFromStorage() {
       try {
-        localStorage.setItem(getPricingSessionKey(), JSON.stringify(pricingSessionEdits || {}));
-      } catch {}
+        const key = getPricingSessionKey();
+        let raw = localStorage.getItem(key);
+        if (!raw) {
+          const legacyRaw = localStorage.getItem(getLegacyPricingSessionKey());
+          if (legacyRaw) {
+            const leg = JSON.parse(legacyRaw);
+            pricingDraftEdits = {};
+            pricingSessionEdits = (leg && typeof leg === 'object' && !Array.isArray(leg)) ? leg : {};
+            pricingSessionMeta = { savedRate: Number(storeCfg.exchange_rate || 15000), updatedAt: 0 };
+            savePricingSessionToStorage();
+            markStalePricingDrafts();
+            return;
+          }
+          pricingDraftEdits = {};
+          pricingSessionEdits = {};
+          pricingSessionMeta = { savedRate: 0, updatedAt: 0 };
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.version === 1) {
+          pricingDraftEdits = (parsed.drafts && typeof parsed.drafts === 'object') ? parsed.drafts : {};
+          pricingSessionEdits = (parsed.saved && typeof parsed.saved === 'object') ? parsed.saved : {};
+          pricingSessionMeta = {
+            savedRate: Number(parsed.savedRate || 0),
+            updatedAt: Number(parsed.updatedAt || 0)
+          };
+        } else {
+          pricingDraftEdits = {};
+          pricingSessionEdits = (parsed && typeof parsed === 'object') ? parsed : {};
+          pricingSessionMeta = { savedRate: 0, updatedAt: 0 };
+        }
+      } catch {
+        pricingDraftEdits = {};
+        pricingSessionEdits = {};
+        pricingSessionMeta = { savedRate: 0, updatedAt: 0 };
+      }
+      markStalePricingDrafts();
+    }
+
+    function loadPricingSessionEdits() {
+      restorePricingSessionFromStorage();
     }
 
     function roundClean(num, maxDec = 4) {
@@ -10065,6 +10210,45 @@
         toast('يرجى كتابة سبب المرتجع أولاً', 'error');
         document.getElementById('inv-ret-reason')?.focus();
         return;
+      }
+
+      // حارس الدفع الذكي المختصر عند الترحيل (بدون أي صندوق تنبيه دائم في الشاشة)
+      if (!calc.isDraw) {
+        const payTol = calc.curr === 'SYP' ? 0.99 : 0.0049;
+        const fmtInvMsg = v => calc.curr === 'SYP' ? fmtSyp(v, 0) : `$${fmt(v, 2)}`;
+        if (!partyId && calc.rem > payTol) {
+          toast(`الفاتورة النقدية المباشرة تتطلب تسديد كامل المبلغ (${fmtInvMsg(calc.net)}) أو اختيار زبون/مورد للحساب الآجل.`, 'error');
+          const focusEl = document.getElementById(calc.curr === 'USD' ? 'inv-paid-usd' : 'inv-paid-syp');
+          focusEl?.focus();
+          return;
+        }
+        if (partyId && calc.rem > payTol) {
+          const pObj = partiesList.find(x => Number(x.id) === Number(partyId));
+          const partyKind = (pObj?.party_type === 'supplier') ? 'المورد' : 'الزبون';
+          const partyName = pObj?.name || 'الحساب';
+          const isRet = (calc.invType === 'sale_return' || calc.invType === 'purchase_return');
+          const isPartial = (calc.paidEq > payTol);
+          const remTxt = fmtInvMsg(calc.rem);
+          const guardMsg = isRet
+            ? (isPartial
+                ? `هل أنت متأكد من قيد المبلغ المتبقي (${remTxt}) على حساب ${partyKind} «${partyName}»؟`
+                : `هل أنت متأكد من قيد المبلغ (${remTxt}) على حساب ${partyKind} «${partyName}»؟`)
+            : (isPartial
+                ? `هل أنت متأكد من إضافة المبلغ المتبقي (${remTxt}) على حساب ${partyKind} «${partyName}»؟`
+                : `هل أنت متأكد من إضافة المبلغ (${remTxt}) على حساب ${partyKind} «${partyName}»؟`);
+          const okGuard = await skyConfirm(guardMsg, { title: 'تأكيد الترحيل', okText: 'نعم، تأكيد', cancelText: 'تراجع', tone: 'warn' });
+          if (!okGuard) return;
+        }
+        if (calc.isSale && (calc.changeSyp > 0.5 || calc.changeUsd > 0.004)) {
+          const chgParts = [];
+          if (calc.changeUsd > 0.004) chgParts.push(`$${fmt(calc.changeUsd, 2)}`);
+          if (calc.changeSyp > 0.5) chgParts.push(fmtSyp(calc.changeSyp, 0));
+          const okChg = await skyConfirm(
+            `هل أنت متأكد من الترحيل وإرجاع الباقي (${chgParts.join(' + ')}) للزبون؟`,
+            { title: 'تأكيد الترحيل', okText: 'نعم، تأكيد', cancelText: 'تراجع', tone: 'warn' }
+          );
+          if (!okChg) return;
+        }
       }
 
       if (calc.crossCurrPaid) {
@@ -17801,14 +17985,66 @@
       if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التحديث...'; }
       try {
         await refreshStoreData();
+        markStalePricingDrafts();
         renderCategoriesUI();
         renderPricingWorkbench();
-        toast('تم تحديث الأسعار والكلف بنجاح ✓', 'success');
+        const dCnt = Object.keys(pricingDraftEdits || {}).length;
+        toast(dCnt > 0 ? `تم تحديث الأسعار والكلف مع الإبقاء على ${fmt(dCnt, 0)} تعديل غير محفوظ ✓` : 'تم تحديث الأسعار والكلف بنجاح ✓', 'success');
       } catch (err) {
         toast(err?.message || 'تعذّر تحديث الأسعار والكلف', 'error');
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '🔄 تحديث الأسعار والكلف'; }
       }
+    }
+
+    function upsertPricingDraft(itemId, it, fields) {
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+      const ep = getItemEffectivePrices(it, rate);
+      const origWhMode = ep.isWholesaleUsd ? 'USD' : 'SYP';
+      const origWhVal = origWhMode === 'USD' ? ep.wholesaleUsd : Math.round(ep.wholesaleSyp);
+      const prev = pricingDraftEdits[itemId];
+      pricingDraftEdits[itemId] = {
+        ...fields,
+        origRetSyp: (prev && prev.origRetSyp !== undefined) ? prev.origRetSyp : Math.round(ep.retailSyp),
+        origWhMode: (prev && prev.origWhMode !== undefined) ? prev.origWhMode : origWhMode,
+        origWhVal: (prev && prev.origWhVal !== undefined) ? prev.origWhVal : origWhVal,
+        _stale: false
+      };
+      const cur = getPricingWorkbenchCurrentValues(it);
+      if (!cur.dirty) delete pricingDraftEdits[itemId];
+      savePricingSessionToStorage();
+      return cur;
+    }
+
+    function buildPrbStatusRightHtml(itemId, cur, isSessEdited) {
+      if (cur.dirty) {
+        const isStale = Boolean(pricingDraftEdits[itemId]?._stale);
+        const staleHtml = isStale ? '<span class="prb-stale-pill" title="تغيّر سعر الصرف أو السعر الأصلي للمادة منذ آخر تعديل">⚠️ راجع الأصل</span>' : '';
+        return `${staleHtml}<span class="prb-pending-pill"><span>✏️ معدّل</span><button type="button" class="prb-undo-btn" onclick="undoSinglePrbItem(${itemId})">↺ تراجع</button></span>`;
+      }
+      if (isSessEdited) {
+        return `<span class="badge badge-info">✅ بالجلسة</span><button type="button" class="prb-undo-btn is-muted" onclick="removeItemFromPricingSession(${itemId})" title="إزالة من نشرة الجلسة فقط دون تغيير السعر المحفوظ">✕ من النشرة</button>`;
+      }
+      return '';
+    }
+
+    function syncPrbRestoredBannerUI(dirtyCount) {
+      const bar = document.getElementById('prb-restored-banner');
+      const txt = document.getElementById('prb-restored-txt');
+      if (!bar) return;
+      const upd = Number(pricingSessionMeta?.updatedAt || 0);
+      const ageHrs = upd > 0 ? ((Date.now() - upd) / 3600000) : 0;
+      const show = !pricingRestoredBannerDismissed && dirtyCount > 0 && ageHrs >= 48;
+      bar.classList.toggle('hidden', !show);
+      if (show && txt) {
+        const days = Math.max(2, Math.floor(ageHrs / 24));
+        txt.textContent = `⏳ لديك مسودة تسعير محفوظة تلقائياً (${fmt(dirtyCount, 0)} مادة) منذ ${fmt(days, 0)} أيام.`;
+      }
+    }
+
+    function dismissPricingRestoredBanner() {
+      pricingRestoredBannerDismissed = true;
+      document.getElementById('prb-restored-banner')?.classList.add('hidden');
     }
 
     function setPricingQuickFilter(flt) {
@@ -17980,15 +18216,19 @@
         if (el) el.textContent = fmt(counts[k], 0);
       });
 
+      syncPrbRestoredBannerUI(dirtyCount);
       const stickyBar = document.getElementById('prb-sticky-bar');
       const saveAllBtn = document.getElementById('btn-prb-save-all');
+      const discardAllBtn = document.getElementById('btn-prb-discard-all');
       if (stickyBar && saveAllBtn) {
         if (dirtyCount > 0 || sessCount > 0) {
           stickyBar.classList.remove('hidden');
           saveAllBtn.textContent = dirtyCount > 0 ? `💾 حفظ التعديلات (${fmt(dirtyCount, 0)})` : `✓ تم الحفظ (${fmt(sessCount, 0)} بالجلسة)`;
           saveAllBtn.disabled = (dirtyCount === 0);
+          discardAllBtn?.classList.toggle('hidden', dirtyCount === 0);
         } else {
           stickyBar.classList.add('hidden');
+          discardAllBtn?.classList.add('hidden');
         }
       }
 
@@ -18059,16 +18299,8 @@
               <button type="button" class="prb-mode-pill ${isWhUsd ? 'is-usd' : ''}" onclick="togglePrbItemWholesaleMode(${it.id})" title="تبديل نمط تسعير الجملة بين الدولار والليرة">
                 ${isWhUsd ? '💲 جملة $ متغيّر ⇄' : '💵 جملة ل.س ثابتة ⇄'}
               </button>
-              <div class="flex items-center gap-1">
-                ${cur.dirty ? `
-                  <span class="prb-pending-pill">
-                    <span>✏️ بانتظار الحفظ</span>
-                    <button type="button" class="prb-undo-link" onclick="undoSinglePrbItem(${it.id})">↻ تراجع</button>
-                  </span>
-                ` : (isSessEdited ? `
-                  <span class="badge badge-info">✓ معدّل بالجلسة</span>
-                  ${canUndo ? `<button type="button" class="btn-outline btn-sm" style="min-height:26px;padding:2px 8px;font-size:11px;" onclick="undoSinglePrbItem(${it.id})">↻ تراجع</button>` : ''}
-                ` : '')}
+              <div class="flex items-center gap-1 flex-wrap">
+                ${buildPrbStatusRightHtml(it.id, cur, isSessEdited)}
               </div>
             </div>
 
@@ -18136,14 +18368,13 @@
       const nextWhVal = nextMode === 'USD'
         ? (cur.whSyp > 0 ? roundClean(cur.whSyp / rate, 3) : 0)
         : (cur.whUsd > 0 ? roundSypByTier(cur.whUsd * rate, 'wholesale') : 0);
-      pricingDraftEdits[itemId] = {
+      upsertPricingDraft(itemId, it, {
         whMode: nextMode,
         retSyp: cur.retSyp,
         whVal: nextWhVal,
         tgtRet: cur.tgtRet,
         tgtWh: cur.tgtWh
-      };
-      if (!getPricingWorkbenchCurrentValues(it).dirty) delete pricingDraftEdits[itemId];
+      });
       renderPricingWorkbench();
     }
 
@@ -18157,12 +18388,12 @@
       if (tier === 'retail') {
         if (cur.tgtRet == null || cur.tgtRet < 0) { toast('أدخل نسبة ربح المفرق المستهدفة % أولاً', 'info'); return; }
         const targetSyp = roundSypByTier(cost.safeUsd * (1 + cur.tgtRet / 100) * rate, 'retail');
-        pricingDraftEdits[itemId] = { whMode: cur.whMode, retSyp: targetSyp, whVal: cur.curWhVal, tgtRet: cur.tgtRet, tgtWh: cur.tgtWh };
+        upsertPricingDraft(itemId, it, { whMode: cur.whMode, retSyp: targetSyp, whVal: cur.curWhVal, tgtRet: cur.tgtRet, tgtWh: cur.tgtWh });
       } else {
         if (cur.tgtWh == null || cur.tgtWh < 0) { toast('أدخل نسبة ربح الجملة المستهدفة % أولاً', 'info'); return; }
         const targetUsd = roundClean(cost.safeUsd * (1 + cur.tgtWh / 100), 3);
         const nextWhVal = (cur.whMode === 'USD') ? targetUsd : roundSypByTier(targetUsd * rate, 'wholesale');
-        pricingDraftEdits[itemId] = { whMode: cur.whMode, retSyp: cur.retSyp, whVal: nextWhVal, tgtRet: cur.tgtRet, tgtWh: cur.tgtWh };
+        upsertPricingDraft(itemId, it, { whMode: cur.whMode, retSyp: cur.retSyp, whVal: nextWhVal, tgtRet: cur.tgtRet, tgtWh: cur.tgtWh });
       }
       renderPricingWorkbench();
     }
@@ -18183,9 +18414,7 @@
       const tgtRet = rawTR !== '' ? Math.max(0, Math.min(1000, parseNum(rawTR))) : null;
       const tgtWh = rawTW !== '' ? Math.max(0, Math.min(1000, parseNum(rawTW))) : null;
 
-      pricingDraftEdits[itemId] = { whMode, retSyp, whVal, tgtRet, tgtWh };
-      const cur = getPricingWorkbenchCurrentValues(it);
-      if (!cur.dirty) delete pricingDraftEdits[itemId];
+      const cur = upsertPricingDraft(itemId, it, { whMode, retSyp, whVal, tgtRet, tgtWh });
 
       const reqEl = document.getElementById(`prb-req-${itemId}`);
       const weqEl = document.getElementById(`prb-weq-${itemId}`);
@@ -18225,11 +18454,8 @@
         actEl.innerHTML = `<span class="badge ${marginBadgeCls}" id="prb-mgn-${itemId}">${escapeHtml(evalM.label)}</span>${cur.dirty ? `<button type="button" class="btn-primary btn-sm" style="min-height:30px;padding:3px 9px;" onclick="saveSinglePrbItem(${itemId})">💾 حفظ</button>` : ''}`;
       }
       if (stRowEl) {
-        const canUndo = cur.dirty || isSessEdited;
-        const rightHtml = cur.dirty
-          ? `<span class="prb-pending-pill"><span>✏️ بانتظار الحفظ</span><button type="button" class="prb-undo-link" onclick="undoSinglePrbItem(${itemId})">↻ تراجع</button></span>`
-          : (isSessEdited ? `<span class="badge badge-info">✓ معدّل بالجلسة</span>${canUndo ? `<button type="button" class="btn-outline btn-sm" style="min-height:26px;padding:2px 8px;font-size:11px;" onclick="undoSinglePrbItem(${itemId})">↻ تراجع</button>` : ''}` : '');
-        stRowEl.innerHTML = `<button type="button" class="prb-mode-pill ${isWhUsd ? 'is-usd' : ''}" onclick="togglePrbItemWholesaleMode(${itemId})">${isWhUsd ? '💲 جملة $ متغيّر ⇄' : '💵 جملة ل.س ثابتة ⇄'}</button><div class="flex items-center gap-1">${rightHtml}</div>`;
+        const rightHtml = buildPrbStatusRightHtml(itemId, cur, isSessEdited);
+        stRowEl.innerHTML = `<button type="button" class="prb-mode-pill ${isWhUsd ? 'is-usd' : ''}" onclick="togglePrbItemWholesaleMode(${itemId})">${isWhUsd ? '💲 جملة $ متغيّر ⇄' : '💵 جملة ل.س ثابتة ⇄'}</button><div class="flex items-center gap-1 flex-wrap">${rightHtml}</div>`;
       }
 
       const snapRetBtn = document.getElementById(`prb-snap-ret-${itemId}`);
@@ -18250,10 +18476,12 @@
       const sessCount = Object.keys(pricingSessionEdits).length;
       const stickyBar = document.getElementById('prb-sticky-bar');
       const saveAllBtn = document.getElementById('btn-prb-save-all');
+      const discardAllBtn = document.getElementById('btn-prb-discard-all');
       if (stickyBar && saveAllBtn) {
         stickyBar.classList.toggle('hidden', dirtyCount === 0 && sessCount === 0);
         saveAllBtn.textContent = dirtyCount > 0 ? `💾 حفظ التعديلات (${fmt(dirtyCount, 0)})` : `✓ تم الحفظ (${fmt(sessCount, 0)} بالجلسة)`;
         saveAllBtn.disabled = (dirtyCount === 0);
+        discardAllBtn?.classList.toggle('hidden', dirtyCount === 0);
       }
     }
 
@@ -18316,40 +18544,38 @@
       }
     }
 
-    async function undoSinglePrbItem(itemId) {
+    function undoSinglePrbItem(itemId) {
       const it = itemsList.find(x => Number(x.id) === Number(itemId));
-      if (!it) return;
-      if (pricingDraftEdits[itemId]) {
-        delete pricingDraftEdits[itemId];
-        renderPricingWorkbench();
-        return;
-      }
+      if (!pricingDraftEdits[itemId]) return;
+      delete pricingDraftEdits[itemId];
+      savePricingSessionToStorage();
+      toast(`تم التراجع عن التعديل غير المحفوظ لـ "${it?.name || 'المادة'}" ✓`, 'info');
+      renderPricingWorkbench();
+    }
+
+    function removeItemFromPricingSession(itemId) {
       const sess = pricingSessionEdits[itemId];
       if (!sess) return;
-      const ok = await skyConfirm(`هل تريد التراجع عن تعديل "${it.name}" وإعادته إلى السعر السابق (${fmtSyp(sess.old_ret, 0)})؟`);
+      delete pricingSessionEdits[itemId];
+      savePricingSessionToStorage();
+      toast(`تمت إزالة "${sess.name || 'المادة'}" من قائمة النشرة فقط ✓`, 'info');
+      renderPricingWorkbench();
+    }
+
+    async function discardAllPricingDrafts() {
+      const cnt = Object.keys(pricingDraftEdits || {}).length;
+      if (!cnt) { toast('لا توجد تعديلات غير محفوظة للتراجع عنها', 'info'); return; }
+      const ok = await skyConfirm(
+        `هل تريد التراجع عن جميع التعديلات غير المحفوظة (${fmt(cnt, 0)} مادة)؟
+(لن تتأثر قائمة المواد المحفوظة مسبقاً في نشرة الجلسة)`,
+        { title: 'تراجع عن المسودة', okText: 'نعم، تراجع عن الكل', cancelText: 'إبقاء', tone: 'warn' }
+      );
       if (!ok) return;
-      const prevMode = sess.old_wh_mode === 'USD' ? 'USD' : 'SYP';
-      try {
-        const payload = {
-          pricing_currency: prevMode,
-          sale_price_syp: Math.round(sess.old_ret || 0),
-          sale_price_usd: 0,
-          wholesale_price_usd: prevMode === 'USD' ? Number(sess.old_wh_usd || 0) : 0,
-          wholesale_price_syp: prevMode === 'SYP' ? Math.round(sess.old_wh || 0) : 0
-        };
-        const { error } = await sb.from('items').update(payload).eq('id', it.id).eq('store_id', me.store_id);
-        if (error) throw error;
-        Object.assign(it, payload);
-        delete pricingSessionEdits[itemId];
-        savePricingSessionEdits();
-        toast(`تم التراجع عن تعديل "${it.name}" ✓`, 'info');
-        renderPricingWorkbench();
-        renderItemCardsTable();
-        renderStoreItemsStock();
-        refreshAllItemPickers();
-      } catch (err) {
-        toast(err?.message || 'تعذّر التراجع عن السعر', 'error');
-      }
+      pricingDraftEdits = {};
+      pricingRestoredBannerDismissed = false;
+      savePricingSessionToStorage();
+      toast('تم التراجع عن جميع التعديلات غير المحفوظة ✓', 'info');
+      renderPricingWorkbench();
     }
 
     async function saveAllPricingWorkbenchChanges() {
@@ -18462,8 +18688,10 @@
       if (!ok) return;
       pricingSessionEdits = {};
       pricingDraftEdits = {};
-      savePricingSessionEdits();
-      toast('تم بدء جلسة تسعير جديدة ✓', 'info');
+      pricingSessionMeta = { savedRate: 0, updatedAt: 0 };
+      pricingRestoredBannerDismissed = false;
+      savePricingSessionToStorage();
+      toast('تم بدء جلسة تسعير جديدة وتصفير المسودة والنشرة ✓', 'info');
       renderPricingWorkbench();
     }
 
