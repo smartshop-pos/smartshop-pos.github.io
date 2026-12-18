@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v45 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v46 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -101,6 +101,12 @@
     .text-muted { color: var(--muted); }
     .font-bold { font-weight: 700; }
     .num { font-variant-numeric: tabular-nums; direction: ltr; display: inline-block; }
+    .amt-nowrap { display: inline-flex; align-items: baseline; white-space: nowrap; gap: 3px; }
+    .amt-nowrap.is-syp { direction: rtl; }
+    .amt-nowrap.is-usd { direction: ltr; gap: 1px; }
+    .amt-nowrap .amt-num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+    .curr-u { font-size: 0.7em; font-weight: 600; opacity: 0.78; white-space: nowrap; }
+    .curr-u-usd { font-size: 0.76em; font-weight: 700; opacity: 0.82; white-space: nowrap; }
 
     button, .btn {
       cursor: pointer;
@@ -326,14 +332,16 @@
 
     .hdr-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1.05fr) minmax(0, 0.72fr);
       gap: 7px;
     }
     .hdr-stat-card {
       background: rgba(255, 255, 255, 0.15);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 9px;
-      padding: 5px 8px;
+      padding: 5px 7px;
+      min-width: 0;
+      overflow: hidden;
     }
     body:not(.role-employee) .hdr-stat-clickable {
       cursor: pointer;
@@ -346,8 +354,8 @@
     body:not(.role-employee) .hdr-stat-clickable:active {
       transform: scale(0.97);
     }
-    .hdr-stat-lbl { font-size: 10.5px; opacity: 0.94; font-weight: 600; }
-    .hdr-stat-val { font-size: 13.5px; font-weight: 800; margin-top: 1px; }
+    .hdr-stat-lbl { font-size: 10.5px; opacity: 0.94; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-stat-val { font-size: clamp(11.4px, 3.2vw, 13.5px); font-weight: 800; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
     /* Zero-Scroll Sky-Blue Tiles */
     .home-grid {
@@ -548,9 +556,8 @@
       .report-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .stat-box { padding: 9px 10px; }
       .stat-label { font-size: 11.5px; }
-      .stat-val { font-size: 15px; word-break: break-word; }
+      .stat-val { font-size: clamp(12.5px, 3.55vw, 15px); white-space: nowrap; }
       .hdr-stat-lbl { font-size: 10px; }
-      .hdr-stat-val { font-size: 12.5px; }
 
       /* Transform ALL Data Tables into Native Mobile Cards (Zero Horizontal Overflow) */
       .table-wrap {
@@ -641,9 +648,9 @@
       border-right: 4px solid var(--primary);
     }
 
-    .stat-box { background: #edf7fd; border: 1px solid #cbe6f7; border-radius: 10px; padding: 11px; }
+    .stat-box { background: #edf7fd; border: 1px solid #cbe6f7; border-radius: 10px; padding: 11px; min-width: 0; overflow: hidden; }
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 17px; font-weight: 800; color: var(--secondary); margin-top: 2px; }
+    .stat-val { font-size: clamp(13.5px, 3.8vw, 17px); font-weight: 800; color: var(--secondary); margin-top: 2px; white-space: nowrap; }
 
     body.auth-view { padding-bottom: 0; }
     #login-screen {
@@ -1215,26 +1222,40 @@
       background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
     }
     .prb-mode-pill.is-usd { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-    .prb-cost-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .prb-cost-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
     .prb-cost-box {
-      border-radius: 10px; padding: 7px 10px;
+      border-radius: 10px; padding: 7px 9px;
       background: #f4fafe; border: 1px solid #d8edf9; text-align: right;
+      display: flex; flex-direction: column; justify-content: space-between;
+      height: 100%; min-width: 0;
     }
     .prb-cost-box.active-ref { background: #e0f2fe; border-color: #7dd3fc; }
-    .prb-cost-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
-    .prb-cost-main { font-size: 13px; font-weight: 800; color: var(--secondary); line-height: 1.3; }
-    .prb-cost-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
-    .prb-inputs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    .prb-inputs-grid label { font-size: 12px; margin-bottom: 4px; }
+    .prb-cost-lbl {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      flex-wrap: nowrap; white-space: nowrap; overflow: hidden;
+    }
+    .prb-cost-date {
+      display: inline-block; padding: 1px 5px; border-radius: 5px;
+      background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+      font-size: 10px; font-weight: 800; line-height: 1.3;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .prb-cost-main { font-size: 13px; font-weight: 800; color: var(--secondary); line-height: 1.3; margin-top: 2px; white-space: nowrap; }
+    .prb-cost-sub { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .prb-inputs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-items: stretch; }
+    .prb-inp-box { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+    .prb-inputs-grid label { font-size: 12px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .prb-inputs-grid input { min-height: 41px; padding: 7px 10px; font-size: 14.5px; }
-    .prb-field-eq { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+    .prb-inp-hints { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; min-height: 22px; }
+    .prb-field-eq { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 3px; white-space: nowrap; }
     .prb-field-prev { font-size: 11.5px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
     .prb-target-row {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-      padding-top: 6px; border-top: 1px dashed #d8edf9;
+      padding-top: 6px; border-top: 1px dashed #d8edf9; align-items: stretch;
     }
-    .prb-tgt-box { display: flex; flex-direction: column; gap: 4px; }
-    .prb-tgt-inline { display: flex; align-items: center; gap: 5px; }
+    .prb-tgt-box { display: flex; flex-direction: column; gap: 4px; height: 100%; min-width: 0; }
+    .prb-tgt-inline { display: flex; align-items: center; gap: 5px; margin-top: auto; }
     .prb-tgt-inline input { min-height: 33px !important; padding: 4px 7px !important; font-size: 12.5px !important; width: 68px !important; flex-shrink: 0; }
     .prb-snap-btn {
       flex: 1; min-height: 33px; padding: 4px 8px; font-size: 11.5px; font-weight: 800;
@@ -1299,10 +1320,11 @@
       flex-shrink: 0;
     }
     .stmt-hero-bal {
-      font-size: 20px;
+      font-size: clamp(16px, 4.5vw, 20px);
       font-weight: 800;
       line-height: 1.15;
       color: #ffffff;
+      white-space: nowrap;
     }
     .stmt-hero-eq {
       font-size: 11.5px;
@@ -1319,21 +1341,24 @@
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 10px;
-      padding: 7px 8px;
+      padding: 7px 6px;
       text-align: center;
+      min-width: 0;
+      overflow: hidden;
     }
     .stmt-hero-cell-lbl {
       font-size: 11px;
       font-weight: 700;
       color: rgba(224, 242, 254, 0.92);
       line-height: 1.2;
+      white-space: nowrap;
     }
     .stmt-hero-cell-val {
-      font-size: 13.5px;
+      font-size: clamp(11px, 3.05vw, 13.5px);
       font-weight: 800;
       color: #ffffff;
       margin-top: 3px;
-      word-break: break-word;
+      white-space: nowrap;
     }
     .stmt-toolbar {
       display: flex;
@@ -1380,8 +1405,8 @@
     @media (max-width: 720px) {
       .stmt-feed-wrap { display: flex; }
       .stmt-desktop-table { display: none; }
-      .stmt-hero-bal { font-size: 18px; }
-      .stmt-hero-cell-val { font-size: 12.5px; }
+      .stmt-hero-bal { font-size: clamp(15.5px, 4.4vw, 18px); }
+      .stmt-hero-cell-val { font-size: clamp(10.8px, 3vw, 12.5px); }
     }
     .bank-card {
       background: #fbfdff;
@@ -2152,7 +2177,7 @@
       grid-template-columns: 1fr;
     }
     .fc-dual.fc-single .fc-box-val {
-      font-size: 20px;
+      font-size: clamp(15.5px, 4.4vw, 20px);
     }
     .curr-toggle-btn {
       background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc;
@@ -2222,9 +2247,10 @@
     .fc-box {
       border-radius: 11px; padding: 9px 10px; text-align: right;
       border: 1px solid rgba(2, 132, 199, 0.12);
+      min-width: 0; overflow: hidden;
     }
-    .fc-box-lbl { font-size: 11.5px; font-weight: 700; opacity: 0.86; margin-bottom: 3px; }
-    .fc-box-val { font-size: 16px; font-weight: 800; line-height: 1.25; word-break: break-word; }
+    .fc-box-lbl { font-size: 11.5px; font-weight: 700; opacity: 0.86; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-box-val { font-size: clamp(12.2px, 3.45vw, 16px); font-weight: 800; line-height: 1.25; white-space: nowrap; }
     .fc-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       font-size: 13px; font-weight: 800; padding-top: 2px;
@@ -3249,6 +3275,7 @@
     body.theme-dark .prb-mode-pill.is-usd { background: #382812; color: #fcd34d; border-color: #7c581c; }
     body.theme-dark .prb-cost-box { background: #0f2034; border-color: #213d5e; }
     body.theme-dark .prb-cost-box.active-ref { background: #163659; border-color: #38bdf8; }
+    body.theme-dark .prb-cost-date { background: #153150; color: #7dd3fc; border-color: #285a8a; }
     body.theme-dark .prb-target-row { border-top-color: #234060; }
     body.theme-dark .prb-snap-btn { background: #153150; color: #7dd3fc; border-color: #295b8a; }
     body.theme-dark .prb-snap-btn:hover:not(:disabled) { background: #1d436b; border-color: #38bdf8; }
@@ -3360,7 +3387,7 @@
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v45):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v46):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -3399,7 +3426,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v45]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v46]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -3568,7 +3595,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v45</span>
+          <span class="login-ver-badge" dir="ltr">v46</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -3653,11 +3680,11 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v45</span>
+                  <span class="ver-pill" dir="ltr">v46</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
-                <button type="button" id="btn-hdr-support" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSupportContactModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg><span>الدعم الفني — تواصل معنا</span></button>
+                <button type="button" id="btn-hdr-support" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSupportContactModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg><span>تواصل معنا</span></button>
                 <div class="hdr-menu-sep"></div>
                 <button type="button" class="hdr-menu-item danger" role="menuitem" onclick="closeHdrMenu(); logoutUser();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>تسجيل الخروج</span></button>
               </div>
@@ -6857,7 +6884,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 45;
+    const APP_VERSION_NUM = 46;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -7057,6 +7084,28 @@
     const fmt = (n, dec = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
     // عرض الليرة السورية بـ "ل.س" بعد الرقم دائماً وفق القراءة العربية (مع منع الانقسام على سطرين)
     const fmtSyp = (n, dec = 0) => `\u2067\u2066${fmt(n, dec)}\u2069\u00A0ل.س\u2069`;
+    function fmtSypHtml(n, dec = 0) {
+      const val = Number(n || 0);
+      const sign = val < -0.0005 ? '-' : '';
+      return `<span class="amt-nowrap is-syp" dir="rtl"><span class="amt-num">${sign}${fmt(Math.abs(val), dec)}</span><span class="curr-u">ل.س</span></span>`;
+    }
+    function fmtUsdHtml(n, dec = 2) {
+      const val = Number(n || 0);
+      if (Math.abs(val) < 0.0005) {
+        return '<span class="amt-nowrap is-usd" dir="ltr"><span class="curr-u-usd">$</span><span class="amt-num">0</span></span>';
+      }
+      const sign = val < 0 ? '-' : '';
+      return `<span class="amt-nowrap is-usd" dir="ltr"><span class="curr-u-usd">${sign}$</span><span class="amt-num">${fmt(Math.abs(val), dec)}</span></span>`;
+    }
+    function fmtAmtHtml(n, curr, dec = null) {
+      if (curr === 'USD') return fmtUsdHtml(n, dec != null ? dec : 2);
+      return fmtSypHtml(n, dec != null ? dec : 0);
+    }
+    function formatShortDateDMY(isoDate) {
+      const s = String(isoDate || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+      return `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(2, 4)}`;
+    }
     const todayIso = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -11384,10 +11433,10 @@
       const subEl = document.getElementById('cb-hero-sub');
       if (subEl) subEl.textContent = curr === 'USD' ? 'صندوق الدولار الأمريكي (USD)' : 'صندوق الليرة السورية (SYP)';
       const openEl = document.getElementById('cb-stmt-open');
-      if (openEl) openEl.textContent = fmtCurrVal(openBal, curr);
-      document.getElementById('cb-stmt-in').textContent = fmtCurrVal(totIn, curr);
-      document.getElementById('cb-stmt-out').textContent = fmtCurrVal(totOut, curr);
-      document.getElementById('cb-stmt-bal').textContent = fmtCurrVal(finalBal, curr);
+      if (openEl) openEl.innerHTML = fmtAmtHtml(openBal, curr);
+      document.getElementById('cb-stmt-in').innerHTML = fmtAmtHtml(totIn, curr);
+      document.getElementById('cb-stmt-out').innerHTML = fmtAmtHtml(totOut, curr);
+      document.getElementById('cb-stmt-bal').innerHTML = fmtAmtHtml(finalBal, curr);
       const eqEl = document.getElementById('cb-stmt-bal-eq');
       if (eqEl) {
         if (curr === 'USD' && Math.abs(finalBal) > 0.0005) {
@@ -11552,6 +11601,7 @@
         ${tblHtml}
         <div class="pdf-footer">
           <span>${shopFooter}</span>
+          <span style="color:#0369a1;font-weight:800;font-size:11.5px;" dir="ltr">SMART SHOP POS</span>
           <span>تاريخ الطباعة: <span class="num">${escapeHtml(printedAt)}</span></span>
         </div>
       `;
@@ -13467,6 +13517,15 @@
       return fmtSignedUsd(n, 2);
     }
 
+    function fmtReportMoneyHtml(usdVal, dispCurr, rate) {
+      const n = Number(usdVal || 0);
+      const r = Math.max(1, Number(rate || storeCfg.exchange_rate || 15000));
+      if (dispCurr === 'SYP') {
+        return fmtSypHtml(Math.round(n * r), 0);
+      }
+      return fmtUsdHtml(n, 2);
+    }
+
     function showCockpitHub(pushHist = false) {
       activeCockpitSub = 'hub';
       document.getElementById('ck-hub')?.classList.remove('hidden');
@@ -13551,9 +13610,9 @@
       if (dualEl) dualEl.classList.toggle('fc-single', !(showSyp && showUsd));
 
       const sEl = document.getElementById(sypValId);
-      if (sEl) sEl.textContent = `${sypNum < 0 ? '-' : ''}${fmtSyp(Math.abs(sypNum), 0)}`;
+      if (sEl) sEl.innerHTML = fmtSypHtml(sypNum, 0);
       const uEl = document.getElementById(usdValId);
-      if (uEl) uEl.textContent = fmtSignedUsd(usdNum, usdDec);
+      if (uEl) uEl.innerHTML = fmtUsdHtml(usdNum, usdDec);
 
       const needFoot = (showSyp && showUsd) || (showSyp && !showUsd && dispCurr === 'USD') || (showUsd && !showSyp && dispCurr === 'SYP');
       const footEl = document.getElementById(footId);
@@ -13561,7 +13620,7 @@
       const eqLbl = document.getElementById(eqLblId);
       if (eqLbl) eqLbl.textContent = dispCurr === 'SYP' ? 'الإجمالي المعادل بالليرة' : 'الإجمالي المعادل بالدولار';
       const eqVal = document.getElementById(eqValId);
-      if (eqVal) eqVal.textContent = fmtReportMoney(eqUsd, dispCurr, rate);
+      if (eqVal) eqVal.innerHTML = fmtReportMoneyHtml(eqUsd, dispCurr, rate);
     }
 
     function renderOverviewCards() {
@@ -13570,6 +13629,7 @@
       const dispCurr = ovDisplayCurr;
       const rate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
       const fm = v => fmtReportMoney(v, dispCurr, rate);
+      const fmHtml = v => fmtReportMoneyHtml(v, dispCurr, rate);
       syncCurrencyToggleBtn('btn-ov-curr', dispCurr);
 
       const fxAlert = document.getElementById('ck-fx-smart-alert');
@@ -13586,8 +13646,8 @@
       }
 
       document.getElementById('ck-cap-lbl').textContent = dispCurr === 'SYP' ? 'رأس المال (بالليرة السورية)' : 'رأس المال (بالدولار)';
-      document.getElementById('ck-cap-val').textContent = fm(data.capital_usd);
-      document.getElementById('ck-cap-rate-lbl').textContent = fmtSyp(rate, 0);
+      document.getElementById('ck-cap-val').innerHTML = fmHtml(data.capital_usd);
+      document.getElementById('ck-cap-rate-lbl').innerHTML = fmtSypHtml(rate, 0);
 
       const activeCbs = (Math.abs(Number(data.cash_syp || 0)) > 0.5 ? 1 : 0) + (Math.abs(Number(data.cash_usd || 0)) > 0.005 ? 1 : 0);
       document.getElementById('ck-cash-pill').textContent = activeCbs === 2 ? '2 صندوق' : 'صندوق نشط';
@@ -13619,7 +13679,7 @@
 
       document.getElementById('ck-inv-pill').textContent = `${fmt(data.inv_cnt || 0, 0)} مادة`;
       document.getElementById('ck-inv-lbl').textContent = dispCurr === 'SYP' ? 'قيمة المخزن بالتكلفة (ل.س)' : 'قيمة المخزن بالتكلفة ($)';
-      document.getElementById('ck-inv-val').textContent = fm(data.inv_usd);
+      document.getElementById('ck-inv-val').innerHTML = fmHtml(data.inv_usd);
 
       const f = document.getElementById('ck-from')?.value || '';
       const t = document.getElementById('ck-to')?.value || '';
@@ -13656,8 +13716,8 @@
       document.getElementById('ck-profit-title').textContent = netP < -0.005 ? '📉 صافي الخسارة' : '📈 صافي الربح';
       document.getElementById('ck-net-margin-pill').textContent = `هامش صافي: ${fmt(netPct, 1)}%`;
       document.getElementById('ck-profit-lbl').textContent = dispCurr === 'SYP' ? 'صافي النتيجة (بالليرة السورية)' : 'صافي النتيجة (بالدولار)';
-      document.getElementById('ck-profit-val').textContent = fm(netP);
-      document.getElementById('ck-gross-foot').textContent = `${fm(grossP)} (${fmt(grossPct, 1)}%)`;
+      document.getElementById('ck-profit-val').innerHTML = fmHtml(netP);
+      document.getElementById('ck-gross-foot').innerHTML = `${fmHtml(grossP)} <span class="text-xs">(${fmt(grossPct, 1)}%)</span>`;
     }
 
     function exportOverviewPdf() {
@@ -13979,8 +14039,8 @@
       const sum = data.summary || {};
       syncCurrencyToggleBtn('btn-top-curr', dispCurr);
 
-      document.getElementById('top-sum-sales').textContent = fm(sum.total_net_sales_usd);
-      document.getElementById('top-sum-profit').textContent = fm(sum.total_profit_usd);
+      document.getElementById('top-sum-sales').innerHTML = fmtReportMoneyHtml(sum.total_net_sales_usd, dispCurr, rate);
+      document.getElementById('top-sum-profit').innerHTML = fmtReportMoneyHtml(sum.total_profit_usd, dispCurr, rate);
       document.getElementById('top-sum-margin').textContent = `${fmt(sum.overall_margin_pct, 1)}%`;
 
       const rows = Array.isArray(data.rows) ? data.rows : [];
@@ -14352,10 +14412,10 @@
       const eqHeaderTxt = dispCurr === 'SYP' ? 'المعادل (ل.س)' : 'المعادل ($)';
       syncCurrencyToggleBtn('btn-dbt-curr', dispCurr);
 
-      document.getElementById('dbt-cash-eq').textContent = fm(data.cash?.cash_eq_usd);
-      document.getElementById('dbt-cust-eq').textContent = fm(data.customers_summary?.total_eq_usd);
-      document.getElementById('dbt-supp-eq').textContent = fm(data.suppliers_summary?.total_eq_usd);
-      document.getElementById('dbt-net-liq').textContent = fm(data.net_liquidity_usd);
+      document.getElementById('dbt-cash-eq').innerHTML = fmtReportMoneyHtml(data.cash?.cash_eq_usd, dispCurr, rate);
+      document.getElementById('dbt-cust-eq').innerHTML = fmtReportMoneyHtml(data.customers_summary?.total_eq_usd, dispCurr, rate);
+      document.getElementById('dbt-supp-eq').innerHTML = fmtReportMoneyHtml(data.suppliers_summary?.total_eq_usd, dispCurr, rate);
+      document.getElementById('dbt-net-liq').innerHTML = fmtReportMoneyHtml(data.net_liquidity_usd, dispCurr, rate);
       document.getElementById('dbt-cust-cnt').textContent = `${fmt(data.customers_summary?.count || 0, 0)} زبون`;
       document.getElementById('dbt-supp-cnt').textContent = `${fmt(data.suppliers_summary?.count || 0, 0)} مورد`;
       const thC = document.getElementById('dbt-cust-eq-th');
@@ -14670,6 +14730,31 @@
       }
     }
 
+    async function mergeItemsExtraMeta(list) {
+      if (!Array.isArray(list) || !list.length) return list;
+      try {
+        const res = await sb.rpc('rpc_get_items_extra_meta');
+        if (!res?.error && res?.data && typeof res.data === 'object') {
+          const subMap = {};
+          (Array.isArray(res.data.sub_units) ? res.data.sub_units : []).forEach(r => { subMap[r.id] = r; });
+          const dtMap = {};
+          (Array.isArray(res.data.last_purchase_dates) ? res.data.last_purchase_dates : []).forEach(r => { dtMap[r.item_id] = r.last_purchase_date; });
+          list.forEach(it => {
+            const sm = subMap[it.id];
+            if (sm) {
+              it.pieces_per_unit = sm.pieces_per_unit != null ? Number(sm.pieces_per_unit) : null;
+              it.sub_unit_name = sm.sub_unit_name || 'قطعة';
+              it.sub_unit_retail_syp = Number(sm.sub_unit_retail_syp || 0);
+            }
+            if (dtMap[it.id]) {
+              it.last_purchase_date = dtMap[it.id];
+            }
+          });
+        }
+      } catch {}
+      return list;
+    }
+
     async function refreshStoreData() {
       const safeReq = (p) => Promise.resolve(p).catch(err => ({ data: null, error: { message: err?.message || 'تعذّر الاتصال بالسيرفر' } }));
       const [sysRes, ssRes, cbRes, itRes, ptRes, pbRes, accRes, invRes, catRes, unitRes] = await Promise.all([
@@ -14710,7 +14795,7 @@
       } else if (cbRes?.error) {
         toast('تعذّر تحديث أرصدة الصناديق — تم الإبقاء على آخر أرصدة محمّلة', 'error');
       }
-      if (!itRes?.error && Array.isArray(itRes?.data)) itemsList = itRes.data;
+      if (!itRes?.error && Array.isArray(itRes?.data)) itemsList = await mergeItemsExtraMeta(itRes.data);
 
       const prevPartyBal = {};
       partiesList.forEach(p => { prevPartyBal[p.id] = { balance: p.balance ?? 0, balance_usd: p.balance_usd ?? 0 }; });
@@ -14740,8 +14825,8 @@
       unitsList = (!unitRes?.error && Array.isArray(unitRes?.data)) ? unitRes.data : [];
 
       document.getElementById('hdr-title').textContent = storeCfg.shop_name || 'SMART SHOP POS';
-      document.getElementById('hdr-val-1').textContent = fmtSyp(cashboxes.SYP, 0);
-      document.getElementById('hdr-val-2').textContent = `$${fmt(cashboxes.USD, 3)}`;
+      document.getElementById('hdr-val-1').innerHTML = fmtSypHtml(cashboxes.SYP, 0);
+      document.getElementById('hdr-val-2').innerHTML = fmtUsdHtml(cashboxes.USD, 3);
       document.getElementById('hdr-val-3').textContent = fmt(storeCfg.exchange_rate, 0);
       setFormattedNumInput('st-rate-inp', storeCfg.exchange_rate);
       const pmSel = document.getElementById('st-pricing-mode');
@@ -14832,8 +14917,8 @@
       } else if (cbRes?.error) {
         toast('تعذّر تحديث أرصدة الصناديق بسبب انقطاع الشبكة', 'error');
       }
-      document.getElementById('hdr-val-1').textContent = fmtSyp(cashboxes.SYP, 0);
-      document.getElementById('hdr-val-2').textContent = `$${fmt(cashboxes.USD, 3)}`;
+      document.getElementById('hdr-val-1').innerHTML = fmtSypHtml(cashboxes.SYP, 0);
+      document.getElementById('hdr-val-2').innerHTML = fmtUsdHtml(cashboxes.USD, 3);
 
       if (pbRes?.error) {
         toast('تعذّر تحديث أرصدة الذمم — تم الإبقاء على آخر أرصدة معروفة', 'error');
@@ -14853,7 +14938,7 @@
       }
 
       if (itRes?.data) {
-        itemsList = itRes.data;
+        itemsList = await mergeItemsExtraMeta(itRes.data);
         filterInvItemSelect();
         renderStoreItemsStock();
         renderItemCardsTable();
@@ -15262,11 +15347,11 @@
       const subEl = document.getElementById('stmt-hero-party-sub');
       if (subEl) subEl.textContent = `${lastStatementParty.name} • ${typeTag} (${pCurr})`;
       const openEl = document.getElementById('stmt-open-bal');
-      if (openEl) openEl.textContent = fmtCurrVal(s.openBal || 0, pCurr);
-      document.getElementById('stmt-tot-debit').textContent = fmtCurrVal(s.totDebit || 0, pCurr);
-      document.getElementById('stmt-tot-credit').textContent = fmtCurrVal(s.totCredit || 0, pCurr);
+      if (openEl) openEl.innerHTML = fmtAmtHtml(s.openBal || 0, pCurr);
+      document.getElementById('stmt-tot-debit').innerHTML = fmtAmtHtml(s.totDebit || 0, pCurr);
+      document.getElementById('stmt-tot-credit').innerHTML = fmtAmtHtml(s.totCredit || 0, pCurr);
       document.getElementById('stmt-lbl-bal').textContent = `الرصيد النهائي (${s.sideLabel || 'متوازن'})`;
-      document.getElementById('stmt-final-bal').textContent = fmtCurrVal(Math.abs(s.endingBal || 0), pCurr);
+      document.getElementById('stmt-final-bal').innerHTML = fmtAmtHtml(Math.abs(s.endingBal || 0), pCurr);
 
       const eqEl = document.getElementById('stmt-final-bal-eq');
       if (eqEl) {
@@ -15791,8 +15876,8 @@
       if (!error && data) {
         cashboxes = { SYP: 0, USD: 0 };
         data.forEach(c => { cashboxes[c.currency] = Number(c.balance || 0); });
-        document.getElementById('hdr-val-1').textContent = fmtSyp(cashboxes.SYP, 0);
-        document.getElementById('hdr-val-2').textContent = `$${fmt(cashboxes.USD, 3)}`;
+        document.getElementById('hdr-val-1').innerHTML = fmtSypHtml(cashboxes.SYP, 0);
+        document.getElementById('hdr-val-2').innerHTML = fmtUsdHtml(cashboxes.USD, 3);
       }
       syncReconcileCashView();
       toast('تم تحديث الرصيد الدفتري للصندوق ✓', 'success');
@@ -17676,6 +17761,7 @@
         avgSyp: avgUsd > 0 ? roundSypByTier(avgUsd * rate, 'retail') : 0,
         lastUsd,
         lastSyp: lastUsd > 0 ? roundSypByTier(lastUsd * rate, 'retail') : 0,
+        lastDate: it?.last_purchase_date || '',
         safeUsd,
         safeSyp: safeUsd > 0 ? roundSypByTier(safeUsd * rate, 'retail') : 0,
         refSource: (lastUsd > avgUsd + 0.0001) ? 'last' : 'avg'
@@ -17940,10 +18026,11 @@
         const isWhUsd = (cur.whMode === 'USD');
         const retValStr = cur.retSyp > 0 ? formatNumInputStr(String(Math.round(cur.retSyp)), false) : '';
         const whValStr = cur.curWhVal > 0 ? formatNumInputStr(String(isWhUsd ? roundClean(cur.curWhVal, 3) : Math.round(cur.curWhVal)), isWhUsd) : '';
-        const retEqTxt = cur.retSyp > 0 ? `معادل: $${fmt(cur.retSyp / rate, 3)}` : 'معادل: —';
-        const whEqTxt = isWhUsd
-          ? (cur.whSyp > 0 ? `معادل: ${fmtSyp(cur.whSyp, 0)}` : 'معادل: —')
-          : (cur.whSyp > 0 ? `معادل: $${fmt(cur.whSyp / rate, 3)}` : 'معادل: —');
+        const retEqHtml = cur.retSyp > 0 ? `معادل: ${fmtUsdHtml(cur.retSyp / rate, 3)}` : 'معادل: —';
+        const whEqHtml = isWhUsd
+          ? (cur.whSyp > 0 ? `بالليرة: ${fmtSypHtml(cur.whSyp, 0)}` : 'بالليرة: —')
+          : (cur.whSyp > 0 ? `معادل: ${fmtUsdHtml(cur.whSyp / rate, 3)}` : 'معادل: —');
+        const lastDateBadge = (cost.lastUsd > 0 && cost.lastDate) ? `<span class="prb-cost-date num">${escapeHtml(formatShortDateDMY(cost.lastDate))}</span>` : '';
 
         const sessObj = pricingSessionEdits[it.id];
         const baseRet = cur.dirty ? Math.round(cur.ep.retailSyp) : (sessObj ? sessObj.old_ret : Math.round(cur.ep.retailSyp));
@@ -17987,29 +18074,33 @@
 
             <div class="prb-cost-grid">
               <div class="prb-cost-box ${cost.refSource === 'avg' && cost.safeUsd > 0 ? 'active-ref' : ''}">
-                <div class="prb-cost-lbl">📊 المتوسط المرجّح</div>
-                <div class="prb-cost-main num">${cost.avgUsd > 0 ? `$${fmt(cost.avgUsd, 3)}` : '—'}</div>
-                <div class="prb-cost-sub num">${cost.avgSyp > 0 ? fmtSyp(cost.avgSyp, 0) : 'لا توجد كلفة'}</div>
+                <div class="prb-cost-lbl"><span>📊 المتوسط المرجّح</span></div>
+                <div class="prb-cost-main">${cost.avgUsd > 0 ? fmtUsdHtml(cost.avgUsd, 3) : '—'}</div>
+                <div class="prb-cost-sub">${cost.avgSyp > 0 ? fmtSypHtml(cost.avgSyp, 0) : 'لا توجد كلفة'}</div>
               </div>
               <div class="prb-cost-box ${cost.refSource === 'last' && cost.safeUsd > 0 ? 'active-ref' : ''}">
-                <div class="prb-cost-lbl">🧾 آخر سعر شراء</div>
-                <div class="prb-cost-main num">${cost.lastUsd > 0 ? `$${fmt(cost.lastUsd, 3)}` : 'لا توجد فاتورة شراء'}</div>
-                <div class="prb-cost-sub num">${cost.lastSyp > 0 ? fmtSyp(cost.lastSyp, 0) : ''}</div>
+                <div class="prb-cost-lbl"><span>🧾 آخر شراء</span>${lastDateBadge}</div>
+                <div class="prb-cost-main">${cost.lastUsd > 0 ? fmtUsdHtml(cost.lastUsd, 3) : 'لا توجد فاتورة شراء'}</div>
+                <div class="prb-cost-sub">${cost.lastSyp > 0 ? fmtSypHtml(cost.lastSyp, 0) : '&nbsp;'}</div>
               </div>
             </div>
 
             <div class="prb-inputs-grid">
-              <div>
+              <div class="prb-inp-box">
                 <label>سعر المفرق (ل.س ثابت)</label>
                 <input type="text" id="prb-ret-${it.id}" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" value="${escapeHtml(retValStr)}" placeholder="0" oninput="onPrbInput(${it.id})" />
-                <div class="prb-field-eq num" id="prb-req-${it.id}">${escapeHtml(retEqTxt)}</div>
-                <div class="prb-field-prev num" id="prb-rdlt-${it.id}">${escapeHtml(retDeltaTxt)}</div>
+                <div class="prb-inp-hints">
+                  <div class="prb-field-eq" id="prb-req-${it.id}">${retEqHtml}</div>
+                  <div class="prb-field-prev num" id="prb-rdlt-${it.id}">${escapeHtml(retDeltaTxt)}</div>
+                </div>
               </div>
-              <div>
+              <div class="prb-inp-box">
                 <label id="prb-wh-lbl-${it.id}">${isWhUsd ? 'سعر الجملة ($ متغيّر)' : 'سعر الجملة (ل.س ثابت)'}</label>
                 <input type="text" id="prb-wh-${it.id}" inputmode="${isWhUsd ? 'decimal' : 'numeric'}" dir="ltr" class="num-fmt" autocomplete="off" value="${escapeHtml(whValStr)}" placeholder="0" oninput="onPrbInput(${it.id})" />
-                <div class="prb-field-eq num" id="prb-weq-${it.id}">${escapeHtml(whEqTxt)}</div>
-                <div class="prb-field-prev num" id="prb-wdlt-${it.id}">${escapeHtml(whDeltaTxt)}</div>
+                <div class="prb-inp-hints">
+                  <div class="prb-field-eq" id="prb-weq-${it.id}">${whEqHtml}</div>
+                  <div class="prb-field-prev num" id="prb-wdlt-${it.id}">${escapeHtml(whDeltaTxt)}</div>
+                </div>
               </div>
             </div>
 
@@ -18098,10 +18189,10 @@
 
       const reqEl = document.getElementById(`prb-req-${itemId}`);
       const weqEl = document.getElementById(`prb-weq-${itemId}`);
-      if (reqEl) reqEl.textContent = cur.retSyp > 0 ? `معادل: $${fmt(cur.retSyp / rate, 3)}` : 'معادل: —';
-      if (weqEl) weqEl.textContent = isWhUsd
-        ? (cur.whSyp > 0 ? `معادل: ${fmtSyp(cur.whSyp, 0)}` : 'معادل: —')
-        : (cur.whSyp > 0 ? `معادل: $${fmt(cur.whSyp / rate, 3)}` : 'معادل: —');
+      if (reqEl) reqEl.innerHTML = cur.retSyp > 0 ? `معادل: ${fmtUsdHtml(cur.retSyp / rate, 3)}` : 'معادل: —';
+      if (weqEl) weqEl.innerHTML = isWhUsd
+        ? (cur.whSyp > 0 ? `بالليرة: ${fmtSypHtml(cur.whSyp, 0)}` : 'بالليرة: —')
+        : (cur.whSyp > 0 ? `معادل: ${fmtUsdHtml(cur.whSyp / rate, 3)}` : 'معادل: —');
 
       const sessObj = pricingSessionEdits[itemId];
       const baseRet = cur.dirty ? Math.round(cur.ep.retailSyp) : (sessObj ? sessObj.old_ret : Math.round(cur.ep.retailSyp));
