@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v49 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v50 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -3497,7 +3497,7 @@
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v49):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v50):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -3536,7 +3536,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v49]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v50]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -3705,7 +3705,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v49</span>
+          <span class="login-ver-badge" dir="ltr">v50</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -3790,7 +3790,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v49</span>
+                  <span class="ver-pill" dir="ltr">v50</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -4823,7 +4823,7 @@
                   <input type="text" id="inv-price" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('price')" onkeydown="onInvEntryKeydown(event)" />
                 </div>
                 <div class="span-2-mob">
-                  <label>الإجمالي</label>
+                  <label id="inv-total-lbl">الإجمالي</label>
                   <input type="text" id="inv-total" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('total')" onkeydown="onInvEntryKeydown(event)" />
                 </div>
               </div>
@@ -7037,7 +7037,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 49;
+    const APP_VERSION_NUM = 50;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -7556,6 +7556,7 @@
     }
 
     function handleFormattedNumInput(el) {
+      if (!el || el.readOnly || el.disabled) return;
       const orig = el.value;
       const caret = el.selectionStart ?? orig.length;
       const allowDec = el.getAttribute('inputmode') !== 'numeric';
@@ -8922,21 +8923,45 @@
       applyInvLinePriceForCurrentMode(it, true);
     }
 
-    function applyInvLinePriceForCurrentMode(it, keepQty = true) {
-      if (!it) return;
+    function syncInvEntryFieldLocks(it) {
       const qtyInp = document.getElementById('inv-qty');
+      const totInp = document.getElementById('inv-total');
+      const totLbl = document.getElementById('inv-total-lbl');
       const sm = getItemSubUnitMeta(it);
-      const isSub = (sm.enabled && invLineUnitMode === 'sub');
-      const allowDec = isSub ? false : itemAllowsDecimals(it);
+      const isSub = Boolean(it && sm.enabled && invLineUnitMode === 'sub');
+      const allowDec = !it ? true : (isSub ? false : itemAllowsDecimals(it));
+
       if (qtyInp) {
         qtyInp.setAttribute('inputmode', allowDec ? 'decimal' : 'numeric');
         if (!allowDec && qtyInp.value) {
           const curQ = parseNum(qtyInp.value);
-          if (curQ > 0 && !Number.isInteger(curQ)) {
-            setFormattedNumInput('inv-qty', Math.max(1, Math.round(curQ)));
+          if (curQ <= 0) {
+            qtyInp.value = '';
+          } else if (!Number.isInteger(curQ)) {
+            setFormattedNumInput(qtyInp, Math.max(1, Math.round(curQ)));
           }
         }
       }
+      if (totInp) {
+        totInp.readOnly = !allowDec;
+        totInp.setAttribute('aria-readonly', String(!allowDec));
+        totInp.tabIndex = allowDec ? 0 : -1;
+        totInp.title = allowDec ? '' : 'محسوب تلقائياً (هذه المادة لا تقبل الكسور)';
+      }
+      if (totLbl) {
+        totLbl.textContent = allowDec ? 'الإجمالي' : 'الإجمالي 🔒';
+      }
+      return allowDec;
+    }
+
+    function applyInvLinePriceForCurrentMode(it, keepQty = true) {
+      if (!it) {
+        syncInvEntryFieldLocks(null);
+        return;
+      }
+      const sm = getItemSubUnitMeta(it);
+      const isSub = (sm.enabled && invLineUnitMode === 'sub');
+      const allowDec = syncInvEntryFieldLocks(it);
 
       const t = document.getElementById('inv-type').value;
       const curr = document.getElementById('inv-curr').value;
@@ -9459,6 +9484,17 @@
       if (ev.key === 'Enter') {
         ev.preventDefault();
         addOrUpdateInvCartLine();
+        return;
+      }
+      if (ev.target?.id === 'inv-qty' && (ev.key === '.' || ev.key === ',' || ev.key === '٫')) {
+        const id = Number(document.getElementById('inv-item-sel')?.value || 0);
+        const it = itemsList.find(x => x.id === id);
+        const sm = getItemSubUnitMeta(it);
+        const allowDec = !it ? true : ((sm.enabled && invLineUnitMode === 'sub') ? false : itemAllowsDecimals(it));
+        if (!allowDec) {
+          ev.preventDefault();
+          toast('هذه المادة لا تقبل الكسور — الكمية أعداد صحيحة فقط', 'error');
+        }
       }
     }
 
@@ -9468,6 +9504,7 @@
       if (!it) {
         invLineUnitMode = 'base';
         refreshInvUnitModeBarUI(null);
+        syncInvEntryFieldLocks(null);
         recalcInv();
         return;
       }
@@ -9490,8 +9527,8 @@
       const id = Number(document.getElementById('inv-item-sel')?.value || 0);
       const it = itemsList.find(x => x.id === id);
       const sm = getItemSubUnitMeta(it);
-      const isSubMode = (sm.enabled && invLineUnitMode === 'sub');
-      const allowDec = isSubMode ? false : itemAllowsDecimals(it);
+      const isSubMode = Boolean(it && sm.enabled && invLineUnitMode === 'sub');
+      const allowDec = !it ? true : (isSubMode ? false : itemAllowsDecimals(it));
       const curr = document.getElementById('inv-curr').value;
       const moneyDec = curr === 'SYP' ? 2 : 3;
 
@@ -9499,9 +9536,9 @@
       const prEl = document.getElementById('inv-price');
       const totEl = document.getElementById('inv-total');
 
-      if (source === 'qty' && !allowDec && qtyEl && qtyEl.value.includes('.')) {
-        qtyEl.value = formatNumInputStr(qtyEl.value.split('.')[0], false);
-        toast('هذه المادة لا تقبل الكسور — أعداد صحيحة فقط', 'error');
+      if (source === 'qty' && !allowDec && qtyEl && (qtyEl.value.includes('.') || qtyEl.value.includes('٫'))) {
+        qtyEl.value = formatNumInputStr(qtyEl.value.split(/[.٫]/)[0], false);
+        toast('هذه المادة لا تقبل الكسور — الكمية أعداد صحيحة فقط', 'error');
       }
 
       const qty = Math.max(0, parseNum(qtyEl?.value));
@@ -9513,7 +9550,7 @@
           if (totEl) totEl.value = '';
         } else if (pr > 0) {
           setFormattedNumInput(totEl, roundClean(qty * pr, moneyDec));
-        } else if (tot > 0 && !prEl?.readOnly) {
+        } else if (allowDec && tot > 0 && !prEl?.readOnly) {
           setFormattedNumInput(prEl, roundClean(tot / qty, moneyDec));
         }
       } else if (source === 'price') {
@@ -9521,29 +9558,26 @@
           if (qty > 0 && totEl) totEl.value = '';
         } else if (qty > 0) {
           setFormattedNumInput(totEl, roundClean(qty * pr, moneyDec));
-        } else if (tot > 0) {
-          const calcQty = roundClean(tot / pr, 4);
-          if (allowDec || Number.isInteger(calcQty)) {
-            setFormattedNumInput(qtyEl, calcQty);
-          } else {
-            toast('هذه المادة لا تقبل الكسور — أدخل كمية صحيحة', 'error');
-          }
+        } else if (allowDec && tot > 0) {
+          setFormattedNumInput(qtyEl, roundClean(tot / pr, 4));
+        } else if (!allowDec && totEl) {
+          totEl.value = '';
         }
       } else if (source === 'total') {
+        // عند عدم قبول الكسور: الإجمالي للقراءة فقط ويُحسب حصراً من الكمية × السعر دون تعديل السعر أو الكمية
+        if (!allowDec) {
+          if (totEl) {
+            if (qty > 0 && pr > 0) setFormattedNumInput(totEl, roundClean(qty * pr, moneyDec));
+            else totEl.value = '';
+          }
+          if (sm.enabled) refreshInvUnitModeBarUI(it);
+          recalcInv();
+          return;
+        }
         if (tot === 0) {
           if (pr > 0 && qtyEl) qtyEl.value = '';
         } else if (pr > 0) {
-          const calcQty = roundClean(tot / pr, 4);
-          if (allowDec) {
-            setFormattedNumInput(qtyEl, calcQty);
-          } else if (Number.isInteger(calcQty) && calcQty > 0) {
-            setFormattedNumInput(qtyEl, calcQty);
-          } else if (qty >= 1 && Number.isInteger(qty) && !prEl?.readOnly) {
-            setFormattedNumInput(prEl, roundClean(tot / qty, moneyDec));
-          } else {
-            if (qtyEl) qtyEl.value = '';
-            if (prEl?.readOnly) toast('هذه المادة لا تقبل الكسور ولا يمكن تعديل السعر الرسمي', 'error');
-          }
+          setFormattedNumInput(qtyEl, roundClean(tot / pr, 4));
         } else if (qty > 0 && !prEl?.readOnly) {
           setFormattedNumInput(prEl, roundClean(tot / qty, moneyDec));
         }
@@ -9611,6 +9645,7 @@
       invEditLineIdx = -1;
       invLineUnitMode = 'base';
       refreshInvUnitModeBarUI(null);
+      syncInvEntryFieldLocks(null);
       document.getElementById('btn-add-inv-line').textContent = '➕ إضافة للفاتورة';
       document.getElementById('btn-cancel-edit-line')?.classList.add('hidden');
       ['inv-qty', 'inv-price', 'inv-total'].forEach(id => {
@@ -10374,6 +10409,7 @@
           discountMode: invDiscountMode,
           discount: document.getElementById('inv-discount')?.value || '',
           cart: invCart,
+          lineUnitMode: invLineUnitMode,
           itemId: document.getElementById('inv-item-sel')?.value || '',
           qty: document.getElementById('inv-qty')?.value || '',
           price: document.getElementById('inv-price')?.value || '',
@@ -10430,12 +10466,21 @@
         syncInvNotebookModeBtn();
         if (Array.isArray(d.cart)) invCart = d.cart;
 
-        if (d.itemId && itemsList.some(it => String(it.id) === String(d.itemId))) {
+        const restoredIt = d.itemId ? itemsList.find(it => String(it.id) === String(d.itemId)) : null;
+        if (restoredIt) {
+          invLineUnitMode = (d.lineUnitMode === 'sub' && getItemSubUnitMeta(restoredIt).enabled) ? 'sub' : 'base';
           setItemPickerValue('inv', d.itemId, false);
+          refreshInvUnitModeBarUI(restoredIt);
+          syncInvEntryFieldLocks(restoredIt);
+        } else {
+          invLineUnitMode = 'base';
+          refreshInvUnitModeBarUI(null);
+          syncInvEntryFieldLocks(null);
         }
         if (d.qty) document.getElementById('inv-qty').value = d.qty;
         if (d.price) document.getElementById('inv-price').value = d.price;
         if (d.total) document.getElementById('inv-total').value = d.total;
+        if (restoredIt) syncInvEntryFieldLocks(restoredIt);
         if (d.paidSyp) document.getElementById('inv-paid-syp').value = d.paidSyp;
         if (d.paidUsd) document.getElementById('inv-paid-usd').value = d.paidUsd;
         if (d.paidUsdRate && document.getElementById('inv-paid-usd-rate')) document.getElementById('inv-paid-usd-rate').value = d.paidUsdRate;
@@ -10460,6 +10505,7 @@
       invEditLineIdx = -1;
       invLineUnitMode = 'base';
       refreshInvUnitModeBarUI(null);
+      syncInvEntryFieldLocks(null);
       invPayMode = 'normal';
       invNotebookMode = false;
       syncInvNotebookModeBtn();
