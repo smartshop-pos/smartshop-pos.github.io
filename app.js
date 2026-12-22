@@ -3,7 +3,7 @@
     const DEFAULT_BRIDGE_URL = '';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 51;
+    const APP_VERSION_NUM = 52;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -123,6 +123,7 @@
     let skyItemSheetKey = null;
     let skyItemSheetHistoryPushed = false;
     let skyItemSheetClosingViaBack = false;
+    let ipsFocusTimer = null;
     let lastPartyStmtSummary = { totDebit: 0, totCredit: 0, endingBal: 0, sideLabel: '' };
     let lastPdfExportTitle = 'document';
     let priceListSnapshotsCache = { retail_all: null, wholesale: null, pinned_order: [], loadedStoreId: null };
@@ -2207,7 +2208,7 @@
         const pcsSuffix = (sm.enabled && qty > 0.0001) ? ` ≈ ${fmt(Math.floor(qty * sm.factor), 0)} ${sm.name}` : '';
         const stkLbl = qty > 0.0001 ? `متوفر: ${fmt(qty, dec)}${uTxt ? ' ' + uTxt : ''}${pcsSuffix}` : `نافد (${fmt(qty, dec)})`;
         return `
-          <button type="button" class="ipk-row" onclick="selectItemPickerItem('${key}', ${it.id})">
+          <button type="button" class="ipk-row" data-item-id="${it.id}" onclick="selectItemPickerItem('${key}', ${it.id})">
             <div class="ipk-row-main">
               <div class="ipk-row-name">${escapeHtml(it.name)}</div>
               ${metaParts ? `<div class="ipk-row-sub">${escapeHtml(metaParts)}</div>` : ''}
@@ -2302,6 +2303,13 @@
       }
     }
 
+    function clearSkyItemFocusTimer() {
+      if (ipsFocusTimer !== null) {
+        clearTimeout(ipsFocusTimer);
+        ipsFocusTimer = null;
+      }
+    }
+
     function openSkyItemSheet(key) {
       const cfg = ITEM_PICKER_CFG[key];
       const st = itemPickerStates[key];
@@ -2310,6 +2318,7 @@
       const searchInp = document.getElementById('sky-ipk-search');
       if (!cfg || !st || !sheet) return;
 
+      clearSkyItemFocusTimer();
       skyItemSheetKey = key;
       st.query = '';
       if (titleEl) titleEl.textContent = ITEM_PICKER_TITLES[key] || 'اختر المادة';
@@ -2320,6 +2329,22 @@
       const listEl = document.getElementById('sky-ipk-list');
       if (listEl) listEl.scrollTop = 0;
 
+      requestAnimationFrame(() => {
+        if (!isSkyItemSheetOpen() || skyItemSheetKey !== key) return;
+        const curListEl = document.getElementById('sky-ipk-list');
+        if (!curListEl) return;
+        const selId = Number(document.getElementById(cfg.inputId)?.value || 0);
+        const selRow = selId ? curListEl.querySelector(`.ipk-row[data-item-id="${selId}"]`) : null;
+        if (selRow) {
+          const listRect = curListEl.getBoundingClientRect();
+          const rowRect = selRow.getBoundingClientRect();
+          const targetTop = curListEl.scrollTop + (rowRect.top - listRect.top) - (curListEl.clientHeight / 2) + (rowRect.height / 2);
+          curListEl.scrollTop = Math.max(0, targetTop);
+        } else {
+          curListEl.scrollTop = 0;
+        }
+      });
+
       if (!skyItemSheetHistoryPushed) {
         try {
           history.pushState({ app: 'sky', itemSheet: true }, '');
@@ -2329,6 +2354,7 @@
     }
 
     function closeSkyItemSheet(fromPopstate = false) {
+      clearSkyItemFocusTimer();
       const sheet = document.getElementById('sky-item-sheet');
       if (!sheet) return;
       const wasOpen = !sheet.classList.contains('hidden');
@@ -2354,7 +2380,10 @@
       const clrEl = document.getElementById('sky-ipk-clr');
       if (clrEl) clrEl.classList.toggle('hidden', !st.query);
       const listEl = document.getElementById('sky-ipk-list');
-      if (listEl) listEl.innerHTML = buildPickerResultsHtml(skyItemSheetKey);
+      if (listEl) {
+        listEl.innerHTML = buildPickerResultsHtml(skyItemSheetKey);
+        listEl.scrollTop = 0;
+      }
     }
 
     function clearSkyItemSheetSearch() {
@@ -2364,6 +2393,8 @@
       const searchInp = document.getElementById('sky-ipk-search');
       if (searchInp) searchInp.value = '';
       renderSkyItemSheetBody();
+      const listEl = document.getElementById('sky-ipk-list');
+      if (listEl) listEl.scrollTop = 0;
     }
 
     function setSkyItemSheetCategory(catId) {
@@ -2397,14 +2428,27 @@
 
     function initSkyItemSheetUX() {
       const listEl = document.getElementById('sky-ipk-list');
-      const blurSearch = () => {
-        const s = document.getElementById('sky-ipk-search');
-        if (s && document.activeElement === s) s.blur();
-      };
-      if (listEl) {
-        listEl.addEventListener('touchstart', blurSearch, { passive: true });
-        listEl.addEventListener('scroll', blurSearch, { passive: true });
-      }
+      if (!listEl) return;
+      let touchStartY = null;
+      listEl.addEventListener('touchstart', (ev) => {
+        if (ev.touches && ev.touches.length === 1) {
+          touchStartY = ev.touches[0].clientY;
+        } else {
+          touchStartY = null;
+        }
+      }, { passive: true });
+      listEl.addEventListener('touchmove', (ev) => {
+        if (touchStartY === null || !ev.touches || ev.touches.length !== 1) return;
+        const currentY = ev.touches[0].clientY;
+        if (Math.abs(currentY - touchStartY) > 12) {
+          const s = document.getElementById('sky-ipk-search');
+          if (s && document.activeElement === s) s.blur();
+          touchStartY = null;
+        }
+      }, { passive: true });
+      const resetTouch = () => { touchStartY = null; };
+      listEl.addEventListener('touchend', resetTouch, { passive: true });
+      listEl.addEventListener('touchcancel', resetTouch, { passive: true });
     }
 
     function selectItemPickerItem(key, itemId, opts = {}) {
@@ -2417,8 +2461,14 @@
       if (isSkyItemSheetOpen()) closeSkyItemSheet(false);
       renderItemPicker(key);
       if (!opts.silent && typeof cfg.onSelect === 'function') cfg.onSelect();
+      clearSkyItemFocusTimer();
       if (!opts.noFocus && itemId && cfg.focusNextId) {
-        setTimeout(() => document.getElementById(cfg.focusNextId)?.focus(), 40);
+        const nextId = cfg.focusNextId;
+        ipsFocusTimer = setTimeout(() => {
+          ipsFocusTimer = null;
+          if (isSkyItemSheetOpen()) return;
+          document.getElementById(nextId)?.focus();
+        }, 40);
       }
     }
 
