@@ -1970,22 +1970,6 @@
       background: #edf7fd; border: 1px solid #bae0f5; font-size: 14px;
     }
     .inv-cart-ico-btn.del { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
-    .inv-nb-toggle {
-      min-height: 30px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-      background: #edf7fd;
-      color: var(--secondary);
-      border: 1.5px solid #bae0f5;
-      white-space: nowrap;
-    }
-    .inv-nb-toggle.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #0284c7;
-    }
 
     .inv-change-bar {
       display: flex; flex-direction: column; gap: 8px;
@@ -2918,16 +2902,6 @@
       background: #17304d;
       border-color: #2a4f78;
       color: #e6f1ff;
-    }
-    body.theme-dark .inv-nb-toggle {
-      background: #102136;
-      color: #cfe4fa;
-      border-color: #254466;
-    }
-    body.theme-dark .inv-nb-toggle.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
     }
     body.theme-dark .inv-cart-ico-btn.del {
       background: #3b1822;

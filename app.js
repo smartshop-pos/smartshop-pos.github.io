@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 55;
+    const APP_VERSION_NUM = 57;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -96,7 +96,6 @@
     let invDiscountMode = 'amount'; // 'amount' | 'pct' (purchase / purchase_return only)
     let invChangeEditedSide = null; // null | 'usd' | 'syp'
     let invPurchExpExpanded = false;
-    let invNotebookMode = false;
     const itemPickerStates = {
       inv: { catId: '', query: '', browseOpen: false },
       ldg: { catId: '', query: '', browseOpen: false },
@@ -2969,51 +2968,92 @@
       setItemPickerValue('inv', '', false);
     }
 
-    function syncInvNotebookModeBtn() {
-      const btn = document.getElementById('btn-inv-notebook-mode');
-      if (!btn) return;
-      btn.classList.toggle('active', Boolean(invNotebookMode));
-      btn.textContent = invNotebookMode ? '📓 وضع الدفتر ✓' : '📓 وضع الدفتر';
-    }
-
-    function toggleInvNotebookMode() {
-      invNotebookMode = !invNotebookMode;
-      syncInvNotebookModeBtn();
-      saveInvoiceDraft();
-    }
-
-    function mergeInvoiceLinesForPost(lines, curr) {
-      if (!Array.isArray(lines) || lines.length <= 1) return Array.isArray(lines) ? lines.slice() : [];
-      const tol = curr === 'SYP' ? 0.5 : 0.002;
-      const dec = curr === 'SYP' ? 2 : 3;
-      const merged = [];
-      lines.forEach(ln => {
-        const isSub = Boolean(ln.sold_in_sub_unit);
-        const exist = merged.find(x =>
-          Number(x.item_id) === Number(ln.item_id)
-          && Boolean(x.sold_in_sub_unit) === isSub
-          && Math.abs(Number(isSub ? x.display_unit_price : x.unit_price) - Number(isSub ? ln.display_unit_price : ln.unit_price)) <= tol
-        );
-        if (exist) {
-          if (isSub) {
-            const sumDispQty = Math.round(Number(exist.display_qty || 0) + Number(ln.display_qty || 0));
-            const factor = Math.max(1, Number(exist.sub_unit_factor || ln.sub_unit_factor || 1));
-            const newTotal = roundClean(sumDispQty * Number(exist.display_unit_price || 0), dec);
-            const newBaseQty = Math.max(0.000001, roundClean(sumDispQty / factor, 6));
-            exist.display_qty = sumDispQty;
-            exist.qty = newBaseQty;
-            exist.line_total = newTotal;
-            exist.unit_price = roundClean(newTotal / newBaseQty, 4);
-          } else {
-            exist.qty = roundClean(Number(exist.qty) + Number(ln.qty), 4);
-            exist.display_qty = exist.qty;
-            exist.line_total = roundClean(exist.qty * Number(exist.unit_price), dec);
+    // جلب بنود فاتورة مرتّبة حرفياً حسب تسلسل الإدخال الأصلي (ii.id ASC) بدون أي دمج
+    async function fetchOrderedInvoiceItems(invId) {
+      const [detRes, subRes] = await Promise.all([
+        sb.rpc('rpc_get_invoice_items_detail', { p_invoice_id: invId }),
+        Promise.resolve(sb.rpc('rpc_get_invoice_sub_units', { p_invoice_id: invId })).catch(() => ({ data: null, error: null }))
+      ]);
+      if (detRes.error) return { lines: [], error: detRes.error };
+      const rawRows = Array.isArray(detRes.data) ? detRes.data.slice() : [];
+      if (rawRows.length > 1 && rawRows.every(r => r && r.id != null && Number.isFinite(Number(r.id)))) {
+        rawRows.sort((a, b) => Number(a.id) - Number(b.id));
+      }
+      const subRows = (!subRes?.error && Array.isArray(subRes?.data)) ? subRes.data.slice() : [];
+      if (subRows.length > 1 && subRows.every(r => r && r.id != null && Number.isFinite(Number(r.id)))) {
+        subRows.sort((a, b) => Number(a.id) - Number(b.id));
+      }
+      const subUsed = new Set();
+      const lines = rawRows.map(r => {
+        const it = itemsList.find(x => Number(x.id) === Number(r.item_id));
+        let subTag = null;
+        if (r.sold_in_sub_unit) {
+          subTag = r;
+        } else if (subRows.length) {
+          let mIdx = -1;
+          if (r.id != null) {
+            mIdx = subRows.findIndex((sr, si) => !subUsed.has(si) && sr.sold_in_sub_unit && sr.id != null && Number(sr.id) === Number(r.id));
           }
-        } else {
-          merged.push({ ...ln });
+          if (mIdx < 0) {
+            mIdx = subRows.findIndex((sr, si) => !subUsed.has(si) && sr.sold_in_sub_unit && Number(sr.item_id) === Number(r.item_id) && Math.abs(Number(sr.qty || 0) - Number(r.qty || 0)) < 0.001);
+          }
+          if (mIdx >= 0) { subUsed.add(mIdx); subTag = subRows[mIdx]; }
         }
+        return {
+          id: r.id != null ? Number(r.id) : null,
+          item_id: Number(r.item_id),
+          name: r.item_name || (it ? it.name : `مادة #${r.item_id}`),
+          unit_name: r.unit_name || (it ? getUnitNameById(it.unit_id) : ''),
+          allow_decimals: it ? itemAllowsDecimals(it) : true,
+          qty: Number(r.qty || 0),
+          unit_price: Number(r.unit_price || 0),
+          line_total: Number(r.line_total || (Number(r.qty || 0) * Number(r.unit_price || 0))),
+          sold_in_sub_unit: Boolean(subTag?.sold_in_sub_unit),
+          display_unit_name: subTag?.display_unit_name || '',
+          display_qty: Number(subTag?.display_qty || 0),
+          display_unit_price: Number(subTag?.display_unit_price || 0),
+          sub_unit_factor: Number(it?.pieces_per_unit || 0)
+        };
       });
-      return merged;
+      return { lines, error: null };
+    }
+
+    function isStockOutflowInvoiceType(invType = null) {
+      const t = invType || (
+        (invPayMode === 'owner_draw' && canUseOwnerDrawMode())
+          ? 'owner_draw'
+          : (document.getElementById('inv-type')?.value || 'sale')
+      );
+      return t === 'sale' || t === 'owner_draw' || t === 'purchase_return';
+    }
+
+    function fmtStockQtyUnit(val, it) {
+      const n = roundClean(Number(val || 0), 3);
+      const dec = Number.isInteger(n) ? 0 : (Math.abs(n * 100 - Math.round(n * 100)) < 0.001 ? 2 : 3);
+      const u = it ? (getUnitNameById(it.unit_id) || '') : '';
+      return fmt(n, dec) + (u ? ` ${u}` : '');
+    }
+
+    function checkCumulativeInvoiceStockGuard(linesToCheck, invType = null) {
+      if (!isStockOutflowInvoiceType(invType) || storeCfg?.allow_negative_stock) {
+        return { ok: true };
+      }
+      const totalsMap = new Map();
+      (Array.isArray(linesToCheck) ? linesToCheck : []).forEach(ln => {
+        const iid = Number(ln?.item_id || 0);
+        if (!iid) return;
+        totalsMap.set(iid, (totalsMap.get(iid) || 0) + Number(ln.qty || 0));
+      });
+      for (const [iid, reqTotal] of totalsMap.entries()) {
+        const it = itemsList.find(x => Number(x.id) === iid);
+        if (!it) continue;
+        const avail = Number(it.stock_qty || 0);
+        if (reqTotal > avail + 0.0005) {
+          const msg = `لا يمكن المتابعة: مجموع «${it.name}» في الفاتورة (${fmtStockQtyUnit(reqTotal, it)}) يتجاوز رصيد المخزن المتاح (${fmtStockQtyUnit(Math.max(0, avail), it)}).`;
+          return { ok: false, item: it, avail, reqTotal, message: msg };
+        }
+      }
+      return { ok: true };
     }
 
     function addOrUpdateInvCartLine() {
@@ -3023,21 +3063,46 @@
       const pr = Math.max(0, parseNum(document.getElementById('inv-price')?.value));
       const curr = document.getElementById('inv-curr')?.value || 'SYP';
 
-      if (!itemId || !it) { toast('اختر المادة أولاً', 'error'); return; }
-      if (qty <= 0) { toast('أدخل الكمية (أو الإجمالي مع السعر)', 'error'); return; }
+      if (!itemId || !it) { toast('اختر المادة أولاً', 'error'); return false; }
+      if (qty <= 0) { toast('أدخل الكمية (أو الإجمالي مع السعر)', 'error'); return false; }
       const sm = getItemSubUnitMeta(it);
       const isSub = (sm.enabled && invLineUnitMode === 'sub');
       if (isSub && !Number.isInteger(qty)) {
         toast(`البيع بالـ ${sm.name} يتطلب عدداً صحيحاً`, 'error');
-        return;
+        return false;
       }
       if (!isSub && !itemAllowsDecimals(it) && !Number.isInteger(qty)) {
         toast(`المادة "${it.name}" لا تقبل الكسور — يرجى إدخال كمية صحيحة`, 'error');
-        return;
+        return false;
       }
 
       const lineObj = buildInvCartLineObject(it, qty, pr, curr, invLineUnitMode);
-      const dec = curr === 'SYP' ? 2 : 3;
+
+      // حارس المخزون التراكمي الفوري: يمنع إضافة السطر فوراً إذا تجاوز مجموع كمية المادة في السلة رصيد المخزن
+      if (isStockOutflowInvoiceType() && !storeCfg?.allow_negative_stock) {
+        const inCartOtherQty = invCart.reduce((acc, ln, idx) => {
+          if (idx === invEditLineIdx) return acc;
+          return Number(ln.item_id) === Number(it.id) ? acc + Number(ln.qty || 0) : acc;
+        }, 0);
+        const totalReqQty = inCartOtherQty + Number(lineObj.qty || 0);
+        const availQty = Number(it.stock_qty || 0);
+        if (totalReqQty > availQty + 0.0005) {
+          const safeAvail = Math.max(0, availQty);
+          const remBase = Math.max(0, roundClean(safeAvail - inCartOtherQty, 4));
+          let remTxt = fmtStockQtyUnit(remBase, it);
+          if (isSub && sm.factor > 0) {
+            const remPcs = Math.max(0, Math.floor((remBase + 1e-6) * sm.factor));
+            remTxt = `${fmt(remPcs, 0)} ${sm.name} (${remTxt})`;
+          }
+          const msg = inCartOtherQty > 0.0001
+            ? `ممنوع الإضافة: رصيد «${it.name}» في المخزن (${fmtStockQtyUnit(safeAvail, it)}) لا يكفي — يوجد بالسلة (${fmtStockQtyUnit(inCartOtherQty, it)}) والمتبقي المتاح (${remTxt}) فقط.`
+            : `ممنوع الإضافة: الكمية المطلوبة (${isSub ? `${fmt(qty, 0)} ${sm.name}` : fmtStockQtyUnit(lineObj.qty, it)}) تتجاوز رصيد «${it.name}» المتاح في المخزن (${fmtStockQtyUnit(safeAvail, it)}).`;
+          toast(msg, 'error');
+          const qtyEl = document.getElementById('inv-qty');
+          if (qtyEl) { qtyEl.focus(); qtyEl.select?.(); }
+          return false;
+        }
+      }
 
       if (invEditLineIdx >= 0 && invEditLineIdx < invCart.length) {
         invCart[invEditLineIdx] = lineObj;
@@ -3053,6 +3118,7 @@
       renderInvCart();
       recalcInv();
       saveInvoiceDraft();
+      return true;
     }
 
     function editInvCartLine(idx) {
@@ -3688,7 +3754,6 @@
         const draft = {
           invType: document.getElementById('inv-type')?.value || (activeInvoiceMode === 'purchases' ? 'purchase' : 'sale'),
           payMode: invPayMode,
-          notebookMode: invNotebookMode,
           partyId: document.getElementById('inv-party-sel')?.value || '',
           curr: document.getElementById('inv-curr')?.value || 'SYP',
           tier: document.getElementById('inv-tier')?.value || 'retail',
@@ -3749,8 +3814,6 @@
         if (d.notes && document.getElementById('inv-notes')) document.getElementById('inv-notes').value = d.notes;
         if (d.discountMode) setInvDiscountMode(d.discountMode, true);
         if (d.discount && document.getElementById('inv-discount')) document.getElementById('inv-discount').value = d.discount;
-        invNotebookMode = Boolean(d.notebookMode);
-        syncInvNotebookModeBtn();
         if (Array.isArray(d.cart)) invCart = d.cart;
 
         const restoredIt = d.itemId ? itemsList.find(it => String(it.id) === String(d.itemId)) : null;
@@ -3794,8 +3857,6 @@
       refreshInvUnitModeBarUI(null);
       syncInvEntryFieldLocks(null);
       invPayMode = 'normal';
-      invNotebookMode = false;
-      syncInvNotebookModeBtn();
       invDiscountMode = 'amount';
       invChangeEditedSide = null;
       lastInvCurrency = 'SYP';
@@ -3831,7 +3892,7 @@
 
     async function postStoreInvoice() {
       if (invEditLineIdx >= 0) {
-        addOrUpdateInvCartLine();
+        if (!addOrUpdateInvCartLine()) return;
       }
       let linesToPost = invCart.slice();
       if (!linesToPost.length) {
@@ -3853,6 +3914,11 @@
       }
 
       const calc = computeInvoiceTotals();
+      const stockGuard = checkCumulativeInvoiceStockGuard(linesToPost, calc.invType);
+      if (!stockGuard.ok) {
+        toast(stockGuard.message, 'error');
+        return;
+      }
       if (!calc.isDraw && calc.discExceeds) {
         toast(calc.effDiscMode === 'pct' ? 'نسبة الحسم يجب أن تكون بين 0% و 100%' : 'قيمة الحسم لا يمكن أن تتجاوز المجموع الفرعي للفاتورة', 'error');
         return;
@@ -4086,39 +4152,9 @@
         if (invRes.error || !invRes.data) { toast('تعذّر العثور على الفاتورة', 'error'); return; }
         inv = invRes.data;
       }
-      const [detRes, subRes] = await Promise.all([
-        sb.rpc('rpc_get_invoice_items_detail', { p_invoice_id: inv.id }),
-        Promise.resolve(sb.rpc('rpc_get_invoice_sub_units', { p_invoice_id: inv.id })).catch(() => ({ data: null, error: null }))
-      ]);
-      const { data: rows, error } = detRes;
+      const { lines: mappedLines, error } = await fetchOrderedInvoiceItems(inv.id);
       if (error) { toast('تعذّر تحميل بنود الفاتورة: ' + error.message, 'error'); return; }
-      const subRows = (!subRes?.error && Array.isArray(subRes?.data)) ? subRes.data : [];
-      const subUsed = new Set();
-
       const partyName = inv.invoice_type === 'owner_draw' ? 'مسحوبات المالك (بالتكلفة)' : (partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي');
-      const mappedLines = (rows || []).map(r => {
-        const it = itemsList.find(x => Number(x.id) === Number(r.item_id));
-        let subTag = null;
-        if (r.sold_in_sub_unit) {
-          subTag = r;
-        } else if (subRows.length) {
-          const matchIdx = subRows.findIndex((sr, si) => !subUsed.has(si) && sr.sold_in_sub_unit && Number(sr.item_id) === Number(r.item_id) && Math.abs(Number(sr.qty || 0) - Number(r.qty || 0)) < 0.001);
-          if (matchIdx >= 0) { subUsed.add(matchIdx); subTag = subRows[matchIdx]; }
-        }
-        return {
-          item_id: r.item_id,
-          name: r.item_name || (it ? it.name : `مادة #${r.item_id}`),
-          unit_name: r.unit_name || (it ? getUnitNameById(it.unit_id) : ''),
-          allow_decimals: it ? itemAllowsDecimals(it) : true,
-          qty: Number(r.qty || 0),
-          unit_price: Number(r.unit_price || 0),
-          line_total: Number(r.line_total || (Number(r.qty || 0) * Number(r.unit_price || 0))),
-          sold_in_sub_unit: Boolean(subTag?.sold_in_sub_unit),
-          display_unit_name: subTag?.display_unit_name || '',
-          display_qty: Number(subTag?.display_qty || 0),
-          display_unit_price: Number(subTag?.display_unit_price || 0)
-        };
-      });
 
       renderInvoicePdfSheet({
         doc_no: inv.doc_no,
@@ -4382,40 +4418,12 @@
       if (reason === null) return;
       if (!reason.trim()) { toast('يرجى كتابة سبب الإلغاء أولاً', 'error'); return; }
 
-      // قراءة بنود الفاتورة وبيانات القطعة مسبقاً قبل الإلغاء لتمكين استعادتها كمسودة جاهزة للتعديل
+      // قراءة بنود الفاتورة مرتّبة بتسلسل الإدخال الأصلي قبل الإلغاء لاستعادتها حرفياً كمسودة
       let draftLines = [];
       try {
-        const [detRes, subRes] = await Promise.all([
-          sb.rpc('rpc_get_invoice_items_detail', { p_invoice_id: invId }),
-          Promise.resolve(sb.rpc('rpc_get_invoice_sub_units', { p_invoice_id: invId })).catch(() => ({ data: null, error: null }))
-        ]);
-        const subRows = (!subRes?.error && Array.isArray(subRes?.data)) ? subRes.data : [];
-        const subUsed = new Set();
-        if (!detRes?.error && Array.isArray(detRes?.data)) {
-          draftLines = detRes.data.map(r => {
-            const it = itemsList.find(x => Number(x.id) === Number(r.item_id));
-            let subTag = null;
-            if (r.sold_in_sub_unit) {
-              subTag = r;
-            } else if (subRows.length) {
-              const mIdx = subRows.findIndex((sr, si) => !subUsed.has(si) && sr.sold_in_sub_unit && Number(sr.item_id) === Number(r.item_id) && Math.abs(Number(sr.qty || 0) - Number(r.qty || 0)) < 0.001);
-              if (mIdx >= 0) { subUsed.add(mIdx); subTag = subRows[mIdx]; }
-            }
-            return {
-              item_id: r.item_id,
-              name: r.item_name || (it ? it.name : `مادة #${r.item_id}`),
-              unit_name: r.unit_name || (it ? getUnitNameById(it.unit_id) : ''),
-              allow_decimals: it ? itemAllowsDecimals(it) : true,
-              qty: Number(r.qty || 0),
-              unit_price: Number(r.unit_price || 0),
-              line_total: Number(r.line_total || (Number(r.qty || 0) * Number(r.unit_price || 0))),
-              sold_in_sub_unit: Boolean(subTag?.sold_in_sub_unit),
-              display_unit_name: subTag?.display_unit_name || '',
-              display_qty: Number(subTag?.display_qty || 0),
-              display_unit_price: Number(subTag?.display_unit_price || 0),
-              sub_unit_factor: Number(it?.pieces_per_unit || 0)
-            };
-          });
+        const ordRes = await fetchOrderedInvoiceItems(invId);
+        if (!ordRes.error && Array.isArray(ordRes.lines)) {
+          draftLines = ordRes.lines;
         }
       } catch {}
 
@@ -9752,35 +9760,10 @@
         lazyInvoiceDetailsCache.set(idNum, { loading: true });
         renderPartyStatementView();
         try {
-          const [detRes, subRes] = await Promise.all([
-            sb.rpc('rpc_get_invoice_items_detail', { p_invoice_id: idNum }),
-            Promise.resolve(sb.rpc('rpc_get_invoice_sub_units', { p_invoice_id: idNum })).catch(() => ({ data: null, error: null }))
-          ]);
-          if (detRes.error) throw detRes.error;
-          const subRows = (!subRes?.error && Array.isArray(subRes?.data)) ? subRes.data : [];
-          const subUsed = new Set();
+          const ordRes = await fetchOrderedInvoiceItems(idNum);
+          if (ordRes.error) throw ordRes.error;
           const rowMeta = lastStatementRows.find(r => Number(r.invoice_id) === idNum) || {};
-          const itemsArr = (detRes.data || []).map(r => {
-            const it = itemsList.find(x => Number(x.id) === Number(r.item_id));
-            let subTag = null;
-            if (r.sold_in_sub_unit) subTag = r;
-            else if (subRows.length) {
-              const mIdx = subRows.findIndex((sr, si) => !subUsed.has(si) && sr.sold_in_sub_unit && Number(sr.item_id) === Number(r.item_id) && Math.abs(Number(sr.qty || 0) - Number(r.qty || 0)) < 0.001);
-              if (mIdx >= 0) { subUsed.add(mIdx); subTag = subRows[mIdx]; }
-            }
-            return {
-              name: r.item_name || (it ? it.name : `مادة #${r.item_id}`),
-              unit_name: r.unit_name || (it ? getUnitNameById(it.unit_id) : ''),
-              allow_decimals: it ? itemAllowsDecimals(it) : true,
-              qty: Number(r.qty || 0),
-              unit_price: Number(r.unit_price || 0),
-              line_total: Number(r.line_total || (Number(r.qty || 0) * Number(r.unit_price || 0))),
-              sold_in_sub_unit: Boolean(subTag?.sold_in_sub_unit),
-              display_unit_name: subTag?.display_unit_name || '',
-              display_qty: Number(subTag?.display_qty || 0),
-              display_unit_price: Number(subTag?.display_unit_price || 0)
-            };
-          });
+          const itemsArr = ordRes.lines;
           const netTot = Number(rowMeta.inv_net_total ?? itemsArr.reduce((a, x) => a + Number(x.line_total || 0), 0));
           const credAmt = Number(rowMeta.inv_credit_amount ?? (rowMeta.is_cash_invoice ? 0 : Math.max(rowMeta.debit || 0, rowMeta.credit || 0)));
           lazyInvoiceDetailsCache.set(idNum, {
