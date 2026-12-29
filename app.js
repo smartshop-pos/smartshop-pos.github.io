@@ -1,7 +1,7 @@
     window.__skyAppBooted = true;
     const RAW_SB_ENDPOINT = 'https://ygdmcrvtutprzouapvbv.supabase.co';
     // ضع هنا رابط Cloudflare Worker الخاص بـ SMART SHOP POS إذا كنت ستستخدمه بدون VPN، أو اتركه فارغاً للاتصال المباشر بـ Supabase
-    const DEFAULT_BRIDGE_URL = '';
+    const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
     const APP_VERSION_NUM = 55;
