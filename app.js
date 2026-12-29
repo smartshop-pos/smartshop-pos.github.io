@@ -628,6 +628,15 @@
     }
 
     let skySyncConnState = 'online'; // 'live' | 'online' | 'syncing' | 'stale' | 'offline'
+    const skySyncClientId = genUuid();
+    let skyRealtimeChannel = null;
+    let skyRealtimeConnected = false;
+    let skySyncDebounceTimer = null;
+    let skySyncPendingDomains = new Set();
+    let skySyncHeartbeatTimer = null;
+    let skySyncLastStamps = null;
+    let skySyncInFlight = false;
+    let skySyncHooksBound = false;
 
     function setConnIndicatorState(state) {
       skySyncConnState = state || (navigator.onLine ? 'online' : 'offline');
@@ -15082,15 +15091,7 @@
     // • قناة Broadcast معزولة لكل متجر: pos_sky_sync_store_${storeId} (Zero-Data: أسماء المجالات فقط)
     // • نبضة احتياطية تكيّفية عبر rpc_get_sync_stamps(): كل 60 ثانية عند ⚡ أو 25 ثانية عند انقطاع WebSocket
     // • صامت تماماً (بدون رسائل toast مزعجة أثناء العمل) + حماية المسودات المفتوحة + تنبيه الكشف المفتوح
-    const skySyncClientId = genUuid();
-    let skyRealtimeChannel = null;
-    let skyRealtimeConnected = false;
-    let skySyncDebounceTimer = null;
-    let skySyncPendingDomains = new Set();
-    let skySyncHeartbeatTimer = null;
-    let skySyncLastStamps = null;
-    let skySyncInFlight = false;
-    let skySyncHooksBound = false;
+    // (Realtime state variables hoisted near updateConn to prevent TDZ)
 
     function isUserEditingUnsavedForm() {
       if (hasUnsavedInvoiceWork()) return true;
