@@ -715,8 +715,15 @@
     updateConn();
 
     function initClient() {
-      if (!sb && window.supabase) {
-        sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+      if (!sb && window.supabase && typeof window.supabase.createClient === 'function') {
+        sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false,
+            lock: async (_name, _acquireTimeout, fn) => await fn()
+          }
+        });
       }
       return Boolean(sb);
     }
@@ -954,14 +961,20 @@
         return false;
       }
 
-      setLoginStatusMsg('', 'info');
+      setLoginStatusMsg('✅ تم التحقق من الحساب — جاري تحميل بيانات المحل...', 'info');
       try { localStorage.removeItem('sky_pos_pass'); } catch {}
       if (document.getElementById('remember-creds')?.checked) {
         localStorage.setItem('sky_pos_user', raw);
       } else {
         localStorage.removeItem('sky_pos_user');
       }
-      await enterApp(data.user);
+      try {
+        await enterApp(data.user);
+      } catch (enterErr) {
+        const em = 'تعذّر فتح لوحة النظام: ' + translateSystemErrorToArabic(enterErr?.message || String(enterErr));
+        setLoginStatusMsg(em, 'error');
+        toast(em, 'error');
+      }
       return false;
     }
 
@@ -977,7 +990,15 @@
     }
 
     async function enterApp(user) {
-      let { data: prof } = await sb.from('user_profiles').select('*').eq('id', user.id).maybeSingle();
+      const profRes = await sb.from('user_profiles').select('*').eq('id', user.id).maybeSingle();
+      if (profRes.error) {
+        const pm = 'تعذّر قراءة ملف المستخدم: ' + translateSystemErrorToArabic(profRes.error.message);
+        setLoginStatusMsg(pm, 'error');
+        toast(pm, 'error');
+        if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+        return;
+      }
+      let prof = profRes.data;
       if (!prof) {
         // First-ever user becomes super_admin automatically
         const { data: bootRes, error: bootErr } = await sb.rpc('rpc_bootstrap_super_admin', { p_full_name: 'مدير النظام' });
@@ -987,7 +1008,9 @@
         }
       }
       if (!prof || !prof.is_active) {
-        toast('هذا الحساب غير مفعّل أو موقوف حالياً', 'error');
+        const im = 'هذا الحساب غير مفعّل أو موقوف حالياً';
+        setLoginStatusMsg(im, 'error');
+        toast(im, 'error');
         await sb.auth.signOut();
         if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
         return;
@@ -1002,9 +1025,13 @@
       }
       if (stRes.error || !stRes.data) {
         if (isTransientNetworkError(stRes.error)) {
-          toast('تعذّر الاتصال بالخادم حالياً — تحقّق من الإنترنت ثم أعد المحاولة', 'error');
+          const sm = 'تعذّر الاتصال بالخادم حالياً — تحقّق من الإنترنت ثم أعد المحاولة';
+          setLoginStatusMsg(sm, 'error');
+          toast(sm, 'error');
         } else {
-          toast(stRes.error?.message || 'تعذّر التحقق من حالة الاشتراك — يرجى المحاولة لاحقاً', 'error');
+          const sm = translateSystemErrorToArabic(stRes.error?.message || 'تعذّر التحقق من حالة الاشتراك — يرجى المحاولة لاحقاً');
+          setLoginStatusMsg(sm, 'error');
+          toast(sm, 'error');
           await sb.auth.signOut();
         }
         if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
@@ -1029,6 +1056,7 @@
 
       me = prof;
       document.body.classList.remove('auth-view');
+      setLoginStatusMsg('', 'info');
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('sub-lock-screen')?.classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
