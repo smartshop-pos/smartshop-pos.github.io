@@ -965,6 +965,10 @@
       return false;
     }
 
+    document.getElementById('login-form')?.addEventListener('submit', (ev) => {
+      handleLoginSubmit(ev);
+    });
+
     async function logoutUser() {
       try { if (typeof stopHybridRealtimeSync === 'function') stopHybridRealtimeSync(); } catch {}
       try { localStorage.removeItem('sky_pos_pass'); } catch {}
