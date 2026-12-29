@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v53 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v55 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="styles.css?v=53" />
+  <link rel="stylesheet" href="styles.css?v=55" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v53):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v55):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v53]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v55]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -264,7 +264,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v53</span>
+          <span class="login-ver-badge" dir="ltr">v55</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -336,7 +336,7 @@
       <div class="topbar-inner">
         <div class="topbar-row1">
           <div class="brand" style="flex:1;">
-            <span class="brand-capsule" id="conn-badge" title="متصل بالإنترنت" aria-label="متصل بالإنترنت">
+            <span class="brand-capsule" id="conn-badge" onclick="onConnBadgeTap()" title="متصل بالإنترنت" aria-label="متصل بالإنترنت">
               <svg class="brand-cap-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-width="2.9"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.36" stroke="#7dd3fc" stroke-width="2.4"/><circle cx="16.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.3" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.3" fill="#ffffff"/><rect x="29.5" y="24.2" width="4.6" height="12.6" rx="2.2" fill="#7dd3fc"/></svg>
               <span class="dot-online conn-cap-dot" id="conn-dot"></span>
             </span>
@@ -349,7 +349,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v53</span>
+                  <span class="ver-pill" dir="ltr">v55</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -372,7 +372,10 @@
           </div>
           <div class="hdr-stat-card hdr-stat-clickable" id="hdr-rate-card" onclick="onHeaderRateCardTap()" title="فتح إعدادات سعر الصرف">
             <div class="hdr-stat-lbl" id="hdr-lbl-3">💱 سعر الصرف</div>
-            <div class="hdr-stat-val num" id="hdr-val-3">15,000</div>
+            <div class="hdr-rate-val-row">
+              <div class="hdr-stat-val num" id="hdr-val-3">15,000</div>
+              <span class="hdr-pr-pill num hidden" id="hdr-pricing-rate-pill" title="سعر صرف التسعير المنفصل للنشرات والبيع"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -2416,6 +2419,11 @@
                 <div class="tile-title">كشف الوحدات الكبرى ($)</div>
                 <div class="tile-sub">أسعار الطرد / الطن بالدولار للعرض وPDF فقط</div>
               </button>
+              <button type="button" class="sub-hub-tile span-2-mob" onclick="openItemsSub('pricing_custom_list')">
+                <div class="tile-icon sb-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="7" width="26" height="34" rx="4.5" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M14 15H28M14 22H24M14 29H22" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="33" r="8" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M30.5 33L33 35.5L38 30.5" stroke="var(--ico-dark)" stroke-width="2.6"/></svg></div>
+                <div class="tile-title">النشرة المخصّصة والقوالب</div>
+                <div class="tile-sub">قوالب سحابية جاهزة • فلاتر مرنة • PDF للواتساب</div>
+              </button>
             </div>
           </div>
 
@@ -2657,6 +2665,93 @@
               </div>
             </div>
           </div>
+
+          <!-- الفرع 5-5: شاشة النشرة المخصّصة الأصلية والقوالب السحابية (v141-v145) -->
+          <div id="items-sub-pricing_custom_list" class="hidden owner-only">
+            <div class="card">
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>📑 النشرة المخصّصة والقوالب السحابية</span>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportCustomPriceListPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تصدير PDF</span></button>
+              </div>
+
+              <!-- شريط القوالب السحابية العلوي (سطر واحد: قائمة القوالب + حفظ ذكي + حذف + جديد) -->
+              <div class="cpl-tpl-bar">
+                <select id="cpl-tpl-sel" onchange="onCustomPriceTemplateSelected()" style="flex:1;min-width:150px;min-height:40px;">
+                  <option value="">-- اختر قالباً محفوظاً (أو أنشئ نشرة جديدة) --</option>
+                </select>
+                <button type="button" id="btn-cpl-save-tpl" class="btn-primary btn-sm" onclick="saveCustomPriceTemplate()">💾 حفظ قالب</button>
+                <button type="button" id="btn-cpl-del-tpl" class="btn-outline btn-sm hidden" style="color:var(--danger);border-color:var(--tone-red-bd);" onclick="deleteCustomPriceTemplate()" title="حذف القالب المحدد">🗑️</button>
+                <button type="button" class="btn-outline btn-sm" onclick="resetCustomPriceListFilters()" title="نشرة جديدة">✨ جديد</button>
+              </div>
+
+              <!-- فلاتر النشرة المرنة -->
+              <div class="grid grid-4 mb-2">
+                <div>
+                  <label>العملة</label>
+                  <select id="cpl-curr" onchange="renderCustomPriceListScreen()">
+                    <option value="SYP">ليرة سورية (ل.س)</option>
+                    <option value="USD">دولار أمريكي ($)</option>
+                    <option value="BOTH">كلاهما (ل.س + $)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>مستوى السعر</label>
+                  <select id="cpl-tier" onchange="renderCustomPriceListScreen()">
+                    <option value="both">مفرق + جملة</option>
+                    <option value="retail">مفرق فقط</option>
+                    <option value="wholesale">جملة فقط</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الصنف</label>
+                  <select id="cpl-cat" onchange="renderCustomPriceListScreen()">
+                    <option value="">-- كل الأصناف --</option>
+                  </select>
+                </div>
+                <div>
+                  <label>عنوان مخصّص (اختياري)</label>
+                  <input type="text" id="cpl-custom-title" placeholder="تلقائي حسب الفلاتر..." oninput="renderCustomPriceListScreen()" style="min-height:44px;" />
+                </div>
+              </div>
+
+              <!-- اختيار مواد محددة عبر منتقي المواد السريع المعتمد -->
+              <div class="mb-2">
+                <input type="hidden" id="cpl-item-sel" value="" />
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
+                  <label style="margin:0;">مواد محددة في النشرة (اتركه فارغاً لشمول كافة مواد الصنف)</label>
+                  <div class="flex items-center gap-1">
+                    <button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="openSkyItemSheet('cpl')">➕ إضافة مادة</button>
+                    <button type="button" id="btn-cpl-clear-items" class="btn-outline btn-sm hidden" style="min-height:32px;padding:3px 9px;font-size:12px;color:var(--danger);" onclick="clearCustomPriceSelectedItems()">مسح المختارة</button>
+                  </div>
+                </div>
+                <div id="cpl-selected-chips" class="cpl-selected-chips hidden"></div>
+              </div>
+
+              <!-- خيارات العرض والطباعة -->
+              <div class="cpl-opts-row mb-2">
+                <label class="cpl-opt-check"><input type="checkbox" id="cpl-changed-only" onchange="renderCustomPriceListScreen()" /><span>المتغيّرة فقط (▲/▼)</span></label>
+                <label class="cpl-opt-check"><input type="checkbox" id="cpl-show-arrows" checked onchange="renderCustomPriceListScreen()" /><span>أسهم التغيّر (▲/▼)</span></label>
+                <label class="cpl-opt-check"><input type="checkbox" id="cpl-show-rate" checked onchange="renderCustomPriceListScreen()" /><span>إظهار الصرف بالـ PDF</span></label>
+                <label class="cpl-opt-check"><input type="checkbox" id="cpl-use-pinned" checked onchange="renderCustomPriceListScreen()" /><span>المثبّتة أولاً 📌</span></label>
+              </div>
+
+              <div class="cpl-preview-banner mb-2">
+                <div id="cpl-auto-title-preview" class="font-bold text-sm" style="color:var(--secondary);">نشرة الأسعار</div>
+                <span id="cpl-count-badge" class="badge badge-info num">0 مادة</span>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead id="cpl-thead">
+                    <tr><th>#</th><th>المادة</th><th>الوحدة</th><th>الجملة</th><th>المفرق</th></tr>
+                  </thead>
+                  <tbody id="cpl-tbody">
+                    <tr><td colspan="5" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
         <!-- Dedicated Customers & Suppliers Section (Two Main Icons: Add/Directory + Statement) -->
         <div id="store-sec-parties" class="store-panel hidden">
@@ -2758,16 +2853,37 @@
                   <button type="button" class="btn-pdf btn-sm" onclick="exportPartiesDirectoryPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
-              <div class="mb-2">
-                <input type="text" id="pt-dir-search" placeholder="🔍 بحث بالاسم أو رقم الهاتف..." oninput="renderPartiesDirectory()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+              <!-- شريط مؤشرات KPIs الذكي أعلى دليل الزبائن والموردين (v135) -->
+              <div id="pt-dir-kpi-grid" class="pt-kpi-grid mb-2">
+                <div class="stat-box">
+                  <div class="stat-label">👥 الحسابات (النشطة)</div>
+                  <div class="stat-val num" id="pt-kpi-count">0 (0)</div>
+                </div>
+                <div class="stat-box" style="background:var(--tone-blue-bg);border-color:var(--tone-blue-bd);">
+                  <div class="stat-label" style="color:var(--tone-blue-ink);">📈 لنا عند الزبائن</div>
+                  <div class="stat-val num" style="color:var(--tone-blue-ink);" id="pt-kpi-cust">0 ل.س</div>
+                </div>
+                <div class="stat-box owner-only" style="background:var(--tone-amber-bg);border-color:var(--tone-amber-bd);">
+                  <div class="stat-label" style="color:var(--tone-amber-ink);">📉 علينا للموردين</div>
+                  <div class="stat-val num" style="color:var(--tone-amber-ink);" id="pt-kpi-supp">0 ل.س</div>
+                </div>
+                <button type="button" id="pt-kpi-stale-btn" class="stat-box pt-kpi-clickable" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);text-align:right;cursor:pointer;" onclick="togglePartyDirStaleFilter()" title="انقر لتصفية الحسابات ذات الذمم الراكدة (14 يوماً فأكثر)">
+                  <div class="stat-label" style="color:var(--tone-red-ink);">⏳ ذمم راكدة (≥ 14 يوم)</div>
+                  <div class="stat-val num" style="color:var(--tone-red-ink);" id="pt-kpi-stale">0 حساب</div>
+                </button>
+              </div>
+
+              <div class="flex gap-1 mb-2 flex-wrap">
+                <input type="text" id="pt-dir-search" placeholder="🔍 بحث بالاسم أو رقم الهاتف..." oninput="renderPartiesDirectory()" style="flex:1;min-width:180px;min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <button type="button" id="btn-pt-stale-flt" class="stmt-filter-pill" onclick="togglePartyDirStaleFilter()">⏳ الراكدة فقط</button>
               </div>
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>العملة</th><th>الرصيد</th><th>إجراء</th></tr>
+                    <tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>العملة</th><th>الرصيد</th><th>آخر فاتورة</th><th>إجراء</th></tr>
                   </thead>
                   <tbody id="parties-dir-tbody">
-                    <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حسابات مسجّلة بعد</td></tr>
+                    <tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد حسابات مسجّلة بعد</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -2811,6 +2927,11 @@
                   <button type="button" class="seg-btn" id="btn-stmt-mode-detail" onclick="setPartyStmtMode(true)">🧾 تفصيلي بالمواد</button>
                 </div>
                 <button type="button" class="stmt-filter-pill" id="btn-stmt-cash-toggle" onclick="togglePartyStmtCashInvoices()">💵 إظهار الفواتير النقدية</button>
+              </div>
+
+              <div id="rep-ps-stale-banner" class="ps-stale-banner hidden">
+                <span>🔔 وردت حركة جديدة على الحسابات — بيانات الكشف المعروضة قد لا تتضمن آخر قيد.</span>
+                <button type="button" class="btn-primary btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="refreshStalePartyStatement()">🔄 تحديث الكشف</button>
               </div>
 
               <div class="stmt-hero-card">
@@ -3082,10 +3203,17 @@
           <div id="manage-sub-rate" class="hidden">
             <div class="card">
               <div class="card-title"><span>💱 سعر الصرف وسياسة تسعير المحل</span></div>
-              <div class="grid grid-2 grid-1-mob mb-2">
+              <div class="grid grid-3 grid-1-mob mb-2">
                 <div>
-                  <label>سعر الصرف المعتمد (ل.س لكل 1$)</label>
+                  <label>سعر الصرف المحاسبي (ل.س لكل 1$)</label>
                   <input type="text" id="st-rate-inp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+                <div>
+                  <label>سعر صرف التسعير (اختياري — للنشرات والبيع)</label>
+                  <div class="flex gap-1">
+                    <input type="text" id="st-pricing-rate-inp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مرتبط بالمحاسبي تلقائياً" style="flex:1;" />
+                    <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;min-height:44px;padding:0 10px;" onclick="clearPricingRateInput()" title="ربط سعر صرف التسعير بالسعر المحاسبي تلقائياً">↺ ربط</button>
+                  </div>
                 </div>
                 <div>
                   <label>سياسة أسعار البيع عند تغيّر الصرف</label>
@@ -3096,6 +3224,7 @@
                   </select>
                 </div>
               </div>
+              <div class="text-xs text-muted mb-2" style="line-height:1.5;">💡 إذا تركت «سعر صرف التسعير» فارغاً يُستخدم السعر المحاسبي تلقائياً؛ وعند تحديده ينعكس على النشرات وأسعار البيع فقط دون توليد قيود إعادة تقييم محاسبية.</div>
               <div class="grid grid-3 mb-2">
                 <div>
                   <label>تقريب المفرق (ل.س)</label>
@@ -3700,7 +3829,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=53" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=55" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;
