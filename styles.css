@@ -1526,7 +1526,7 @@
 
     /* PDF Preview Modal & Smart Scaled A4 Print Sheet (معيار موحّد متناسق مع الموبايل والطباعة) */
     #pdf-preview-modal {
-      position: fixed; inset: 0; z-index: 10000;
+      position: fixed; inset: 0; z-index: 10160 !important;
       background: rgba(11, 36, 54, 0.78);
       display: flex; flex-direction: column;
       overflow: hidden;
@@ -1741,7 +1741,7 @@
     /* Soft Sky-Harmonious Toast Notifications (v89) */
     #toast-container {
       position: fixed; bottom: 78px; left: 14px; right: 14px; max-width: 460px;
-      margin: 0 auto; z-index: 10090; display: flex; flex-direction: column; gap: 8px;
+      margin: 0 auto; z-index: 10250 !important; display: flex; flex-direction: column; gap: 8px;
       pointer-events: none;
     }
     .toast {
@@ -2478,7 +2478,7 @@
 
     /* Custom Sky-Blue Dialog Modal (بديل أنيق لـ confirm / prompt) */
     #sky-dialog-modal {
-      position: fixed; inset: 0; z-index: 10050;
+      position: fixed; inset: 0; z-index: 10200 !important;
       background: rgba(11, 36, 54, 0.56);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
