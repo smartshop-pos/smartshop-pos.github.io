@@ -872,39 +872,98 @@
       togglePwField('login-password', document.getElementById('btn-toggle-pw'));
     }
 
-    // Login & Auto Super-Admin Bootstrap on First Sign-In
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!initClient()) { toast('تعذّر تهيئة الاتصال بالسيرفر', 'error'); return; }
+    // Login & Auto Super-Admin Bootstrap on First Sign-In (Bulletproof direct handler + inline status)
+    let loginSubmitInFlight = false;
+
+    function setLoginStatusMsg(msg, tone = 'info') {
+      const box = document.getElementById('login-status-msg');
+      if (!box) return;
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+        return;
+      }
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      if (tone === 'error') {
+        box.style.background = 'var(--danger-bg)';
+        box.style.color = 'var(--danger)';
+        box.style.border = '1px solid var(--tone-red-bd)';
+      } else {
+        box.style.background = 'var(--info-bg)';
+        box.style.color = 'var(--info)';
+        box.style.border = '1px solid var(--tone-blue-bd)';
+      }
+    }
+
+    async function handleLoginSubmit(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (loginSubmitInFlight) return false;
       const btn = document.getElementById('login-btn');
-      const raw = normalizeDigits(document.getElementById('login-email').value).trim().toLowerCase();
+      const raw = normalizeDigits(document.getElementById('login-email')?.value || '').trim().toLowerCase();
+      const password = normalizeDigits(document.getElementById('login-password')?.value || '');
+      if (!raw) {
+        const m = 'يرجى إدخال رقم الموبايل أو اسم المستخدم أولاً.';
+        setLoginStatusMsg(m, 'error');
+        toast(m, 'error');
+        document.getElementById('login-email')?.focus();
+        return false;
+      }
+      if (!password) {
+        const m = 'يرجى إدخال كلمة المرور أولاً.';
+        setLoginStatusMsg(m, 'error');
+        toast(m, 'error');
+        document.getElementById('login-password')?.focus();
+        return false;
+      }
+      if (!initClient()) {
+        const m = 'تعذّر تحميل مكتبة الاتصال بالخادم (Supabase) — تحقّق من الإنترنت ثم أعد تحميل الصفحة.';
+        setLoginStatusMsg(m, 'error');
+        toast(m, 'error');
+        return false;
+      }
+
       const email = raw.includes('@') ? raw : `${raw}@shop.pos`;
-      const password = normalizeDigits(document.getElementById('login-password').value);
-      btn.disabled = true; btn.textContent = 'جاري الدخول...';
+      loginSubmitInFlight = true;
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري الدخول...'; }
+      setLoginStatusMsg('⏳ جاري التحقق من الحساب والاتصال بالخادم...', 'info');
+
       let data = null, error = null;
       try {
-        const __res = await sb.auth.signInWithPassword({ email, password });
-          data = __res.data; error = __res.error;
+        const loginPromise = sb.auth.signInWithPassword({ email, password });
+        const timeoutPromise = new Promise((_, rej) =>
+          setTimeout(() => rej(new Error('انتهت مهلة الاتصال بالخادم (15 ثانية) — تحقّق من اتصال الإنترنت أو إعداد Cloudflare Worker.')), 15000)
+        );
+        const __res = await Promise.race([loginPromise, timeoutPromise]);
+        data = __res?.data || null;
+        error = __res?.error || null;
       } catch (err) {
         error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
       } finally {
-        btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+        loginSubmitInFlight = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'تسجيل الدخول'; }
       }
-      if (error) {
-        const msg = /invalid login credentials/i.test(error.message)
-          ? 'فشل الدخول: البريد الإلكتروني أو كلمة المرور غير مطابقة لحسابك في Supabase'
-          : ('فشل الدخول: ' + error.message);
+
+      if (error || !data?.user) {
+        const rawErr = error?.message || 'تعذّر تسجيل الدخول';
+        const msg = /invalid login credentials/i.test(rawErr)
+          ? 'فشل الدخول: رقم الموبايل أو كلمة المرور غير مطابقة.'
+          : ('فشل الدخول: ' + translateSystemErrorToArabic(rawErr));
+        setLoginStatusMsg(msg, 'error');
         toast(msg, 'error');
-        return;
+        return false;
       }
+
+      setLoginStatusMsg('', 'info');
       try { localStorage.removeItem('sky_pos_pass'); } catch {}
-      if (document.getElementById('remember-creds').checked) {
+      if (document.getElementById('remember-creds')?.checked) {
         localStorage.setItem('sky_pos_user', raw);
       } else {
         localStorage.removeItem('sky_pos_user');
       }
       await enterApp(data.user);
-    });
+      return false;
+    }
 
     async function logoutUser() {
       try { if (typeof stopHybridRealtimeSync === 'function') stopHybridRealtimeSync(); } catch {}

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
   <link rel="stylesheet" href="styles.css?v=57" />
 </head>
 <body>
@@ -268,7 +268,7 @@
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
-      <form id="login-form" action="javascript:void(0)">
+      <form id="login-form" action="javascript:void(0)" onsubmit="return handleLoginSubmit(event)">
         <div class="login-field">
           <label>رقم الموبايل (10 خانات) أو اسم المستخدم</label>
           <input type="text" id="login-email" dir="ltr" required placeholder="0912345678" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
@@ -284,7 +284,8 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="submit" id="login-btn" class="btn-primary" style="width:100%;">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="handleLoginSubmit(event)">تسجيل الدخول</button>
+        <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
         </div>
@@ -3828,7 +3829,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=57" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=57b" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;
