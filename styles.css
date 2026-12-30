@@ -5770,3 +5770,280 @@
       background: #10243b;
       border-color: #264c73;
     }
+
+    /* =====================================================================
+       v69: SQUARE POS + ODOO COMPACT 2-LINE ITEM CARDS (MOBILE)
+            & HORIZONTAL CATEGORY CHIPS (STOCK • DIRECTORY • LOW STOCK)
+    ===================================================================== */
+    .itm-toolbar-row {
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+    }
+    .itm-search-inp {
+      flex: 1;
+      min-width: 0;
+      min-height: 41px !important;
+      padding: 7px 11px !important;
+      font-size: 13.5px !important;
+    }
+    .itm-sort-sel {
+      width: 136px !important;
+      flex: 0 0 136px;
+      min-height: 41px !important;
+      padding: 6px 8px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+    }
+
+    /* Compact 3-cell Stock Summary Strip */
+    .itm-mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 7px;
+    }
+    .itm-kpi-box {
+      background: #f4fafe;
+      border: 1.5px solid #cbe6f7;
+      border-radius: 11px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+    .itm-kpi-box.tone-avail {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .itm-kpi-box.tone-val {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+    }
+    .itm-kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .itm-kpi-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .itm-kpi-box.tone-avail .itm-kpi-val { color: #047857; }
+    .itm-kpi-box.tone-val .itm-kpi-val { color: #0369a1; }
+
+    /* Compact 2-Line Mobile Item Card (Square Style — fits 4-5 items per screen) */
+    .itm-row-card {
+      background: #fbfdff;
+      border: 1.5px solid #cbe6f7;
+      border-right: 4px solid #0284c7;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 1px 6px rgba(2, 132, 199, 0.06);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .itm-row-card:active { background: #f0f9ff; }
+    .itm-row-card.tone-ok { border-right-color: #10b981; }
+    .itm-row-card.tone-low { border-right-color: #f59e0b; }
+    .itm-row-card.tone-out { border-right-color: #ef4444; }
+    .itm-row-card.is-open { border-color: var(--primary); box-shadow: 0 3px 12px rgba(2, 132, 199, 0.13); }
+
+    .itm-row-l1 {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .itm-row-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .itm-row-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.28;
+      word-break: break-word;
+    }
+    .itm-row-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+      line-height: 1.3;
+    }
+
+    /* Stock / Status Pill on Line 1 */
+    .itm-stock-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .itm-stock-pill.is-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .itm-stock-pill.is-low { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .itm-stock-pill.is-out { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .itm-stock-pill.is-sky { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+
+    /* Line 2: Clean Separated Price / Qty Pills + Compact Action Button */
+    .itm-row-l2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .itm-pills-grp {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .itm-price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #edf7fd;
+      border: 1px solid #cbe6f7;
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .itm-price-pill .pl-k {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .itm-price-pill.is-wh {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      color: #0369a1;
+    }
+    .itm-price-pill.is-order {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0c4a6e;
+    }
+    .itm-act-mini {
+      flex-shrink: 0;
+      min-height: 30px !important;
+      padding: 3px 10px !important;
+      border-radius: 9px !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      background: #ffffff;
+      border: 1.5px solid #bae0f5;
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .itm-act-mini:active { background: #e0f2fe; }
+
+    /* Expandable Secondary Details Drawer (Revealed Only on Tap) */
+    .itm-row-details {
+      display: none;
+      margin-top: 2px;
+      padding-top: 7px;
+      border-top: 1px dashed #cbe6f7;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .itm-row-card.is-open .itm-row-details {
+      display: flex;
+    }
+    .itm-det-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: #f4fafe;
+      border: 1px solid #d8edf9;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+    .itm-det-tag.is-cost {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+      font-weight: 800;
+    }
+
+    /* Dark Mode Parity for v69 Compact Item Cards */
+    body.theme-dark .itm-kpi-box {
+      background: #0f2034;
+      border-color: #244366;
+    }
+    body.theme-dark .itm-kpi-box.tone-avail {
+      background: #0d2c26;
+      border-color: #1f6b5a;
+    }
+    body.theme-dark .itm-kpi-box.tone-val {
+      background: #132c48;
+      border-color: #2b6ea3;
+    }
+    body.theme-dark .itm-kpi-box.tone-avail .itm-kpi-val { color: #34d399; }
+    body.theme-dark .itm-kpi-box.tone-val .itm-kpi-val { color: #7dd3fc; }
+    body.theme-dark .itm-row-card {
+      background: #112339;
+      border-color: #244366;
+      border-right-color: #38bdf8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+    body.theme-dark .itm-row-card.tone-ok { border-right-color: #34d399; }
+    body.theme-dark .itm-row-card.tone-low { border-right-color: #fbbf24; }
+    body.theme-dark .itm-row-card.tone-out { border-right-color: #f87171; }
+    body.theme-dark .itm-row-card:active { background: #162d49; }
+    body.theme-dark .itm-stock-pill.is-ok { background: #0e3028; color: #6ee7b7; border-color: #1f6b5a; }
+    body.theme-dark .itm-stock-pill.is-low { background: #332611; color: #fcd34d; border-color: #7c581c; }
+    body.theme-dark .itm-stock-pill.is-out { background: #3b1822; color: #fca5a5; border-color: #7f2b3c; }
+    body.theme-dark .itm-stock-pill.is-sky { background: #153150; color: #7dd3fc; border-color: #2b6ea3; }
+    body.theme-dark .itm-price-pill {
+      background: #0d1d30;
+      border-color: #234060;
+      color: #e6f1ff;
+    }
+    body.theme-dark .itm-price-pill.is-wh,
+    body.theme-dark .itm-price-pill.is-order {
+      background: #15304d;
+      border-color: #2a5580;
+      color: #7dd3fc;
+    }
+    body.theme-dark .itm-act-mini {
+      background: #153150;
+      border-color: #2b6ea3;
+      color: #bae6fd;
+    }
+    body.theme-dark .itm-row-details { border-top-color: #234060; }
+    body.theme-dark .itm-det-tag {
+      background: #0d1d30;
+      border-color: #234060;
+      color: #cfe4fa;
+    }
+    body.theme-dark .itm-det-tag.is-cost {
+      background: #153150;
+      border-color: #2b6ea3;
+      color: #7dd3fc;
+    }

@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 68;
+    const APP_VERSION_NUM = 69;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -8689,12 +8689,92 @@
       return (nm && nm !== '—') ? nm : '—';
     }
 
+    // ---------------- v69: SQUARE POS + ODOO COMPACT 2-LINE ITEM LISTS ENGINE ----------------
+    function toggleItmRowExpand(cardEl) {
+      if (!cardEl) return;
+      cardEl.classList.toggle('is-open');
+    }
+
+    function renderItemCategoryChips(containerId, selectId, onPickFnName, countSourceList = null) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const sel = document.getElementById(selectId);
+      const activeCat = sel ? String(sel.value || '') : '';
+      const src = Array.isArray(countSourceList) ? countSourceList : itemsList;
+
+      if (!categoriesList.length) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+
+      const counts = new Map();
+      src.forEach(it => {
+        const cid = String(it.category_id || '');
+        if (cid) counts.set(cid, (counts.get(cid) || 0) + 1);
+      });
+
+      const allLbl = `الكل (${fmt(src.length, 0)})`;
+      const chips = [
+        `<button type="button" class="mov-chip ${!activeCat ? 'active' : ''}" onclick="${onPickFnName}('')">${escapeHtml(allLbl)}</button>`
+      ];
+      categoriesList.forEach(c => {
+        const cid = String(c.id);
+        const cnt = counts.get(cid) || 0;
+        const lbl = cnt > 0 ? `${c.name} (${fmt(cnt, 0)})` : c.name;
+        chips.push(`<button type="button" class="mov-chip ${activeCat === cid ? 'active' : ''}" onclick="${onPickFnName}('${cid}')">${escapeHtml(lbl)}</button>`);
+      });
+      wrap.innerHTML = chips.join('');
+    }
+
+    function selectStockCatChip(catId) {
+      const sel = document.getElementById('stock-cat-filter');
+      if (sel) sel.value = catId || '';
+      renderStoreItemsStock();
+    }
+
+    function selectCardsDirCatChip(catId) {
+      const sel = document.getElementById('cards-dir-cat-filter');
+      if (sel) sel.value = catId || '';
+      renderItemCardsTable();
+    }
+
+    function selectLowCatChip(catId) {
+      const sel = document.getElementById('low-cat-filter');
+      if (sel) sel.value = catId || '';
+      loadLowStockItems();
+    }
+
     function renderStoreItemsStock() {
       const tb = document.getElementById('store-items-tbody');
+      const feed = document.getElementById('stock-feed');
       if (!tb) return;
+
+      renderItemCategoryChips('stock-cat-chips', 'stock-cat-filter', 'selectStockCatChip', itemsList);
+
       const { list } = getFilteredSortedStockItems();
+      const isOwner = me?.role === 'owner';
+      const smartCurr = getSmartReportCurrency();
+      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
+
+      let availCnt = 0, outCnt = 0, totalValUsd = 0;
+      list.forEach(it => {
+        const q = Number(it.stock_qty || 0);
+        if (q > 0.0001) availCnt++;
+        else outCnt++;
+        totalValUsd += q * Number(it.avg_cost_usd || 0);
+      });
+      const kCnt = document.getElementById('stock-kpi-cnt');
+      const kAv = document.getElementById('stock-kpi-avail');
+      const kVal = document.getElementById('stock-kpi-val');
+      if (kCnt) kCnt.textContent = `${fmt(list.length, 0)} مادة`;
+      if (kAv) kAv.textContent = `${fmt(availCnt, 0)} / ${fmt(outCnt, 0)}`;
+      if (kVal) kVal.textContent = fmtReportMoney(totalValUsd, smartCurr, rate);
+
       if (!list.length) {
         tb.innerHTML = '<tr><td colspan="10" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد مواد مطابقة للتصفية الحالية</div>';
         return;
       }
 
@@ -8722,6 +8802,69 @@
           </tr>
         `;
       }).join('');
+
+      if (feed) {
+        feed.innerHTML = list.map(it => {
+          const allowDec = itemAllowsDecimals(it);
+          const catName = getItemCategoryLabel(it);
+          const uName = getUnitNameById(it.unit_id) || '';
+          const ep = getItemEffectivePrices(it);
+          const sm = getItemSubUnitMeta(it);
+          const qty = Number(it.stock_qty || 0);
+          const minS = Number(it.min_stock || 0);
+          const isOut = qty <= 0.0001;
+          const isLow = !isOut && minS > 0.0001 && qty <= minS + 0.0001;
+          const toneCls = isOut ? 'tone-out' : (isLow ? 'tone-low' : 'tone-ok');
+          const pillCls = isOut ? 'is-out' : (isLow ? 'is-low' : 'is-ok');
+          const qtyTxt = `${fmt(qty, allowDec ? 2 : 0)}${uName ? ' ' + uName : ''}`;
+          const subParts = [catName !== '—' ? catName : '', uName].filter(Boolean).join(' • ');
+
+          const retPill = ep.retailSyp > 0
+            ? `<span class="itm-price-pill"><span class="pl-k">مفرق</span><span class="num">${escapeHtml(fmtSyp(ep.retailSyp, 0))}</span></span>`
+            : '';
+          const whPill = ep.wholesaleSyp > 0
+            ? `<span class="itm-price-pill is-wh"><span class="pl-k">جملة</span><span class="num">${escapeHtml(fmtSyp(ep.wholesaleSyp, 0))}${ep.isWholesaleUsd ? ` ($${fmt(ep.wholesaleUsd, 2)})` : ''}</span></span>`
+            : '';
+
+          const detTags = [];
+          const barSpec = [it.barcode ? `[${it.barcode}]` : '', it.specs || ''].filter(Boolean).join(' • ');
+          if (barSpec) detTags.push(`<span class="itm-det-tag">🏷️ ${escapeHtml(barSpec)}</span>`);
+          detTags.push(`<span class="itm-det-tag">${it.pricing_currency === 'USD' ? '💲 جملة $ متغيّر' : '💵 ليرة ثابتة'}</span>`);
+          detTags.push(`<span class="itm-det-tag">${allowDec ? '⚖️ تقبل الكسور' : '🔢 صحيح فقط'}</span>`);
+          if (sm.enabled) {
+            const pcs = Math.floor(Math.max(0, qty) * sm.factor);
+            detTags.push(`<span class="itm-det-tag">🧩 ${fmt(sm.factor, 0)} ${escapeHtml(sm.name)} • المتوفر ≈ ${fmt(pcs, 0)} ${escapeHtml(sm.name)}</span>`);
+          }
+          if (minS > 0.0001) {
+            detTags.push(`<span class="itm-det-tag">🔔 الحد الأدنى: ${fmt(minS, allowDec ? 2 : 0)}</span>`);
+          }
+          if (isOwner) {
+            const valUsd = qty * Number(it.avg_cost_usd || 0);
+            if (valUsd > 0.001) {
+              detTags.push(`<span class="itm-det-tag is-cost num">💰 التكلفة: ${escapeHtml(fmtReportMoney(valUsd, smartCurr, rate))}</span>`);
+            }
+          }
+
+          return `
+            <div class="itm-row-card ${toneCls}" onclick="toggleItmRowExpand(this)">
+              <div class="itm-row-l1">
+                <div class="itm-row-title-wrap">
+                  <div class="itm-row-name">${escapeHtml(it.name)}</div>
+                  ${subParts ? `<div class="itm-row-sub">${escapeHtml(subParts)}</div>` : ''}
+                </div>
+                <span class="itm-stock-pill ${pillCls} num">${escapeHtml(qtyTxt)}</span>
+              </div>
+              <div class="itm-row-l2">
+                <div class="itm-pills-grp">
+                  ${retPill}${whPill}
+                </div>
+                <button type="button" class="itm-act-mini" onclick="event.stopPropagation(); openItemsSub('ledger', ${it.id})">📋 حركة</button>
+              </div>
+              <div class="itm-row-details">${detTags.join('')}</div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function exportStoreStockPdf() {
@@ -8842,12 +8985,20 @@
 
     function renderItemCardsTable() {
       const tb = document.getElementById('item-cards-tbody');
+      const feed = document.getElementById('item-cards-feed');
       if (!tb) return;
+
+      renderItemCategoryChips('cards-dir-cat-chips', 'cards-dir-cat-filter', 'selectCardsDirCatChip', itemsList);
+
       const isOwner = me?.role === 'owner';
       const colSpan = isOwner ? 9 : 8;
       const { list } = getFilteredSortedCatalogItems();
+      const cntBadge = document.getElementById('cards-dir-cnt-badge');
+      if (cntBadge) cntBadge.textContent = `${fmt(list.length, 0)} مادة`;
+
       if (!list.length) {
         tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد مواد مطابقة للتصفية الحالية</div>';
         return;
       }
 
@@ -8875,6 +9026,63 @@
           </tr>
         `;
       }).join('');
+
+      if (feed) {
+        feed.innerHTML = list.map(it => {
+          const allowDec = itemAllowsDecimals(it);
+          const catName = getItemCategoryLabel(it);
+          const uName = getUnitNameById(it.unit_id) || '';
+          const ep = getItemEffectivePrices(it);
+          const sm = getItemSubUnitMeta(it);
+          const subPr = sm.enabled ? getItemSubUnitPriceForInvoice(it, 'retail', 'SYP') : 0;
+          const subParts = [catName !== '—' ? catName : '', uName].filter(Boolean).join(' • ');
+
+          const topPill = it.pricing_currency === 'USD'
+            ? '<span class="itm-stock-pill is-low">💲 جملة $</span>'
+            : (sm.enabled
+                ? `<span class="itm-stock-pill is-sky">🧩 ${fmt(sm.factor, 0)} ${escapeHtml(sm.name)}</span>`
+                : '<span class="itm-stock-pill is-sky">💵 ليرة ثابتة</span>');
+
+          const retPill = ep.retailSyp > 0
+            ? `<span class="itm-price-pill"><span class="pl-k">مفرق</span><span class="num">${escapeHtml(fmtSyp(ep.retailSyp, 0))}</span></span>`
+            : '';
+          const whPill = ep.wholesaleSyp > 0
+            ? `<span class="itm-price-pill is-wh"><span class="pl-k">جملة</span><span class="num">${escapeHtml(fmtSyp(ep.wholesaleSyp, 0))}${ep.isWholesaleUsd ? ` ($${fmt(ep.wholesaleUsd, 2)})` : ''}</span></span>`
+            : '';
+
+          const detTags = [];
+          const barSpec = [it.barcode ? `[${it.barcode}]` : '', it.specs || ''].filter(Boolean).join(' • ');
+          if (barSpec) detTags.push(`<span class="itm-det-tag">🏷️ ${escapeHtml(barSpec)}</span>`);
+          detTags.push(`<span class="itm-det-tag">${allowDec ? '⚖️ تقبل الكسور' : '🔢 صحيح فقط'}</span>`);
+          if (sm.enabled) {
+            detTags.push(`<span class="itm-det-tag">🧩 ${fmt(sm.factor, 0)} ${escapeHtml(sm.name)}${subPr > 0 ? ` • ${fmtSyp(subPr, 0)}/${escapeHtml(sm.name)}` : ''}</span>`);
+          }
+          const qty = Number(it.stock_qty || 0);
+          detTags.push(`<span class="itm-det-tag num">📦 الرصيد الحالي: ${fmt(qty, allowDec ? 2 : 0)}${uName ? ' ' + escapeHtml(uName) : ''}</span>`);
+          if (Number(it.min_stock || 0) > 0.0001) {
+            detTags.push(`<span class="itm-det-tag num">🔔 الحد الأدنى: ${fmt(it.min_stock, allowDec ? 2 : 0)}</span>`);
+          }
+
+          return `
+            <div class="itm-row-card" onclick="toggleItmRowExpand(this)">
+              <div class="itm-row-l1">
+                <div class="itm-row-title-wrap">
+                  <div class="itm-row-name">${escapeHtml(it.name)}</div>
+                  ${subParts ? `<div class="itm-row-sub">${escapeHtml(subParts)}</div>` : ''}
+                </div>
+                ${topPill}
+              </div>
+              <div class="itm-row-l2">
+                <div class="itm-pills-grp">
+                  ${retPill}${whPill}
+                </div>
+                ${isOwner ? `<button type="button" class="itm-act-mini" onclick="event.stopPropagation(); startEditItemCard(${it.id})">${UI_OUTLINE_ICONS.edit}<span>تعديل</span></button>` : ''}
+              </div>
+              <div class="itm-row-details">${detTags.join('')}</div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function exportItemCardsPdf() {
@@ -8940,7 +9148,11 @@
       const catVal = document.getElementById('low-cat-filter')?.value || '';
       const q = (document.getElementById('low-search')?.value || '').trim();
       const tb = document.getElementById('low-stock-tbody');
+      const feed = document.getElementById('low-stock-feed');
+      const lowSrc = itemsList.filter(it => Number(it.min_stock || 0) > 0.0001 && Number(it.stock_qty || 0) <= Number(it.min_stock || 0) + 0.0001);
+      renderItemCategoryChips('low-cat-chips', 'low-cat-filter', 'selectLowCatChip', lowSrc);
       if (tb) tb.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;">جاري فحص نواقص المخزن...</td></tr>';
+      if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:14px;">جاري فحص نواقص المخزن...</div>';
 
       const { data, error } = await sb.rpc('rpc_get_low_stock_items', {
         p_category_id: catVal ? Number(catVal) : null,
@@ -8949,6 +9161,7 @@
       if (error || !data) {
         toast('تعذّر تحميل نواقص المخزن: ' + (error?.message || 'لا توجد استجابة'), 'error');
         if (tb) tb.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;">تعذّر تحميل البيانات</td></tr>';
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:14px;">تعذّر تحميل البيانات</div>';
         return;
       }
 
@@ -8965,6 +9178,7 @@
       const rows = Array.isArray(data.rows) ? data.rows : [];
       if (!rows.length) {
         if (tb) tb.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;">✅ جميع المواد فوق الحد الأدنى — لا توجد نواقص حالياً</td></tr>';
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">✅ جميع المواد فوق الحد الأدنى — لا توجد نواقص حالياً</div>';
         return;
       }
       const isOwner = me?.role === 'owner';
@@ -8988,6 +9202,42 @@
               <td class="num font-bold" style="color:var(--primary-dark);">${fmt(r.suggested_order_qty, dec)}${escapeHtml(u)}${orderSub}</td>
               <td><button type="button" class="btn-outline btn-sm" onclick="openItemsSub('ledger', ${r.item_id})">📋 حركة</button></td>
             </tr>
+          `;
+        }).join('');
+      }
+
+      if (feed) {
+        feed.innerHTML = rows.map(r => {
+          const dec = r.allow_decimals ? 2 : 0;
+          const u = r.unit_name ? ` ${r.unit_name}` : '';
+          const isOut = r.alert_level === 'out';
+          const toneCls = isOut ? 'tone-out' : 'tone-low';
+          const pillCls = isOut ? 'is-out' : 'is-low';
+          const pillTxt = isOut ? `🔴 نفد (${fmt(r.stock_qty, dec)})` : `🟠 ${fmt(r.stock_qty, dec)}${u}`;
+          const detTags = [];
+          if (r.barcode) detTags.push(`<span class="itm-det-tag">🏷️ [${escapeHtml(r.barcode)}]</span>`);
+          if (isOwner && Number(r.suggested_cost_usd || 0) > 0.005) {
+            detTags.push(`<span class="itm-det-tag is-cost num">💰 كلفة الطلب التقديرية: ${escapeHtml(fmtReportMoney(r.suggested_cost_usd, lowCurr, lowRate))}</span>`);
+          }
+          const hasDet = detTags.length > 0;
+          return `
+            <div class="itm-row-card ${toneCls}" ${hasDet ? 'onclick="toggleItmRowExpand(this)"' : ''}>
+              <div class="itm-row-l1">
+                <div class="itm-row-title-wrap">
+                  <div class="itm-row-name">${escapeHtml(r.item_name)}</div>
+                  ${r.category_name && r.category_name !== '—' ? `<div class="itm-row-sub">${escapeHtml(r.category_name)}</div>` : ''}
+                </div>
+                <span class="itm-stock-pill ${pillCls} num">${escapeHtml(pillTxt)}</span>
+              </div>
+              <div class="itm-row-l2">
+                <div class="itm-pills-grp">
+                  <span class="itm-price-pill"><span class="pl-k">الحد</span><span class="num">${fmt(r.min_stock, dec)}${escapeHtml(u)}</span></span>
+                  <span class="itm-price-pill is-order"><span class="pl-k">الطلب</span><span class="num">${fmt(r.suggested_order_qty, dec)}${escapeHtml(u)}</span></span>
+                </div>
+                <button type="button" class="itm-act-mini" onclick="event.stopPropagation(); openItemsSub('ledger', ${r.item_id})">📋 حركة</button>
+              </div>
+              ${hasDet ? `<div class="itm-row-details">${detTags.join('')}</div>` : ''}
+            </div>
           `;
         }).join('');
       }
