@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 58;
+    const APP_VERSION_NUM = 59;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -12442,6 +12442,7 @@
         document.querySelectorAll('.store-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('sub-screen-bar').classList.add('hidden');
         document.getElementById('store-home-grid').classList.remove('hidden');
+        if (typeof syncHomeSeasonBannerVisibility === 'function') syncHomeSeasonBannerVisibility();
         syncBottomNavActive('home');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -12461,6 +12462,7 @@
 
       activeStoreSec = secKey;
       document.getElementById('store-home-grid').classList.add('hidden');
+      document.getElementById('home-season-banner')?.classList.add('hidden');
       document.querySelectorAll('.store-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('store-sec-' + secKey)?.classList.remove('hidden');
       document.getElementById('sub-screen-title').textContent = titleText;
@@ -12708,6 +12710,71 @@
       let saved = 'light';
       try { saved = localStorage.getItem('sky_pos_theme') || 'light'; } catch {}
       applyThemeMode(saved);
+    }
+
+    // ---------------- SEASONAL OCCASIONS THEME ENGINE (v59 — Home Screen Only, localStorage) ----------------
+    const SKY_SEASON_STORAGE_KEY = 'sky_pos_season';
+    const SKY_SEASON_META = {
+      none: { label: 'عادي (بدون زينة)', greeting: '' },
+      newyear: { label: 'رأس السنة', greeting: 'كل عام وأنتم بخير' },
+      ramadan: { label: 'رمضان', greeting: 'رمضان مبارك' },
+      eid: { label: 'العيد', greeting: 'عيد سعيد — كل عام وأنتم بخير' }
+    };
+    let currentSeasonTheme = 'none';
+
+    function normalizeSeasonThemeKey(val) {
+      const k = String(val || '').trim().toLowerCase();
+      return (k === 'newyear' || k === 'ramadan' || k === 'eid') ? k : 'none';
+    }
+
+    function syncHomeSeasonBannerVisibility() {
+      const banner = document.getElementById('home-season-banner');
+      if (!banner) return;
+      const onStoreHome = Boolean(me && me.role !== 'super_admin' && activeStoreSec === 'home');
+      const show = onStoreHome && currentSeasonTheme !== 'none';
+      banner.classList.toggle('hidden', !show);
+    }
+
+    function applySeasonTheme(val, { persist = false, notify = false } = {}) {
+      const key = normalizeSeasonThemeKey(val);
+      currentSeasonTheme = key;
+
+      if (key === 'none') {
+        document.body.removeAttribute('data-season');
+      } else {
+        document.body.setAttribute('data-season', key);
+      }
+
+      const txtEl = document.getElementById('home-season-banner-text');
+      if (txtEl) txtEl.textContent = SKY_SEASON_META[key]?.greeting || '';
+
+      const sel = document.getElementById('st-season-sel');
+      if (sel && sel.value !== key) sel.value = key;
+
+      if (persist) {
+        try {
+          if (key === 'none') localStorage.removeItem(SKY_SEASON_STORAGE_KEY);
+          else localStorage.setItem(SKY_SEASON_STORAGE_KEY, key);
+        } catch {}
+      }
+
+      syncHomeSeasonBannerVisibility();
+
+      if (notify) {
+        toast(key === 'none'
+          ? 'تمت العودة للمظهر العادي (بدون زينة) ✓'
+          : `تم تفعيل المظهر الموسمي: ${SKY_SEASON_META[key].label} ✓`, 'success');
+      }
+    }
+
+    function onSeasonThemeChange(val) {
+      applySeasonTheme(val, { persist: true, notify: true });
+    }
+
+    function initSeasonThemePreference() {
+      let saved = 'none';
+      try { saved = localStorage.getItem(SKY_SEASON_STORAGE_KEY) || 'none'; } catch {}
+      applySeasonTheme(saved, { persist: false, notify: false });
     }
 
     // ---------------- UNIFIED SELECT BOTTOM SHEET (بديل موحّد للقوائم المنسدلة بلمسة السماوي) ----------------
@@ -12989,6 +13056,7 @@
     initMobileTableObserver();
     initDraftAndIdempotencyWatchers();
     initThemePreference();
+    initSeasonThemePreference();
 
     // ---------------- v33: CLICKABLE EXCHANGE RATE CARD IN TOPBAR ----------------
     async function onHeaderRateCardTap() {
