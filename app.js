@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 63;
+    const APP_VERSION_NUM = 64;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -5272,6 +5272,552 @@
       onExDirSwitch();
     }
 
+    // ---------------- v64: SQUARE POS + ODOO CASHBOX WORKSPACE ENGINE ----------------
+    let cbOptOpen = {
+      rcp: { disc: false, notes: false },
+      pay: { disc: false, notes: false },
+      ex: { notes: false }
+    };
+    let lastPostedCbVoucher = { receipt: null, payment: null, exchange: null };
+
+    function selectRcpKindTab(kind) {
+      const sel = document.getElementById('rcp-kind');
+      if (!sel) return;
+      if ((kind === 'other_income' || kind === 'owner_inject') && me?.role !== 'owner') {
+        kind = 'receipt_customer';
+      }
+      sel.value = kind;
+      onRcpKindSwitch();
+    }
+
+    function selectRcpInjectCurr(curr) {
+      const sel = document.getElementById('rcp-inject-curr');
+      if (!sel) return;
+      sel.value = curr === 'USD' ? 'USD' : 'SYP';
+      sel.dataset.touched = '1';
+      syncRcpInjectCurrPills();
+      recalcCashboxReceipt();
+    }
+
+    function syncRcpInjectCurrPills() {
+      const cur = document.getElementById('rcp-inject-curr')?.value || 'SYP';
+      document.getElementById('btn-rcp-inj-syp')?.classList.toggle('active', cur === 'SYP');
+      document.getElementById('btn-rcp-inj-usd')?.classList.toggle('active', cur === 'USD');
+    }
+
+    function selectPayKindTab(kind) {
+      const sel = document.getElementById('pay-kind');
+      if (!sel) return;
+      if ((kind === 'payment_supplier' || kind === 'owner_draw') && me?.role !== 'owner') {
+        kind = 'expense';
+      }
+      sel.value = kind;
+      onPayKindSwitch();
+    }
+
+    function selectExDirTab(dir) {
+      const sel = document.getElementById('ex-dir');
+      if (!sel) return;
+      sel.value = dir === 'USD_TO_SYP' ? 'USD_TO_SYP' : 'SYP_TO_USD';
+      onExDirSwitch();
+    }
+
+    function swapExDirection() {
+      const cur = document.getElementById('ex-dir')?.value || 'SYP_TO_USD';
+      selectExDirTab(cur === 'USD_TO_SYP' ? 'SYP_TO_USD' : 'USD_TO_SYP');
+    }
+
+    function toggleCbOptDrawer(sec, key, forceOpen = null) {
+      if (!cbOptOpen[sec]) return;
+      const next = (forceOpen === null) ? !cbOptOpen[sec][key] : Boolean(forceOpen);
+      cbOptOpen[sec][key] = next;
+      const map = {
+        rcp: { disc: 'rcp-disc-wrap', notes: 'cb-rcp-drawer-notes', discInp: 'rcp-disc', notesInp: 'rcp-notes' },
+        pay: { disc: 'pay-supp-disc-wrap', notes: 'cb-pay-drawer-notes', discInp: 'pay-disc', notesInp: 'pay-notes' },
+        ex: { notes: 'cb-ex-drawer-notes', notesInp: 'ex-notes' }
+      };
+      const elId = map[sec]?.[key];
+      if (elId) document.getElementById(elId)?.classList.toggle('hidden', !next);
+      syncCbOptChipsUI(sec);
+      if (next) {
+        const inpId = map[sec]?.[key + 'Inp'];
+        if (inpId) setTimeout(() => document.getElementById(inpId)?.focus(), 30);
+      }
+    }
+
+    function clearAndCloseCbDisc(sec) {
+      const inpId = sec === 'rcp' ? 'rcp-disc' : 'pay-disc';
+      const el = document.getElementById(inpId);
+      if (el) el.value = '';
+      toggleCbOptDrawer(sec, 'disc', false);
+      if (sec === 'rcp') recalcCashboxReceipt();
+      else recalcCashboxPayment();
+    }
+
+    function syncCbOptChipsUI(sec) {
+      if (sec === 'rcp') {
+        const k = document.getElementById('rcp-kind')?.value || 'receipt_customer';
+        const allowDisc = (k === 'receipt_customer' && me?.role === 'owner');
+        const discChip = document.getElementById('cb-rcp-chip-disc');
+        const discWrap = document.getElementById('rcp-disc-wrap');
+        const pid = Number(document.getElementById('rcp-party-sel')?.value || 0);
+        const p = partiesList.find(x => x.id === pid);
+        const discVal = Math.max(0, parseNum(document.getElementById('rcp-disc')?.value));
+        if (discChip) {
+          discChip.classList.toggle('hidden', !allowDisc);
+          discChip.classList.toggle('is-open', allowDisc && Boolean(cbOptOpen.rcp.disc));
+          discChip.classList.toggle('is-active', allowDisc && discVal > 0.0005);
+          discChip.textContent = (allowDisc && discVal > 0.0005)
+            ? `🏷️ حسم: ${fmtCurrVal(discVal, p?.currency || 'SYP')}`
+            : '+ حسم سداد';
+        }
+        if (discWrap) discWrap.classList.toggle('hidden', !(allowDisc && (cbOptOpen.rcp.disc || discVal > 0.0005)));
+        const notesVal = (document.getElementById('rcp-notes')?.value || '').trim();
+        const notesChip = document.getElementById('cb-rcp-chip-notes');
+        if (notesChip) {
+          notesChip.classList.toggle('is-open', Boolean(cbOptOpen.rcp.notes));
+          notesChip.classList.toggle('is-active', Boolean(notesVal));
+          notesChip.textContent = notesVal ? '📝 ملاحظة ✓' : '+ ملاحظة / بيان';
+        }
+      } else if (sec === 'pay') {
+        const k = document.getElementById('pay-kind')?.value || 'expense';
+        const allowDisc = (k === 'payment_supplier' && me?.role === 'owner');
+        const discChip = document.getElementById('cb-pay-chip-disc');
+        const discWrap = document.getElementById('pay-supp-disc-wrap');
+        const pid = Number(document.getElementById('pay-supp-sel')?.value || 0);
+        const p = partiesList.find(x => x.id === pid);
+        const discVal = Math.max(0, parseNum(document.getElementById('pay-disc')?.value));
+        if (discChip) {
+          discChip.classList.toggle('hidden', !allowDisc);
+          discChip.classList.toggle('is-open', allowDisc && Boolean(cbOptOpen.pay.disc));
+          discChip.classList.toggle('is-active', allowDisc && discVal > 0.0005);
+          discChip.textContent = (allowDisc && discVal > 0.0005)
+            ? `🏷️ حسم: ${fmtCurrVal(discVal, p?.currency || 'SYP')}`
+            : '+ حسم من المورد';
+        }
+        if (discWrap) discWrap.classList.toggle('hidden', !(allowDisc && (cbOptOpen.pay.disc || discVal > 0.0005)));
+        const notesVal = (document.getElementById('pay-notes')?.value || '').trim();
+        const notesChip = document.getElementById('cb-pay-chip-notes');
+        if (notesChip) {
+          notesChip.classList.toggle('is-open', Boolean(cbOptOpen.pay.notes));
+          notesChip.classList.toggle('is-active', Boolean(notesVal));
+          notesChip.textContent = notesVal ? '📝 ملاحظة ✓' : '+ ملاحظة / بيان';
+        }
+      } else if (sec === 'ex') {
+        const notesVal = (document.getElementById('ex-notes')?.value || '').trim();
+        const notesChip = document.getElementById('cb-ex-chip-notes');
+        if (notesChip) {
+          notesChip.classList.toggle('is-open', Boolean(cbOptOpen.ex.notes));
+          notesChip.classList.toggle('is-active', Boolean(notesVal));
+          notesChip.textContent = notesVal ? '📝 ملاحظة ✓' : '+ ملاحظة / بيان';
+        }
+      }
+    }
+
+    function buildCbImpactRowHtml(title, beforeTxt, afterTxt, tone = '') {
+      return `
+        <div class="cb-imp-row ${tone}">
+          <span class="cb-imp-title">${escapeHtml(title)}</span>
+          <span class="cb-imp-delta num">
+            <span class="cb-imp-before">${escapeHtml(beforeTxt)}</span>
+            <span class="cb-imp-arrow">⬅️</span>
+            <span class="cb-imp-after">${escapeHtml(afterTxt)}</span>
+          </span>
+        </div>
+      `;
+    }
+
+    function updateCashboxAvailHints() {
+      const sypBal = Number(cashboxes.SYP || 0);
+      const usdBal = Number(cashboxes.USD || 0);
+      const sypStr = `الرصيد: ${fmtSyp(sypBal, 0)}`;
+      const usdStr = `الرصيد: $${fmt(usdBal, 2)}`;
+      const setT = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setT('rcp-avail-syp', sypStr);
+      setT('rcp-avail-usd', usdStr);
+      setT('pay-avail-syp', sypStr);
+      setT('pay-avail-usd', usdStr);
+      const dir = document.getElementById('ex-dir')?.value || 'SYP_TO_USD';
+      setT('ex-avail-from', dir === 'USD_TO_SYP' ? usdStr : sypStr);
+      setT('ex-avail-to', dir === 'USD_TO_SYP' ? sypStr : usdStr);
+    }
+
+    function renderReceiptImpactCard() {
+      updateCashboxAvailHints();
+      const k = document.getElementById('rcp-kind')?.value || 'receipt_customer';
+      const off = getOfficialRate();
+      const heroLbl = document.getElementById('cb-rcp-hero-lbl');
+      const heroVal = document.getElementById('cb-rcp-hero-val');
+      const heroSub = document.getElementById('cb-rcp-hero-sub');
+      const rowsEl = document.getElementById('cb-rcp-impact-rows');
+      const mobVal = document.getElementById('cb-rcp-mob-val');
+      const mobSub = document.getElementById('cb-rcp-mob-sub');
+      const postBtn = document.getElementById('btn-post-rcp');
+      const mobPostBtn = document.getElementById('btn-mob-post-rcp');
+      const prevBtn = document.getElementById('btn-prev-rcp');
+      const mobPrevBtn = document.getElementById('btn-mob-prev-rcp');
+      if (!heroVal || !rowsEl) return;
+
+      const curSyp = Number(cashboxes.SYP || 0);
+      const curUsd = Number(cashboxes.USD || 0);
+      let rows = [];
+      let mainTxt = fmtSyp(0, 0);
+      let subTxt = '';
+      let hasAmt = false;
+      let blocked = false;
+
+      if (k === 'owner_inject') {
+        const curr = document.getElementById('rcp-inject-curr')?.value || 'SYP';
+        const amt = Math.max(0, parseNum(document.getElementById('rcp-inject-amt')?.value));
+        hasAmt = amt > 0.0001;
+        mainTxt = fmtCurrVal(amt, curr);
+        subTxt = curr === 'USD' ? `≈ ${fmtSyp(roundSypByStep(amt * off), 0)}` : '';
+        if (heroLbl) heroLbl.textContent = 'مبلغ زيادة رأس المال';
+        if (curr === 'SYP') {
+          rows.push(buildCbImpactRowHtml('💵 صندوق الليرة', fmtSyp(curSyp, 0), fmtSyp(curSyp + amt, 0), hasAmt ? 'is-good' : ''));
+        } else {
+          rows.push(buildCbImpactRowHtml('💲 صندوق الدولار', `$${fmt(curUsd, 2)}`, `$${fmt(curUsd + amt, 2)}`, hasAmt ? 'is-good' : ''));
+        }
+        if (mobSub) mobSub.textContent = 'زيادة رأس المال';
+      } else {
+        const syp = Math.max(0, parseNum(document.getElementById('rcp-syp')?.value));
+        const usd = Math.max(0, parseNum(document.getElementById('rcp-usd')?.value));
+        const disc = (k === 'receipt_customer' && me?.role === 'owner') ? Math.max(0, parseNum(document.getElementById('rcp-disc')?.value)) : 0;
+        const pid = Number(document.getElementById('rcp-party-sel')?.value || 0);
+        const p = k === 'receipt_customer' ? partiesList.find(x => x.id === pid) : null;
+        const rawRate = parseNum(document.getElementById('rcp-deal-rate')?.value);
+        const dealRate = rawRate > 0 ? rawRate : off;
+        hasAmt = (syp > 0 || usd > 0 || disc > 0);
+        if (heroLbl) heroLbl.textContent = k === 'other_income' ? 'إجمالي الإيراد المتنوع' : 'إجمالي سند القبض';
+
+        const parts = [];
+        if (syp > 0) parts.push(fmtSyp(syp, 0));
+        if (usd > 0) parts.push(`$${fmt(usd, 2)}`);
+        if (!parts.length && disc > 0 && p) parts.push(`حسم ${fmtCurrVal(disc, p.currency)}`);
+        mainTxt = parts.length ? parts.join(' + ') : fmtSyp(0, 0);
+
+        if (syp > 0) rows.push(buildCbImpactRowHtml('💵 صندوق الليرة', fmtSyp(curSyp, 0), fmtSyp(curSyp + syp, 0), 'is-good'));
+        if (usd > 0) rows.push(buildCbImpactRowHtml('💲 صندوق الدولار', `$${fmt(curUsd, 2)}`, `$${fmt(curUsd + usd, 2)}`, 'is-good'));
+        if (!syp && !usd) {
+          rows.push(buildCbImpactRowHtml('💵 صندوق الليرة', fmtSyp(curSyp, 0), fmtSyp(curSyp, 0)));
+        }
+
+        if (k === 'receipt_customer' && p) {
+          const bal = getPartyBalanceVal(p);
+          const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+          const appliedCash = p.currency === 'SYP' ? (syp + usd * dealRate) : (usd + syp / dealRate);
+          const totalApplied = appliedCash + disc;
+          const overDebt = totalApplied > bal + tol && totalApplied > 0;
+          if (overDebt) blocked = true;
+          const remAfter = Math.max(0, bal - totalApplied);
+          if (totalApplied > 0) subTxt = `المُحتسب لحساب الزبون: ${fmtCurrVal(totalApplied, p.currency)}`;
+          rows.push(buildCbImpactRowHtml(
+            `👤 ${p.name}`,
+            fmtCurrVal(Math.max(0, bal), p.currency),
+            overDebt ? 'يتجاوز الدين!' : fmtCurrVal(remAfter, p.currency),
+            overDebt ? 'is-warn' : (totalApplied > 0 ? 'is-good' : '')
+          ));
+          if (mobSub) mobSub.textContent = `قبض من: ${p.name}`;
+        } else {
+          if (mobSub) mobSub.textContent = k === 'other_income' ? 'إيرادات متنوعة' : 'اختر الزبون أولاً';
+        }
+      }
+
+      heroVal.textContent = mainTxt;
+      if (heroSub) {
+        heroSub.textContent = subTxt;
+        heroSub.classList.toggle('hidden', !subTxt);
+      }
+      rowsEl.innerHTML = rows.join('');
+      if (mobVal) mobVal.textContent = mainTxt;
+      if (prevBtn) prevBtn.disabled = !hasAmt;
+      if (mobPrevBtn) mobPrevBtn.disabled = !hasAmt;
+      const disPost = !hasAmt || blocked;
+      if (postBtn && !submitLocks.rcp_cust && !submitLocks.rcp_other && !submitLocks.rcp_inject) postBtn.disabled = disPost;
+      if (mobPostBtn && !submitLocks.rcp_cust && !submitLocks.rcp_other && !submitLocks.rcp_inject) mobPostBtn.disabled = disPost;
+      syncCbOptChipsUI('rcp');
+    }
+
+    function renderPaymentImpactCard() {
+      updateCashboxAvailHints();
+      const k = document.getElementById('pay-kind')?.value || 'expense';
+      const off = getOfficialRate();
+      const syp = Math.max(0, parseNum(document.getElementById('pay-syp')?.value));
+      const usd = Math.max(0, parseNum(document.getElementById('pay-usd')?.value));
+      const disc = (k === 'payment_supplier' && me?.role === 'owner') ? Math.max(0, parseNum(document.getElementById('pay-disc')?.value)) : 0;
+      const pid = Number(document.getElementById('pay-supp-sel')?.value || 0);
+      const p = k === 'payment_supplier' ? partiesList.find(x => x.id === pid) : null;
+      const rawRate = parseNum(document.getElementById('pay-deal-rate')?.value);
+      const effRate = rawRate > 0 ? rawRate : off;
+
+      const heroLbl = document.getElementById('cb-pay-hero-lbl');
+      const heroVal = document.getElementById('cb-pay-hero-val');
+      const heroSub = document.getElementById('cb-pay-hero-sub');
+      const rowsEl = document.getElementById('cb-pay-impact-rows');
+      const mobVal = document.getElementById('cb-pay-mob-val');
+      const mobSub = document.getElementById('cb-pay-mob-sub');
+      const postBtn = document.getElementById('btn-post-pay');
+      const mobPostBtn = document.getElementById('btn-mob-post-pay');
+      const prevBtn = document.getElementById('btn-prev-pay');
+      const mobPrevBtn = document.getElementById('btn-mob-prev-pay');
+      if (!heroVal || !rowsEl) return;
+
+      const curSyp = Number(cashboxes.SYP || 0);
+      const curUsd = Number(cashboxes.USD || 0);
+      const allowNegCash = Boolean(storeCfg?.allow_negative_cash);
+      const hasAmt = (syp > 0 || usd > 0 || disc > 0);
+
+      if (heroLbl) {
+        heroLbl.textContent = k === 'payment_supplier' ? 'إجمالي الدفع للمورد' : (k === 'owner_draw' ? 'إجمالي السحب الشخصي' : 'إجمالي المصروف');
+      }
+      const parts = [];
+      if (syp > 0) parts.push(fmtSyp(syp, 0));
+      if (usd > 0) parts.push(`$${fmt(usd, 2)}`);
+      if (!parts.length && disc > 0 && p) parts.push(`حسم ${fmtCurrVal(disc, p.currency)}`);
+      const mainTxt = parts.length ? parts.join(' + ') : fmtSyp(0, 0);
+
+      const rows = [];
+      let subTxt = '';
+      const negSyp = syp > 0 && !allowNegCash && (curSyp - syp < -0.5);
+      const negUsd = usd > 0 && !allowNegCash && (curUsd - usd < -0.005);
+
+      if (syp > 0) rows.push(buildCbImpactRowHtml('💵 صندوق الليرة', fmtSyp(curSyp, 0), fmtSyp(curSyp - syp, 0), negSyp ? 'is-warn' : ''));
+      if (usd > 0) rows.push(buildCbImpactRowHtml('💲 صندوق الدولار', `$${fmt(curUsd, 2)}`, `$${fmt(curUsd - usd, 2)}`, negUsd ? 'is-warn' : ''));
+      if (!syp && !usd) {
+        rows.push(buildCbImpactRowHtml('💵 صندوق الليرة', fmtSyp(curSyp, 0), fmtSyp(curSyp, 0)));
+      }
+
+      if (k === 'payment_supplier' && p) {
+        const curBal = getPartyBalanceVal(p);
+        const appliedCash = p.currency === 'SYP' ? (syp + usd * effRate) : (usd + syp / effRate);
+        const totalApplied = appliedCash + disc;
+        const afterBal = curBal - totalApplied;
+        if (totalApplied > 0) subTxt = `المُحتسب لحساب المورد: ${fmtCurrVal(totalApplied, p.currency)}`;
+        const afterTxt = afterBal < -(p.currency === 'SYP' ? 0.5 : 0.01)
+          ? `سلفة ${fmtCurrVal(Math.abs(afterBal), p.currency)}`
+          : fmtCurrVal(Math.max(0, afterBal), p.currency);
+        rows.push(buildCbImpactRowHtml(`🚚 ${p.name}`, fmtCurrVal(Math.abs(curBal), p.currency), afterTxt, totalApplied > 0 ? 'is-good' : ''));
+        if (mobSub) mobSub.textContent = `دفع للمورد: ${p.name}`;
+      } else if (k === 'owner_draw') {
+        if (mobSub) mobSub.textContent = 'سحب شخصي للمالك';
+      } else {
+        const expSel = document.getElementById('pay-exp-sel');
+        const expName = expSel?.options?.[expSel.selectedIndex]?.textContent || 'مصروف للمحل';
+        if (mobSub) mobSub.textContent = expName;
+      }
+
+      heroVal.textContent = mainTxt;
+      if (heroSub) {
+        heroSub.textContent = subTxt;
+        heroSub.classList.toggle('hidden', !subTxt);
+      }
+      rowsEl.innerHTML = rows.join('');
+      if (mobVal) mobVal.textContent = mainTxt;
+      if (prevBtn) prevBtn.disabled = !hasAmt;
+      if (mobPrevBtn) mobPrevBtn.disabled = !hasAmt;
+      if (postBtn && !submitLocks.pay_supp && !submitLocks.pay_vch) postBtn.disabled = !hasAmt;
+      if (mobPostBtn && !submitLocks.pay_supp && !submitLocks.pay_vch) mobPostBtn.disabled = !hasAmt;
+      syncCbOptChipsUI('pay');
+    }
+
+    function renderExchangeImpactCard() {
+      updateCashboxAvailHints();
+      const dir = document.getElementById('ex-dir')?.value || 'SYP_TO_USD';
+      const fromAmt = Math.max(0, parseNum(document.getElementById('ex-from-amt')?.value));
+      const toAmt = Math.max(0, parseNum(document.getElementById('ex-to-amt')?.value));
+      const dealRate = Math.max(0, parseNum(document.getElementById('ex-deal-rate')?.value)) || getOfficialRate();
+
+      const heroVal = document.getElementById('cb-ex-hero-val');
+      const heroSub = document.getElementById('cb-ex-hero-sub');
+      const rowsEl = document.getElementById('cb-ex-impact-rows');
+      const mobVal = document.getElementById('cb-ex-mob-val');
+      const mobSub = document.getElementById('cb-ex-mob-sub');
+      const postBtn = document.getElementById('btn-post-ex');
+      const mobPostBtn = document.getElementById('btn-mob-post-ex');
+      const prevBtn = document.getElementById('btn-prev-ex');
+      const mobPrevBtn = document.getElementById('btn-mob-prev-ex');
+      if (!heroVal || !rowsEl) return;
+
+      const curSyp = Number(cashboxes.SYP || 0);
+      const curUsd = Number(cashboxes.USD || 0);
+      const allowNegCash = Boolean(storeCfg?.allow_negative_cash);
+      const hasAmt = (fromAmt > 0 && toAmt > 0);
+
+      let mainTxt = '';
+      let nextSyp = curSyp;
+      let nextUsd = curUsd;
+      let negSyp = false;
+      let negUsd = false;
+      if (dir === 'USD_TO_SYP') {
+        mainTxt = `$${fmt(fromAmt, 2)} ⬅️ ${fmtSyp(toAmt, 0)}`;
+        nextUsd = curUsd - fromAmt;
+        nextSyp = curSyp + toAmt;
+        negUsd = fromAmt > 0 && !allowNegCash && nextUsd < -0.005;
+        if (mobSub) mobSub.textContent = 'بيع دولار وقبض ليرة';
+      } else {
+        mainTxt = `${fmtSyp(fromAmt, 0)} ⬅️ $${fmt(toAmt, 2)}`;
+        nextSyp = curSyp - fromAmt;
+        nextUsd = curUsd + toAmt;
+        negSyp = fromAmt > 0 && !allowNegCash && nextSyp < -0.5;
+        if (mobSub) mobSub.textContent = 'شراء دولار من صندوق الليرة';
+      }
+
+      const effRate = hasAmt
+        ? (dir === 'USD_TO_SYP' ? roundClean(toAmt / fromAmt, 2) : roundClean(fromAmt / toAmt, 2))
+        : dealRate;
+      const subTxt = `سعر الصرف الفعلي: ${fmtSyp(effRate, 0)} لكل 1$`;
+
+      heroVal.textContent = mainTxt;
+      if (heroSub) { heroSub.textContent = subTxt; heroSub.classList.remove('hidden'); }
+      rowsEl.innerHTML = [
+        buildCbImpactRowHtml('💵 صندوق الليرة', fmtSyp(curSyp, 0), fmtSyp(nextSyp, 0), negSyp ? 'is-warn' : (dir === 'USD_TO_SYP' && hasAmt ? 'is-good' : '')),
+        buildCbImpactRowHtml('💲 صندوق الدولار', `$${fmt(curUsd, 2)}`, `$${fmt(nextUsd, 2)}`, negUsd ? 'is-warn' : (dir === 'SYP_TO_USD' && hasAmt ? 'is-good' : ''))
+      ].join('');
+
+      if (mobVal) mobVal.textContent = mainTxt;
+      if (prevBtn) prevBtn.disabled = !hasAmt;
+      if (mobPrevBtn) mobPrevBtn.disabled = !hasAmt;
+      if (postBtn && !submitLocks.ex) postBtn.disabled = !hasAmt;
+      if (mobPostBtn && !submitLocks.ex) mobPostBtn.disabled = !hasAmt;
+      syncCbOptChipsUI('ex');
+    }
+
+    function fillFullSupplierDebt() {
+      const pid = Number(document.getElementById('pay-supp-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      if (!p) return;
+      const bal = getPartyBalanceVal(p);
+      const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+      if (bal <= tol) { toast('لا يوجد رصيد مستحق لهذا المورد حالياً', 'info'); return; }
+      if (p.currency === 'SYP') {
+        setFormattedNumInput('pay-syp', Math.round(bal));
+        document.getElementById('pay-usd').value = '';
+      } else {
+        setFormattedNumInput('pay-usd', roundClean(bal, 2));
+        document.getElementById('pay-syp').value = '';
+      }
+      const discEl = document.getElementById('pay-disc');
+      if (discEl) discEl.value = '';
+      pendingPayReqId = null;
+      pendingPayDiscReqId = null;
+      recalcCashboxPayment();
+    }
+
+    function showLastPostedCashboxBar(mode, payload) {
+      lastPostedCbVoucher[mode] = payload;
+      const idMap = {
+        receipt: ['cb-rcp-last-bar', 'cb-rcp-last-txt'],
+        payment: ['cb-pay-last-bar', 'cb-pay-last-txt'],
+        exchange: ['cb-ex-last-bar', 'cb-ex-last-txt']
+      };
+      const [barId, txtId] = idMap[mode] || [];
+      const bar = barId ? document.getElementById(barId) : null;
+      const txt = txtId ? document.getElementById(txtId) : null;
+      if (bar && txt && payload) {
+        txt.textContent = `✅ تم ترحيل ${payload.title} (${payload.doc_no || 'مُرحّل'}) • ${payload.totalSummary || ''}`;
+        bar.classList.remove('hidden');
+      }
+    }
+
+    function previewLastPostedCashboxVoucher(mode) {
+      const v = lastPostedCbVoucher[mode];
+      if (!v) return;
+      renderEditorialVoucherPdf(v);
+    }
+
+    // قالب طباعة إيصال سندات الصندوق التحريري النظيف (Editorial A4 — متناسق مع الفواتير v58 ومعزول بالأبيض)
+    function renderEditorialVoucherPdf(v) {
+      lastPreviewInvoiceObj = null;
+      if (typeof syncInvoicePdfModeBtn === 'function') syncInvoicePdfModeBtn();
+
+      const sheet = document.getElementById('pdf-print-sheet');
+      const modal = document.getElementById('pdf-preview-modal');
+      const stage = document.getElementById('pdf-stage');
+      if (!sheet || !modal) return;
+
+      lastPdfExportTitle = `${v.title || 'voucher'}_${v.doc_no || 'draft'}`;
+      const rawShop = String(storeCfg.shop_name || 'المتجر').trim();
+      const shopName = escapeHtml(rawShop.replace(/السماوي/g, '').trim() || 'المتجر');
+      const shopPhone = escapeHtml(storeCfg.shop_phone || '');
+      const shopAddress = escapeHtml(storeCfg.shop_address || '');
+      const shopFooter = escapeHtml(storeCfg.shop_footer || 'شكراً لتعاملكم معنا');
+      const shopMeta = [shopAddress, shopPhone ? `هاتف: ${shopPhone}` : ''].filter(Boolean).join(' • ');
+
+      const nowDt = new Date();
+      const printedAt = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}-${String(nowDt.getDate()).padStart(2, '0')} ${String(nowDt.getHours()).padStart(2, '0')}:${String(nowDt.getMinutes()).padStart(2, '0')}`;
+      const statusSuffix = v.status === 'draft' ? ' [مسودة]' : (v.status === 'reversed' ? ' [ملغى]' : '');
+
+      const rowsHtml = (v.lines || []).map((ln, idx) => `
+        <tr>
+          <td class="num" style="width:36px;">${idx + 1}</td>
+          <td class="col-desc"><strong>${escapeHtml(ln.desc || '—')}</strong></td>
+          <td class="num">${escapeHtml(ln.currency || '—')}</td>
+          <td class="num"><strong>${escapeHtml(ln.amountTxt || '0')}</strong></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد بنود</td></tr>';
+
+      const totRowsHtml = (v.totals || []).map(t => `
+        <div class="ed-tot-row ${t.cls || ''}">
+          <span>${escapeHtml(t.label)}</span>
+          <span class="num">${escapeHtml(t.value)}</span>
+        </div>
+      `).join('');
+
+      sheet.innerHTML = `
+        <div class="ed-inv-hdr">
+          <div>
+            <div class="ed-inv-shop">${shopName}</div>
+            ${shopMeta ? `<div class="ed-inv-shop-sub">${shopMeta}</div>` : ''}
+          </div>
+          <div class="ed-inv-meta">
+            <div class="ed-inv-title">${escapeHtml((v.title || 'سند صندوق') + statusSuffix)}</div>
+            <div>الرقم: <strong class="num">${escapeHtml(v.doc_no || 'مسودة')}</strong></div>
+            <div>التاريخ: <span class="num">${escapeHtml(v.date || (serverTodayStr || todayIso()))}</span></div>
+          </div>
+        </div>
+
+        <div class="ed-inv-party-strip">
+          <span><strong>${escapeHtml(v.subjectLabel || 'البيان')}:</strong> ${escapeHtml(v.subjectValue || '—')}</span>
+          ${v.metaRight ? `<span>${escapeHtml(v.metaRight)}</span>` : ''}
+        </div>
+
+        <table class="ed-inv-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">#</th>
+              <th class="col-desc">تفصيل الحركة</th>
+              <th>العملة</th>
+              <th>المبلغ</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <div class="ed-inv-bottom">
+          <div class="ed-inv-notes-col">
+            ${v.notes ? `<div><strong>ملاحظة:</strong> ${escapeHtml(v.notes)}</div>` : ''}
+          </div>
+          <div class="ed-inv-totals-card">
+            ${totRowsHtml}
+          </div>
+        </div>
+
+        <div class="ed-inv-footer">
+          <span>${shopFooter}</span>
+          <span>طُبع بتاريخ: <span class="num">${escapeHtml(printedAt)}</span></span>
+        </div>
+      `;
+
+      pdfZoomMode = 'fit';
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+      if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
+      if (typeof invalidatePdfImagePreRender === 'function') invalidatePdfImagePreRender();
+      applyPdfPreviewScale();
+      requestAnimationFrame(() => applyPdfPreviewScale());
+      if (typeof schedulePdfImagePreRender === 'function') schedulePdfImagePreRender();
+    }
+
     function onCashboxPartyHint(selId, hintId) {
       const pid = Number(document.getElementById(selId)?.value || 0);
       const hint = document.getElementById(hintId);
@@ -5279,7 +5825,7 @@
       const isRcp = selId === 'rcp-party-sel';
       const rcpBar = isRcp ? document.getElementById('rcp-party-bar') : null;
       const payBar = (!isRcp && selId === 'pay-supp-sel') ? document.getElementById('pay-supp-bar') : null;
-      const fillBtn = isRcp ? document.getElementById('btn-rcp-fill-debt') : null;
+      const fillBtn = isRcp ? document.getElementById('btn-rcp-fill-debt') : (selId === 'pay-supp-sel' ? document.getElementById('btn-pay-fill-supp') : null);
       const fillSypBtn = isRcp ? document.getElementById('btn-rcp-fill-debt-syp') : document.getElementById('btn-pay-fill-supp-syp');
       const discLblId = isRcp ? 'rcp-disc-lbl' : (selId === 'pay-supp-sel' ? 'pay-disc-lbl' : '');
       const discLbl = discLblId ? document.getElementById(discLblId) : null;
@@ -5354,14 +5900,19 @@
       const k = sel?.value || 'receipt_customer';
       const isCust = (k === 'receipt_customer');
       const isInject = (k === 'owner_inject');
+      document.getElementById('btn-rcp-tab-cust')?.classList.toggle('active', isCust);
+      document.getElementById('btn-rcp-tab-other')?.classList.toggle('active', k === 'other_income');
+      document.getElementById('btn-rcp-tab-inject')?.classList.toggle('active', isInject);
+
       document.getElementById('rcp-party-wrap')?.classList.toggle('hidden', !isCust);
-      document.getElementById('rcp-disc-wrap')?.classList.toggle('hidden', !(isCust && me?.role === 'owner'));
       document.getElementById('rcp-inject-wrap')?.classList.toggle('hidden', !isInject);
       document.getElementById('rcp-dual-amt-wrap')?.classList.toggle('hidden', isInject);
-      if (isInject) { document.getElementById('rcp-rate-wrap')?.classList.add('hidden'); document.getElementById('rcp-status-hint')?.classList.add('hidden'); }
       if (isInject) {
+        document.getElementById('rcp-rate-wrap')?.classList.add('hidden');
+        document.getElementById('rcp-status-hint')?.classList.add('hidden');
         const injCurrSel = document.getElementById('rcp-inject-curr');
         if (injCurrSel && !injCurrSel.dataset.touched) injCurrSel.value = getSmartReportCurrency();
+        syncRcpInjectCurrPills();
       }
       const titleEl = document.getElementById('rcp-card-title');
       if (titleEl) {
@@ -5370,10 +5921,14 @@
           : '💰 سند قبض — إيرادات متنوعة';
       }
       const btn = document.getElementById('btn-post-rcp');
+      const mobBtn = document.getElementById('btn-mob-post-rcp');
       if (btn) {
         btn.textContent = isCust ? '✅ ترحيل سند القبض'
-          : isInject ? '✅ اعتماد زيادة رأس المال في الصندوق'
+          : isInject ? '✅ اعتماد زيادة رأس المال'
           : '✅ ترحيل الإيرادات المتنوعة';
+      }
+      if (mobBtn) {
+        mobBtn.textContent = isInject ? '✅ اعتماد الإيداع' : '✅ ترحيل القبض';
       }
       const notesEl = document.getElementById('rcp-notes');
       if (notesEl) {
@@ -5381,7 +5936,8 @@
           : isInject ? 'مثال: زيادة رأس مال المحل...'
           : 'مثال: عمولة شحن / بيع عبوات / إيجار رف...';
       }
-      if (!isInject) recalcCashboxReceipt();
+      syncCbOptChipsUI('rcp');
+      recalcCashboxReceipt();
     }
 
     function fillFullCustomerDebt() {
@@ -5429,6 +5985,7 @@
       if (k === 'owner_inject') {
         wrap.classList.add('hidden');
         statusEl?.classList.add('hidden');
+        renderReceiptImpactCard();
         return;
       }
 
@@ -5470,24 +6027,27 @@
 
       if (k === 'other_income') {
         statusEl?.classList.add('hidden');
-        if (!needsRateBox) return;
-        const bookUsd = (syp / off) + usd;
-        const econUsd = (syp / dealRate) + usd;
-        const fxDiff = roundClean(bookUsd - econUsd, 3);
-        wrap.classList.toggle('warn', Math.abs(dealRate - off) / off > 0.05);
-        if (Math.abs(fxDiff) >= 0.005) {
-          hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
-          hint.classList.remove('hidden');
-        } else {
-          hint.textContent = '';
-          hint.classList.add('hidden');
+        if (needsRateBox) {
+          const bookUsd = (syp / off) + usd;
+          const econUsd = (syp / dealRate) + usd;
+          const fxDiff = roundClean(bookUsd - econUsd, 3);
+          wrap.classList.toggle('warn', Math.abs(dealRate - off) / off > 0.05);
+          if (Math.abs(fxDiff) >= 0.005) {
+            hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
+            hint.classList.remove('hidden');
+          } else {
+            hint.textContent = '';
+            hint.classList.add('hidden');
+          }
         }
+        renderReceiptImpactCard();
         return;
       }
 
       // قبض من زبون
       if (!p) {
         statusEl?.classList.add('hidden');
+        renderReceiptImpactCard();
         return;
       }
 
@@ -5526,6 +6086,7 @@
           statusEl.classList.remove('hidden');
         }
       }
+      renderReceiptImpactCard();
     }
 
     async function postCashboxReceipt() {
@@ -5562,9 +6123,25 @@
         const data = runRes.data;
         if (!runRes.ok) { toast(runRes.error?.message || 'تعذّر ترحيل السند', 'error'); return; }
         toast(data?.idempotent_replay ? `تم تأكيد زيادة رأس المال مسبقاً (${data.doc_no}) ✓` : `تم إيداع ${fmtCurrVal(injAmt, injCurr)} وزيادة رأس المال (${data.doc_no}) ✓`, 'success');
+        showLastPostedCashboxBar('receipt', {
+          title: 'سند إيداع زيادة رأس المال',
+          doc_no: data?.doc_no || '—',
+          date: serverTodayStr || todayIso(),
+          status: 'posted',
+          subjectLabel: 'البيان',
+          subjectValue: 'إيداع نقدي من المالك في الصندوق',
+          metaRight: `سعر الصرف: ${fmtSyp(off, 0)}`,
+          notes: notes || 'زيادة رأس مال المحل',
+          totalSummary: fmtCurrVal(injAmt, injCurr),
+          lines: [{ desc: notes || 'زيادة رأس مال المحل', currency: injCurr, amountTxt: fmtCurrVal(injAmt, injCurr) }],
+          totals: [{ label: 'المبلغ المودع', value: fmtCurrVal(injAmt, injCurr), cls: 'is-net' }]
+        });
         pendingRcpReqId = null;
         ['rcp-inject-amt', 'rcp-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        cbOptOpen.rcp.notes = false;
+        document.getElementById('cb-rcp-drawer-notes')?.classList.add('hidden');
         await refreshAfterTransaction({ items: false, invoices: false });
+        recalcCashboxReceipt();
         return;
       }
 
@@ -5599,8 +6176,28 @@
         const data = runRes.data;
         if (!runRes.ok) { toast(runRes.error?.message || 'تعذّر ترحيل الإيرادات', 'error'); return; }
         toast(data?.idempotent_replay ? `تم تأكيد ترحيل الإيرادات مسبقاً (${data.doc_no}) ✓` : `تم ترحيل إيرادات متنوعة (${data.doc_no}) بنجاح ✓`, 'success');
+        {
+          const ls = [], ts = [], pts = [];
+          if (syp > 0) { ls.push({ desc: 'مقبوض نقداً بالليرة السورية', currency: 'SYP', amountTxt: fmtSyp(syp, 0) }); ts.push({ label: 'المقبوض (ل.س)', value: fmtSyp(syp, 0), cls: 'is-net' }); pts.push(fmtSyp(syp, 0)); }
+          if (usd > 0) { ls.push({ desc: 'مقبوض نقداً بالدولار الأمريكي', currency: 'USD', amountTxt: `$${fmt(usd, 2)}` }); ts.push({ label: 'المقبوض ($)', value: `$${fmt(usd, 2)}`, cls: 'is-net' }); pts.push(`$${fmt(usd, 2)}`); }
+          showLastPostedCashboxBar('receipt', {
+            title: 'سند قبض إيرادات متنوعة',
+            doc_no: data?.doc_no || '—',
+            date: serverTodayStr || todayIso(),
+            status: 'posted',
+            subjectLabel: 'النوع',
+            subjectValue: 'إيرادات متنوعة',
+            metaRight: `سعر الصرف: ${fmtSyp(effRate, 0)}`,
+            notes,
+            totalSummary: pts.join(' + '),
+            lines: ls,
+            totals: ts
+          });
+        }
         pendingRcpReqId = null;
         rcpDealRateDirty = false;
+        cbOptOpen.rcp = { disc: false, notes: false };
+        document.getElementById('cb-rcp-drawer-notes')?.classList.add('hidden');
         ['rcp-syp', 'rcp-usd', 'rcp-disc', 'rcp-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         setFormattedNumInput('rcp-deal-rate', getOfficialRate());
         await refreshAfterTransaction({ items: false, invoices: false });
@@ -5652,7 +6249,31 @@
       pendingRcpReqId = null;
       pendingRcpDiscReqId = null;
       toast(disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند القبض وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند القبض بنجاح ✓'), 'success');
+      {
+        const ls = [], ts = [], pts = [];
+        if (syp > 0) { ls.push({ desc: 'مقبوض نقداً بالليرة السورية', currency: 'SYP', amountTxt: fmtSyp(syp, 0) }); ts.push({ label: 'المقبوض (ل.س)', value: fmtSyp(syp, 0), cls: 'is-net' }); pts.push(fmtSyp(syp, 0)); }
+        if (usd > 0) { ls.push({ desc: 'مقبوض نقداً بالدولار الأمريكي', currency: 'USD', amountTxt: `$${fmt(usd, 2)}` }); ts.push({ label: 'المقبوض ($)', value: `$${fmt(usd, 2)}`, cls: 'is-net' }); pts.push(`$${fmt(usd, 2)}`); }
+        if (disc > 0) { ls.push({ desc: 'حسم سداد / تصفية كسور', currency: p.currency, amountTxt: fmtCurrVal(disc, p.currency) }); ts.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) }); pts.push(`حسم ${fmtCurrVal(disc, p.currency)}`); }
+        const remAfter = Math.max(0, bal - (appliedCash + disc));
+        ts.push({ label: 'المتبقي على الزبون', value: fmtCurrVal(remAfter, p.currency), cls: remAfter > tol ? 'is-rem' : '' });
+        showLastPostedCashboxBar('receipt', {
+          title: 'سند قبض من زبون',
+          doc_no: runRes.data?.doc_no || 'مُرحّل',
+          date: serverTodayStr || todayIso(),
+          status: 'posted',
+          subjectLabel: 'الزبون',
+          subjectValue: `${p.name} (حساب ${p.currency})`,
+          metaRight: hasCross ? `سعر الصرف: ${fmtSyp(dealRate, 0)}` : '',
+          notes,
+          totalSummary: pts.join(' + '),
+          lines: ls,
+          totals: ts
+        });
+      }
       rcpDealRateDirty = false;
+      cbOptOpen.rcp = { disc: false, notes: false };
+      document.getElementById('rcp-disc-wrap')?.classList.add('hidden');
+      document.getElementById('cb-rcp-drawer-notes')?.classList.add('hidden');
       ['rcp-syp', 'rcp-usd', 'rcp-disc', 'rcp-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       setFormattedNumInput('rcp-deal-rate', getOfficialRate());
       await refreshAfterTransaction({ items: false, invoices: false });
@@ -5661,14 +6282,31 @@
 
     // --- الفرع 2: الدفع (ليرة + دولار معاً مع سعر الصرف الفعلي لجميع أنواع الدفع) ---
     function onPayKindSwitch() {
-      const k = document.getElementById('pay-kind')?.value || 'expense';
+      const sel = document.getElementById('pay-kind');
+      if (sel && (sel.value === 'payment_supplier' || sel.value === 'owner_draw') && me?.role !== 'owner') {
+        sel.value = 'expense';
+      }
+      const k = sel?.value || 'expense';
       const isSupp = k === 'payment_supplier';
       const isExp = k === 'expense';
       const isDraw = k === 'owner_draw';
+      document.getElementById('btn-pay-tab-exp')?.classList.toggle('active', isExp);
+      document.getElementById('btn-pay-tab-supp')?.classList.toggle('active', isSupp);
+      document.getElementById('btn-pay-tab-draw')?.classList.toggle('active', isDraw);
+
       document.getElementById('pay-exp-wrap')?.classList.toggle('hidden', !isExp);
       document.getElementById('pay-supp-wrap')?.classList.toggle('hidden', !isSupp);
-      document.getElementById('pay-supp-disc-wrap')?.classList.toggle('hidden', !(isSupp && me?.role === 'owner'));
       if (isDraw) { document.getElementById('pay-rate-wrap')?.classList.add('hidden'); document.getElementById('pay-status-hint')?.classList.add('hidden'); }
+
+      const titleEl = document.getElementById('pay-card-title');
+      if (titleEl) {
+        titleEl.textContent = isSupp ? '💸 سند دفع لمورد' : (isDraw ? '👤 سحب شخصي للمالك' : '📤 سند مصروف للمحل');
+      }
+      const btn = document.getElementById('btn-post-pay');
+      const mobBtn = document.getElementById('btn-mob-post-pay');
+      if (btn) btn.textContent = isSupp ? '✅ ترحيل دفع المورد' : (isDraw ? '✅ ترحيل السحب الشخصي' : '✅ ترحيل المصروف');
+      if (mobBtn) mobBtn.textContent = isSupp ? '✅ ترحيل للمورد' : (isDraw ? '✅ ترحيل السحب' : '✅ ترحيل المصروف');
+      syncCbOptChipsUI('pay');
       recalcCashboxPayment();
     }
 
@@ -5733,6 +6371,7 @@
         const disc = me?.role === 'owner' ? Math.max(0, parseNum(document.getElementById('pay-disc')?.value)) : 0;
         if (!p || (syp <= 0 && usd <= 0 && disc <= 0)) {
           statusEl?.classList.add('hidden');
+          renderPaymentImpactCard();
           return;
         }
         const appliedCash = p.currency === 'SYP' ? (syp + usd * effRate) : (usd + syp / effRate);
@@ -5763,22 +6402,25 @@
             statusEl.classList.remove('hidden');
           }
         }
+        renderPaymentImpactCard();
         return;
       }
 
       statusEl?.classList.add('hidden');
-      if (!needsRateBox) return;
-      const bookUsd = (syp / off) + usd;
-      const econUsd = (syp / effRate) + usd;
-      const fxDiff = roundClean(econUsd - bookUsd, 3);
-      wrap.classList.toggle('warn', sanity.highDev);
-      if (Math.abs(fxDiff) >= 0.005) {
-        hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
-        hint.classList.remove('hidden');
-      } else {
-        hint.textContent = '';
-        hint.classList.add('hidden');
+      if (needsRateBox) {
+        const bookUsd = (syp / off) + usd;
+        const econUsd = (syp / effRate) + usd;
+        const fxDiff = roundClean(econUsd - bookUsd, 3);
+        wrap.classList.toggle('warn', sanity.highDev);
+        if (Math.abs(fxDiff) >= 0.005) {
+          hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
+          hint.classList.remove('hidden');
+        } else {
+          hint.textContent = '';
+          hint.classList.add('hidden');
+        }
       }
+      renderPaymentImpactCard();
     }
 
     async function postCashboxPayment() {
@@ -5820,7 +6462,29 @@
         pendingPayReqId = null;
         pendingPayDiscReqId = null;
         toast(isAdvPosted ? 'تم ترحيل الدفعة وتسجيل الفائض كسلفة لدى المورد ✓' : (disc > 0 && (syp > 0 || usd > 0) ? 'تم ترحيل سند الدفع وحسم السداد بنجاح ✓' : (disc > 0 ? 'تم ترحيل حسم السداد بنجاح ✓' : 'تم ترحيل سند الدفع بنجاح ✓')), 'success');
+        {
+          const ls = [], ts = [], pts = [];
+          if (syp > 0) { ls.push({ desc: 'مدفوع نقداً بالليرة السورية', currency: 'SYP', amountTxt: fmtSyp(syp, 0) }); ts.push({ label: 'المدفوع (ل.س)', value: fmtSyp(syp, 0), cls: 'is-net' }); pts.push(fmtSyp(syp, 0)); }
+          if (usd > 0) { ls.push({ desc: 'مدفوع نقداً بالدولار الأمريكي', currency: 'USD', amountTxt: `$${fmt(usd, 2)}` }); ts.push({ label: 'المدفوع ($)', value: `$${fmt(usd, 2)}`, cls: 'is-net' }); pts.push(`$${fmt(usd, 2)}`); }
+          if (disc > 0 && p) { ls.push({ desc: 'حسم سداد من المورد', currency: p.currency, amountTxt: fmtCurrVal(disc, p.currency) }); ts.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) }); pts.push(`حسم ${fmtCurrVal(disc, p.currency)}`); }
+          showLastPostedCashboxBar('payment', {
+            title: 'سند دفع لمورد',
+            doc_no: runRes.data?.doc_no || 'مُرحّل',
+            date: serverTodayStr || todayIso(),
+            status: 'posted',
+            subjectLabel: 'المورد',
+            subjectValue: p ? `${p.name} (حساب ${p.currency})` : '—',
+            metaRight: hasCross ? `سعر الصرف: ${fmtSyp(dealRate, 0)}` : '',
+            notes,
+            totalSummary: pts.join(' + '),
+            lines: ls,
+            totals: ts
+          });
+        }
         payDealRateDirty = false;
+        cbOptOpen.pay = { disc: false, notes: false };
+        document.getElementById('pay-supp-disc-wrap')?.classList.add('hidden');
+        document.getElementById('cb-pay-drawer-notes')?.classList.add('hidden');
         ['pay-syp', 'pay-usd', 'pay-disc', 'pay-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         setFormattedNumInput('pay-deal-rate', getOfficialRate());
         await refreshAfterTransaction({ items: false, invoices: false });
@@ -5861,8 +6525,30 @@
       if (!res || res.locked || res.aborted) return;
       if (!res.ok) { toast(res.error?.message || 'تعذّر ترحيل سند الدفع', 'error'); return; }
       toast(res.data?.idempotent_replay ? `تم تأكيد سند الدفع مسبقاً (${res.data.doc_no}) ✓` : 'تم ترحيل سند الدفع بنجاح ✓', 'success');
+      {
+        const expSel = document.getElementById('pay-exp-sel');
+        const expName = expSel?.options?.[expSel.selectedIndex]?.textContent || 'مصروف';
+        const ls = [], ts = [], pts = [];
+        if (syp > 0) { ls.push({ desc: 'مدفوع نقداً بالليرة السورية', currency: 'SYP', amountTxt: fmtSyp(syp, 0) }); ts.push({ label: 'المدفوع (ل.س)', value: fmtSyp(syp, 0), cls: 'is-net' }); pts.push(fmtSyp(syp, 0)); }
+        if (usd > 0) { ls.push({ desc: 'مدفوع نقداً بالدولار الأمريكي', currency: 'USD', amountTxt: `$${fmt(usd, 2)}` }); ts.push({ label: 'المدفوع ($)', value: `$${fmt(usd, 2)}`, cls: 'is-net' }); pts.push(`$${fmt(usd, 2)}`); }
+        showLastPostedCashboxBar('payment', {
+          title: k === 'owner_draw' ? 'سند سحب شخصي للمالك' : 'سند دفع مصروف',
+          doc_no: res.data?.doc_no || 'مُرحّل',
+          date: serverTodayStr || todayIso(),
+          status: 'posted',
+          subjectLabel: k === 'owner_draw' ? 'النوع' : 'بند المصروف',
+          subjectValue: k === 'owner_draw' ? 'مسحوبات نقدية للمالك' : expName,
+          metaRight: `سعر الصرف: ${fmtSyp(k === 'owner_draw' ? off : effRate, 0)}`,
+          notes,
+          totalSummary: pts.join(' + '),
+          lines: ls,
+          totals: ts
+        });
+      }
       pendingPayReqId = null;
       payDealRateDirty = false;
+      cbOptOpen.pay = { disc: false, notes: false };
+      document.getElementById('cb-pay-drawer-notes')?.classList.add('hidden');
       ['pay-syp', 'pay-usd', 'pay-disc', 'pay-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       setFormattedNumInput('pay-deal-rate', getOfficialRate());
       await refreshAfterTransaction({ items: false, invoices: false });
@@ -5872,14 +6558,16 @@
     // --- الفرع 3: تصريف العملة (الافتراضي SYP -> USD + الترابط الثلاثي) ---
     function onExDirSwitch() {
       const dir = document.getElementById('ex-dir')?.value || 'SYP_TO_USD';
+      document.getElementById('btn-ex-dir-s2u')?.classList.toggle('active', dir !== 'USD_TO_SYP');
+      document.getElementById('btn-ex-dir-u2s')?.classList.toggle('active', dir === 'USD_TO_SYP');
       const fLbl = document.getElementById('ex-from-lbl');
       const tLbl = document.getElementById('ex-to-lbl');
       if (dir === 'USD_TO_SYP') {
-        if (fLbl) fLbl.textContent = 'المبلغ الخارج بالدولار (USD)';
-        if (tLbl) tLbl.textContent = 'المبلغ الداخل بالليرة (SYP)';
+        if (fLbl) fLbl.textContent = 'الخارج بالدولار ($)';
+        if (tLbl) tLbl.textContent = 'الداخل بالليرة (ل.س)';
       } else {
-        if (fLbl) fLbl.textContent = 'المبلغ الخارج بالليرة (SYP)';
-        if (tLbl) tLbl.textContent = 'المبلغ الداخل بالدولار (USD)';
+        if (fLbl) fLbl.textContent = 'الخارج بالليرة (ل.س)';
+        if (tLbl) tLbl.textContent = 'الداخل بالدولار ($)';
       }
       onExTriInput('from');
     }
@@ -5967,6 +6655,7 @@
       if (fromAmt <= 0 || toAmt <= 0) {
         hint.textContent = '';
         hint.classList.add('hidden');
+        renderExchangeImpactCard();
         return;
       }
 
@@ -5980,6 +6669,7 @@
         hint.textContent = `فرق صرف: ${fxDiff > 0 ? '+' : '-'}$${fmt(Math.abs(fxDiff), 2)} (${fxDiff > 0 ? 'ربح' : 'خسارة'})`;
         hint.classList.remove('hidden');
       }
+      renderExchangeImpactCard();
     }
 
     async function postCashboxExchange() {
@@ -6024,8 +6714,30 @@
       const data = runRes.data;
       if (!runRes.ok) { toast(runRes.error?.message || 'تعذّر ترحيل سند التصريف', 'error'); return; }
       toast(data?.idempotent_replay ? `تم تأكيد سند التصريف مسبقاً (${data.doc_no}) ✓` : 'تم ترحيل سند التصريف بنجاح ✓', 'success');
+      showLastPostedCashboxBar('exchange', {
+        title: 'سند تصريف عملة',
+        doc_no: data?.doc_no || 'مُرحّل',
+        date: serverTodayStr || todayIso(),
+        status: 'posted',
+        subjectLabel: 'اتجاه التصريف',
+        subjectValue: dir === 'SYP_TO_USD' ? 'دفع ليرة سورية ⬅️ شراء دولار أمريكي' : 'بيع دولار أمريكي ⬅️ قبض ليرة سورية',
+        metaRight: `سعر التصريف: ${fmtSyp(impliedRate, 0)}`,
+        notes,
+        totalSummary: `${fmtCurrVal(fromAmt, fromCurr)} ⬅️ ${fmtCurrVal(toAmt, toCurr)}`,
+        lines: [
+          { desc: 'المبلغ الخارج من الصندوق', currency: fromCurr, amountTxt: fmtCurrVal(fromAmt, fromCurr) },
+          { desc: 'المبلغ الداخل إلى الصندوق', currency: toCurr, amountTxt: fmtCurrVal(toAmt, toCurr) }
+        ],
+        totals: [
+          { label: 'الخارج', value: fmtCurrVal(fromAmt, fromCurr) },
+          { label: 'الداخل', value: fmtCurrVal(toAmt, toCurr), cls: 'is-net' },
+          { label: 'سعر التصريف الفعلي', value: fmtSyp(impliedRate, 0) }
+        ]
+      });
       pendingExReqId = null;
       exDealRateDirty = false;
+      cbOptOpen.ex.notes = false;
+      document.getElementById('cb-ex-drawer-notes')?.classList.add('hidden');
       ['ex-from-amt', 'ex-to-amt', 'ex-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       setFormattedNumInput('ex-deal-rate', getOfficialRate());
       await refreshAfterTransaction({ items: false, invoices: false });
@@ -6270,19 +6982,27 @@
       if (!r) { toast('السند غير موجود', 'error'); return; }
       const syp = Number(r.paid_syp || 0);
       const usd = Number(r.paid_usd || 0);
-      const rows = [];
-      if (syp > 0.5) rows.push(`<tr><td class="pdf-desc">${escapeHtml(r.account_name || 'مصروف')} — بالليرة السورية</td><td class="pdf-code">SYP</td><td class="num"><strong>${escapeHtml(fmtSyp(syp, 0))}</strong></td></tr>`);
-      if (usd > 0.0005) rows.push(`<tr><td class="pdf-desc">${escapeHtml(r.account_name || 'مصروف')} — بالدولار الأمريكي</td><td class="pdf-code">USD</td><td class="num"><strong>$${fmt(usd, 2)}</strong></td></tr>`);
-      const summaryBoxes = [{ label: 'رقم السند', value: r.doc_no || '—' }, { label: 'بند المصروف', value: r.account_name || 'مصروف' }];
-      if (syp > 0.5) summaryBoxes.push({ label: 'المدفوع (ل.س)', value: fmtSyp(syp, 0) });
-      if (usd > 0.0005) summaryBoxes.push({ label: 'المدفوع ($)', value: `$${fmt(usd, 2)}` });
-      openPdfPreviewSheet({
-        title: `إيصال سند مصروف — ${r.doc_no || ''}`,
-        subtitle: `البند: ${r.account_name || 'مصروف'}${r.created_by_name ? ' • المسجّل: ' + r.created_by_name : ''}`,
-        periodTxt: `التاريخ: ${String(r.voucher_date || '').slice(0, 10)}${r.notes ? ' • البيان: ' + r.notes : ''}`,
-        summaryBoxes,
-        headers: ['تفصيل المصروف', 'العملة', 'المبلغ'],
-        rowsHtml: rows.join('')
+      const lines = [];
+      const totals = [];
+      if (syp > 0.5) {
+        lines.push({ desc: `${r.account_name || 'مصروف'} — بالليرة السورية`, currency: 'SYP', amountTxt: fmtSyp(syp, 0) });
+        totals.push({ label: 'المدفوع (ل.س)', value: fmtSyp(syp, 0), cls: 'is-net' });
+      }
+      if (usd > 0.0005) {
+        lines.push({ desc: `${r.account_name || 'مصروف'} — بالدولار الأمريكي`, currency: 'USD', amountTxt: `$${fmt(usd, 2)}` });
+        totals.push({ label: 'المدفوع ($)', value: `$${fmt(usd, 2)}`, cls: 'is-net' });
+      }
+      renderEditorialVoucherPdf({
+        title: 'إيصال سند مصروف',
+        doc_no: r.doc_no || '—',
+        date: String(r.voucher_date || '').slice(0, 10),
+        status: 'posted',
+        subjectLabel: 'بند المصروف',
+        subjectValue: r.account_name || 'مصروف',
+        metaRight: r.created_by_name ? `المسجّل: ${r.created_by_name}` : '',
+        notes: r.notes || '',
+        lines,
+        totals
       });
     }
 
@@ -11917,6 +12637,10 @@
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      cbOptOpen.rcp = { disc: false, notes: false };
+      document.getElementById('rcp-disc-wrap')?.classList.add('hidden');
+      document.getElementById('cb-rcp-drawer-notes')?.classList.add('hidden');
+      document.getElementById('cb-rcp-last-bar')?.classList.add('hidden');
       syncCashboxDefaultRates();
       onCashboxPartyHint('rcp-party-sel', 'rcp-party-hint');
       onRcpKindSwitch();
@@ -11936,6 +12660,10 @@
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      cbOptOpen.pay = { disc: false, notes: false };
+      document.getElementById('pay-supp-disc-wrap')?.classList.add('hidden');
+      document.getElementById('cb-pay-drawer-notes')?.classList.add('hidden');
+      document.getElementById('cb-pay-last-bar')?.classList.add('hidden');
       syncCashboxDefaultRates();
       onCashboxPartyHint('pay-supp-sel', 'pay-supp-hint');
       onPayKindSwitch();
@@ -11950,6 +12678,9 @@
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      cbOptOpen.ex = { notes: false };
+      document.getElementById('cb-ex-drawer-notes')?.classList.add('hidden');
+      document.getElementById('cb-ex-last-bar')?.classList.add('hidden');
       syncCashboxDefaultRates();
       onExDirSwitch();
     }
@@ -15197,17 +15928,17 @@
           const curr = document.getElementById('rcp-inject-curr')?.value || 'SYP';
           const amt = Math.max(0, parseNum(document.getElementById('rcp-inject-amt')?.value));
           if (amt <= 0) { toast('أدخل المبلغ أولاً للمعاينة', 'error'); return; }
-          openPdfPreviewSheet({
-            title: 'سند إيداع زيادة رأس المال — [مسودة]',
-            subtitle: 'إيداع نقدي من المالك في الصندوق',
-            periodTxt: `التاريخ: ${todayStr} • سعر الصرف: ${fmtSyp(rate, 0)}`,
-            summaryBoxes: [
-              { label: 'الصندوق المستلم', value: curr === 'USD' ? 'صندوق الدولار ($)' : 'صندوق الليرة (ل.س)' },
-              { label: 'المبلغ المودع', value: fmtCurrVal(amt, curr) },
-              { label: 'الحالة', value: 'مسودة (قبل الترحيل)' }
-            ],
-            headers: ['البيان', 'العملة', 'المبلغ'],
-            rowsHtml: `<tr><td class="pdf-desc">${escapeHtml(notes || 'زيادة رأس مال المحل')}</td><td class="pdf-code">${curr}</td><td class="num"><strong>${escapeHtml(fmtCurrVal(amt, curr))}</strong></td></tr>`
+          renderEditorialVoucherPdf({
+            title: 'سند إيداع زيادة رأس المال',
+            doc_no: 'مسودة (قبل الترحيل)',
+            date: todayStr,
+            status: 'draft',
+            subjectLabel: 'البيان',
+            subjectValue: 'إيداع نقدي من المالك في الصندوق',
+            metaRight: `سعر الصرف: ${fmtSyp(rate, 0)}`,
+            notes: notes || 'زيادة رأس مال المحل',
+            lines: [{ desc: notes || 'زيادة رأس مال المحل', currency: curr, amountTxt: fmtCurrVal(amt, curr) }],
+            totals: [{ label: 'المبلغ المودع', value: fmtCurrVal(amt, curr), cls: 'is-net' }]
           });
           return;
         }
@@ -15218,23 +15949,21 @@
         if (syp <= 0 && usd <= 0 && disc <= 0) { toast('أدخل المبلغ أولاً لمعاينة السند', 'error'); return; }
         const pid = Number(document.getElementById('rcp-party-sel')?.value || 0);
         const p = partiesList.find(x => x.id === pid);
-        const rows = [];
-        if (syp > 0) rows.push(`<tr><td class="pdf-desc">مقبوض نقداً بالليرة السورية</td><td class="pdf-code">SYP</td><td class="num"><strong>${escapeHtml(fmtSyp(syp, 0))}</strong></td></tr>`);
-        if (usd > 0) rows.push(`<tr><td class="pdf-desc">مقبوض نقداً بالدولار الأمريكي</td><td class="pdf-code">USD</td><td class="num"><strong>$${fmt(usd, 2)}</strong></td></tr>`);
-        if (disc > 0 && p) rows.push(`<tr><td class="pdf-desc">حسم سداد / تصفية كسور</td><td class="pdf-code">${escapeHtml(p.currency)}</td><td class="num"><strong>${escapeHtml(fmtCurrVal(disc, p.currency))}</strong></td></tr>`);
-        const summaryBoxes = [];
-        if (syp > 0) summaryBoxes.push({ label: 'المقبوض (ل.س)', value: fmtSyp(syp, 0) });
-        if (usd > 0) summaryBoxes.push({ label: 'المقبوض ($)', value: `$${fmt(usd, 2)}` });
-        if (disc > 0 && p) summaryBoxes.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) });
-        summaryBoxes.push({ label: 'سعر الصرف', value: fmtSyp(dealRate, 0) });
-        summaryBoxes.push({ label: 'الحالة', value: 'مسودة (قبل الترحيل)' });
-        openPdfPreviewSheet({
-          title: (k === 'other_income' ? 'سند قبض إيرادات متنوعة' : 'سند قبض من زبون') + ' — [مسودة]',
-          subtitle: k === 'other_income' ? 'إيرادات متنوعة' : `الزبون: ${p ? p.name : 'غير محدد'}`,
-          periodTxt: `التاريخ: ${todayStr}${notes ? ' • البيان: ' + notes : ''}`,
-          summaryBoxes,
-          headers: ['تفصيل الحركة', 'العملة', 'المبلغ'],
-          rowsHtml: rows.join('')
+        const lines = [], totals = [];
+        if (syp > 0) { lines.push({ desc: 'مقبوض نقداً بالليرة السورية', currency: 'SYP', amountTxt: fmtSyp(syp, 0) }); totals.push({ label: 'المقبوض (ل.س)', value: fmtSyp(syp, 0), cls: 'is-net' }); }
+        if (usd > 0) { lines.push({ desc: 'مقبوض نقداً بالدولار الأمريكي', currency: 'USD', amountTxt: `$${fmt(usd, 2)}` }); totals.push({ label: 'المقبوض ($)', value: `$${fmt(usd, 2)}`, cls: 'is-net' }); }
+        if (disc > 0 && p) { lines.push({ desc: 'حسم سداد / تصفية كسور', currency: p.currency, amountTxt: fmtCurrVal(disc, p.currency) }); totals.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) }); }
+        renderEditorialVoucherPdf({
+          title: k === 'other_income' ? 'سند قبض إيرادات متنوعة' : 'سند قبض من زبون',
+          doc_no: 'مسودة (قبل الترحيل)',
+          date: todayStr,
+          status: 'draft',
+          subjectLabel: k === 'other_income' ? 'النوع' : 'الزبون',
+          subjectValue: k === 'other_income' ? 'إيرادات متنوعة' : (p ? `${p.name} (حساب ${p.currency})` : 'غير محدد'),
+          metaRight: `سعر الصرف: ${fmtSyp(dealRate, 0)}`,
+          notes,
+          lines,
+          totals
         });
         return;
       }
@@ -15247,39 +15976,37 @@
         const notes = (document.getElementById('pay-notes')?.value || '').trim();
         const dealRate = Math.max(1, parseNum(document.getElementById('pay-deal-rate')?.value) || rate);
         if (syp <= 0 && usd <= 0 && disc <= 0) { toast('أدخل المبلغ أولاً لمعاينة السند', 'error'); return; }
-        let title = 'سند دفع مصروف';
-        let subtitle = '';
+        let title = 'سند دفع مصروف', subjectLabel = 'بند المصروف', subjectValue = '';
         let p = null;
         if (k === 'payment_supplier') {
           const pid = Number(document.getElementById('pay-supp-sel')?.value || 0);
           p = partiesList.find(x => x.id === pid);
           title = 'سند دفع لمورد';
-          subtitle = `المورد: ${p ? p.name : 'غير محدد'}`;
+          subjectLabel = 'المورد';
+          subjectValue = p ? `${p.name} (حساب ${p.currency})` : 'غير محدد';
         } else if (k === 'owner_draw') {
           title = 'سند سحب شخصي للمالك';
-          subtitle = 'مسحوبات نقدية للمالك';
+          subjectLabel = 'النوع';
+          subjectValue = 'مسحوبات نقدية للمالك';
         } else {
           const expSel = document.getElementById('pay-exp-sel');
-          const expName = expSel?.options?.[expSel.selectedIndex]?.textContent || 'مصروف';
-          subtitle = `البند: ${expName}`;
+          subjectValue = expSel?.options?.[expSel.selectedIndex]?.textContent || 'مصروف';
         }
-        const rows = [];
-        if (syp > 0) rows.push(`<tr><td class="pdf-desc">مدفوع نقداً بالليرة السورية</td><td class="pdf-code">SYP</td><td class="num"><strong>${escapeHtml(fmtSyp(syp, 0))}</strong></td></tr>`);
-        if (usd > 0) rows.push(`<tr><td class="pdf-desc">مدفوع نقداً بالدولار الأمريكي</td><td class="pdf-code">USD</td><td class="num"><strong>$${fmt(usd, 2)}</strong></td></tr>`);
-        if (disc > 0 && p) rows.push(`<tr><td class="pdf-desc">حسم سداد من المورد</td><td class="pdf-code">${escapeHtml(p.currency)}</td><td class="num"><strong>${escapeHtml(fmtCurrVal(disc, p.currency))}</strong></td></tr>`);
-        const summaryBoxes = [];
-        if (syp > 0) summaryBoxes.push({ label: 'المدفوع (ل.س)', value: fmtSyp(syp, 0) });
-        if (usd > 0) summaryBoxes.push({ label: 'المدفوع ($)', value: `$${fmt(usd, 2)}` });
-        if (disc > 0 && p) summaryBoxes.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) });
-        summaryBoxes.push({ label: 'سعر الصرف', value: fmtSyp(k === 'owner_draw' ? rate : dealRate, 0) });
-        summaryBoxes.push({ label: 'الحالة', value: 'مسودة (قبل الترحيل)' });
-        openPdfPreviewSheet({
-          title: `${title} — [مسودة]`,
-          subtitle,
-          periodTxt: `التاريخ: ${todayStr}${notes ? ' • البيان: ' + notes : ''}`,
-          summaryBoxes,
-          headers: ['تفصيل الحركة', 'العملة', 'المبلغ'],
-          rowsHtml: rows.join('')
+        const lines = [], totals = [];
+        if (syp > 0) { lines.push({ desc: 'مدفوع نقداً بالليرة السورية', currency: 'SYP', amountTxt: fmtSyp(syp, 0) }); totals.push({ label: 'المدفوع (ل.س)', value: fmtSyp(syp, 0), cls: 'is-net' }); }
+        if (usd > 0) { lines.push({ desc: 'مدفوع نقداً بالدولار الأمريكي', currency: 'USD', amountTxt: `$${fmt(usd, 2)}` }); totals.push({ label: 'المدفوع ($)', value: `$${fmt(usd, 2)}`, cls: 'is-net' }); }
+        if (disc > 0 && p) { lines.push({ desc: 'حسم سداد من المورد', currency: p.currency, amountTxt: fmtCurrVal(disc, p.currency) }); totals.push({ label: 'حسم السداد', value: fmtCurrVal(disc, p.currency) }); }
+        renderEditorialVoucherPdf({
+          title,
+          doc_no: 'مسودة (قبل الترحيل)',
+          date: todayStr,
+          status: 'draft',
+          subjectLabel,
+          subjectValue,
+          metaRight: `سعر الصرف: ${fmtSyp(k === 'owner_draw' ? rate : dealRate, 0)}`,
+          notes,
+          lines,
+          totals
         });
         return;
       }
@@ -15293,21 +16020,24 @@
         const notes = (document.getElementById('ex-notes')?.value || '').trim();
         if (fromAmt <= 0 || toAmt <= 0) { toast('أدخل مبلغي التصريف أولاً للمعاينة', 'error'); return; }
         const impliedRate = dir === 'USD_TO_SYP' ? roundClean(toAmt / fromAmt, 2) : roundClean(fromAmt / toAmt, 2);
-        openPdfPreviewSheet({
-          title: 'سند تصريف عملة — [مسودة]',
-          subtitle: dir === 'SYP_TO_USD' ? 'دفع ليرة سورية ← شراء دولار أمريكي' : 'بيع دولار أمريكي ← قبض ليرة سورية',
-          periodTxt: `التاريخ: ${todayStr}${notes ? ' • البيان: ' + notes : ''}`,
-          summaryBoxes: [
-            { label: 'المبلغ الخارج', value: fmtCurrVal(fromAmt, fromCurr) },
-            { label: 'المبلغ الداخل', value: fmtCurrVal(toAmt, toCurr) },
-            { label: 'سعر التصريف الفعلي', value: fmtSyp(impliedRate, 0) },
-            { label: 'الحالة', value: 'مسودة (قبل الترحيل)' }
+        renderEditorialVoucherPdf({
+          title: 'سند تصريف عملة',
+          doc_no: 'مسودة (قبل الترحيل)',
+          date: todayStr,
+          status: 'draft',
+          subjectLabel: 'اتجاه التصريف',
+          subjectValue: dir === 'SYP_TO_USD' ? 'دفع ليرة سورية ⬅️ شراء دولار أمريكي' : 'بيع دولار أمريكي ⬅️ قبض ليرة سورية',
+          metaRight: `سعر التصريف: ${fmtSyp(impliedRate, 0)}`,
+          notes,
+          lines: [
+            { desc: 'المبلغ الخارج من الصندوق', currency: fromCurr, amountTxt: fmtCurrVal(fromAmt, fromCurr) },
+            { desc: 'المبلغ الداخل إلى الصندوق', currency: toCurr, amountTxt: fmtCurrVal(toAmt, toCurr) }
           ],
-          headers: ['الاتجاه', 'العملة', 'المبلغ'],
-          rowsHtml: `
-            <tr><td class="pdf-desc">صادر من الصندوق</td><td class="pdf-code">${fromCurr}</td><td class="num"><strong>${escapeHtml(fmtCurrVal(fromAmt, fromCurr))}</strong></td></tr>
-            <tr><td class="pdf-desc">وارد إلى الصندوق</td><td class="pdf-code">${toCurr}</td><td class="num"><strong>${escapeHtml(fmtCurrVal(toAmt, toCurr))}</strong></td></tr>
-          `
+          totals: [
+            { label: 'الخارج', value: fmtCurrVal(fromAmt, fromCurr) },
+            { label: 'الداخل', value: fmtCurrVal(toAmt, toCurr), cls: 'is-net' },
+            { label: 'سعر التصريف الفعلي', value: fmtSyp(impliedRate, 0) }
+          ]
         });
       }
     }
@@ -15325,28 +16055,19 @@
         bad_debt_recovery: 'سند تحصيل دين مشطوب سابقاً'
       };
       const vStatus = String(v.status || 'posted').toLowerCase();
-      const isDraftVch = vStatus === 'draft';
-      const isRevVch = vStatus !== 'posted' && !isDraftVch;
-      const statusTag = isDraftVch ? ' — [مسودة]' : (isRevVch ? ' — [ملغى]' : '');
+      const statusNorm = vStatus === 'draft' ? 'draft' : (vStatus !== 'posted' ? 'reversed' : 'posted');
       const sideTag = v.voucher_type === 'opening_party' ? (v.opening_side === 'debit' ? ' (عليه لنا)' : ' (له علينا)') : '';
-      const vSummaryBoxes = [
-        { label: 'رقم المستند', value: v.doc_no || '—' },
-        { label: 'المبلغ', value: fmtCurrVal(v.amount, v.currency) }
-      ];
-      if (isDraftVch) vSummaryBoxes.push({ label: 'الحالة', value: 'مسودة (قبل الترحيل)' });
-      else if (isRevVch) vSummaryBoxes.push({ label: 'الحالة', value: 'ملغى عكسياً' });
-      openPdfPreviewSheet({
-        title: `${vTypeLabels[v.voucher_type] || 'سند مالي'}${statusTag}`,
-        subtitle: `رقم: ${v.doc_no}${v.party_name ? ' • الحساب: ' + v.party_name + sideTag : ''}`,
-        periodTxt: `التاريخ: ${v.voucher_date || '—'} • سعر الصرف: ${fmtSyp(v.exchange_rate || getOfficialRate(), 0)}`,
-        summaryBoxes: vSummaryBoxes,
-        headers: ['رقم السند', 'البيان / الملاحظة', 'العملة', 'المبلغ'],
-        rowsHtml: `<tr>
-          <td class="pdf-code"><strong>${escapeHtml(v.doc_no)}</strong></td>
-          <td class="pdf-desc">${escapeHtml(v.notes || v.party_name || '—')}</td>
-          <td class="pdf-code">${escapeHtml(v.currency)}</td>
-          <td class="num"><strong>${escapeHtml(fmtCurrVal(v.amount, v.currency))}</strong></td>
-        </tr>`
+      renderEditorialVoucherPdf({
+        title: vTypeLabels[v.voucher_type] || 'سند مالي',
+        doc_no: v.doc_no || '—',
+        date: v.voucher_date || '—',
+        status: statusNorm,
+        subjectLabel: v.party_name ? 'الحساب' : 'النوع',
+        subjectValue: v.party_name ? `${v.party_name}${sideTag}` : (vTypeLabels[v.voucher_type] || 'سند مالي'),
+        metaRight: `سعر الصرف: ${fmtSyp(v.exchange_rate || getOfficialRate(), 0)}`,
+        notes: v.notes || '',
+        lines: [{ desc: v.notes || v.party_name || (vTypeLabels[v.voucher_type] || 'سند مالي'), currency: v.currency || '—', amountTxt: fmtCurrVal(v.amount, v.currency) }],
+        totals: [{ label: 'قيمة السند', value: fmtCurrVal(v.amount, v.currency), cls: 'is-net' }]
       });
     }
 

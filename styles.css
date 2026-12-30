@@ -4982,3 +4982,303 @@
     body.theme-dark .cpl-act-btn.del {
       background: #3b1822; border-color: #7f2b3c; color: #fca5a5;
     }
+
+    /* =====================================================================
+       v64: SQUARE POS (MOBILE) + ODOO (DESKTOP) HYBRID CASHBOX REDESIGN
+       • One-Tap Segmented Kind Tabs, Large Numeric Boxes, Live Before→After
+         Impact Card, Sticky Mobile Checkout Bar & Editorial Voucher Receipt
+    ===================================================================== */
+    .cb-workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      padding-bottom: 84px;
+    }
+    .cb-main-col, .cb-summary-col { min-width: 0; }
+    .cb-entry-card { padding: 13px; }
+    .cb-slim-title { margin-bottom: 10px !important; padding-bottom: 8px !important; }
+
+    /* One-Tap Square Segmented Kind Tabs */
+    .cb-kind-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #edf7fd;
+      border: 1.5px solid #cbe6f7;
+    }
+    .cb-kind-btn {
+      min-height: 39px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cb-kind-btn:hover:not(.active) { background: rgba(2, 132, 199, 0.08); }
+    .cb-kind-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.24);
+    }
+
+    /* 2-Pill Currency / Exchange Direction Tabs */
+    .cb-curr-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .cb-curr-pill {
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae0f5;
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .cb-curr-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22);
+    }
+
+    /* Party Hint & Quick Fill Strip */
+    .cb-party-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae0f5;
+    }
+
+    /* Elevated Amount Input Boxes with Live Available Cashbox Hint */
+    .cb-amt-box {
+      background: #f8fcff;
+      border: 1.5px solid #cbe6f7;
+      border-radius: 12px;
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cb-amt-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .cb-amt-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cb-amt-box-top label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .cb-box-bal {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .cb-hero-input {
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      min-height: 44px;
+      background: #ffffff !important;
+    }
+
+    /* Odoo Live Impact Card (Before -> After Cashbox & Party Preview) */
+    .cb-impact-card {
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cb-impact-hero {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f4fafe 100%);
+      border: 1.5px solid #bae0f5;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cb-impact-card.tone-in .cb-impact-hero {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+      border-color: #a7f3d0;
+    }
+    .cb-impact-card.tone-out .cb-impact-hero {
+      background: linear-gradient(135deg, #fff1f2 0%, #f8fcff 100%);
+      border-color: #fecdd3;
+    }
+    .cb-impact-card.tone-ex .cb-impact-hero {
+      background: linear-gradient(135deg, #fffbeb 0%, #f0f9ff 100%);
+      border-color: #fde68a;
+    }
+    .cb-impact-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .cb-impact-val {
+      font-size: clamp(18px, 4.6vw, 22px);
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .cb-impact-card.tone-in .cb-impact-val { color: #047857; }
+    .cb-impact-card.tone-out .cb-impact-val { color: #be123c; }
+    .cb-impact-card.tone-ex .cb-impact-val { color: #b45309; }
+    .cb-impact-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cb-impact-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cb-imp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f8fcff;
+      border: 1px solid #d8edf9;
+      font-size: 12.5px;
+    }
+    .cb-imp-row.is-warn {
+      background: #fff1f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .cb-imp-row.is-good {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .cb-imp-title {
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .cb-imp-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .cb-imp-before {
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cb-imp-arrow {
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .cb-imp-after {
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    .cb-imp-row.is-warn .cb-imp-after { color: #dc2626; }
+    .cb-imp-row.is-good .cb-imp-after { color: #047857; }
+
+    /* Desktop / Laptop >= 960px (Odoo 2-Column Layout + Sticky Impact Card) */
+    @media (min-width: 960px) {
+      .cb-workspace-grid {
+        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+        align-items: start;
+        gap: 14px;
+        padding-bottom: 18px;
+      }
+      .cb-summary-col {
+        position: sticky;
+        top: 86px;
+      }
+    }
+
+    /* Dark Mode Parity for v64 Cashbox Components */
+    body.theme-dark .cb-kind-tabs {
+      background: #0e1e31;
+      border-color: #234060;
+    }
+    body.theme-dark .cb-kind-btn { color: #cfe4fa; }
+    body.theme-dark .cb-kind-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    body.theme-dark .cb-curr-pill {
+      background: #102136;
+      border-color: #254466;
+      color: #cfe4fa;
+    }
+    body.theme-dark .cb-curr-pill.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    body.theme-dark .cb-party-strip {
+      background: #10243b;
+      border-color: #264c73;
+    }
+    body.theme-dark .cb-amt-box {
+      background: #0f2034;
+      border-color: #244366;
+    }
+    body.theme-dark .cb-hero-input {
+      background: #0b1828 !important;
+      color: #e6f1ff !important;
+    }
+    body.theme-dark .cb-impact-hero {
+      background: linear-gradient(135deg, #132b46 0%, #0f2034 100%);
+      border-color: #254a73;
+    }
+    body.theme-dark .cb-impact-card.tone-in .cb-impact-hero {
+      background: linear-gradient(135deg, #0d2e29 0%, #10243b 100%);
+      border-color: #1f6b5a;
+    }
+    body.theme-dark .cb-impact-card.tone-out .cb-impact-hero {
+      background: linear-gradient(135deg, #331722 0%, #102238 100%);
+      border-color: #7f2b3c;
+    }
+    body.theme-dark .cb-impact-card.tone-ex .cb-impact-hero {
+      background: linear-gradient(135deg, #2e2412 0%, #10243b 100%);
+      border-color: #7c581c;
+    }
+    body.theme-dark .cb-impact-card.tone-in .cb-impact-val { color: #34d399; }
+    body.theme-dark .cb-impact-card.tone-out .cb-impact-val { color: #fca5a5; }
+    body.theme-dark .cb-impact-card.tone-ex .cb-impact-val { color: #fcd34d; }
+    body.theme-dark .cb-imp-row {
+      background: #0f2034;
+      border-color: #234060;
+    }
+    body.theme-dark .cb-imp-row.is-warn {
+      background: #331720;
+      border-color: #993448;
+      color: #fca5a5;
+    }
+    body.theme-dark .cb-imp-row.is-good {
+      background: #0e2e28;
+      border-color: #1f6b5a;
+    }
+    body.theme-dark .cb-imp-after { color: #7dd3fc; }
+    body.theme-dark .cb-imp-row.is-warn .cb-imp-after { color: #fca5a5; }
+    body.theme-dark .cb-imp-row.is-good .cb-imp-after { color: #34d399; }

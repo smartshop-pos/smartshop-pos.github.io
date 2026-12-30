@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v63 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v64 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=63" />
+  <link rel="stylesheet" href="styles.css?v=64" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v63):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v64):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v63]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v64]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v63 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v64 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v63</span>
+          <span class="login-ver-badge" dir="ltr">v64</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v63 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v64 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v63</span>
+                  <span class="ver-pill" dir="ltr">v64</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -1745,190 +1745,384 @@
             </button>
           </div>
 
-          <!-- الفرع 1: سند قبض (قبض من زبون + إيرادات متنوعة للمالك) -->
+          <!-- الفرع 1: سند قبض (Square POS + Odoo — تبويبات لمسة واحدة + أثر فوري + شرائح اختيارية) -->
           <div id="cashbox-sub-receipt" class="hidden">
-            <div class="card">
-              <div class="card-title"><span id="rcp-card-title">📥 سند قبض</span></div>
-
-              <div class="mb-2">
-                <label>نوع القبض</label>
-                <select id="rcp-kind" onchange="onRcpKindSwitch()">
-                  <option value="receipt_customer">📥 قبض من زبون</option>
-                  <option value="other_income" class="owner-only">💰 إيرادات متنوعة</option>
-                  <option value="owner_inject" class="owner-only">🏛️ إيداع من المالك (زيادة رأس المال)</option>
-                </select>
+            <!-- شريط سريع لمعاينة آخر سند قبض مُرحّل -->
+            <div id="cb-rcp-last-bar" class="inv-last-posted hidden">
+              <span id="cb-rcp-last-txt">✅ تم ترحيل سند القبض</span>
+              <div class="flex gap-1">
+                <button type="button" class="btn-pdf btn-sm" onclick="previewLastPostedCashboxVoucher('receipt')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>معاينة / واتساب PDF</span></button>
+                <button type="button" class="btn-outline btn-sm" style="background:var(--card);" onclick="document.getElementById('cb-rcp-last-bar')?.classList.add('hidden')">✕</button>
               </div>
+            </div>
 
-              <div id="rcp-party-wrap" class="mb-2">
-                <label>الزبون</label>
-                <select id="rcp-party-sel" onchange="onCashboxPartyHint('rcp-party-sel','rcp-party-hint'); recalcCashboxReceipt();"></select>
-                <div id="rcp-party-bar" class="flex items-center justify-between gap-2 flex-wrap mt-1 hidden">
-                  <div id="rcp-party-hint" class="party-bal-hint" style="margin-top:0;"></div>
-                  <div class="flex items-center gap-1">
-                    <button type="button" id="btn-rcp-fill-debt-syp" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 9px;font-size:12px;" onclick="fillFullCustomerDebtSyp()">💵 بالليرة</button>
-                    <button type="button" id="btn-rcp-fill-debt" class="btn-outline btn-sm" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="fillFullCustomerDebt()">✨ تعبئة كامل الدين</button>
+            <div class="cb-workspace-grid">
+              <!-- العمود الأيمن: إدخال بيانات سند القبض -->
+              <div class="cb-main-col">
+                <div class="card cb-entry-card">
+                  <div class="card-title cb-slim-title">
+                    <span id="rcp-card-title">📥 سند قبض من زبون</span>
+                    <span class="badge badge-success">وارد (+)</span>
                   </div>
-                </div>
-              </div>
 
-              <!-- حقول إيداع المالك لزيادة رأس المال (عملة واحدة محددة بالسعر الرسمي) -->
-              <div id="rcp-inject-wrap" class="hidden">
-                <div class="grid grid-2 mb-2">
-                  <div>
-                    <label>الصندوق المستلم</label>
-                    <select id="rcp-inject-curr" onchange="this.dataset.touched='1'">
+                  <!-- تبويبات نوع القبض بلمسة واحدة (Square Tabs) -->
+                  <div class="cb-kind-tabs mb-2" role="group" aria-label="نوع سند القبض">
+                    <button type="button" id="btn-rcp-tab-cust" class="cb-kind-btn active" onclick="selectRcpKindTab('receipt_customer')">📥 قبض من زبون</button>
+                    <button type="button" id="btn-rcp-tab-other" class="cb-kind-btn owner-only" onclick="selectRcpKindTab('other_income')">💰 إيراد متنوع</button>
+                    <button type="button" id="btn-rcp-tab-inject" class="cb-kind-btn owner-only" onclick="selectRcpKindTab('owner_inject')">🏛️ زيادة رأس مال</button>
+                  </div>
+                  <select id="rcp-kind" class="hidden" data-native-select="true" onchange="onRcpKindSwitch()">
+                    <option value="receipt_customer">📥 قبض من زبون</option>
+                    <option value="other_income" class="owner-only">💰 إيرادات متنوعة</option>
+                    <option value="owner_inject" class="owner-only">🏛️ إيداع من المالك (زيادة رأس المال)</option>
+                  </select>
+
+                  <!-- اختيار الزبون وشارة رصيده وأزرار التعبئة الفورية -->
+                  <div id="rcp-party-wrap" class="mb-2">
+                    <label>الزبون</label>
+                    <select id="rcp-party-sel" onchange="onCashboxPartyHint('rcp-party-sel','rcp-party-hint'); recalcCashboxReceipt();"></select>
+                    <div id="rcp-party-bar" class="cb-party-strip mt-1 hidden">
+                      <div id="rcp-party-hint" class="party-bal-hint" style="margin-top:0;"></div>
+                      <div class="flex items-center gap-1 flex-wrap">
+                        <button type="button" id="btn-rcp-fill-debt-syp" class="btn-outline btn-sm hidden" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="fillFullCustomerDebtSyp()">💵 قبض بالليرة</button>
+                        <button type="button" id="btn-rcp-fill-debt" class="btn-outline btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="fillFullCustomerDebt()">✨ كامل الدين</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- حقول إيداع المالك لزيادة رأس المال -->
+                  <div id="rcp-inject-wrap" class="hidden">
+                    <div class="cb-curr-pills mb-2" role="group" aria-label="الصندوق المستلم">
+                      <button type="button" id="btn-rcp-inj-syp" class="cb-curr-pill active" onclick="selectRcpInjectCurr('SYP')">💵 صندوق الليرة (ل.س)</button>
+                      <button type="button" id="btn-rcp-inj-usd" class="cb-curr-pill" onclick="selectRcpInjectCurr('USD')">💲 صندوق الدولار ($)</button>
+                    </div>
+                    <select id="rcp-inject-curr" class="hidden" data-native-select="true" onchange="this.dataset.touched='1'; recalcCashboxReceipt();">
                       <option value="SYP">صندوق الليرة السورية (ل.س)</option>
                       <option value="USD">صندوق الدولار الأمريكي ($)</option>
                     </select>
+                    <div class="mb-2">
+                      <label>مبلغ زيادة رأس المال</label>
+                      <input type="text" id="rcp-inject-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="recalcCashboxReceipt()" />
+                    </div>
                   </div>
-                  <div>
-                    <label>مبلغ زيادة رأس المال</label>
-                    <input type="text" id="rcp-inject-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+
+                  <!-- حقول المقبوض المزدوج (ليرة + دولار) -->
+                  <div id="rcp-dual-amt-wrap" class="grid grid-2 mb-2">
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label for="rcp-syp" style="margin:0;">المقبوض بالليرة (ل.س)</label>
+                        <span class="cb-box-bal num" id="rcp-avail-syp"></span>
+                      </div>
+                      <input type="text" id="rcp-syp" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="recalcCashboxReceipt()" />
+                    </div>
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label for="rcp-usd" style="margin:0;">المقبوض بالدولار ($)</label>
+                        <span class="cb-box-bal num" id="rcp-avail-usd"></span>
+                      </div>
+                      <input type="text" id="rcp-usd" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="recalcCashboxReceipt()" />
+                    </div>
+                  </div>
+
+                  <!-- سعر الصرف الفعلي الشرطي -->
+                  <div id="rcp-rate-wrap" class="inv-fx-rate-box hidden">
+                    <label>💱 سعر الصرف الفعلي (ل.س / $)</label>
+                    <div class="flex gap-1">
+                      <input type="text" id="rcp-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onRcpDealRateInput()" style="flex:1;" />
+                      <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetRcpDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
+                    </div>
+                    <div id="rcp-fx-preview" class="inv-fx-rate-hint hidden"></div>
+                  </div>
+                  <div id="rcp-status-hint" class="text-xs font-bold mb-2 hidden" style="color:var(--primary-dark);"></div>
+
+                  <!-- الشرائح الاختيارية (Progressive Disclosure: + حسم سداد / + ملاحظة) -->
+                  <div class="inv-opt-chips-row">
+                    <button type="button" id="cb-rcp-chip-disc" class="inv-opt-chip owner-only" onclick="toggleCbOptDrawer('rcp','disc')">+ حسم سداد</button>
+                    <button type="button" id="cb-rcp-chip-notes" class="inv-opt-chip" onclick="toggleCbOptDrawer('rcp','notes')">+ ملاحظة / بيان</button>
+                  </div>
+
+                  <!-- درج حسم السداد الاختياري -->
+                  <div id="rcp-disc-wrap" class="inv-opt-drawer hidden owner-only">
+                    <div class="inv-opt-drawer-hdr">
+                      <label id="rcp-disc-lbl" for="rcp-disc" class="font-bold text-sm" style="margin:0;color:var(--secondary);">حسم سداد / تصفية كسور (اختياري)</label>
+                      <button type="button" class="inv-drawer-close" onclick="clearAndCloseCbDisc('rcp')">✕ مسح</button>
+                    </div>
+                    <input type="text" id="rcp-disc" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="recalcCashboxReceipt()" />
+                  </div>
+
+                  <!-- درج الملاحظة الاختيارية -->
+                  <div id="cb-rcp-drawer-notes" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <label for="rcp-notes" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 ملاحظة / بيان السند</label>
+                      <button type="button" class="inv-drawer-close" onclick="toggleCbOptDrawer('rcp','notes',false)">طيّ ▴</button>
+                    </div>
+                    <input type="text" id="rcp-notes" placeholder="مثال: دفعة على الحساب..." oninput="syncCbOptChipsUI('rcp')" />
                   </div>
                 </div>
               </div>
 
-              <div id="rcp-dual-amt-wrap" class="grid grid-2 mb-2">
-                <div>
-                  <label>المقبوض بالليرة (SYP)</label>
-                  <input type="text" id="rcp-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcCashboxReceipt()" />
+              <!-- العمود الأيسر (Sticky على اللابتوب): بطاقة الأثر الفوري قبل ← بعد والترحيل -->
+              <div class="cb-summary-col">
+                <div class="card cb-impact-card tone-in">
+                  <div class="cb-impact-hero">
+                    <span class="cb-impact-lbl" id="cb-rcp-hero-lbl">إجمالي المقبوض</span>
+                    <div class="cb-impact-val num" id="cb-rcp-hero-val">0 ل.س</div>
+                    <div class="cb-impact-sub num hidden" id="cb-rcp-hero-sub"></div>
+                  </div>
+                  <div class="cb-impact-rows" id="cb-rcp-impact-rows"></div>
+                  <div class="flex gap-2 cb-desktop-actions">
+                    <button type="button" id="btn-prev-rcp" class="btn-pdf" style="flex:0 0 auto;min-width:112px;" onclick="previewDraftVoucherPdf('receipt')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
+                    <button type="button" id="btn-post-rcp" class="btn-primary" style="flex:1;" onclick="postCashboxReceipt()">✅ ترحيل سند القبض</button>
+                  </div>
                 </div>
-                <div>
-                  <label>المقبوض بالدولار (USD)</label>
-                  <input type="text" id="rcp-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcCashboxReceipt()" />
-                </div>
               </div>
+            </div>
 
-              <!-- سعر الصرف الفعلي (يظهر تلقائياً عند الحاجة فقط) -->
-              <div id="rcp-rate-wrap" class="inv-fx-rate-box hidden">
-                <label>💱 سعر الصرف الفعلي (ل.س / $)</label>
-                <div class="flex gap-1">
-                  <input type="text" id="rcp-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onRcpDealRateInput()" style="flex:1;" />
-                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetRcpDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
-                </div>
-                <div id="rcp-fx-preview" class="inv-fx-rate-hint hidden"></div>
+            <!-- شريط الترحيل الملتصق أسفل شاشة الموبايل (سند قبض) -->
+            <div id="cb-rcp-sticky-bar" class="inv-mobile-sticky-bar">
+              <div class="inv-mob-sticky-info">
+                <div class="inv-mob-sticky-net num" id="cb-rcp-mob-val">0 ل.س</div>
+                <div class="inv-mob-sticky-sub" id="cb-rcp-mob-sub">سند قبض من زبون</div>
               </div>
-              <div id="rcp-status-hint" class="text-xs font-bold mb-2 hidden" style="color:var(--primary-dark);"></div>
-
-              <div id="rcp-disc-wrap" class="mb-2 owner-only">
-                <label id="rcp-disc-lbl">حسم سداد / تصفية كسور (اختياري)</label>
-                <input type="text" id="rcp-disc" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcCashboxReceipt()" />
-              </div>
-
-              <div class="mb-2">
-                <label>ملاحظات / بيان</label>
-                <input type="text" id="rcp-notes" placeholder="مثال: دفعة على الحساب أو إيراد إضافي..." />
-              </div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-pdf" style="flex:0 0 auto;min-width:118px;" onclick="previewDraftVoucherPdf('receipt')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
-                <button type="button" id="btn-post-rcp" class="btn-primary" style="flex:1;" onclick="postCashboxReceipt()">✅ ترحيل سند القبض</button>
+              <div class="inv-mob-sticky-acts">
+                <button type="button" id="btn-mob-prev-rcp" class="btn-pdf inv-mob-pdf-btn" onclick="previewDraftVoucherPdf('receipt')" title="معاينة PDF" aria-label="معاينة PDF"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button type="button" id="btn-mob-post-rcp" class="btn-primary inv-mob-post-btn" onclick="postCashboxReceipt()">✅ ترحيل القبض</button>
               </div>
             </div>
           </div>
 
-          <!-- الفرع 2: سند دفع (دفع مزدوج ليرة + دولار معاً مع سعر صرف فعلي قابل للتعديل) -->
+          <!-- الفرع 2: سند دفع ومصاريف (Square POS + Odoo — تبويبات لمسة واحدة + أثر فوري + شرائح اختيارية) -->
           <div id="cashbox-sub-payment" class="hidden">
-            <div class="card">
-              <div class="card-title"><span>💸 سند دفع ومصاريف</span></div>
-              <div class="grid grid-2 mb-2">
-                <div class="span-2-mob">
-                  <label>نوع الدفع</label>
-                  <select id="pay-kind" onchange="onPayKindSwitch()">
+            <!-- شريط سريع لمعاينة آخر سند دفع مُرحّل -->
+            <div id="cb-pay-last-bar" class="inv-last-posted hidden">
+              <span id="cb-pay-last-txt">✅ تم ترحيل سند الدفع</span>
+              <div class="flex gap-1">
+                <button type="button" class="btn-pdf btn-sm" onclick="previewLastPostedCashboxVoucher('payment')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>معاينة / واتساب PDF</span></button>
+                <button type="button" class="btn-outline btn-sm" style="background:var(--card);" onclick="document.getElementById('cb-pay-last-bar')?.classList.add('hidden')">✕</button>
+              </div>
+            </div>
+
+            <div class="cb-workspace-grid">
+              <!-- العمود الأيمن: إدخال بيانات سند الدفع -->
+              <div class="cb-main-col">
+                <div class="card cb-entry-card">
+                  <div class="card-title cb-slim-title">
+                    <span id="pay-card-title">📤 سند مصروف للمحل</span>
+                    <span class="badge badge-danger">صادر (−)</span>
+                  </div>
+
+                  <!-- تبويبات نوع الدفع بلمسة واحدة (Square Tabs) -->
+                  <div class="cb-kind-tabs mb-2" role="group" aria-label="نوع سند الدفع">
+                    <button type="button" id="btn-pay-tab-exp" class="cb-kind-btn active" onclick="selectPayKindTab('expense')">📤 مصروف محل</button>
+                    <button type="button" id="btn-pay-tab-supp" class="cb-kind-btn owner-only" onclick="selectPayKindTab('payment_supplier')">💸 دفع لمورد</button>
+                    <button type="button" id="btn-pay-tab-draw" class="cb-kind-btn owner-only" onclick="selectPayKindTab('owner_draw')">👤 سحب مالك</button>
+                  </div>
+                  <select id="pay-kind" class="hidden" data-native-select="true" onchange="onPayKindSwitch()">
                     <option value="expense">📤 مصروف للمحل</option>
                     <option value="payment_supplier" class="owner-only">💸 دفع لمورد</option>
                     <option value="owner_draw" class="owner-only">👤 سحب شخصي للمالك</option>
                   </select>
-                </div>
-                <div id="pay-exp-wrap" class="span-2-mob">
-                  <label>بند المصروف</label>
-                  <select id="pay-exp-sel"></select>
-                </div>
-                <div id="pay-supp-wrap" class="hidden span-2-mob">
-                  <label>المورد</label>
-                  <select id="pay-supp-sel" onchange="onCashboxPartyHint('pay-supp-sel','pay-supp-hint'); recalcCashboxPayment();"></select>
-                  <div id="pay-supp-bar" class="flex items-center justify-between gap-2 flex-wrap mt-1 hidden">
-                    <div id="pay-supp-hint" class="party-bal-hint hidden" style="margin-top:0;"></div>
-                    <button type="button" id="btn-pay-fill-supp-syp" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 9px;font-size:12px;" onclick="fillFullSupplierDebtSyp()">💵 بالليرة</button>
+
+                  <!-- بند المصروف (في وضع المصروف) -->
+                  <div id="pay-exp-wrap" class="mb-2">
+                    <label>بند المصروف</label>
+                    <select id="pay-exp-sel" onchange="recalcCashboxPayment()"></select>
+                  </div>
+
+                  <!-- المورد + شارة رصيده + أزرار التعبئة الفورية (في وضع دفع لمورد) -->
+                  <div id="pay-supp-wrap" class="mb-2 hidden">
+                    <label>المورد</label>
+                    <select id="pay-supp-sel" onchange="onCashboxPartyHint('pay-supp-sel','pay-supp-hint'); recalcCashboxPayment();"></select>
+                    <div id="pay-supp-bar" class="cb-party-strip mt-1 hidden">
+                      <div id="pay-supp-hint" class="party-bal-hint hidden" style="margin-top:0;"></div>
+                      <div class="flex items-center gap-1 flex-wrap">
+                        <button type="button" id="btn-pay-fill-supp-syp" class="btn-outline btn-sm hidden" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="fillFullSupplierDebtSyp()">💵 دفع بالليرة</button>
+                        <button type="button" id="btn-pay-fill-supp" class="btn-outline btn-sm hidden" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="fillFullSupplierDebt()">✨ كامل الرصيد</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- حقول المدفوع المزدوج (ليرة + دولار) مع رصيد الصندوق المتاح -->
+                  <div class="grid grid-2 mb-2">
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label for="pay-syp" style="margin:0;">المدفوع بالليرة (ل.س)</label>
+                        <span class="cb-box-bal num" id="pay-avail-syp"></span>
+                      </div>
+                      <input type="text" id="pay-syp" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="recalcCashboxPayment()" />
+                    </div>
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label for="pay-usd" style="margin:0;">المدفوع بالدولار ($)</label>
+                        <span class="cb-box-bal num" id="pay-avail-usd"></span>
+                      </div>
+                      <input type="text" id="pay-usd" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="recalcCashboxPayment()" />
+                    </div>
+                  </div>
+
+                  <!-- سعر الصرف الفعلي الشرطي -->
+                  <div id="pay-rate-wrap" class="inv-fx-rate-box hidden">
+                    <label>💱 سعر الصرف الفعلي (ل.س / $)</label>
+                    <div class="flex gap-1">
+                      <input type="text" id="pay-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onPayDealRateInput()" style="flex:1;" />
+                      <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetPayDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
+                    </div>
+                    <div id="pay-fx-preview" class="inv-fx-rate-hint hidden"></div>
+                  </div>
+                  <div id="pay-status-hint" class="text-xs font-bold mb-2 hidden" style="color:var(--primary-dark);"></div>
+
+                  <!-- الشرائح الاختيارية (Progressive Disclosure: + حسم من المورد / + ملاحظة) -->
+                  <div class="inv-opt-chips-row">
+                    <button type="button" id="cb-pay-chip-disc" class="inv-opt-chip owner-only hidden" onclick="toggleCbOptDrawer('pay','disc')">+ حسم من المورد</button>
+                    <button type="button" id="cb-pay-chip-notes" class="inv-opt-chip" onclick="toggleCbOptDrawer('pay','notes')">+ ملاحظة / بيان</button>
+                  </div>
+
+                  <!-- درج حسم السداد من المورد -->
+                  <div id="pay-supp-disc-wrap" class="inv-opt-drawer hidden owner-only">
+                    <div class="inv-opt-drawer-hdr">
+                      <label id="pay-disc-lbl" for="pay-disc" class="font-bold text-sm" style="margin:0;color:var(--secondary);">حسم سداد من المورد / تصفية كسور (اختياري)</label>
+                      <button type="button" class="inv-drawer-close" onclick="clearAndCloseCbDisc('pay')">✕ مسح</button>
+                    </div>
+                    <input type="text" id="pay-disc" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="recalcCashboxPayment()" />
+                  </div>
+
+                  <!-- درج الملاحظة الاختيارية -->
+                  <div id="cb-pay-drawer-notes" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <label for="pay-notes" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 ملاحظة / بيان السند</label>
+                      <button type="button" class="inv-drawer-close" onclick="toggleCbOptDrawer('pay','notes',false)">طيّ ▴</button>
+                    </div>
+                    <input type="text" id="pay-notes" placeholder="مثال: فاتورة كهرباء أو دفعة مورد..." oninput="syncCbOptChipsUI('pay')" />
                   </div>
                 </div>
               </div>
 
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>المدفوع بالليرة (SYP)</label>
-                  <input type="text" id="pay-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcCashboxPayment()" />
+              <!-- العمود الأيسر (Sticky على اللابتوب): بطاقة الأثر الفوري قبل ← بعد والترحيل -->
+              <div class="cb-summary-col">
+                <div class="card cb-impact-card tone-out">
+                  <div class="cb-impact-hero">
+                    <span class="cb-impact-lbl" id="cb-pay-hero-lbl">إجمالي المدفوع</span>
+                    <div class="cb-impact-val num" id="cb-pay-hero-val">0 ل.س</div>
+                    <div class="cb-impact-sub num hidden" id="cb-pay-hero-sub"></div>
+                  </div>
+                  <div class="cb-impact-rows" id="cb-pay-impact-rows"></div>
+                  <div class="flex gap-2 cb-desktop-actions">
+                    <button type="button" id="btn-prev-pay" class="btn-pdf" style="flex:0 0 auto;min-width:112px;" onclick="previewDraftVoucherPdf('payment')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
+                    <button type="button" id="btn-post-pay" class="btn-primary" style="flex:1;" onclick="postCashboxPayment()">✅ ترحيل سند الدفع</button>
+                  </div>
                 </div>
-                <div>
-                  <label>المدفوع بالدولار (USD)</label>
-                  <input type="text" id="pay-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcCashboxPayment()" />
-                </div>
               </div>
+            </div>
 
-              <!-- سعر الصرف الفعلي (يظهر تلقائياً عند الدفع بعملة مخالفة فقط) -->
-              <div id="pay-rate-wrap" class="inv-fx-rate-box hidden">
-                <label>💱 سعر الصرف الفعلي (ل.س / $)</label>
-                <div class="flex gap-1">
-                  <input type="text" id="pay-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onPayDealRateInput()" style="flex:1;" />
-                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetPayDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
-                </div>
-                <div id="pay-fx-preview" class="inv-fx-rate-hint hidden"></div>
+            <!-- شريط الترحيل الملتصق أسفل شاشة الموبايل (سند دفع) -->
+            <div id="cb-pay-sticky-bar" class="inv-mobile-sticky-bar">
+              <div class="inv-mob-sticky-info">
+                <div class="inv-mob-sticky-net num" id="cb-pay-mob-val">0 ل.س</div>
+                <div class="inv-mob-sticky-sub" id="cb-pay-mob-sub">مصروف للمحل</div>
               </div>
-              <div id="pay-status-hint" class="text-xs font-bold mb-2 hidden" style="color:var(--primary-dark);"></div>
-
-              <div id="pay-supp-disc-wrap" class="mb-2 hidden owner-only">
-                <label id="pay-disc-lbl">حسم سداد من المورد / تصفية كسور (اختياري)</label>
-                <input type="text" id="pay-disc" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="recalcCashboxPayment()" />
-              </div>
-
-              <div class="mb-2">
-                <label>ملاحظات / بيان</label>
-                <input type="text" id="pay-notes" placeholder="مثال: فاتورة كهرباء أو دفعة مورد..." />
-              </div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-pdf" style="flex:0 0 auto;min-width:118px;" onclick="previewDraftVoucherPdf('payment')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
-                <button type="button" id="btn-post-pay" class="btn-primary" style="flex:1;" onclick="postCashboxPayment()">✅ ترحيل سند الدفع</button>
+              <div class="inv-mob-sticky-acts">
+                <button type="button" id="btn-mob-prev-pay" class="btn-pdf inv-mob-pdf-btn" onclick="previewDraftVoucherPdf('payment')" title="معاينة PDF" aria-label="معاينة PDF"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button type="button" id="btn-mob-post-pay" class="btn-primary inv-mob-post-btn" onclick="postCashboxPayment()">✅ ترحيل الدفع</button>
               </div>
             </div>
           </div>
 
-          <!-- الفرع 3: تصريف عملة (الافتراضي من سوري إلى دولار + الترابط الثلاثي) -->
+          <!-- الفرع 3: تصريف عملة (Square POS + Odoo — تبديل اتجاه فوري + أثر الصندوقين لحظياً) -->
           <div id="cashbox-sub-exchange" class="hidden">
-            <div class="card">
-              <div class="card-title"><span>💱 سند تصريف عملة</span></div>
-              <div class="mb-2">
-                <label>اتجاه التصريف</label>
-                <select id="ex-dir" onchange="onExDirSwitch()">
-                  <option value="SYP_TO_USD" selected>دفع ليرة (ل.س) ⬅️ شراء دولار ($)</option>
-                  <option value="USD_TO_SYP">بيع دولار ($) ⬅️ قبض ليرة (ل.س)</option>
-                </select>
+            <!-- شريط سريع لمعاينة آخر سند تصريف مُرحّل -->
+            <div id="cb-ex-last-bar" class="inv-last-posted hidden">
+              <span id="cb-ex-last-txt">✅ تم ترحيل سند التصريف</span>
+              <div class="flex gap-1">
+                <button type="button" class="btn-pdf btn-sm" onclick="previewLastPostedCashboxVoucher('exchange')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>معاينة / واتساب PDF</span></button>
+                <button type="button" class="btn-outline btn-sm" style="background:var(--card);" onclick="document.getElementById('cb-ex-last-bar')?.classList.add('hidden')">✕</button>
               </div>
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label id="ex-from-lbl">المبلغ الخارج بالليرة (SYP)</label>
-                  <input type="text" id="ex-from-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onExTriInput('from')" />
-                </div>
-                <div>
-                  <label id="ex-to-lbl">المبلغ الداخل بالدولار (USD)</label>
-                  <input type="text" id="ex-to-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onExTriInput('to')" />
+            </div>
+
+            <div class="cb-workspace-grid">
+              <!-- العمود الأيمن: إدخال بيانات التصريف -->
+              <div class="cb-main-col">
+                <div class="card cb-entry-card">
+                  <div class="card-title cb-slim-title">
+                    <span>💱 سند تصريف عملة</span>
+                    <button type="button" class="btn-outline btn-sm" style="min-height:30px;padding:2px 10px;font-size:12px;" onclick="swapExDirection()" title="عكس اتجاه التصريف">⇄ عكس الاتجاه</button>
+                  </div>
+
+                  <!-- تبويبا اتجاه التصريف بلمسة واحدة -->
+                  <div class="cb-curr-pills mb-2" role="group" aria-label="اتجاه التصريف">
+                    <button type="button" id="btn-ex-dir-s2u" class="cb-curr-pill active" onclick="selectExDirTab('SYP_TO_USD')">ل.س ⬅️ $ (شراء دولار)</button>
+                    <button type="button" id="btn-ex-dir-u2s" class="cb-curr-pill" onclick="selectExDirTab('USD_TO_SYP')">$ ⬅️ ل.س (بيع دولار)</button>
+                  </div>
+                  <select id="ex-dir" class="hidden" data-native-select="true" onchange="onExDirSwitch()">
+                    <option value="SYP_TO_USD" selected>دفع ليرة (ل.س) ⬅️ شراء دولار ($)</option>
+                    <option value="USD_TO_SYP">بيع دولار ($) ⬅️ قبض ليرة (ل.س)</option>
+                  </select>
+
+                  <div class="grid grid-2 mb-2">
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label id="ex-from-lbl" for="ex-from-amt" style="margin:0;">الخارج بالليرة (ل.س)</label>
+                        <span class="cb-box-bal num" id="ex-avail-from"></span>
+                      </div>
+                      <input type="text" id="ex-from-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="onExTriInput('from')" />
+                    </div>
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label id="ex-to-lbl" for="ex-to-amt" style="margin:0;">الداخل بالدولار ($)</label>
+                        <span class="cb-box-bal num" id="ex-avail-to"></span>
+                      </div>
+                      <input type="text" id="ex-to-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="onExTriInput('to')" />
+                    </div>
+                  </div>
+
+                  <div id="ex-rate-wrap" class="inv-fx-rate-box">
+                    <label>💱 سعر التصريف الفعلي (ل.س / $)</label>
+                    <div class="flex gap-1">
+                      <input type="text" id="ex-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onExTriInput('rate')" style="flex:1;" />
+                      <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetExDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
+                    </div>
+                    <div id="ex-fx-preview" class="inv-fx-rate-hint hidden"></div>
+                  </div>
+
+                  <!-- شريحة الملاحظة الاختيارية -->
+                  <div class="inv-opt-chips-row">
+                    <button type="button" id="cb-ex-chip-notes" class="inv-opt-chip" onclick="toggleCbOptDrawer('ex','notes')">+ ملاحظة / بيان</button>
+                  </div>
+                  <div id="cb-ex-drawer-notes" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <label for="ex-notes" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 ملاحظة التصريف</label>
+                      <button type="button" class="inv-drawer-close" onclick="toggleCbOptDrawer('ex','notes',false)">طيّ ▴</button>
+                    </div>
+                    <input type="text" id="ex-notes" placeholder="مثال: تصريف صندوق..." oninput="syncCbOptChipsUI('ex')" />
+                  </div>
                 </div>
               </div>
 
-              <div id="ex-rate-wrap" class="inv-fx-rate-box">
-                <label>💱 سعر التصريف (ل.س / $)</label>
-                <div class="flex gap-1">
-                  <input type="text" id="ex-deal-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onExTriInput('rate')" style="flex:1;" />
-                  <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetExDealRate()" title="العودة للسعر الرسمي">↺ الرسمي</button>
+              <!-- العمود الأيسر (Sticky على اللابتوب): أثر التصريف الفوري على الصندوقين -->
+              <div class="cb-summary-col">
+                <div class="card cb-impact-card tone-ex">
+                  <div class="cb-impact-hero">
+                    <span class="cb-impact-lbl" id="cb-ex-hero-lbl">ملخص التصريف</span>
+                    <div class="cb-impact-val num" id="cb-ex-hero-val">0 ل.س ⬅️ $0.00</div>
+                    <div class="cb-impact-sub num hidden" id="cb-ex-hero-sub"></div>
+                  </div>
+                  <div class="cb-impact-rows" id="cb-ex-impact-rows"></div>
+                  <div class="flex gap-2 cb-desktop-actions">
+                    <button type="button" id="btn-prev-ex" class="btn-pdf" style="flex:0 0 auto;min-width:112px;" onclick="previewDraftVoucherPdf('exchange')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
+                    <button type="button" id="btn-post-ex" class="btn-primary" style="flex:1;" onclick="postCashboxExchange()">✅ ترحيل سند التصريف</button>
+                  </div>
                 </div>
-                <div id="ex-fx-preview" class="inv-fx-rate-hint hidden"></div>
               </div>
+            </div>
 
-              <div class="mb-2">
-                <label>ملاحظات / بيان</label>
-                <input type="text" id="ex-notes" placeholder="مثال: تصريف صندوق..." />
+            <!-- شريط الترحيل الملتصق أسفل شاشة الموبايل (تصريف عملة) -->
+            <div id="cb-ex-sticky-bar" class="inv-mobile-sticky-bar">
+              <div class="inv-mob-sticky-info">
+                <div class="inv-mob-sticky-net num" id="cb-ex-mob-val">0 ل.س ⬅️ $0</div>
+                <div class="inv-mob-sticky-sub" id="cb-ex-mob-sub">شراء دولار من صندوق الليرة</div>
               </div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-pdf" style="flex:0 0 auto;min-width:118px;" onclick="previewDraftVoucherPdf('exchange')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
-                <button type="button" id="btn-post-ex" class="btn-primary" style="flex:1;" onclick="postCashboxExchange()">✅ ترحيل سند التصريف</button>
+              <div class="inv-mob-sticky-acts">
+                <button type="button" id="btn-mob-prev-ex" class="btn-pdf inv-mob-pdf-btn" onclick="previewDraftVoucherPdf('exchange')" title="معاينة PDF" aria-label="معاينة PDF"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button type="button" id="btn-mob-post-ex" class="btn-primary inv-mob-post-btn" onclick="postCashboxExchange()">✅ ترحيل التصريف</button>
               </div>
             </div>
           </div>
@@ -3788,7 +3982,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=63" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=64" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;
