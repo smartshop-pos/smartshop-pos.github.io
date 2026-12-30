@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v71 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v72 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=71" />
+  <link rel="stylesheet" href="styles.css?v=72" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v71):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v72):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v71]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v72]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v71 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v72 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v71</span>
+          <span class="login-ver-badge" dir="ltr">v72</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v71 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v72 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v71</span>
+                  <span class="ver-pill" dir="ltr">v72</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -3938,361 +3938,602 @@
             </button>
           </div>
 
-          <!-- الفرع 1: الأرصدة الافتتاحية (الصندوق / المخزن / الزبائن والموردين) -->
+          <!-- الفرع 1: الأرصدة الافتتاحية ورأس المال (Square POS + Odoo — كبسولات + أثر فوري + شرائح اختيارية) -->
           <div id="audit-sub-opening" class="hidden">
-            <div class="audit-sub-tabs">
-              <button type="button" class="audit-tab-btn active" id="opn-btn-cash" onclick="setOpeningTab('cash')">💵 الصندوق</button>
-              <button type="button" class="audit-tab-btn" id="opn-btn-stock" onclick="setOpeningTab('stock')">📦 المخزن</button>
-              <button type="button" class="audit-tab-btn" id="opn-btn-party" onclick="setOpeningTab('party')">👥 الأطراف</button>
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="أقسام الرصيد الافتتاحي">
+              <button type="button" class="cb-kind-btn active" id="opn-btn-cash" onclick="setOpeningTab('cash')">💵 الصندوق</button>
+              <button type="button" class="cb-kind-btn" id="opn-btn-stock" onclick="setOpeningTab('stock')">📦 المخزن</button>
+              <button type="button" class="cb-kind-btn" id="opn-btn-party" onclick="setOpeningTab('party')">👥 الأطراف</button>
             </div>
 
-            <!-- تبويب 1: افتتاحي الصندوق -->
-            <div id="opn-tab-cash" class="card">
-              <div class="card-title"><span>💵 رصيد افتتاحي / زيادة رأس مال نقداً</span></div>
+            <!-- تبويب 1: افتتاحي الصندوق / زيادة رأس مال نقداً -->
+            <div id="opn-tab-cash">
+              <div class="cb-workspace-grid">
+                <div class="cb-main-col">
+                  <div class="card cb-entry-card">
+                    <div class="card-title cb-slim-title">
+                      <span>💵 رصيد افتتاحي / زيادة رأس مال نقداً</span>
+                      <span class="badge badge-success">رأس مال (+)</span>
+                    </div>
 
-              <div class="mb-2">
-                <label>الصندوق</label>
-                <select id="opn-cash-curr" onchange="updateOpeningCashHint()">
-                  <option value="SYP">صندوق الليرة السورية (ل.س)</option>
-                  <option value="USD">صندوق الدولار الأمريكي ($)</option>
-                </select>
-              </div>
+                    <!-- كبسولتا اختيار الصندوق بلمسة واحدة -->
+                    <div class="cb-curr-pills mb-2" role="group" aria-label="اختيار الصندوق">
+                      <button type="button" id="btn-opn-cash-syp" class="cb-curr-pill active" onclick="selectOpnCashCurrPill('SYP')">💵 صندوق الليرة (ل.س)</button>
+                      <button type="button" id="btn-opn-cash-usd" class="cb-curr-pill" onclick="selectOpnCashCurrPill('USD')">💲 صندوق الدولار ($)</button>
+                    </div>
+                    <select id="opn-cash-curr" class="hidden" data-native-select="true" onchange="updateOpeningCashHint()">
+                      <option value="SYP">صندوق الليرة السورية (ل.س)</option>
+                      <option value="USD">صندوق الدولار الأمريكي ($)</option>
+                    </select>
 
-              <div class="inv-fin-row mb-2">
-                <span class="stat-label" style="font-size:13px;">الرصيد الحالي</span>
-                <span class="font-bold num" id="opn-cash-cur-hint" style="font-size:15px;color:var(--secondary);">0</span>
-              </div>
+                    <!-- بطاقة إدخال المبلغ مع عرض الرصيد الحالي مباشرةً -->
+                    <div class="cb-amt-box mb-2">
+                      <div class="cb-amt-box-top">
+                        <label for="opn-cash-amt" style="margin:0;">المبلغ الافتتاحي / المودع</label>
+                        <span class="cb-box-bal num">الحالي: <strong id="opn-cash-cur-hint">0</strong></span>
+                      </div>
+                      <input type="text" id="opn-cash-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="renderOpeningCashImpactCard()" />
+                    </div>
 
-              <div class="grid grid-2 mb-2" style="align-items:end;">
-                <div>
-                  <label>المبلغ الافتتاحي</label>
-                  <input type="text" id="opn-cash-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                    <!-- الشرائح الاختيارية (Progressive Disclosure: التاريخ + الملاحظة) -->
+                    <div class="inv-opt-chips-row">
+                      <button type="button" id="aud-opncash-chip-date" class="inv-opt-chip" onclick="toggleAudOptDrawer('opncash','date')">📅 التاريخ: اليوم</button>
+                      <button type="button" id="aud-opncash-chip-notes" class="inv-opt-chip" onclick="toggleAudOptDrawer('opncash','notes')">+ ملاحظة / بيان</button>
+                    </div>
+                    <div id="aud-opncash-drawer-date" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="opn-cash-date" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📅 تاريخ القيد الافتتاحي</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleAudOptDrawer('opncash','date',false)">طيّ ▴</button>
+                      </div>
+                      <input type="date" id="opn-cash-date" onchange="syncAudOptChipsUI('opncash')" />
+                    </div>
+                    <div id="aud-opncash-drawer-notes" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="opn-cash-notes" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 ملاحظة (اختياري)</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleAudOptDrawer('opncash','notes',false)">طيّ ▴</button>
+                      </div>
+                      <input type="text" id="opn-cash-notes" placeholder="رصيد بداية المدة" oninput="syncAudOptChipsUI('opncash')" />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label>التاريخ</label>
-                  <input type="date" id="opn-cash-date" />
+
+                <!-- العمود الأيسر (Sticky على اللابتوب): الأثر الفوري قبل ⬅️ بعد -->
+                <div class="cb-summary-col">
+                  <div class="card cb-impact-card tone-in">
+                    <div class="cb-impact-hero">
+                      <span class="cb-impact-lbl">الزيادة على الصندوق ورأس المال</span>
+                      <div class="cb-impact-val num" id="aud-opncash-hero-val">0 ل.س</div>
+                      <div class="cb-impact-sub num hidden" id="aud-opncash-hero-sub"></div>
+                    </div>
+                    <div class="cb-impact-rows" id="aud-opncash-impact-rows"></div>
+                    <button type="button" id="btn-post-opn-cash" class="btn-primary" style="width:100%;" onclick="postOpeningCash()">✅ اعتماد الرصيد الافتتاحي</button>
+                  </div>
                 </div>
               </div>
 
-              <div class="mb-2">
-                <label>ملاحظة (اختياري)</label>
-                <input type="text" id="opn-cash-notes" placeholder="رصيد بداية المدة" />
+              <!-- شريط الاعتماد الملتصق للموبايل -->
+              <div id="opn-cash-sticky-bar" class="inv-mobile-sticky-bar">
+                <div class="inv-mob-sticky-info">
+                  <div class="inv-mob-sticky-net num" id="aud-opncash-mob-val">0 ل.س</div>
+                  <div class="inv-mob-sticky-sub" id="aud-opncash-mob-sub">رصيد افتتاحي للصندوق</div>
+                </div>
+                <div class="inv-mob-sticky-acts">
+                  <button type="button" id="btn-mob-post-opn-cash" class="btn-primary inv-mob-post-btn" onclick="postOpeningCash()">✅ اعتماد الرصيد</button>
+                </div>
               </div>
-
-              <button type="button" id="btn-post-opn-cash" class="btn-primary" style="width:100%;" onclick="postOpeningCash()">✅ اعتماد الرصيد الافتتاحي</button>
             </div>
 
-            <!-- تبويب 2: افتتاحي المخزن -->
-            <div id="opn-tab-stock" class="card hidden">
-              <div class="card-title">
-                <span>📦 بضاعة أول المدة / زيادة رأس مال ببضاعة</span>
-                <span class="badge badge-info num" id="opn-st-cnt">0 مادة</span>
+            <!-- تبويب 2: افتتاحي المخزن / بضاعة أول المدة -->
+            <div id="opn-tab-stock" class="hidden">
+              <div class="cb-workspace-grid">
+                <div class="cb-main-col">
+                  <div class="card cb-entry-card">
+                    <div class="card-title cb-slim-title">
+                      <span>📦 بضاعة أول المدة / زيادة رأس مال ببضاعة</span>
+                      <span class="badge badge-info num" id="opn-st-cnt">0 مادة</span>
+                    </div>
+
+                    <div class="mb-2">
+                      <label>المادة</label>
+                      <input type="hidden" id="opn-st-item" value="" />
+                      <div id="picker-opn" class="ipk-wrap"></div>
+                      <div id="opn-st-hint" class="party-bal-hint hidden"></div>
+                    </div>
+
+                    <!-- كبسولتا عملة التكلفة بلمسة واحدة -->
+                    <div class="cb-curr-pills mb-2" role="group" aria-label="عملة التكلفة">
+                      <button type="button" id="btn-opn-st-syp" class="cb-curr-pill active" onclick="selectOpnStockCurrPill('SYP')">💵 تكلفة بالليرة (ل.س)</button>
+                      <button type="button" id="btn-opn-st-usd" class="cb-curr-pill" onclick="selectOpnStockCurrPill('USD')">💲 تكلفة بالدولار ($)</button>
+                    </div>
+                    <select id="opn-st-curr" class="hidden" data-native-select="true" onchange="updateOpeningStockPreview()">
+                      <option value="SYP">ليرة (ل.س)</option>
+                      <option value="USD">دولار ($)</option>
+                    </select>
+
+                    <div class="grid grid-2 mb-2" style="align-items:end;">
+                      <div>
+                        <label for="opn-st-qty">الكمية</label>
+                        <input type="text" id="opn-st-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="updateOpeningStockPreview()" />
+                      </div>
+                      <div>
+                        <label id="opn-st-cost-lbl" for="opn-st-cost">تكلفة الوحدة (ل.س)</label>
+                        <input type="text" id="opn-st-cost" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="updateOpeningStockPreview()" />
+                      </div>
+                    </div>
+
+                    <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addOpeningStockLine()">➕ إضافة للقائمة</button>
+
+                    <div id="opn-st-cart-wrap" class="inv-cart-wrap hidden">
+                      <div id="opn-st-cart-list" class="inv-cart-list"></div>
+                    </div>
+
+                    <!-- الشرائح الاختيارية: التاريخ + البيان -->
+                    <div class="inv-opt-chips-row">
+                      <button type="button" id="aud-opnst-chip-date" class="inv-opt-chip" onclick="toggleAudOptDrawer('opnst','date')">📅 التاريخ: اليوم</button>
+                      <button type="button" id="aud-opnst-chip-reason" class="inv-opt-chip" onclick="toggleAudOptDrawer('opnst','reason')">+ البيان / الملاحظة</button>
+                    </div>
+                    <div id="aud-opnst-drawer-date" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="opn-st-date" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📅 تاريخ بضاعة أول المدة</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleAudOptDrawer('opnst','date',false)">طيّ ▴</button>
+                      </div>
+                      <input type="date" id="opn-st-date" onchange="syncAudOptChipsUI('opnst')" />
+                    </div>
+                    <div id="aud-opnst-drawer-reason" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="opn-st-reason" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 البيان</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleAudOptDrawer('opnst','reason',false)">طيّ ▴</button>
+                      </div>
+                      <input type="text" id="opn-st-reason" placeholder="بضاعة أول المدة أو زيادة رأس مال ببضاعة" oninput="syncAudOptChipsUI('opnst')" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- العمود الأيسر (Sticky على اللابتوب): ملخص قيمة بضاعة أول المدة -->
+                <div class="cb-summary-col">
+                  <div class="card cb-impact-card tone-in">
+                    <div class="cb-impact-hero">
+                      <span class="cb-impact-lbl">إجمالي قيمة البضاعة بالتكلفة</span>
+                      <div class="cb-impact-val num" id="opn-st-tot-lbl">0 ل.س</div>
+                      <div class="cb-impact-sub" id="aud-opnst-hero-sub">أضف مواد بضاعة أول المدة</div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" id="btn-prev-opn-stock" class="btn-pdf" style="flex:0 0 auto;min-width:110px;" onclick="previewDraftStockAdjPdf('opening')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>PDF</span></button>
+                      <button type="button" id="btn-post-opn-stock" class="btn-primary" style="flex:1;" onclick="postOpeningStock()">✅ اعتماد رصيد المخزن</button>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div class="mb-2">
-                <label>المادة</label>
-                <input type="hidden" id="opn-st-item" value="" />
-                <div id="picker-opn" class="ipk-wrap"></div>
-                <div id="opn-st-hint" class="party-bal-hint hidden"></div>
-              </div>
-
-              <div class="grid grid-3 mb-2" style="align-items:end;">
-                <div>
-                  <label>الكمية</label>
-                  <input type="text" id="opn-st-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateOpeningStockPreview()" />
+              <!-- شريط الاعتماد الملتصق للموبايل -->
+              <div id="opn-st-sticky-bar" class="inv-mobile-sticky-bar">
+                <div class="inv-mob-sticky-info">
+                  <div class="inv-mob-sticky-net num" id="aud-opnst-mob-val">0 ل.س</div>
+                  <div class="inv-mob-sticky-sub" id="aud-opnst-mob-sub">0 مادة • بضاعة أول المدة</div>
                 </div>
-                <div>
-                  <label>العملة</label>
-                  <select id="opn-st-curr" onchange="updateOpeningStockPreview()">
-                    <option value="SYP">ليرة (ل.س)</option>
-                    <option value="USD">دولار ($)</option>
-                  </select>
+                <div class="inv-mob-sticky-acts">
+                  <button type="button" id="btn-mob-prev-opn-stock" class="btn-pdf inv-mob-pdf-btn" onclick="previewDraftStockAdjPdf('opening')" title="معاينة PDF" aria-label="معاينة PDF"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button type="button" id="btn-mob-post-opn-stock" class="btn-primary inv-mob-post-btn" onclick="postOpeningStock()">✅ اعتماد المخزن</button>
                 </div>
-                <div class="span-2-mob">
-                  <label>تكلفة الوحدة</label>
-                  <input type="text" id="opn-st-cost" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateOpeningStockPreview()" />
-                </div>
-              </div>
-
-              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addOpeningStockLine()">➕ إضافة للقائمة</button>
-
-              <div id="opn-st-cart-wrap" class="inv-cart-wrap hidden">
-                <div id="opn-st-cart-list" class="inv-cart-list mb-2"></div>
-                <div class="inv-fin-row net mb-2">
-                  <span class="stat-label" style="color:var(--primary-dark);">إجمالي القيمة</span>
-                  <span class="font-bold num" id="opn-st-tot-lbl" style="color:var(--primary-dark);">$0.00</span>
-                </div>
-              </div>
-
-              <div class="grid grid-2 mb-2 mt-2" style="align-items:end;">
-                <div>
-                  <label>التاريخ</label>
-                  <input type="date" id="opn-st-date" />
-                </div>
-                <div>
-                  <label>البيان</label>
-                  <input type="text" id="opn-st-reason" placeholder="بضاعة أول المدة أو زيادة رأس مال ببضاعة" />
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-pdf" style="flex:0 0 auto;min-width:120px;" onclick="previewDraftStockAdjPdf('opening')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
-                <button type="button" id="btn-post-opn-stock" class="btn-primary" style="flex:1;" onclick="postOpeningStock()">✅ اعتماد رصيد المخزن</button>
               </div>
             </div>
 
             <!-- تبويب 3: افتتاحي الزبائن والموردين -->
-            <div id="opn-tab-party" class="card hidden">
-              <div class="card-title"><span>👥 رصيد افتتاحي للزبائن والموردين</span></div>
+            <div id="opn-tab-party" class="hidden">
+              <div class="cb-workspace-grid">
+                <div class="cb-main-col">
+                  <div class="card cb-entry-card">
+                    <div class="card-title cb-slim-title">
+                      <span>👥 رصيد افتتاحي للزبائن والموردين</span>
+                      <span class="badge badge-info">ذمم سابقة</span>
+                    </div>
 
-              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
-                <div>
-                  <label>تصفية</label>
-                  <select id="opn-pt-flt" onchange="populateOpeningPartySelect()">
-                    <option value="all">الكل (زبائن وموردون)</option>
-                    <option value="customer">الزبائن فقط</option>
-                    <option value="supplier">الموردون فقط</option>
-                  </select>
+                    <!-- شرائح تصفية نوع الحساب -->
+                    <div class="itc-seg-pills stl-flt-pills mb-2" role="group" aria-label="تصفية نوع الحساب">
+                      <button type="button" id="btn-opn-pt-flt-all" class="itc-seg-btn active" onclick="selectOpnPartyFilter('all')">الكل</button>
+                      <button type="button" id="btn-opn-pt-flt-customer" class="itc-seg-btn" onclick="selectOpnPartyFilter('customer')">👤 الزبائن</button>
+                      <button type="button" id="btn-opn-pt-flt-supplier" class="itc-seg-btn" onclick="selectOpnPartyFilter('supplier')">🚚 الموردون</button>
+                    </div>
+                    <select id="opn-pt-flt" class="hidden" data-native-select="true" onchange="populateOpeningPartySelect()">
+                      <option value="all">الكل (زبائن وموردون)</option>
+                      <option value="customer">الزبائن فقط</option>
+                      <option value="supplier">الموردون فقط</option>
+                    </select>
+
+                    <div class="mb-2">
+                      <label for="opn-pt-sel">الحساب</label>
+                      <select id="opn-pt-sel" onchange="onOpeningPartyChosen()"></select>
+                      <div id="opn-pt-hint" class="party-bal-hint mt-1 hidden"></div>
+                    </div>
+
+                    <!-- كبسولتا اتجاه الرصيد بلمسة واحدة -->
+                    <div class="mb-2">
+                      <label>اتجاه الرصيد الافتتاحي</label>
+                      <div class="cb-curr-pills" role="group" aria-label="اتجاه الرصيد">
+                        <button type="button" id="btn-opn-side-debit" class="cb-curr-pill active" onclick="selectOpnPartySide('debit')">عليه لنا (مدين)</button>
+                        <button type="button" id="btn-opn-side-credit" class="cb-curr-pill" onclick="selectOpnPartySide('credit')">له علينا (دائن)</button>
+                      </div>
+                      <select id="opn-pt-side" class="hidden" data-native-select="true" onchange="syncOpnPartySidePills(); renderOpeningPartyImpactCard();">
+                        <option value="debit">عليه لنا (مدين)</option>
+                        <option value="credit">له علينا (دائن)</option>
+                      </select>
+                    </div>
+
+                    <div class="cb-amt-box mb-2">
+                      <div class="cb-amt-box-top">
+                        <label id="opn-pt-amt-lbl" for="opn-pt-amt" style="margin:0;">المبلغ الافتتاحي</label>
+                        <span class="cb-box-bal" id="opn-pt-curr-tag"></span>
+                      </div>
+                      <input type="text" id="opn-pt-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="renderOpeningPartyImpactCard()" />
+                    </div>
+
+                    <!-- الشرائح الاختيارية: التاريخ + الملاحظة -->
+                    <div class="inv-opt-chips-row">
+                      <button type="button" id="aud-opnpt-chip-date" class="inv-opt-chip" onclick="toggleAudOptDrawer('opnpt','date')">📅 التاريخ: اليوم</button>
+                      <button type="button" id="aud-opnpt-chip-notes" class="inv-opt-chip" onclick="toggleAudOptDrawer('opnpt','notes')">+ ملاحظة / بيان</button>
+                    </div>
+                    <div id="aud-opnpt-drawer-date" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="opn-pt-date" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📅 تاريخ الرصيد الافتتاحي</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleAudOptDrawer('opnpt','date',false)">طيّ ▴</button>
+                      </div>
+                      <input type="date" id="opn-pt-date" onchange="syncAudOptChipsUI('opnpt')" />
+                    </div>
+                    <div id="aud-opnpt-drawer-notes" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="opn-pt-notes" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 ملاحظة (اختياري)</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleAudOptDrawer('opnpt','notes',false)">طيّ ▴</button>
+                      </div>
+                      <input type="text" id="opn-pt-notes" placeholder="رصيد سابق" oninput="syncAudOptChipsUI('opnpt')" />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label>الحساب</label>
-                  <select id="opn-pt-sel" onchange="onOpeningPartyChosen()"></select>
+
+                <!-- العمود الأيسر: الأثر الفوري لرصيد الطرف -->
+                <div class="cb-summary-col">
+                  <div class="card cb-impact-card tone-ex">
+                    <div class="cb-impact-hero">
+                      <span class="cb-impact-lbl">الرصيد الافتتاحي المُضاف</span>
+                      <div class="cb-impact-val num" id="aud-opnpt-hero-val">0 ل.س</div>
+                      <div class="cb-impact-sub hidden" id="aud-opnpt-hero-sub"></div>
+                    </div>
+                    <div class="cb-impact-rows" id="aud-opnpt-impact-rows"></div>
+                    <button type="button" id="btn-post-opn-party" class="btn-primary" style="width:100%;" onclick="postOpeningParty()">✅ اعتماد رصيد الحساب</button>
+                  </div>
                 </div>
               </div>
-              <div id="opn-pt-hint" class="party-bal-hint mb-2 hidden"></div>
 
-              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
-                <div>
-                  <label>الاتجاه</label>
-                  <select id="opn-pt-side">
-                    <option value="debit">عليه لنا (مدين)</option>
-                    <option value="credit">له علينا (دائن)</option>
-                  </select>
+              <!-- شريط الاعتماد الملتصق للموبايل -->
+              <div id="opn-pt-sticky-bar" class="inv-mobile-sticky-bar">
+                <div class="inv-mob-sticky-info">
+                  <div class="inv-mob-sticky-net num" id="aud-opnpt-mob-val">0 ل.س</div>
+                  <div class="inv-mob-sticky-sub" id="aud-opnpt-mob-sub">رصيد افتتاحي لحساب</div>
                 </div>
-                <div>
-                  <label id="opn-pt-amt-lbl">المبلغ</label>
-                  <input type="text" id="opn-pt-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                <div class="inv-mob-sticky-acts">
+                  <button type="button" id="btn-mob-post-opn-party" class="btn-primary inv-mob-post-btn" onclick="postOpeningParty()">✅ اعتماد الحساب</button>
                 </div>
               </div>
-
-              <div class="grid grid-2 mb-2" style="align-items:end;">
-                <div>
-                  <label>التاريخ</label>
-                  <input type="date" id="opn-pt-date" />
-                </div>
-                <div>
-                  <label>ملاحظة (اختياري)</label>
-                  <input type="text" id="opn-pt-notes" placeholder="رصيد سابق" />
-                </div>
-              </div>
-              <button type="button" id="btn-post-opn-party" class="btn-primary" style="width:100%;" onclick="postOpeningParty()">✅ اعتماد رصيد الحساب</button>
             </div>
           </div>
 
-          <!-- الفرع 2: التسويات الجردية (جرد الصندوق / جرد المخزن / تالف مباشر) -->
+          <!-- الفرع 2: التسويات الجردية (جرد الصندوق / جرد المخزن / تالف مباشر — Square POS + Odoo) -->
           <div id="audit-sub-reconcile" class="hidden">
-            <div class="audit-sub-tabs">
-              <button type="button" class="audit-tab-btn active" id="rec-btn-cash" onclick="setReconcileTab('cash')">💵 جرد الصندوق</button>
-              <button type="button" class="audit-tab-btn" id="rec-btn-stock" onclick="setReconcileTab('stock')">📦 جرد المخزن</button>
-              <button type="button" class="audit-tab-btn" id="rec-btn-damage" onclick="setReconcileTab('damage')">🗑️ تالف مباشر</button>
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="أقسام التسويات الجردية">
+              <button type="button" class="cb-kind-btn active" id="rec-btn-cash" onclick="setReconcileTab('cash')">💵 جرد الصندوق</button>
+              <button type="button" class="cb-kind-btn" id="rec-btn-stock" onclick="setReconcileTab('stock')">📦 جرد المخزن</button>
+              <button type="button" class="cb-kind-btn" id="rec-btn-damage" onclick="setReconcileTab('damage')">🗑️ تالف مباشر</button>
             </div>
 
             <!-- تبويب 1: جرد الصندوق -->
-            <div id="rec-tab-cash" class="card">
-              <div class="card-title" style="flex-wrap:nowrap;">
-                <span>💵 جرد الصندوق</span>
-                <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="refreshReconcileCashBook()">🔄 تحديث</button>
-              </div>
+            <div id="rec-tab-cash">
+              <div class="cb-workspace-grid">
+                <div class="cb-main-col">
+                  <div class="card cb-entry-card">
+                    <div class="card-title cb-slim-title" style="flex-wrap:nowrap;">
+                      <span>💵 جرد الصندوق الفعلي</span>
+                      <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="refreshReconcileCashBook()">🔄 تحديث</button>
+                    </div>
 
-              <div class="mb-2">
-                <label>الصندوق</label>
-                <select id="rec-cash-curr" onchange="syncReconcileCashView()">
-                  <option value="SYP">صندوق الليرة السورية (ل.س)</option>
-                  <option value="USD">صندوق الدولار الأمريكي ($)</option>
-                </select>
-              </div>
+                    <!-- كبسولتا اختيار الصندوق -->
+                    <div class="cb-curr-pills mb-2" role="group" aria-label="الصندوق المجرود">
+                      <button type="button" id="btn-rec-cash-syp" class="cb-curr-pill active" onclick="selectRecCashCurrPill('SYP')">💵 صندوق الليرة (ل.س)</button>
+                      <button type="button" id="btn-rec-cash-usd" class="cb-curr-pill" onclick="selectRecCashCurrPill('USD')">💲 صندوق الدولار ($)</button>
+                    </div>
+                    <select id="rec-cash-curr" class="hidden" data-native-select="true" onchange="syncReconcileCashView()">
+                      <option value="SYP">صندوق الليرة السورية (ل.س)</option>
+                      <option value="USD">صندوق الدولار الأمريكي ($)</option>
+                    </select>
 
-              <div class="inv-fin-row mb-2">
-                <span class="stat-label" style="font-size:13.5px;">الرصيد الدفتري الآن</span>
-                <span class="stat-val num" id="rec-cash-book-lbl" style="margin-top:0;font-size:16px;">0</span>
-              </div>
+                    <!-- بطاقة المبلغ المعدود في الدرج مع عرض الرصيد الدفتري -->
+                    <div class="cb-amt-box mb-2">
+                      <div class="cb-amt-box-top">
+                        <label for="rec-cash-actual" style="margin:0;">المبلغ الفعلي في الدرج</label>
+                        <span class="cb-box-bal num">الدفتري: <strong id="rec-cash-book-lbl">0</strong></span>
+                      </div>
+                      <input type="text" id="rec-cash-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero cb-hero-input" autocomplete="off" placeholder="أدخل العدّ الفعلي..." oninput="recalcCashReconcile()" />
+                    </div>
 
-              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
-                <div>
-                  <label>المبلغ الفعلي في الدرج</label>
-                  <input type="text" id="rec-cash-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="" oninput="recalcCashReconcile()" />
+                    <!-- شرائح أسباب الجرد الجاهزة بلمسة واحدة -->
+                    <div class="mb-1">
+                      <label for="rec-cash-reason">سبب / ملاحظة الجرد</label>
+                      <div class="mov-chips-row mb-1" id="rec-cash-reason-presets">
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-cash-reason','rec-cash-reason-presets','جرد نهاية الدوام')">جرد نهاية الدوام</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-cash-reason','rec-cash-reason-presets','جرد يومي')">جرد يومي</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-cash-reason','rec-cash-reason-presets','فرق فراطة')">فرق فراطة</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-cash-reason','rec-cash-reason-presets','تصفية صندوق')">تصفية صندوق</button>
+                      </div>
+                      <input type="text" id="rec-cash-reason" placeholder="اختر سبباً أعلاه أو اكتب ملاحظة..." oninput="recalcCashReconcile()" />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label>سبب الجرد</label>
-                  <input type="text" id="rec-cash-reason" placeholder="مثال: جرد نهاية الدوام" />
+
+                <!-- العمود الأيسر: بطاقة المقارنة البصرية والأثر الفوري -->
+                <div class="cb-summary-col">
+                  <div class="card cb-impact-card tone-ex" id="rec-cash-impact-card">
+                    <div class="cb-impact-hero">
+                      <span class="cb-impact-lbl" id="rec-cash-diff-lbl">نتيجة مطابقة الصندوق</span>
+                      <div class="cb-impact-val num" id="rec-cash-diff-val">أدخل الفعلي للمقارنة</div>
+                      <div class="cb-impact-sub hidden" id="rec-cash-hero-sub"></div>
+                    </div>
+                    <div id="rec-cash-diff-box" class="rec-diff-box hidden" style="margin-bottom:0;"></div>
+                    <div class="cb-impact-rows" id="aud-reccash-impact-rows"></div>
+                    <button type="button" id="btn-post-rec-cash" class="btn-primary" style="width:100%;" onclick="postReconcileCashbox()">✅ اعتماد تسوية الصندوق</button>
+                  </div>
                 </div>
               </div>
 
-              <div id="rec-cash-diff-box" class="rec-diff-box hidden">
-                <span id="rec-cash-diff-lbl">الفرق:</span>
-                <span id="rec-cash-diff-val" class="num">0</span>
+              <!-- شريط الاعتماد الملتصق للموبايل -->
+              <div id="rec-cash-sticky-bar" class="inv-mobile-sticky-bar">
+                <div class="inv-mob-sticky-info">
+                  <div class="inv-mob-sticky-net num" id="aud-reccash-mob-val">—</div>
+                  <div class="inv-mob-sticky-sub" id="aud-reccash-mob-sub">أدخل المبلغ الفعلي في الدرج</div>
+                </div>
+                <div class="inv-mob-sticky-acts">
+                  <button type="button" id="btn-mob-post-rec-cash" class="btn-primary inv-mob-post-btn" onclick="postReconcileCashbox()">✅ اعتماد الجرد</button>
+                </div>
               </div>
-
-              <button type="button" id="btn-post-rec-cash" class="btn-primary" style="width:100%;" onclick="postReconcileCashbox()">✅ اعتماد تسوية الصندوق</button>
             </div>
 
             <!-- تبويب 2: جرد المخزن -->
-            <div id="rec-tab-stock" class="card hidden">
-              <div class="card-title" style="flex-wrap:nowrap;">
-                <span>📦 جرد المخزن</span>
-                <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="refreshReconcileStockSnapshot()">🔄 تحديث</button>
-              </div>
+            <div id="rec-tab-stock" class="hidden">
+              <div class="cb-workspace-grid">
+                <div class="cb-main-col">
+                  <div class="card cb-entry-card">
+                    <div class="card-title cb-slim-title" style="flex-wrap:nowrap;">
+                      <span>📦 جرد المخزن الفعلي</span>
+                      <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="refreshReconcileStockSnapshot()">🔄 تحديث</button>
+                    </div>
 
-              <div class="mb-2">
-                <label>المادة</label>
-                <input type="hidden" id="rec-st-item" value="" />
-                <div id="picker-rec" class="ipk-wrap"></div>
-              </div>
+                    <div class="mb-2">
+                      <label>المادة</label>
+                      <input type="hidden" id="rec-st-item" value="" />
+                      <div id="picker-rec" class="ipk-wrap"></div>
+                    </div>
 
-              <div class="report-stat-grid mb-2">
-                <div class="stat-box">
-                  <div class="stat-label">الكمية الدفترية</div>
-                  <div class="stat-val num" id="rec-st-book-lbl">0</div>
-                </div>
-                <div class="stat-box">
-                  <div class="stat-label">التكلفة الحالية للوحدة</div>
-                  <div class="stat-val num" id="rec-st-avg-lbl">$0.000</div>
-                </div>
-              </div>
+                    <div class="itm-mini-kpis mb-2">
+                      <div class="itm-kpi-box">
+                        <span class="itm-kpi-lbl">الكمية الدفترية</span>
+                        <strong class="itm-kpi-val num" id="rec-st-book-lbl">0</strong>
+                      </div>
+                      <div class="itm-kpi-box tone-val">
+                        <span class="itm-kpi-lbl">التكلفة الحالية</span>
+                        <strong class="itm-kpi-val num" id="rec-st-avg-lbl">$0.000</strong>
+                      </div>
+                    </div>
 
-              <div class="mb-2">
-                <label>الكمية الفعلية</label>
-                <input type="text" id="rec-st-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero" autocomplete="off" placeholder="" oninput="onRecStockActualInput()" />
-                <div id="rec-st-diff-hint" class="party-bal-hint hidden"></div>
-              </div>
+                    <div class="mb-2">
+                      <label for="rec-st-actual">الكمية الفعلية على الرف</label>
+                      <input type="text" id="rec-st-actual" inputmode="decimal" dir="ltr" class="num-fmt allow-zero cb-hero-input" autocomplete="off" placeholder="0" oninput="onRecStockActualInput()" />
+                      <div id="rec-st-diff-hint" class="party-bal-hint hidden"></div>
+                    </div>
 
-              <!-- حقل تكلفة الوحدة يظهر عند زيادة الجرد -->
-              <div id="rec-st-cost-wrap" class="warn-note-box hidden">
-                <div id="rec-st-cost-msg" class="mb-2"></div>
-                <div class="grid grid-2" style="align-items:end;">
-                  <div>
-                    <label>العملة</label>
-                    <select id="rec-st-cost-curr">
-                      <option value="SYP">ليرة (ل.س)</option>
-                      <option value="USD">دولار ($)</option>
-                    </select>
+                    <!-- حقل تكلفة الوحدة (يظهر تلقائياً عند زيادة الجرد فقط) -->
+                    <div id="rec-st-cost-wrap" class="warn-note-box hidden">
+                      <div id="rec-st-cost-msg" class="mb-2"></div>
+                      <div class="cb-curr-pills mb-2" role="group" aria-label="عملة تكلفة الزيادة">
+                        <button type="button" id="btn-rec-st-syp" class="cb-curr-pill active" onclick="selectRecStockCostCurrPill('SYP')">💵 ليرة (ل.س)</button>
+                        <button type="button" id="btn-rec-st-usd" class="cb-curr-pill" onclick="selectRecStockCostCurrPill('USD')">💲 دولار ($)</button>
+                      </div>
+                      <select id="rec-st-cost-curr" class="hidden" data-native-select="true">
+                        <option value="SYP">ليرة (ل.س)</option>
+                        <option value="USD">دولار ($)</option>
+                      </select>
+                      <div>
+                        <label for="rec-st-cost-val">تكلفة الوحدة</label>
+                        <input type="text" id="rec-st-cost-val" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" />
+                      </div>
+                    </div>
+
+                    <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addRecStockLine()">➕ إضافة لكشف الجرد</button>
+
+                    <div id="rec-st-cart-wrap" class="inv-cart-wrap hidden">
+                      <div id="rec-st-cart-list" class="inv-cart-list"></div>
+                    </div>
+
+                    <!-- شرائح أسباب جرد المخزن -->
+                    <div class="mt-2">
+                      <label for="rec-st-reason">سبب الجرد</label>
+                      <div class="mov-chips-row mb-1" id="rec-st-reason-presets">
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-st-reason','rec-st-reason-presets','جرد شهري')">جرد شهري</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-st-reason','rec-st-reason-presets','جرد أسبوعي')">جرد أسبوعي</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-st-reason','rec-st-reason-presets','جرد مفاجئ')">جرد مفاجئ</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('rec-st-reason','rec-st-reason-presets','تصحيح مخزني')">تصحيح مخزني</button>
+                      </div>
+                      <input type="text" id="rec-st-reason" placeholder="مثال: جرد شهري" oninput="renderRecStockImpactCard()" />
+                    </div>
                   </div>
-                  <div>
-                    <label>تكلفة الوحدة</label>
-                    <input type="text" id="rec-st-cost-val" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+                </div>
+
+                <!-- العمود الأيسر: ملخص الزيادات والعجوزات والاعتماد -->
+                <div class="cb-summary-col">
+                  <div class="card cb-impact-card tone-ex">
+                    <div class="cb-impact-hero">
+                      <span class="cb-impact-lbl">كشف فروقات الجرد</span>
+                      <div class="cb-impact-val num" id="aud-recst-hero-val">0 مادة</div>
+                    </div>
+                    <div class="itm-mini-kpis">
+                      <div class="itm-kpi-box tone-avail">
+                        <span class="itm-kpi-lbl">إجمالي الزيادات</span>
+                        <strong class="itm-kpi-val num" id="rec-st-over-lbl">+0</strong>
+                      </div>
+                      <div class="itm-kpi-box" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);">
+                        <span class="itm-kpi-lbl" style="color:var(--tone-red-ink);">إجمالي العجوزات</span>
+                        <strong class="itm-kpi-val num" style="color:var(--tone-red-ink);" id="rec-st-short-lbl">-0</strong>
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" id="btn-prev-rec-stock" class="btn-pdf" style="flex:0 0 auto;min-width:110px;" onclick="previewDraftStockAdjPdf('reconcile')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>PDF</span></button>
+                      <button type="button" id="btn-post-rec-stock" class="btn-primary" style="flex:1;" onclick="postReconcileStock()">✅ اعتماد جرد المخزن</button>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <button type="button" class="btn-secondary mb-2" style="width:100%;" onclick="addRecStockLine()">➕ إضافة لكشف الجرد</button>
-
-              <div id="rec-st-cart-wrap" class="inv-cart-wrap hidden">
-                <div id="rec-st-cart-list" class="inv-cart-list mb-2"></div>
-                <div class="report-stat-grid mb-2">
-                  <div class="stat-box" style="background:var(--tone-green-bg2);border-color:var(--tone-green-bd2);">
-                    <div class="stat-label" style="color:var(--tone-green-ink2);">إجمالي الزيادات</div>
-                    <div class="stat-val num" style="color:var(--tone-green-ink2);" id="rec-st-over-lbl">$0.00</div>
-                  </div>
-                  <div class="stat-box" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);">
-                    <div class="stat-label" style="color:var(--tone-red-ink);">إجمالي العجوزات</div>
-                    <div class="stat-val num" style="color:var(--tone-red-ink);" id="rec-st-short-lbl">$0.00</div>
-                  </div>
+              <!-- شريط الاعتماد الملتصق للموبايل -->
+              <div id="rec-st-sticky-bar" class="inv-mobile-sticky-bar">
+                <div class="inv-mob-sticky-info">
+                  <div class="inv-mob-sticky-net num" id="aud-recst-mob-val">0 مادة</div>
+                  <div class="inv-mob-sticky-sub" id="aud-recst-mob-sub">أضف المواد المختلفة عن الدفتري</div>
                 </div>
-              </div>
-
-              <div class="mb-2 mt-2">
-                <label>سبب الجرد</label>
-                <input type="text" id="rec-st-reason" placeholder="مثال: جرد شهري" />
-              </div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-pdf" style="flex:0 0 auto;min-width:120px;" onclick="previewDraftStockAdjPdf('reconcile')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
-                <button type="button" id="btn-post-rec-stock" class="btn-primary" style="flex:1;" onclick="postReconcileStock()">✅ اعتماد جرد المخزن</button>
+                <div class="inv-mob-sticky-acts">
+                  <button type="button" id="btn-mob-prev-rec-stock" class="btn-pdf inv-mob-pdf-btn" onclick="previewDraftStockAdjPdf('reconcile')" title="معاينة PDF" aria-label="معاينة PDF"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button type="button" id="btn-mob-post-rec-stock" class="btn-primary inv-mob-post-btn" onclick="postReconcileStock()">✅ اعتماد الجرد</button>
+                </div>
               </div>
             </div>
 
             <!-- تبويب 3: إخراج تالف مباشر -->
-            <div id="rec-tab-damage" class="card hidden">
-              <div class="card-title" style="flex-wrap:nowrap;">
-                <span>🗑️ إخراج بضاعة تالفة</span>
-                <span class="badge badge-danger num" id="dmg-cnt-badge">0 مادة</span>
+            <div id="rec-tab-damage" class="hidden">
+              <div class="cb-workspace-grid">
+                <div class="cb-main-col">
+                  <div class="card cb-entry-card">
+                    <div class="card-title cb-slim-title" style="flex-wrap:nowrap;">
+                      <span>🗑️ إخراج بضاعة تالفة</span>
+                      <span class="badge badge-danger num" id="dmg-cnt-badge">0 مادة</span>
+                    </div>
+
+                    <div class="mb-2">
+                      <label>المادة</label>
+                      <input type="hidden" id="dmg-item" value="" />
+                      <div id="picker-dmg" class="ipk-wrap"></div>
+                      <div id="dmg-item-hint" class="party-bal-hint hidden"></div>
+                    </div>
+
+                    <div class="grid grid-2 mb-2" style="align-items:end;">
+                      <div>
+                        <label for="dmg-qty">الكمية التالفة</label>
+                        <input type="text" id="dmg-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" />
+                      </div>
+                      <button type="button" class="btn-secondary" style="width:100%;" onclick="addDamageLine()">➕ إضافة للتالف</button>
+                    </div>
+
+                    <div id="dmg-cart-wrap" class="inv-cart-wrap hidden">
+                      <div id="dmg-cart-list" class="inv-cart-list"></div>
+                    </div>
+
+                    <!-- شرائح أسباب التالف الجاهزة -->
+                    <div class="mt-2">
+                      <label for="dmg-reason">سبب الإتلاف</label>
+                      <div class="mov-chips-row mb-1" id="dmg-reason-presets">
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('dmg-reason','dmg-reason-presets','منتهي الصلاحية')">منتهي الصلاحية</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('dmg-reason','dmg-reason-presets','تلف تخزين')">تلف تخزين</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('dmg-reason','dmg-reason-presets','كسر / تمزّق عبوة')">كسر / تمزّق</button>
+                        <button type="button" class="mov-chip" onclick="applyAudReasonPreset('dmg-reason','dmg-reason-presets','تلف نقل وتنزيل')">تلف نقل</button>
+                      </div>
+                      <input type="text" id="dmg-reason" placeholder="مثال: منتهي الصلاحية" oninput="renderDamageImpactCard()" />
+                    </div>
+
+                    <!-- شريحة التاريخ الاختيارية -->
+                    <div class="inv-opt-chips-row">
+                      <button type="button" id="aud-dmg-chip-date" class="inv-opt-chip" onclick="toggleAudOptDrawer('dmg','date')">📅 التاريخ: اليوم</button>
+                    </div>
+                    <div id="aud-dmg-drawer-date" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="dmg-date" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📅 تاريخ سند التالف</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleAudOptDrawer('dmg','date',false)">طيّ ▴</button>
+                      </div>
+                      <input type="date" id="dmg-date" onchange="syncAudOptChipsUI('dmg')" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- العمود الأيسر: ملخص تكلفة التالف والاعتماد -->
+                <div class="cb-summary-col">
+                  <div class="card cb-impact-card tone-out">
+                    <div class="cb-impact-hero">
+                      <span class="cb-impact-lbl">إجمالي تكلفة البضاعة التالفة</span>
+                      <div class="cb-impact-val num" id="dmg-tot-lbl">0 ل.س</div>
+                      <div class="cb-impact-sub" id="aud-dmg-hero-sub">أضف المواد التالفة لإخراجها</div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button type="button" id="btn-prev-dmg" class="btn-pdf" style="flex:0 0 auto;min-width:110px;" onclick="previewDraftStockAdjPdf('damage')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>PDF</span></button>
+                      <button type="button" id="btn-post-dmg" class="btn-danger" style="flex:1;" onclick="postDamageStock()">🗑️ اعتماد إخراج التالف</button>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div class="mb-2">
-                <label>المادة</label>
-                <input type="hidden" id="dmg-item" value="" />
-                <div id="picker-dmg" class="ipk-wrap"></div>
-                <div id="dmg-item-hint" class="party-bal-hint hidden"></div>
-              </div>
-
-              <div class="grid grid-2 mb-2" style="align-items:end;">
-                <div>
-                  <label>الكمية التالفة</label>
-                  <input type="text" id="dmg-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+              <!-- شريط الاعتماد الملتصق للموبايل -->
+              <div id="rec-dmg-sticky-bar" class="inv-mobile-sticky-bar">
+                <div class="inv-mob-sticky-info">
+                  <div class="inv-mob-sticky-net num" id="aud-dmg-mob-val" style="color:var(--danger);">0 ل.س</div>
+                  <div class="inv-mob-sticky-sub" id="aud-dmg-mob-sub">0 مادة تالفة</div>
                 </div>
-                <button type="button" class="btn-secondary" style="width:100%;" onclick="addDamageLine()">➕ إضافة للتالف</button>
-              </div>
-
-              <div id="dmg-cart-wrap" class="inv-cart-wrap hidden">
-                <div id="dmg-cart-list" class="inv-cart-list mb-2"></div>
-                <div class="inv-fin-row mb-2" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);">
-                  <span class="stat-label" style="color:var(--tone-red-ink);">إجمالي تكلفة التالف</span>
-                  <span class="font-bold num" id="dmg-tot-lbl" style="color:var(--tone-red-ink);">$0.00</span>
+                <div class="inv-mob-sticky-acts">
+                  <button type="button" id="btn-mob-prev-dmg" class="btn-pdf inv-mob-pdf-btn" onclick="previewDraftStockAdjPdf('damage')" title="معاينة PDF" aria-label="معاينة PDF"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button type="button" id="btn-mob-post-dmg" class="btn-danger inv-mob-post-btn" onclick="postDamageStock()">🗑️ اعتماد التالف</button>
                 </div>
-              </div>
-
-              <div class="grid grid-2 mb-2 mt-2" style="align-items:end;">
-                <div>
-                  <label>التاريخ</label>
-                  <input type="date" id="dmg-date" />
-                </div>
-                <div>
-                  <label>سبب الإتلاف</label>
-                  <input type="text" id="dmg-reason" placeholder="مثال: منتهي الصلاحية" />
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button type="button" class="btn-pdf" style="flex:0 0 auto;min-width:120px;" onclick="previewDraftStockAdjPdf('damage')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
-                <button type="button" id="btn-post-dmg" class="btn-danger" style="flex:1;" onclick="postDamageStock()">✅ اعتماد إخراج التالف</button>
               </div>
             </div>
           </div>
 
-          <!-- الفرع 3: الرقابة والتدقيق (تعديلات الأسعار + سجل الافتتاحي والتسويات + الإلغاء العكسي) -->
+          <!-- الفرع 3: الرقابة والتدقيق (Odoo Smart Filter Bar + Square Activity Feeds + Editorial A4 PDF) -->
           <div id="audit-sub-logs" class="hidden">
-            <div class="card">
-              <div class="report-date-bar mb-2">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="aud-from" onchange="loadAuditLogs()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+            <!-- شريط الفلاتر المضغوط القابل للطيّ -->
+            <div class="smart-flt-wrap mb-2">
+              <div class="smart-flt-bar" onclick="toggleSmartFilterBar('audlog')">
+                <div class="smart-flt-pills">
+                  <span class="smart-flt-pill is-primary" id="flt-pill-audlog-period">📅 هذا الشهر</span>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="aud-to" onchange="loadAuditLogs()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
-                </div>
+                <button type="button" id="flt-btn-audlog" class="btn-outline btn-sm smart-flt-toggle" onclick="event.stopPropagation(); toggleSmartFilterBar('audlog')">تصفية ▾</button>
               </div>
-              <div class="date-presets" style="margin-bottom:0;">
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','today',loadAuditLogs)">اليوم</button>
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','7d',loadAuditLogs)">آخر 7 أيام</button>
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','month',loadAuditLogs)">هذا الشهر</button>
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','all',loadAuditLogs)">الكل</button>
+              <div id="flt-body-audlog" class="smart-flt-body hidden">
+                <div class="report-date-bar mb-2">
+                  <div>
+                    <label>من تاريخ</label>
+                    <input type="date" id="aud-from" onchange="loadAuditLogs()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
+                  <div>
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="aud-to" onchange="loadAuditLogs()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
+                </div>
+                <div class="date-presets" style="margin-bottom:0;">
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','today',loadAuditLogs)">اليوم</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','7d',loadAuditLogs)">آخر 7 أيام</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','month',loadAuditLogs)">هذا الشهر</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('aud-from','aud-to','all',loadAuditLogs)">الكل</button>
+                </div>
               </div>
             </div>
 
-            <div class="audit-sub-tabs">
-              <button type="button" class="audit-tab-btn active" id="aud-btn-prices" onclick="setAuditLogTab('prices')">🔍 تعديلات الأسعار</button>
-              <button type="button" class="audit-tab-btn" id="aud-btn-vouchers" onclick="setAuditLogTab('vouchers')">🏦 الافتتاحي والصندوق</button>
-              <button type="button" class="audit-tab-btn" id="aud-btn-stock" onclick="setAuditLogTab('stock')">📦 تسويات المخزن</button>
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="سجلات الرقابة">
+              <button type="button" class="cb-kind-btn active" id="aud-btn-prices" onclick="setAuditLogTab('prices')">🔍 تعديلات الأسعار</button>
+              <button type="button" class="cb-kind-btn" id="aud-btn-vouchers" onclick="setAuditLogTab('vouchers')">🏦 الافتتاحي والصندوق</button>
+              <button type="button" class="cb-kind-btn" id="aud-btn-stock" onclick="setAuditLogTab('stock')">📦 تسويات المخزن</button>
             </div>
 
             <!-- سجل 1: رقابة تعديلات أسعار البيع -->
             <div id="aud-tab-prices" class="card">
-              <div class="card-title">
+              <div class="card-title" style="flex-wrap:nowrap;">
                 <span>🔍 رقابة تعديلات الأسعار</span>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <span class="badge badge-warning num" id="aud-ov-count">0 تعديل</span>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportPriceAuditPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
-              <div class="table-wrap">
+              <div id="aud-price-feed" class="stmt-feed-wrap"></div>
+              <div class="table-wrap stmt-desktop-table">
                 <table>
                   <thead>
                     <tr><th>الفاتورة</th><th>الموظف</th><th>المادة</th><th>الرسمي</th><th>الفعلي</th><th>الفرق</th></tr>
@@ -4306,14 +4547,15 @@
 
             <!-- سجل 2: الأرصدة الافتتاحية وجرد الصندوق -->
             <div id="aud-tab-vouchers" class="card hidden">
-              <div class="card-title">
-                <span>🏦 سجل الافتتاحي وجرد الصندوق</span>
-                <div class="flex items-center gap-1">
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>🏦 الافتتاحي وجرد الصندوق</span>
+                <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <span class="badge badge-info num" id="aud-vch-count">0 مستند</span>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportOpeningVouchersPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
-              <div class="table-wrap">
+              <div id="aud-vch-feed" class="stmt-feed-wrap"></div>
+              <div class="table-wrap stmt-desktop-table">
                 <table>
                   <thead>
                     <tr><th>الرقم</th><th>النوع</th><th>البيان / الطرف</th><th>المبلغ</th><th>التاريخ</th><th>الحالة / إجراء</th></tr>
@@ -4327,14 +4569,15 @@
 
             <!-- سجل 3: افتتاحي وجرد وتالف المخزون -->
             <div id="aud-tab-stock" class="card hidden">
-              <div class="card-title">
+              <div class="card-title" style="flex-wrap:nowrap;">
                 <span>📦 سجل تسويات المخزون</span>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1" style="flex-shrink:0;">
                   <span class="badge badge-info num" id="aud-stk-count">0 مستند</span>
                   <button type="button" class="btn-pdf btn-sm" onclick="exportStockAdjustmentsListPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
                 </div>
               </div>
-              <div class="table-wrap">
+              <div id="aud-stock-feed" class="stmt-feed-wrap"></div>
+              <div class="table-wrap stmt-desktop-table">
                 <table>
                   <thead>
                     <tr><th>الرقم</th><th>النوع</th><th>البيان</th><th>القيمة</th><th>التاريخ</th><th>إجراء</th></tr>
@@ -4377,7 +4620,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=71" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=72" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;

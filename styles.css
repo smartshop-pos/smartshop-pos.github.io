@@ -6325,3 +6325,15 @@
         font-size: 14.5px;
       }
     }
+
+    /* === v72: Audit, Opening & Reconcile Square/Odoo Refinements === */
+    .cb-impact-card.tone-match .cb-impact-hero {
+      background: linear-gradient(135deg, #e0f2fe 0%, #ecfdf5 100%);
+      border-color: #7dd3fc;
+    }
+    .cb-impact-card.tone-match .cb-impact-val { color: #0369a1; }
+    body.theme-dark .cb-impact-card.tone-match .cb-impact-hero {
+      background: linear-gradient(135deg, #102a45 0%, #0d2e29 100%);
+      border-color: #2b6ea3;
+    }
+    body.theme-dark .cb-impact-card.tone-match .cb-impact-val { color: #7dd3fc; }
