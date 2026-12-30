@@ -6337,3 +6337,15 @@
       border-color: #2b6ea3;
     }
     body.theme-dark .cb-impact-card.tone-match .cb-impact-val { color: #7dd3fc; }
+
+    /* === v73: Compact Debts & Liquidity 2-Line Cards & Performance Single-Hero Fit === */
+    .dbt-eq-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      text-align: left;
+    }
+    .perf-summary-grid:has(#perf-hero-trend-box.hidden) {
+      grid-template-columns: 1fr;
+    }
