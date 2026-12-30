@@ -1070,7 +1070,7 @@
       }
     }
 
-    /* Quick Pricing Workbench & Price Lists Suite (v36: 4-Tier Health + Split Pricing + Unified Snapshots + Major Units $) */
+    /* Quick Pricing Workbench & Price Lists Suite (v36: 4-Tier Health + Split Pricing + Unified Snapshots) */
     .prb-top-actions {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1282,7 +1282,6 @@
     .pl-arrow-up { color: #15803d; font-weight: 800; font-size: 11.5px; margin-right: 4px; white-space: nowrap; }
     .pl-arrow-down { color: #dc2626; font-weight: 800; font-size: 11.5px; margin-right: 4px; white-space: nowrap; }
     .pl-usd-sub { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-top: 1px; }
-    .mu-override-inp { min-height: 34px !important; padding: 4px 8px !important; font-size: 13.5px !important; max-width: 115px; }
 
     /* Executive Account Statements Suite (v37: Hero Card + Reverse Sort + Mobile Banking Feed + Detailed Receipts) */
     .stmt-hero-card {
@@ -1802,14 +1801,6 @@
       padding: 8px 11px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700;
       color: var(--secondary); display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 6px;
-    }
-    .major-unit-box {
-      background: #f0f9ff; border: 1.5px dashed #7dd3fc; border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 12px;
-    }
-    .major-unit-hdr {
-      font-size: 12.5px; font-weight: 800; color: var(--secondary); margin-bottom: 8px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
     .inv-unit-bar {
       background: #e0f2fe; border: 1.5px solid #7dd3fc; border-radius: 12px;
@@ -3442,8 +3433,6 @@
     body.theme-dark .btn-pay-syp-quick { background: #153150; color: #7dd3fc; border-color: #295b8a; }
     body.theme-dark .btn-pay-syp-quick:hover:not(:disabled) { background: #1d436b; border-color: #38bdf8; }
     body.theme-dark .item-cost-ref-bar { background: #10263f; border-color: #255580; color: #bae6fd; }
-    body.theme-dark .major-unit-box { background: #0f2339; border-color: #285a8a; }
-    body.theme-dark .major-unit-hdr { color: #bae6fd; }
     body.theme-dark .inv-unit-bar { background: #112d4a; border-color: #2b6ea3; }
     body.theme-dark .inv-unit-bar-lbl { color: #e0f2fe; }
     body.theme-dark .inv-unit-seg { background: #0b1c30; border-color: #254f7a; }

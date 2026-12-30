@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 67;
+    const APP_VERSION_NUM = 68;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -8029,12 +8029,6 @@
         uSel.innerHTML = '<option value="">-- بدون وحدة --</option>' + unitsList.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
         if (prev && unitsList.some(u => String(u.id) === prev)) uSel.value = prev;
       }
-      const mSel = document.getElementById('new-it-major-unit');
-      if (mSel) {
-        const prevM = mSel.value;
-        mSel.innerHTML = '<option value="">-- بدون وحدة كبرى --</option>' + unitsList.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
-        if (prevM && unitsList.some(u => String(u.id) === prevM)) mSel.value = prevM;
-      }
     }
 
     async function createStoreUnit() {
@@ -8089,7 +8083,7 @@
     }
 
     // ---------------- v67: ITEM CARD PROGRESSIVE DISCLOSURE & LIVE PREVIEW ----------------
-    let itcOptOpen = { meta: false, sub: false, alerts: false, major: false };
+    let itcOptOpen = { meta: false, sub: false, alerts: false };
 
     function toggleItemCardOptDrawer(key, forceOpen = null) {
       if (!(key in itcOptOpen)) return;
@@ -8098,7 +8092,7 @@
       document.getElementById('itc-drawer-' + key)?.classList.toggle('hidden', !next);
       syncItemCardOptChipsUI();
       if (next) {
-        const focusMap = { meta: 'new-it-bar', sub: 'new-it-sub-unit-factor', alerts: 'new-it-min', major: 'new-it-major-unit' };
+        const focusMap = { meta: 'new-it-bar', sub: 'new-it-sub-unit-factor', alerts: 'new-it-min' };
         if (key === 'sub') {
           const chk = document.getElementById('new-it-has-pieces');
           if (chk && !chk.checked) { chk.checked = true; onItemHasPiecesToggle(); }
@@ -8169,15 +8163,6 @@
         cAl.textContent = hasAlerts ? '🎯 حد أدنى / ربح ✓' : '+ حد أدنى ونسب ربح';
       }
 
-      const majU = Number(document.getElementById('new-it-major-unit')?.value || 0);
-      const majF = parseNum(document.getElementById('new-it-major-factor')?.value);
-      const hasMaj = majU > 0 || majF > 0;
-      const cMaj = document.getElementById('itc-chip-major');
-      if (cMaj) {
-        cMaj.classList.toggle('is-open', Boolean(itcOptOpen.major));
-        cMaj.classList.toggle('is-active', hasMaj);
-        cMaj.textContent = hasMaj ? '📦 وحدة كبرى ✓' : '+ وحدة كبرى ($)';
-      }
     }
 
     function renderItemCardLivePreview() {
@@ -8293,7 +8278,7 @@
       if (lockNote) { lockNote.textContent = ''; lockNote.classList.add('hidden'); }
       const costBar = document.getElementById('new-it-cost-ref-bar');
       if (costBar) { costBar.innerHTML = ''; costBar.classList.add('hidden'); }
-      ['new-it-name', 'new-it-bar', 'new-it-spec', 'new-it-ret', 'new-it-wh', 'new-it-min', 'new-it-tgt-ret', 'new-it-tgt-wh', 'new-it-major-factor', 'new-it-sub-unit-name', 'new-it-sub-unit-factor', 'new-it-sub-unit-ret'].forEach(id => {
+      ['new-it-name', 'new-it-bar', 'new-it-spec', 'new-it-ret', 'new-it-wh', 'new-it-min', 'new-it-tgt-ret', 'new-it-tgt-wh', 'new-it-sub-unit-name', 'new-it-sub-unit-factor', 'new-it-sub-unit-ret'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -8301,8 +8286,6 @@
       if (catSel) catSel.value = '';
       const unitSel = document.getElementById('new-it-unit');
       if (unitSel) { unitSel.value = ''; unitSel.disabled = false; }
-      const majSel = document.getElementById('new-it-major-unit');
-      if (majSel) majSel.value = '';
       const currSel = document.getElementById('new-it-curr');
       if (currSel) currSel.value = (storeCfg.pricing_mode === 'linked_usd') ? 'USD' : 'SYP';
       const decSel = document.getElementById('new-it-decimals');
@@ -8310,8 +8293,8 @@
       const hpChk = document.getElementById('new-it-has-pieces');
       if (hpChk) hpChk.checked = false;
       document.getElementById('new-it-pieces-fields')?.classList.add('hidden');
-      itcOptOpen = { meta: false, sub: false, alerts: false, major: false };
-      ['meta', 'sub', 'alerts', 'major'].forEach(k => document.getElementById('itc-drawer-' + k)?.classList.add('hidden'));
+      itcOptOpen = { meta: false, sub: false, alerts: false };
+      ['meta', 'sub', 'alerts'].forEach(k => document.getElementById('itc-drawer-' + k)?.classList.add('hidden'));
       const mobSaveBtn = document.getElementById('btn-mob-save-item');
       if (mobSaveBtn) mobSaveBtn.textContent = '💾 حفظ المادة';
       applyBusinessTypeUIHints();
@@ -8504,9 +8487,6 @@
       setFormattedNumInput('new-it-min', it.min_stock);
       setFormattedNumInput('new-it-tgt-ret', it.target_retail_margin_pct != null ? it.target_retail_margin_pct : '');
       setFormattedNumInput('new-it-tgt-wh', it.target_wholesale_margin_pct != null ? it.target_wholesale_margin_pct : '');
-      const majSel = document.getElementById('new-it-major-unit');
-      if (majSel) majSel.value = it.major_unit_id ? String(it.major_unit_id) : '';
-      setFormattedNumInput('new-it-major-factor', it.major_unit_factor != null ? it.major_unit_factor : '');
       const hasPcs = Number(it.pieces_per_unit || 0) > 1;
       const hpChk = document.getElementById('new-it-has-pieces');
       if (hpChk) hpChk.checked = hasPcs;
@@ -8535,10 +8515,9 @@
       itcOptOpen = {
         meta: Boolean((it.barcode || '').trim() || (it.specs || '').trim()),
         sub: hasPcs,
-        alerts: Boolean(Number(it.min_stock || 0) > 0 || it.target_retail_margin_pct != null || it.target_wholesale_margin_pct != null),
-        major: Boolean(it.major_unit_id || Number(it.major_unit_factor || 0) > 0)
+        alerts: Boolean(Number(it.min_stock || 0) > 0 || it.target_retail_margin_pct != null || it.target_wholesale_margin_pct != null)
       };
-      ['meta', 'sub', 'alerts', 'major'].forEach(k => {
+      ['meta', 'sub', 'alerts'].forEach(k => {
         document.getElementById('itc-drawer-' + k)?.classList.toggle('hidden', !itcOptOpen[k]);
       });
       const mobSaveBtn = document.getElementById('btn-mob-save-item');
@@ -8584,19 +8563,6 @@
       const tgtRet = rawTgtRet !== '' ? Math.max(0, Math.min(1000, parseNum(rawTgtRet))) : null;
       const tgtWh = rawTgtWh !== '' ? Math.max(0, Math.min(1000, parseNum(rawTgtWh))) : null;
 
-      const majorUnitId = Number(document.getElementById('new-it-major-unit')?.value || 0) || null;
-      const rawMajFactor = (document.getElementById('new-it-major-factor')?.value || '').trim();
-      const majorFactor = rawMajFactor !== '' ? parseNum(rawMajFactor) : null;
-      if (majorUnitId && (!majorFactor || majorFactor <= 0)) {
-        toggleItemCardOptDrawer('major', true);
-        toast('أدخل معامل التحويل للوحدة الكبرى (أكبر من صفر) أو اترك الوحدة الكبرى فارغة.', 'error');
-        return;
-      }
-      if (!majorUnitId && majorFactor && majorFactor > 0) {
-        toggleItemCardOptDrawer('major', true);
-        toast('اختر اسم الوحدة الكبرى قبل إدخال معامل التحويل.', 'error');
-        return;
-      }
 
       const hasPiecesChecked = Boolean(document.getElementById('new-it-has-pieces')?.checked);
       const rawSubFactor = hasPiecesChecked ? (document.getElementById('new-it-sub-unit-factor')?.value || '').trim() : '';
@@ -8628,8 +8594,6 @@
         wholesale_price_syp: curr === 'SYP' ? Math.round(wh) : 0,
         target_retail_margin_pct: tgtRet,
         target_wholesale_margin_pct: tgtWh,
-        major_unit_id: majorUnitId,
-        major_unit_factor: majorUnitId ? majorFactor : null,
         min_stock: minS
       };
       if (hasPiecesChecked && piecesPerUnit > 1) {
@@ -14762,7 +14726,7 @@
 
 ;
 // --- Extracted Script Block #2 ---
-    // ---------------- v36: 4-TIER PRICING WORKBENCH + UNIFIED SNAPSHOTS + MAJOR UNITS ($) ----------------
+    // ---------------- v36: 4-TIER PRICING WORKBENCH + UNIFIED SNAPSHOTS ----------------
 
     function getItemSafetyCost(it) {
       const rate = getPricingRate();
