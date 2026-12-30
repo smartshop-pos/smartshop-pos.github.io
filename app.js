@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 59;
+    const APP_VERSION_NUM = 60;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -1067,6 +1067,7 @@
       if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
 
       applySystemBanners(sysStatus);
+      if (typeof fetchCentralSeasonTheme === 'function') fetchCentralSeasonTheme();
 
       if (me.role === 'super_admin') {
         document.body.classList.remove('role-employee');
@@ -1445,10 +1446,14 @@
     }
 
     async function loadSuperAdmin() {
-      const [listRes, payRes] = await Promise.all([
+      const [listRes, payRes, snRes] = await Promise.all([
         sb.rpc('rpc_super_list_stores'),
-        sb.rpc('rpc_super_list_subscription_payments', { p_store_id: null, p_limit: 50 }).then(r => r).catch(() => ({ data: { rows: [] }, error: null }))
+        sb.rpc('rpc_super_list_subscription_payments', { p_store_id: null, p_limit: 50 }).then(r => r).catch(() => ({ data: { rows: [] }, error: null })),
+        sb.rpc('rpc_get_season_theme').then(r => r).catch(() => ({ data: null, error: null }))
       ]);
+      if (!snRes?.error && snRes?.data?.season_theme != null && typeof applySeasonTheme === 'function') {
+        applySeasonTheme(snRes.data.season_theme, { persist: true, notify: false });
+      }
       if (listRes.error) { toast(listRes.error.message, 'error'); return; }
       const data = listRes.data || {};
       storesList = data.stores || [];
@@ -1766,6 +1771,14 @@
       if (error) { toast(error.message, 'error'); return; }
       globalSupportPhone = phone;
       try { localStorage.setItem('sky_pos_support_phone', phone); } catch {}
+      const snSel = document.getElementById('sup-season-sel');
+      if (snSel) {
+        const snVal = normalizeSeasonThemeKey(snSel.value);
+        try {
+          const snRes = await sb.rpc('rpc_super_set_season_theme', { p_season_theme: snVal });
+          if (!snRes.error) applySeasonTheme(snVal, { persist: true, notify: false });
+        } catch {}
+      }
       toast('تم حفظ الإعدادات العامة', 'success');
       await loadSuperAdmin();
     }
@@ -9816,6 +9829,7 @@
         }
         applySystemBanners(sysSt);
       }
+      if (typeof fetchCentralSeasonTheme === 'function') fetchCentralSeasonTheme();
 
       if (ssRes?.data) { storeCfg = ssRes.data; syncSmartCurrenciesFromStorePolicy(); }
       if (!cbRes?.error && Array.isArray(cbRes?.data)) {
@@ -12712,13 +12726,16 @@
       applyThemeMode(saved);
     }
 
-    // ---------------- SEASONAL OCCASIONS THEME ENGINE (v59 — Home Screen Only, localStorage) ----------------
+    // ---------------- CENTRAL ADMIN SEASONAL OCCASIONS ENGINE (v60) ----------------
+    // • يُفعَّل مركزياً من شاشة مدير النظام (super_admin) عبر rpc_super_set_season_theme
+    // • يُجلب تلقائياً لكل المحلات عبر rpc_get_season_theme وبصمة المزامنة الصامتة
+    // • يظهر على الأيقونات الرئيسية والفرعية فقط دون الفواتير والكشوفات والطباعة
     const SKY_SEASON_STORAGE_KEY = 'sky_pos_season';
     const SKY_SEASON_META = {
       none: { label: 'عادي (بدون زينة)', greeting: '' },
-      newyear: { label: 'رأس السنة', greeting: 'كل عام وأنتم بخير' },
-      ramadan: { label: 'رمضان', greeting: 'رمضان مبارك' },
-      eid: { label: 'العيد', greeting: 'عيد سعيد — كل عام وأنتم بخير' }
+      newyear: { label: 'رأس السنة وأعياد الميلاد', greeting: 'كل عام وأنتم بخير — أعياد ميلاد سعيدة' },
+      ramadan: { label: 'رمضان المبارك', greeting: 'رمضان مبارك — تقبّل الله طاعاتكم' },
+      eid: { label: 'العيد السعيد', greeting: 'عيد سعيد — كل عام وأنتم بخير' }
     };
     let currentSeasonTheme = 'none';
 
@@ -12748,8 +12765,8 @@
       const txtEl = document.getElementById('home-season-banner-text');
       if (txtEl) txtEl.textContent = SKY_SEASON_META[key]?.greeting || '';
 
-      const sel = document.getElementById('st-season-sel');
-      if (sel && sel.value !== key) sel.value = key;
+      const supSel = document.getElementById('sup-season-sel');
+      if (supSel && supSel.value !== key) supSel.value = key;
 
       if (persist) {
         try {
@@ -12762,13 +12779,47 @@
 
       if (notify) {
         toast(key === 'none'
-          ? 'تمت العودة للمظهر العادي (بدون زينة) ✓'
-          : `تم تفعيل المظهر الموسمي: ${SKY_SEASON_META[key].label} ✓`, 'success');
+          ? 'تم إيقاف المظهر الموسمي والعودة للشكل العادي لدى جميع المحلات ✓'
+          : `تم تفعيل المظهر الموسمي (${SKY_SEASON_META[key].label}) لجميع المحلات ✓`, 'success');
       }
     }
 
-    function onSeasonThemeChange(val) {
-      applySeasonTheme(val, { persist: true, notify: true });
+    function onAdminSeasonPreview(val) {
+      if (me?.role !== 'super_admin') return;
+      applySeasonTheme(val, { persist: false, notify: false });
+    }
+
+    async function fetchCentralSeasonTheme() {
+      if (!sb || !me || !navigator.onLine) return;
+      try {
+        const { data, error } = await sb.rpc('rpc_get_season_theme');
+        if (!error && data && typeof data.season_theme === 'string') {
+          applySeasonTheme(data.season_theme, { persist: true, notify: false });
+        }
+      } catch {}
+    }
+
+    async function superSaveSeasonTheme() {
+      if (me?.role !== 'super_admin') {
+        toast('هذه الصلاحية محصورة بمدير النظام فقط', 'error');
+        return;
+      }
+      const sel = document.getElementById('sup-season-sel');
+      const key = normalizeSeasonThemeKey(sel?.value || 'none');
+      const btn = document.getElementById('btn-sup-save-season');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التفعيل لجميع المحلات...'; }
+      try {
+        const { data, error } = await sb.rpc('rpc_super_set_season_theme', { p_season_theme: key });
+        if (error) {
+          toast(error.message || 'تعذّر حفظ المظهر الموسمي — تأكد من تنفيذ ملف season_theme.sql في Supabase', 'error');
+          return;
+        }
+        applySeasonTheme(data?.season_theme || key, { persist: true, notify: true });
+      } catch (err) {
+        toast('تعذّر حفظ المظهر الموسمي: ' + (err?.message || err), 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ اعتماد وتفعيل المظهر الموسمي لجميع المحلات'; }
+      }
     }
 
     function initSeasonThemePreference() {
@@ -15861,6 +15912,7 @@
         const needParties = dSet.has('parties') || dSet.has('invoices') || dSet.has('vouchers');
         const needInvoices = dSet.has('invoices');
         const needPriceLists = dSet.has('priceLists') || dSet.has('price_lists');
+        const needSeason = dSet.has('season');
 
         const [ssRes, cbRes, itRes, ptRes, pbRes, pliRes, catRes, unitRes, invRes] = await Promise.all([
           needSettings ? safeReq(sb.from('store_settings').select('*').eq('store_id', me.store_id).maybeSingle()) : Promise.resolve(null),
@@ -15970,6 +16022,10 @@
             else if (activeItemsSub === 'pricing_wholesale_list') renderFullPriceListScreen('wholesale');
             else if (activeItemsSub === 'pricing_custom_list') { renderCustomPriceTemplateSelect(); renderCustomPriceListScreen(); }
           }
+        }
+
+        if (needSeason && typeof fetchCentralSeasonTheme === 'function') {
+          await fetchCentralSeasonTheme();
         }
 
         setConnIndicatorState(skyRealtimeConnected ? 'live' : 'online');
