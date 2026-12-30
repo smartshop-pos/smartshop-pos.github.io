@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v60 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v61 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="stylesheet" href="styles.css?v=61" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v60):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v61):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v60]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v61]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,33 +221,41 @@
     </div>
   </div>
 
-  <!-- CLOUD PRICE LIST PINNING MODAL (📌 ترتيب النشرة السحابية) -->
-  <div id="pl-pin-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pl-pin-title" onclick="closePriceListPinModal()">
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v61 — نمط النعناعي بهوية السماوي) -->
+  <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
       <div class="sky-sel-hdr">
-        <div id="pl-pin-title" class="sky-sel-title">📌 ترتيب النشرة (المواد المثبّتة بالأعلى)</div>
-        <button type="button" class="sky-sel-close" onclick="closePriceListPinModal()" aria-label="إغلاق" title="إغلاق"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        <div id="cpl-browse-title" class="sky-sel-title">🔍 انتقاء وترتيب مواد النشرة</div>
+        <button type="button" class="sky-sel-close" onclick="closeCustomPriceBrowseModal()" aria-label="إغلاق" title="إغلاق"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="sky-ipk-search-box">
-        <input type="text" id="pl-pin-search" class="ipk-search-inp" placeholder="🔍 ابحث عن مادة لتثبيتها في أعلى النشرة..." autocomplete="off" oninput="renderPriceListPinModalBody()" />
+        <input type="text" id="cpl-browse-search" class="ipk-search-inp" placeholder="🔍 ابحث باسم المادة أو الصنف أو الباركود..." autocomplete="off" oninput="renderCustomPriceBrowseModalBody()" />
+      </div>
+      <div id="cpl-browse-cats" class="ipk-cats"></div>
+      <div id="cpl-browse-cat-bar" class="cpl-browse-cat-bar hidden">
+        <span id="cpl-browse-cat-lbl" class="text-xs font-bold"></span>
+        <button type="button" class="btn-primary btn-sm" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="selectCurrentBrowseCategoryAsScope()">✓ اعتماد الصنف كاملاً</button>
       </div>
       <div class="sky-ipk-list" style="padding:10px;display:flex;flex-direction:column;gap:10px;">
-        <div>
+        <div id="cpl-browse-picked-sec" class="hidden">
           <div class="pl-pin-sec-lbl">
-            <span>📌 المواد المثبّتة بالأعلى (<span id="pl-pin-count" class="num">0</span>)</span>
-            <button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;color:var(--danger);" onclick="clearAllPinnedItemsDraft()">مسح الكل</button>
+            <span>✅ المواد المختارة بالترتيب (<span id="cpl-browse-picked-cnt" class="num">0</span>)</span>
+            <button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;color:var(--danger);" onclick="clearCustomPriceSelectedItems(true)">مسح الكل</button>
           </div>
-          <div id="pl-pin-selected-list" class="pl-pin-list"></div>
+          <div id="cpl-browse-picked-list" class="pl-pin-list"></div>
         </div>
         <div>
-          <div class="pl-pin-sec-lbl"><span>➕ اضغط على أي مادة لإضافتها للتثبيت</span></div>
-          <div id="pl-pin-avail-list" class="pl-pin-list"></div>
+          <div class="pl-pin-sec-lbl">
+            <span>📦 اضغط على المواد لإضافتها أو إزالتها من النشرة</span>
+            <span id="cpl-browse-avail-cnt" class="text-xs text-muted num"></span>
+          </div>
+          <div id="cpl-browse-avail-list" class="pl-pin-list"></div>
         </div>
       </div>
       <div class="flex gap-2" style="flex-shrink:0;padding-top:4px;">
-        <button type="button" id="btn-pl-pin-save" class="btn-primary" style="flex:1;" onclick="savePriceListPinnedOrder()">💾 حفظ الترتيب السحابي</button>
-        <button type="button" class="btn-outline" style="min-width:90px;" onclick="closePriceListPinModal()">إلغاء</button>
+        <button type="button" id="btn-cpl-browse-done" class="btn-primary" style="flex:1;" onclick="closeCustomPriceBrowseModal()">✓ اعتماد الاختيار</button>
+        <button type="button" class="btn-outline" style="min-width:96px;" onclick="resetCustomPriceScopeToAll()">↺ كل المواد</button>
       </div>
     </div>
   </div>
@@ -264,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v60</span>
+          <span class="login-ver-badge" dir="ltr">v61</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -284,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v60 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v61 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -351,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v60</span>
+                  <span class="ver-pill" dir="ltr">v61</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -2505,7 +2513,7 @@
             </div>
           </div>
 
-          <!-- الفرع 5: بوابة التسعير والنشرات (4 شاشات مستقلة للمالك) -->
+          <!-- الفرع 5: بوابة التسعير والنشرات (شاشتان مركزتان للمالك) -->
           <div id="items-sub-pricing_hub" class="hidden owner-only">
             <div class="sub-hub-grid">
               <button type="button" class="sub-hub-tile" onclick="openItemsSub('pricing_bench')">
@@ -2513,24 +2521,9 @@
                 <div class="tile-title">تعديل الأسعار السريع</div>
                 <div class="tile-sub">الطبقات الأربع • مراقبة الكلفة المزدوجة • ضبط فوري</div>
               </button>
-              <button type="button" class="sub-hub-tile" onclick="openItemsSub('pricing_retail_list')">
-                <div class="tile-icon sb-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7H30L37 14V40C37 40.6 36.6 41 36 41H11C10.4 41 10 40.6 10 40V8C10 7.4 10.4 7 11 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M29 7V15H37" stroke="var(--ico-accent)" stroke-width="2.6"/><path d="M16 23H31M16 30H28M16 36H24" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
-                <div class="tile-title">نشرة أسعار البيع الكاملة</div>
-                <div class="tile-sub">مفرق وجملة • أسهم التغيّر • مرجع موحّد PDF</div>
-              </button>
-              <button type="button" class="sub-hub-tile" onclick="openItemsSub('pricing_wholesale_list')">
-                <div class="tile-icon sb-emerald"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7H30L37 14V40C37 40.6 36.6 41 36 41H11C10.4 41 10 40.6 10 40V8C10 7.4 10.4 7 11 7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M29 7V15H37" stroke="var(--ico-accent)" stroke-width="2.6"/><path d="M16 24H31M16 31H31" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="28" cy="36" r="2.2" fill="var(--ico-accent)"/></svg></div>
-                <div class="tile-title">نشرة أسعار الجملة الكاملة</div>
-                <div class="tile-sub">جملة بالليرة ومعادل $ • جاهزة للواتساب</div>
-              </button>
-              <button type="button" class="sub-hub-tile" onclick="openItemsSub('pricing_major_units')">
-                <div class="tile-icon sb-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6L40 14.5V33.5L24 42L8 33.5V14.5L24 6Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 23.5L40 14.5M24 23.5L8 14.5M24 23.5V42" stroke="var(--ico-dark)" stroke-width="2.5"/><circle cx="34" cy="33" r="8" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/><path d="M34 29V37M36.3 30.8C36.3 29.9 35.3 29.4 34 29.4C32.7 29.4 31.8 30 31.8 31C31.8 32 32.7 32.4 34 32.8C35.3 33.2 36.3 33.6 36.3 34.8C36.3 35.8 35.3 36.4 34 36.4C32.7 36.4 31.8 35.8 31.8 35" stroke="var(--ico-dark)" stroke-width="2"/></svg></div>
-                <div class="tile-title">كشف الوحدات الكبرى ($)</div>
-                <div class="tile-sub">أسعار الطرد / الطن بالدولار للعرض وPDF فقط</div>
-              </button>
-              <button type="button" class="sub-hub-tile span-2-mob" onclick="openItemsSub('pricing_custom_list')">
+              <button type="button" class="sub-hub-tile" onclick="openItemsSub('pricing_custom_list')">
                 <div class="tile-icon sb-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="7" width="26" height="34" rx="4.5" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M14 15H28M14 22H24M14 29H22" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="33" r="8" fill="var(--ico-accent)" fill-opacity="0.24" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M30.5 33L33 35.5L38 30.5" stroke="var(--ico-dark)" stroke-width="2.6"/></svg></div>
-                <div class="tile-title">النشرة المخصّصة والقوالب</div>
+                <div class="tile-title">نشرة أسعار مخصّصة</div>
                 <div class="tile-sub">قوالب سحابية جاهزة • فلاتر مرنة • PDF للواتساب</div>
               </button>
             </div>
@@ -2562,14 +2555,17 @@
             <div class="card">
               <div class="card-title">
                 <span>🏷️ تعديل الأسعار السريع (ل.س / $)</span>
-                <button type="button" class="btn-outline btn-sm" onclick="resetPricingSession()" title="بدء جلسة تسعير جديدة وتصفير المسودة وقائمة النشرات">✨ جلسة جديدة</button>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" id="btn-prb-save-ref" class="btn-outline btn-sm" onclick="saveUnifiedPriceListSnapshot()" title="اعتماد الأسعار الحالية كمرجع لحساب أسهم التغيّر (▲/▼)">📌 اعتماد مرجع</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="resetPricingSession()" title="بدء جلسة تسعير جديدة وتصفير المسودة">✨ جلسة جديدة</button>
+                </div>
               </div>
 
               <div class="prb-top-actions">
                 <button type="button" id="btn-prb-refresh-costs" class="btn-outline btn-sm" onclick="refreshPricingCostsAndItems()">🔄 تحديث الأسعار والكلف</button>
+                <button type="button" class="btn-outline btn-sm" onclick="openItemsSub('pricing_custom_list')">🎯 نشرة أسعار مخصّصة</button>
                 <button type="button" class="btn-pdf btn-sm" onclick="exportPricingSessionPdf('internal')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تعديلات داخلية PDF</span></button>
                 <button type="button" class="btn-secondary btn-sm" onclick="exportPricingSessionPdf('wholesale')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تعديلات الجملة PDF</span></button>
-                <button type="button" class="btn-outline btn-sm" onclick="openItemsSub('pricing_retail_list')">📋 النشرة الكاملة</button>
               </div>
 
               <div class="grid grid-2 mb-2">
@@ -2636,229 +2632,73 @@
             </div>
           </div>
 
-          <!-- الفرع 5-2: نشرة أسعار البيع الكاملة (مفرق + جملة + أسهم التغيّر + مرجع موحّد) -->
-          <div id="items-sub-pricing_retail_list" class="hidden owner-only">
-            <div class="card">
-              <div class="card-title">
-                <span>📋 نشرة أسعار البيع الكاملة</span>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="openPriceListPinModal()">📌 ترتيب النشرة</button>
-                  <button type="button" id="btn-pl-save-ref-ret" class="btn-outline btn-sm" onclick="saveUnifiedPriceListSnapshot()">📌 اعتماد مرجع موحّد</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportFullPriceListPdf('retail')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
-                </div>
-              </div>
-              <div id="pl-ret-ref-meta" class="info-note-box hidden"></div>
-              <div class="grid grid-3 mb-2" style="align-items:end;">
-                <div class="span-2-mob">
-                  <label>بحث في النشرة</label>
-                  <input type="text" id="pl-ret-search" placeholder="🔍 ابحث باسم المادة أو الصنف..." oninput="renderFullPriceListScreen('retail')" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
-                </div>
-                <div>
-                  <label>الصنف</label>
-                  <select id="pl-ret-cat" onchange="renderFullPriceListScreen('retail')">
-                    <option value="">-- كل الأصناف --</option>
-                  </select>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap" style="min-height:38px;">
-                  <label class="flex items-center gap-1" style="cursor:pointer;margin-bottom:0;">
-                    <input type="checkbox" id="pl-ret-changed-only" onchange="renderFullPriceListScreen('retail')" style="width:18px;height:18px;min-height:auto;" />
-                    <span>المتغيّرة (▲/▼)</span>
-                  </label>
-                  <label class="flex items-center gap-1" style="cursor:pointer;margin-bottom:0;">
-                    <input type="checkbox" id="pl-ret-pinned-only" onchange="renderFullPriceListScreen('retail')" style="width:18px;height:18px;min-height:auto;" />
-                    <span>📌 المثبّتة فقط</span>
-                  </label>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>#</th><th>المادة</th><th>الوحدة</th><th>سعر الجملة المعتمد</th><th>سعر المفرق المعتمد (ل.س)</th></tr>
-                  </thead>
-                  <tbody id="pl-ret-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- الفرع 5-3: نشرة أسعار الجملة الكاملة (مرجع موحّد 100% مع نشرة البيع) -->
-          <div id="items-sub-pricing_wholesale_list" class="hidden owner-only">
-            <div class="card">
-              <div class="card-title">
-                <span>📦 نشرة أسعار الجملة الكاملة</span>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="openPriceListPinModal()">📌 ترتيب النشرة</button>
-                  <button type="button" id="btn-pl-save-ref-wh" class="btn-outline btn-sm" onclick="saveUnifiedPriceListSnapshot()">📌 اعتماد مرجع موحّد</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportFullPriceListPdf('wholesale')"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF واتساب</span></button>
-                </div>
-              </div>
-              <div id="pl-wh-ref-meta" class="info-note-box hidden"></div>
-              <div class="grid grid-3 mb-2" style="align-items:end;">
-                <div class="span-2-mob">
-                  <label>بحث في نشرة الجملة</label>
-                  <input type="text" id="pl-wh-search" placeholder="🔍 ابحث باسم المادة أو الصنف..." oninput="renderFullPriceListScreen('wholesale')" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
-                </div>
-                <div>
-                  <label>الصنف</label>
-                  <select id="pl-wh-cat" onchange="renderFullPriceListScreen('wholesale')">
-                    <option value="">-- كل الأصناف --</option>
-                  </select>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap" style="min-height:38px;">
-                  <label class="flex items-center gap-1" style="cursor:pointer;margin-bottom:0;">
-                    <input type="checkbox" id="pl-wh-changed-only" onchange="renderFullPriceListScreen('wholesale')" style="width:18px;height:18px;min-height:auto;" />
-                    <span>المتغيّرة (▲/▼)</span>
-                  </label>
-                  <label class="flex items-center gap-1" style="cursor:pointer;margin-bottom:0;">
-                    <input type="checkbox" id="pl-wh-pinned-only" onchange="renderFullPriceListScreen('wholesale')" style="width:18px;height:18px;min-height:auto;" />
-                    <span>📌 المثبّتة فقط</span>
-                  </label>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>#</th><th>المادة</th><th>الوحدة</th><th>سعر الجملة المعتمد</th></tr>
-                  </thead>
-                  <tbody id="pl-wh-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- الفرع 5-4: كشف أسعار الوحدات الكبرى بالدولار ($) — للعرض وPDF فقط -->
-          <div id="items-sub-pricing_major_units" class="hidden owner-only">
-            <div class="card">
-              <div class="card-title">
-                <span>📦 كشف الوحدات الكبرى بالدولار ($)</span>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <button type="button" class="btn-outline btn-sm" onclick="resetMajorUnitOverrides()">↺ تصفير للتلقائي</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportMajorUnitsPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
-                </div>
-              </div>
-              <div class="grid grid-4 mb-2">
-                <div>
-                  <label>مصدر السعر</label>
-                  <select id="mu-tier" onchange="renderMajorUnitsPriceList()">
-                    <option value="wholesale">أسعار الجملة (الافتراضي)</option>
-                    <option value="retail">أسعار المفرق</option>
-                  </select>
-                </div>
-                <div>
-                  <label>تقريب العرض ($)</label>
-                  <select id="mu-round" onchange="renderMajorUnitsPriceList()">
-                    <option value="0">بدون تقريب (دقيق)</option>
-                    <option value="0.5">أقرب $0.5</option>
-                    <option value="1">أقرب $1</option>
-                    <option value="5">أقرب $5</option>
-                  </select>
-                </div>
-                <div>
-                  <label>الصنف</label>
-                  <select id="mu-cat" onchange="renderMajorUnitsPriceList()">
-                    <option value="">-- كل الأصناف --</option>
-                  </select>
-                </div>
-                <div>
-                  <label>بحث سريع</label>
-                  <input type="text" id="mu-search" placeholder="🔍 اسم المادة..." oninput="renderMajorUnitsPriceList()" style="min-height:44px;padding:7px 10px;font-size:13.5px;" />
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>#</th><th>المادة</th><th>الوحدة الكبرى (المعامل)</th><th>سعر الوحدة الصغرى</th><th>سعر الوحدة الكبرى ($)</th></tr>
-                  </thead>
-                  <tbody id="mu-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- الفرع 5-5: شاشة النشرة المخصّصة الأصلية والقوالب السحابية (v141-v145) -->
+          <!-- الفرع 5-2: شاشة نشرة الأسعار المخصّصة والقوالب السحابية (تصميم مضغوط بدون جدول مواد بالأسفل) -->
           <div id="items-sub-pricing_custom_list" class="hidden owner-only">
-            <div class="card">
-              <div class="card-title" style="flex-wrap:nowrap;">
-                <span>📑 النشرة المخصّصة والقوالب السحابية</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportCustomPriceListPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تصدير PDF</span></button>
+            <div class="card cpl-main-card">
+              <div class="card-title cpl-card-hdr" style="flex-wrap:nowrap;">
+                <span>🎯 نشرة أسعار مخصّصة</span>
+                <span id="cpl-count-badge" class="badge badge-info num" style="flex-shrink:0;">0 مادة</span>
               </div>
 
-              <!-- شريط القوالب السحابية العلوي (سطر واحد: قائمة القوالب + حفظ ذكي + حذف + جديد) -->
-              <div class="cpl-tpl-bar">
-                <select id="cpl-tpl-sel" onchange="onCustomPriceTemplateSelected()" style="flex:1;min-width:150px;min-height:40px;">
-                  <option value="">-- اختر قالباً محفوظاً (أو أنشئ نشرة جديدة) --</option>
+              <!-- 1) شريط القوالب السحابية (سطر واحد — يفتح ورقة «القوالب المحفوظة» السفلية) -->
+              <div class="cpl-tpl-row mb-2">
+                <select id="cpl-tpl-sel" onchange="onCustomPriceTemplateSelected()" aria-label="القوالب المحفوظة" style="flex:1;min-width:0;">
+                  <option value="">📄 نشرة جديدة — اختر قالباً...</option>
                 </select>
-                <button type="button" id="btn-cpl-save-tpl" class="btn-primary btn-sm" onclick="saveCustomPriceTemplate()">💾 حفظ قالب</button>
-                <button type="button" id="btn-cpl-del-tpl" class="btn-outline btn-sm hidden" style="color:var(--danger);border-color:var(--tone-red-bd);" onclick="deleteCustomPriceTemplate()" title="حذف القالب المحدد">🗑️</button>
-                <button type="button" class="btn-outline btn-sm" onclick="resetCustomPriceListFilters()" title="نشرة جديدة">✨ جديد</button>
+                <button type="button" id="btn-cpl-save-tpl" class="btn-outline cpl-save-tpl-btn" onclick="saveCustomPriceTemplate()">💾 حفظ قالب</button>
+                <button type="button" id="btn-cpl-del-tpl" class="btn-outline cpl-del-tpl-btn hidden" onclick="deleteCustomPriceTemplate()" title="حذف القالب المحدد" aria-label="حذف القالب">🗑️</button>
               </div>
 
-              <!-- فلاتر النشرة المرنة -->
-              <div class="grid grid-4 mb-2">
+              <!-- 2) العملة والمستوى السعري (جنباً إلى جنب) -->
+              <div class="grid grid-2 mb-2">
                 <div>
-                  <label>العملة</label>
-                  <select id="cpl-curr" onchange="renderCustomPriceListScreen()">
+                  <label for="cpl-curr">العملة</label>
+                  <select id="cpl-curr" onchange="renderCustomPriceListScreen()" aria-label="العملة">
                     <option value="SYP">ليرة سورية (ل.س)</option>
                     <option value="USD">دولار أمريكي ($)</option>
                     <option value="BOTH">كلاهما (ل.س + $)</option>
                   </select>
                 </div>
                 <div>
-                  <label>مستوى السعر</label>
-                  <select id="cpl-tier" onchange="renderCustomPriceListScreen()">
-                    <option value="both">مفرق + جملة</option>
+                  <label for="cpl-tier">المستوى السعري</label>
+                  <select id="cpl-tier" onchange="renderCustomPriceListScreen()" aria-label="المستوى السعري">
+                    <option value="wholesale" selected>جملة فقط</option>
                     <option value="retail">مفرق فقط</option>
-                    <option value="wholesale">جملة فقط</option>
+                    <option value="both">مفرق + جملة</option>
                   </select>
                 </div>
-                <div>
-                  <label>الصنف</label>
-                  <select id="cpl-cat" onchange="renderCustomPriceListScreen()">
-                    <option value="">-- كل الأصناف --</option>
-                  </select>
-                </div>
-                <div>
-                  <label>عنوان مخصّص (اختياري)</label>
-                  <input type="text" id="cpl-custom-title" placeholder="تلقائي حسب الفلاتر..." oninput="renderCustomPriceListScreen()" style="min-height:44px;" />
-                </div>
               </div>
 
-              <!-- اختيار مواد محددة عبر منتقي المواد السريع المعتمد -->
-              <div class="mb-2">
-                <input type="hidden" id="cpl-item-sel" value="" />
-                <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
-                  <label style="margin:0;">مواد محددة في النشرة (اتركه فارغاً لشمول كافة مواد الصنف)</label>
-                  <div class="flex items-center gap-1">
-                    <button type="button" class="btn-outline btn-sm" style="min-height:32px;padding:3px 10px;font-size:12px;" onclick="openSkyItemSheet('cpl')">➕ إضافة مادة</button>
-                    <button type="button" id="btn-cpl-clear-items" class="btn-outline btn-sm hidden" style="min-height:32px;padding:3px 9px;font-size:12px;color:var(--danger);" onclick="clearCustomPriceSelectedItems()">مسح المختارة</button>
-                  </div>
-                </div>
-                <div id="cpl-selected-chips" class="cpl-selected-chips hidden"></div>
+              <!-- 3) كبسولات الخيارات السريعة -->
+              <div class="cpl-pills-wrap mb-2">
+                <label class="cpl-pill-opt">
+                  <input type="checkbox" id="cpl-changed-only" onchange="renderCustomPriceListScreen()" />
+                  <span>المتغيّرة فقط (<span class="cpl-arr-up">▲</span> <span class="cpl-arr-dn">▼</span>)</span>
+                </label>
+                <label class="cpl-pill-opt">
+                  <input type="checkbox" id="cpl-show-arrows" checked onchange="renderCustomPriceListScreen()" />
+                  <span>الأسهم (<span class="cpl-arr-up">▲</span> <span class="cpl-arr-dn">▼</span>)</span>
+                </label>
+                <label class="cpl-pill-opt">
+                  <input type="checkbox" id="cpl-show-rate" onchange="renderCustomPriceListScreen()" />
+                  <span>سعر الصرف بـ PDF</span>
+                </label>
               </div>
 
-              <!-- خيارات العرض والطباعة -->
-              <div class="cpl-opts-row mb-2">
-                <label class="cpl-opt-check"><input type="checkbox" id="cpl-changed-only" onchange="renderCustomPriceListScreen()" /><span>المتغيّرة فقط (▲/▼)</span></label>
-                <label class="cpl-opt-check"><input type="checkbox" id="cpl-show-arrows" checked onchange="renderCustomPriceListScreen()" /><span>أسهم التغيّر (▲/▼)</span></label>
-                <label class="cpl-opt-check"><input type="checkbox" id="cpl-show-rate" checked onchange="renderCustomPriceListScreen()" /><span>إظهار الصرف بالـ PDF</span></label>
-                <label class="cpl-opt-check"><input type="checkbox" id="cpl-use-pinned" checked onchange="renderCustomPriceListScreen()" /><span>المثبّتة أولاً 📌</span></label>
+              <!-- 4) شريط انتقاء المواد والبحث والترتيب (يفتح ورقة الانتقاء والترتيب بدون إظهار المواد أسفل الشاشة) -->
+              <button type="button" class="cpl-browse-trigger mb-2" onclick="openCustomPriceBrowseModal()">
+                <span class="cpl-browse-placeholder" id="cpl-browse-trigger-txt">🔍 انتقاء مواد للنشرة أو البحث...</span>
+                <span class="cpl-browse-pill">☰ تصفح</span>
+              </button>
+
+              <!-- 5) صندوق ملخص النشرة المعاين (سطران نظيفان فقط — بلا جدول مواد) -->
+              <div class="cpl-summary-box mb-2">
+                <div class="cpl-summary-title" id="cpl-auto-title-preview">📄 نشرة أسعار الجملة المعتمدة (ل.س) (0 مادة)</div>
+                <div class="cpl-summary-sub" id="cpl-auto-sub-preview">اضغط «تصفح» أعلاه لانتقاء صنف أو مواد محدّدة وترتيبها</div>
               </div>
 
-              <div class="cpl-preview-banner mb-2">
-                <div id="cpl-auto-title-preview" class="font-bold text-sm" style="color:var(--secondary);">نشرة الأسعار</div>
-                <span id="cpl-count-badge" class="badge badge-info num">0 مادة</span>
-              </div>
-
-              <div class="table-wrap">
-                <table>
-                  <thead id="cpl-thead">
-                    <tr><th>#</th><th>المادة</th><th>الوحدة</th><th>الجملة</th><th>المفرق</th></tr>
-                  </thead>
-                  <tbody id="cpl-tbody">
-                    <tr><td colspan="5" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
-                  </tbody>
-                </table>
-              </div>
+              <!-- 6) زر التصدير والمعاينة الرئيسي العريض -->
+              <button type="button" id="btn-cpl-export-pdf" class="btn-primary cpl-export-btn" onclick="exportCustomPriceListPdf()">📄 معاينة وتصدير PDF / واتساب</button>
             </div>
           </div>
         </div>
@@ -3939,7 +3779,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=60" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=61" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;

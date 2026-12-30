@@ -4631,3 +4631,220 @@
         content: none !important;
       }
     }
+
+    /* === v61: Sleek Custom Price List Card (Nanaai Layout + Samawi Sky-Blue Theme, Zero Bottom Table) === */
+    .cpl-main-card {
+      padding: 15px 14px 16px;
+    }
+    .cpl-card-hdr {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+    }
+    .cpl-tpl-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .cpl-tpl-row select {
+      min-height: 44px;
+      font-weight: 700;
+    }
+    .cpl-save-tpl-btn {
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .cpl-del-tpl-btn {
+      flex-shrink: 0;
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 11px;
+      color: var(--danger);
+      border-color: var(--tone-red-bd);
+    }
+    .cpl-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .cpl-pill-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      background: #f8fcff;
+      border: 1.5px solid #cbe6f7;
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .cpl-pill-opt:has(input:checked) {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0c4a6e;
+    }
+    .cpl-pill-opt input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      min-height: auto;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .cpl-arr-up { color: #15803d; font-weight: 800; font-size: 11.5px; }
+    .cpl-arr-dn { color: #dc2626; font-weight: 800; font-size: 11.5px; }
+
+    .cpl-browse-trigger {
+      width: 100%;
+      min-height: 50px;
+      padding: 7px 12px;
+      border-radius: 13px;
+      background: #f8fcff;
+      border: 1.5px solid #0284c7;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: right;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
+    }
+    .cpl-browse-trigger:hover { background: #edf7fd; }
+    .cpl-browse-placeholder {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cpl-browse-placeholder.has-sel {
+      color: var(--secondary);
+      font-weight: 800;
+    }
+    .cpl-browse-pill {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 10px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .cpl-browse-cat-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0c4a6e;
+      flex-shrink: 0;
+    }
+    .cpl-summary-box {
+      background: #f4fafe;
+      border: 1.5px dashed #93c5e6;
+      border-radius: 13px;
+      padding: 13px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cpl-summary-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.45;
+    }
+    .cpl-summary-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .cpl-export-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .cpl-pick-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid #d8edf9;
+      color: var(--text);
+      text-align: right;
+      min-height: 46px;
+    }
+    .cpl-pick-row.is-picked {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0c4a6e;
+    }
+    body.theme-dark .cpl-pill-opt {
+      background: #0f2034;
+      border-color: #254466;
+      color: #cfe4fa;
+    }
+    body.theme-dark .cpl-pill-opt:has(input:checked) {
+      background: #163659;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    body.theme-dark .cpl-arr-up { color: #4ade80; }
+    body.theme-dark .cpl-arr-dn { color: #f87171; }
+    body.theme-dark .cpl-browse-trigger {
+      background: #0e1c2f;
+      border-color: #38bdf8;
+      color: #dbeafe;
+    }
+    body.theme-dark .cpl-browse-trigger:hover { background: #152b45; }
+    body.theme-dark .cpl-browse-pill {
+      background: #153150;
+      color: #7dd3fc;
+    }
+    body.theme-dark .cpl-browse-cat-bar {
+      background: #153150;
+      border-color: #2b6ea3;
+      color: #bae6fd;
+    }
+    body.theme-dark .cpl-summary-box {
+      background: #102238;
+      border-color: #2a5580;
+    }
+    body.theme-dark .cpl-pick-row {
+      background: #102035;
+      border-color: #213d5e;
+      color: #e6f1ff;
+    }
+    body.theme-dark .cpl-pick-row.is-picked {
+      background: #163659;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
