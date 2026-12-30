@@ -4848,3 +4848,137 @@
       border-color: #38bdf8;
       color: #e0f2fe;
     }
+
+    /* === v62: Custom Price List Picked & Reorder Cards (Jump-by-Rank + Up/Down/Delete) === */
+    .cpl-picked-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .cpl-picked-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+    .cpl-picked-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .cpl-clear-btn {
+      min-height: 32px;
+      padding: 3px 11px;
+      border-radius: 9px;
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      color: #be123c;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .cpl-clear-btn:hover:not(:disabled) {
+      background: #ffe4e6;
+      border-color: #fda4af;
+    }
+    .cpl-picked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cpl-picked-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fbfdff;
+      border: 1.5px solid #cbe6f7;
+      border-radius: 13px;
+      padding: 10px 11px;
+      box-shadow: 0 2px 7px rgba(2, 132, 199, 0.06);
+    }
+    .cpl-picked-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .cpl-rank-btn {
+      width: 38px;
+      height: 38px;
+      min-height: 38px;
+      padding: 0;
+      border-radius: 11px;
+      flex-shrink: 0;
+      background: #e0f2fe;
+      border: 1.5px solid #38bdf8;
+      color: #0369a1;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+    .cpl-rank-btn:hover { background: #bae6fd; border-color: var(--primary); }
+    .cpl-picked-info {
+      min-width: 0;
+      flex: 1;
+      text-align: right;
+    }
+    .cpl-picked-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .cpl-picked-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .cpl-picked-acts {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .cpl-act-btn {
+      width: 34px;
+      height: 34px;
+      min-height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae0f5;
+      color: #0369a1;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .cpl-act-btn:hover:not(:disabled) { background: #e0f2fe; border-color: var(--primary); }
+    .cpl-act-btn.del {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #dc2626;
+    }
+    .cpl-act-btn.del:hover:not(:disabled) { background: #fee2e2; border-color: #f87171; }
+
+    body.theme-dark .cpl-clear-btn {
+      background: #3b1822; border-color: #7f2b3c; color: #fca5a5;
+    }
+    body.theme-dark .cpl-picked-card {
+      background: #14273f; border-color: #244366;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    }
+    body.theme-dark .cpl-rank-btn {
+      background: #153150; border-color: #38bdf8; color: #7dd3fc;
+    }
+    body.theme-dark .cpl-act-btn {
+      background: #102136; border-color: #254466; color: #7dd3fc;
+    }
+    body.theme-dark .cpl-act-btn.del {
+      background: #3b1822; border-color: #7f2b3c; color: #fca5a5;
+    }
