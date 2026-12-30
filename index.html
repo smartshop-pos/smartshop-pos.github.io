@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v64 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v65 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=64" />
+  <link rel="stylesheet" href="styles.css?v=65" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v64):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v65):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v64]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v65]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v64 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v65 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v64</span>
+          <span class="login-ver-badge" dir="ltr">v65</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v64 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v65 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v64</span>
+                  <span class="ver-pill" dir="ltr">v65</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -1680,32 +1680,81 @@
                   <button type="button" class="seg-btn owner-only" id="inv-flt-purchase_return" onclick="setInvLogFilter('purchase_return')">م.شراء</button>
                 </div>
               </div>
-              <div class="report-date-bar mb-2">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="inv-log-from" onchange="loadInvoicesLog()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+
+              <!-- شريط الفلاتر المضغوط القابل للطيّ (Odoo Smart Filter Bar) -->
+              <div class="smart-flt-wrap mb-2">
+                <div class="smart-flt-bar" onclick="toggleSmartFilterBar('invlog')">
+                  <div class="smart-flt-pills">
+                    <span class="smart-flt-pill is-primary" id="flt-pill-invlog-period">📅 اليوم</span>
+                    <span class="smart-flt-pill" id="flt-pill-invlog-count">0 فاتورة</span>
+                  </div>
+                  <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                    <button type="button" class="stmt-sort-btn js-stmt-sort-btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="toggleGlobalStmtSort()">⬇️ الأحدث</button>
+                    <button type="button" id="flt-btn-invlog" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('invlog')">تصفية ▾</button>
+                  </div>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="inv-log-to" onchange="loadInvoicesLog()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                <div id="flt-body-invlog" class="smart-flt-body hidden">
+                  <div class="report-date-bar mb-2">
+                    <div>
+                      <label>من تاريخ</label>
+                      <input type="date" id="inv-log-from" onchange="loadInvoicesLog()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                    </div>
+                    <div>
+                      <label>إلى تاريخ</label>
+                      <input type="date" id="inv-log-to" onchange="loadInvoicesLog()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                    </div>
+                  </div>
+                  <div class="date-presets" style="margin-bottom:0;">
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','today',loadInvoicesLog)">اليوم</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','7d',loadInvoicesLog)">آخر 7 أيام</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','month',loadInvoicesLog)">هذا الشهر</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','all',loadInvoicesLog)">الكل</button>
+                  </div>
                 </div>
               </div>
-              <div class="stmt-toolbar">
-                <div class="date-presets" style="margin-bottom:0;">
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','today',loadInvoicesLog)">اليوم</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','7d',loadInvoicesLog)">آخر 7 أيام</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','month',loadInvoicesLog)">هذا الشهر</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('inv-log-from','inv-log-to','all',loadInvoicesLog)">الكل</button>
+
+              <!-- شريط إجماليات حيّ للفترة المختارة (KPIs Strip) -->
+              <div id="inv-log-kpis" class="inv-kpi-strip mb-2">
+                <div class="inv-kpi-card">
+                  <div class="inv-kpi-lbl">عدد الفواتير</div>
+                  <div class="inv-kpi-val num" id="inv-kpi-cnt">0</div>
+                  <div class="inv-kpi-sub" id="inv-kpi-cnt-sub">مرحّلة: 0</div>
                 </div>
-                <button type="button" class="stmt-sort-btn js-stmt-sort-btn" onclick="toggleGlobalStmtSort()">⬇️ الأحدث أولاً</button>
+                <div class="inv-kpi-card tone-sky">
+                  <div class="inv-kpi-lbl" id="inv-kpi-tot-lbl">إجمالي المبيعات</div>
+                  <div class="inv-kpi-val num" id="inv-kpi-tot">0 ل.س</div>
+                  <div class="inv-kpi-sub num hidden" id="inv-kpi-tot-usd"></div>
+                </div>
+                <div class="inv-kpi-card tone-green">
+                  <div class="inv-kpi-lbl" id="inv-kpi-paid-lbl">المقبوض نقداً</div>
+                  <div class="inv-kpi-val num" id="inv-kpi-paid">0 ل.س</div>
+                  <div class="inv-kpi-sub num hidden" id="inv-kpi-paid-usd"></div>
+                </div>
+                <div class="inv-kpi-card tone-amber">
+                  <div class="inv-kpi-lbl">الآجل (ذمم)</div>
+                  <div class="inv-kpi-val num" id="inv-kpi-cred">0 ل.س</div>
+                  <div class="inv-kpi-sub num hidden" id="inv-kpi-cred-usd"></div>
+                </div>
               </div>
+
+              <!-- بحث سريع + شرائح تصفية حالة التسديد بلمسة واحدة -->
               <div class="mb-2">
-                <input type="text" id="inv-log-search" placeholder="🔍 بحث برقم الفاتورة أو اسم الزبون/المورد..." oninput="renderInvoicesLog()" style="min-height:38px;padding:6px 10px;font-size:13.5px;" />
+                <input type="text" id="inv-log-search" placeholder="🔍 بحث برقم الفاتورة أو اسم الزبون/المورد..." oninput="renderInvoicesLog()" style="min-height:40px;padding:7px 11px;font-size:13.5px;" />
               </div>
-              <div class="table-wrap">
+              <div id="inv-log-status-chips" class="mov-chips-row mb-2">
+                <button type="button" class="mov-chip active" data-st="all" onclick="setInvLogStatusFilter('all')">الكل</button>
+                <button type="button" class="mov-chip" data-st="paid" onclick="setInvLogStatusFilter('paid')">✅ مسدّدة</button>
+                <button type="button" class="mov-chip" data-st="credit" onclick="setInvLogStatusFilter('credit')">📋 آجل</button>
+                <button type="button" class="mov-chip" data-st="partial" onclick="setInvLogStatusFilter('partial')">🌓 جزئي</button>
+                <button type="button" class="mov-chip" data-st="reversed" onclick="setInvLogStatusFilter('reversed')">🚫 ملغاة</button>
+              </div>
+
+              <!-- بطاقات نشاط Square للموبايل + جدول Odoo النظيف للابتوب -->
+              <div id="inv-log-feed" class="stmt-feed-wrap"></div>
+              <div class="table-wrap stmt-desktop-table">
                 <table>
                   <thead>
-                    <tr><th>الرقم</th><th>النوع</th><th>الطرف</th><th>الصافي</th><th>التاريخ</th><th>إجراء</th></tr>
+                    <tr><th>الرقم</th><th>النوع</th><th>الطرف</th><th>الحالة</th><th>الصافي</th><th>التاريخ</th><th>إجراء</th></tr>
                   </thead>
                   <tbody id="inv-hist-tbody"></tbody>
                 </table>
@@ -2134,31 +2183,43 @@
                 <span>📄 كشف حركات الصندوق</span>
                 <button type="button" class="btn-pdf btn-sm" onclick="exportCashboxStatementPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تصدير PDF</span></button>
               </div>
-              <div class="grid grid-3 mb-2">
-                <div class="span-2-mob">
-                  <label>عملة الصندوق</label>
-                  <select id="cb-stmt-curr" onchange="loadCashboxStatement()">
-                    <option value="SYP">صندوق الليرة السورية (SYP)</option>
-                    <option value="USD">صندوق الدولار الأمريكي (USD)</option>
-                  </select>
+              <!-- شريط الفلاتر المضغوط (Odoo Smart Filter Bar) + تبديل سريع للعملة -->
+              <div class="smart-flt-wrap mb-2">
+                <div class="smart-flt-bar" onclick="toggleSmartFilterBar('cbstmt')">
+                  <div class="smart-flt-pills">
+                    <button type="button" class="smart-flt-pill is-primary clickable-pill" id="flt-pill-cbstmt-curr" onclick="event.stopPropagation(); quickToggleCbStmtCurrency()" title="اضغط للتبديل بين صندوق الليرة والدولار">💵 الليرة ⇄</button>
+                    <span class="smart-flt-pill" id="flt-pill-cbstmt-period">📅 اليوم</span>
+                  </div>
+                  <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                    <button type="button" class="stmt-sort-btn js-stmt-sort-btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="toggleGlobalStmtSort()">⬇️ الأحدث</button>
+                    <button type="button" id="flt-btn-cbstmt" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('cbstmt')">تصفية ▾</button>
+                  </div>
                 </div>
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="cb-stmt-from" onchange="loadCashboxStatement()" />
+                <div id="flt-body-cbstmt" class="smart-flt-body hidden">
+                  <div class="grid grid-3 mb-2">
+                    <div class="span-2-mob">
+                      <label>عملة الصندوق</label>
+                      <select id="cb-stmt-curr" onchange="loadCashboxStatement()">
+                        <option value="SYP">صندوق الليرة السورية (SYP)</option>
+                        <option value="USD">صندوق الدولار الأمريكي (USD)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>من تاريخ</label>
+                      <input type="date" id="cb-stmt-from" onchange="loadCashboxStatement()" />
+                    </div>
+                    <div>
+                      <label>إلى تاريخ</label>
+                      <input type="date" id="cb-stmt-to" onchange="loadCashboxStatement()" />
+                    </div>
+                  </div>
+                  <div class="date-presets" style="margin-bottom:0;">
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','today',loadCashboxStatement)">اليوم</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','7d',loadCashboxStatement)">آخر 7 أيام</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','month',loadCashboxStatement)">هذا الشهر</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','all',loadCashboxStatement)">الكل</button>
+                  </div>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="cb-stmt-to" onchange="loadCashboxStatement()" />
-                </div>
-              </div>
-              <div class="stmt-toolbar">
-                <div class="date-presets" style="margin-bottom:0;">
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','today',loadCashboxStatement)">اليوم</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','7d',loadCashboxStatement)">آخر 7 أيام</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','month',loadCashboxStatement)">هذا الشهر</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-stmt-from','cb-stmt-to','all',loadCashboxStatement)">الكل</button>
-                </div>
-                <button type="button" class="stmt-sort-btn js-stmt-sort-btn" onclick="toggleGlobalStmtSort()">⬇️ الأحدث أولاً</button>
               </div>
 
               <div class="stmt-hero-card">
@@ -2188,6 +2249,15 @@
                 </div>
               </div>
 
+              <!-- شرائح تصفية سريعة بنوع الحركة في الصندوق -->
+              <div id="cb-stmt-type-chips" class="mov-chips-row mb-2">
+                <button type="button" class="mov-chip active" data-kind="all" onclick="setCbStmtTypeFilter('all')">الكل</button>
+                <button type="button" class="mov-chip" data-kind="sales" onclick="setCbStmtTypeFilter('sales')">🧾 مبيعات</button>
+                <button type="button" class="mov-chip" data-kind="receipts" onclick="setCbStmtTypeFilter('receipts')">📥 قبض</button>
+                <button type="button" class="mov-chip" data-kind="expenses" onclick="setCbStmtTypeFilter('expenses')">📤 مصاريف</button>
+                <button type="button" class="mov-chip" data-kind="suppliers" onclick="setCbStmtTypeFilter('suppliers')">🚚 موردين/شراء</button>
+                <button type="button" class="mov-chip" data-kind="exchange" onclick="setCbStmtTypeFilter('exchange')">💱 تصريف</button>
+              </div>
               <div id="cb-stmt-feed" class="stmt-feed-wrap"></div>
               <div class="table-wrap stmt-desktop-table">
                 <table>
@@ -2213,45 +2283,56 @@
                 </div>
               </div>
 
-              <div class="report-date-bar mb-2">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="cb-exp-from" onchange="loadCashboxExpensesStatement()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+              <!-- شريط الفلاتر المضغوط للمصاريف -->
+              <div class="smart-flt-wrap mb-2">
+                <div class="smart-flt-bar" onclick="toggleSmartFilterBar('cbexp')">
+                  <div class="smart-flt-pills">
+                    <span class="smart-flt-pill is-primary" id="flt-pill-cbexp-period">📅 اليوم</span>
+                    <span class="smart-flt-pill" id="flt-pill-cbexp-acc">كل البنود</span>
+                    <span class="smart-flt-pill" id="flt-pill-cbexp-curr">ل.س + $</span>
+                  </div>
+                  <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                    <button type="button" class="stmt-sort-btn js-stmt-sort-btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="toggleGlobalStmtSort()">⬇️ الأحدث</button>
+                    <button type="button" id="flt-btn-cbexp" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('cbexp')">تصفية ▾</button>
+                  </div>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="cb-exp-to" onchange="loadCashboxExpensesStatement()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                <div id="flt-body-cbexp" class="smart-flt-body hidden">
+                  <div class="report-date-bar mb-2">
+                    <div>
+                      <label>من تاريخ</label>
+                      <input type="date" id="cb-exp-from" onchange="loadCashboxExpensesStatement()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                    </div>
+                    <div>
+                      <label>إلى تاريخ</label>
+                      <input type="date" id="cb-exp-to" onchange="loadCashboxExpensesStatement()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                    </div>
+                  </div>
+                  <div class="date-presets mb-2">
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','today',loadCashboxExpensesStatement)">اليوم</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','7d',loadCashboxExpensesStatement)">آخر 7 أيام</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','month',loadCashboxExpensesStatement)">هذا الشهر</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','all',loadCashboxExpensesStatement)">الكل</button>
+                  </div>
+                  <div class="grid grid-2">
+                    <div>
+                      <label>بند المصروف</label>
+                      <select id="cb-exp-acc" onchange="loadCashboxExpensesStatement()">
+                        <option value="">-- كل بنود المصاريف --</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>العملة</label>
+                      <select id="cb-exp-curr" onchange="loadCashboxExpensesStatement()">
+                        <option value="">الكل (ل.س + $)</option>
+                        <option value="SYP">الليرة السورية (ل.س)</option>
+                        <option value="USD">الدولار الأمريكي ($)</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="stmt-toolbar">
-                <div class="date-presets" style="margin-bottom:0;">
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','today',loadCashboxExpensesStatement)">اليوم</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','7d',loadCashboxExpensesStatement)">آخر 7 أيام</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','month',loadCashboxExpensesStatement)">هذا الشهر</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cb-exp-from','cb-exp-to','all',loadCashboxExpensesStatement)">الكل</button>
-                </div>
-                <button type="button" class="stmt-sort-btn js-stmt-sort-btn" onclick="toggleGlobalStmtSort()">⬇️ الأحدث أولاً</button>
-              </div>
-
-              <div class="grid grid-3 mb-2">
-                <div>
-                  <label>بند المصروف</label>
-                  <select id="cb-exp-acc" onchange="loadCashboxExpensesStatement()">
-                    <option value="">-- كل بنود المصاريف --</option>
-                  </select>
-                </div>
-                <div>
-                  <label>العملة</label>
-                  <select id="cb-exp-curr" onchange="loadCashboxExpensesStatement()">
-                    <option value="">الكل (ل.س + $)</option>
-                    <option value="SYP">الليرة السورية (ل.س)</option>
-                    <option value="USD">الدولار الأمريكي ($)</option>
-                  </select>
-                </div>
-                <div class="span-2-mob">
-                  <label>بحث سريع</label>
-                  <input type="text" id="cb-exp-search" placeholder="🔍 رقم السند، البند، أو البيان..." oninput="renderCashboxExpensesView()" style="min-height:44px;padding:7px 10px;font-size:13.5px;" />
-                </div>
+              <div class="mb-2">
+                <input type="text" id="cb-exp-search" placeholder="🔍 بحث برقم السند، البند، أو البيان..." oninput="renderCashboxExpensesView()" style="min-height:40px;padding:7px 11px;font-size:13.5px;" />
               </div>
 
               <div class="stmt-hero-card">
@@ -2432,25 +2513,36 @@
                 <input type="hidden" id="ldg-item-sel" value="" />
                 <div id="picker-ldg" class="ipk-wrap"></div>
               </div>
-              <div class="report-date-bar mb-2">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="ldg-from" onchange="loadItemLedger()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+              <!-- شريط الفلاتر المضغوط لفترة حركة المادة -->
+              <div class="smart-flt-wrap mb-2">
+                <div class="smart-flt-bar" onclick="toggleSmartFilterBar('ldg')">
+                  <div class="smart-flt-pills">
+                    <span class="smart-flt-pill is-primary" id="flt-pill-ldg-period">📅 اليوم</span>
+                  </div>
+                  <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                    <button type="button" class="stmt-sort-btn js-stmt-sort-btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="toggleGlobalStmtSort()">⬇️ الأحدث</button>
+                    <button type="button" id="flt-btn-ldg" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('ldg')">تصفية ▾</button>
+                  </div>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="ldg-to" onchange="loadItemLedger()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                <div id="flt-body-ldg" class="smart-flt-body hidden">
+                  <div class="report-date-bar mb-2">
+                    <div>
+                      <label>من تاريخ</label>
+                      <input type="date" id="ldg-from" onchange="loadItemLedger()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                    </div>
+                    <div>
+                      <label>إلى تاريخ</label>
+                      <input type="date" id="ldg-to" onchange="loadItemLedger()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                    </div>
+                  </div>
+                  <div class="date-presets" style="margin-bottom:0;">
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','today',loadItemLedger)">اليوم</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','7d',loadItemLedger)">آخر 7 أيام</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','month',loadItemLedger)">هذا الشهر</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','year',loadItemLedger)">هذه السنة</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','all',loadItemLedger)">الكل</button>
+                  </div>
                 </div>
-              </div>
-              <div class="stmt-toolbar">
-                <div class="date-presets" style="margin-bottom:0;">
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','today',loadItemLedger)">اليوم</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','7d',loadItemLedger)">آخر 7 أيام</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','month',loadItemLedger)">هذا الشهر</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','year',loadItemLedger)">هذه السنة</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ldg-from','ldg-to','all',loadItemLedger)">الكل</button>
-                </div>
-                <button type="button" class="stmt-sort-btn js-stmt-sort-btn" onclick="toggleGlobalStmtSort()">⬇️ الأحدث أولاً</button>
               </div>
 
               <div class="stmt-hero-card">
@@ -2480,6 +2572,13 @@
                 </div>
               </div>
 
+              <!-- شرائح تصفية سريعة لحركة المادة -->
+              <div id="ldg-type-chips" class="mov-chips-row mb-2">
+                <button type="button" class="mov-chip active" data-kind="all" onclick="setLdgTypeFilter('all')">الكل</button>
+                <button type="button" class="mov-chip" data-kind="in" onclick="setLdgTypeFilter('in')">📥 وارد (+)</button>
+                <button type="button" class="mov-chip" data-kind="out" onclick="setLdgTypeFilter('out')">📤 صادر (−)</button>
+                <button type="button" class="mov-chip" data-kind="adj" onclick="setLdgTypeFilter('adj')">⚖️ تسويات وجرد</button>
+              </div>
               <div id="ldg-feed" class="stmt-feed-wrap"></div>
               <div class="table-wrap stmt-desktop-table">
                 <table>
@@ -3049,36 +3148,48 @@
                 <span>📄 كشف حساب تفصيلي</span>
                 <button type="button" class="btn-pdf btn-sm" onclick="exportPartyStatementPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>تصدير PDF</span></button>
               </div>
-              <div class="grid grid-3 mb-2">
-                <div class="span-2-mob">
-                  <label>اختر الحساب</label>
-                  <select id="stmt-party-sel" onchange="loadPartyStatement()"></select>
-                </div>
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="stmt-from" onchange="loadPartyStatement()" />
-                </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="stmt-to" onchange="loadPartyStatement()" />
-                </div>
-              </div>
-              <div class="stmt-toolbar">
-                <div class="date-presets" style="margin-bottom:0;">
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','today',loadPartyStatement)">اليوم</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','7d',loadPartyStatement)">آخر 7 أيام</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','month',loadPartyStatement)">هذا الشهر</button>
-                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','all',loadPartyStatement)">الكل</button>
-                </div>
-                <button type="button" class="stmt-sort-btn js-stmt-sort-btn" onclick="toggleGlobalStmtSort()">⬇️ الأحدث أولاً</button>
+              <div class="mb-2">
+                <label>اختر الحساب</label>
+                <select id="stmt-party-sel" onchange="loadPartyStatement()"></select>
               </div>
 
-              <div class="stmt-toolbar">
-                <div class="seg-tabs">
-                  <button type="button" class="seg-btn active" id="btn-stmt-mode-summary" onclick="setPartyStmtMode(false)">📋 ملخص</button>
-                  <button type="button" class="seg-btn" id="btn-stmt-mode-detail" onclick="setPartyStmtMode(true)">🧾 تفصيلي بالمواد</button>
+              <!-- شريط الفلاتر والخيارات المضغوط لكشف الحساب (Odoo Smart Filter Bar) -->
+              <div class="smart-flt-wrap mb-2">
+                <div class="smart-flt-bar" onclick="toggleSmartFilterBar('ptstmt')">
+                  <div class="smart-flt-pills">
+                    <span class="smart-flt-pill is-primary" id="flt-pill-ptstmt-period">📅 هذا الشهر</span>
+                    <span class="smart-flt-pill" id="flt-pill-ptstmt-mode">📋 ملخص</span>
+                  </div>
+                  <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                    <button type="button" class="stmt-sort-btn js-stmt-sort-btn" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="toggleGlobalStmtSort()">⬇️ الأحدث</button>
+                    <button type="button" id="flt-btn-ptstmt" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('ptstmt')">تصفية ▾</button>
+                  </div>
                 </div>
-                <button type="button" class="stmt-filter-pill" id="btn-stmt-cash-toggle" onclick="togglePartyStmtCashInvoices()">💵 إظهار الفواتير النقدية</button>
+                <div id="flt-body-ptstmt" class="smart-flt-body hidden">
+                  <div class="report-date-bar mb-2">
+                    <div>
+                      <label>من تاريخ</label>
+                      <input type="date" id="stmt-from" onchange="loadPartyStatement()" />
+                    </div>
+                    <div>
+                      <label>إلى تاريخ</label>
+                      <input type="date" id="stmt-to" onchange="loadPartyStatement()" />
+                    </div>
+                  </div>
+                  <div class="date-presets mb-2">
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','today',loadPartyStatement)">اليوم</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','7d',loadPartyStatement)">آخر 7 أيام</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','month',loadPartyStatement)">هذا الشهر</button>
+                    <button type="button" class="date-preset-btn" onclick="applyDatePreset('stmt-from','stmt-to','all',loadPartyStatement)">الكل</button>
+                  </div>
+                  <div class="stmt-toolbar" style="margin-bottom:0;">
+                    <div class="seg-tabs">
+                      <button type="button" class="seg-btn active" id="btn-stmt-mode-summary" onclick="setPartyStmtMode(false)">📋 ملخص</button>
+                      <button type="button" class="seg-btn" id="btn-stmt-mode-detail" onclick="setPartyStmtMode(true)">🧾 تفصيلي بالمواد</button>
+                    </div>
+                    <button type="button" class="stmt-filter-pill" id="btn-stmt-cash-toggle" onclick="togglePartyStmtCashInvoices()">💵 إظهار الفواتير النقدية</button>
+                  </div>
+                </div>
               </div>
 
               <div id="rep-ps-stale-banner" class="ps-stale-banner hidden">
@@ -3113,6 +3224,13 @@
                 </div>
               </div>
 
+              <!-- شرائح تصفية سريعة بنوع الحركة في كشف الطرف -->
+              <div id="pt-stmt-type-chips" class="mov-chips-row mb-2">
+                <button type="button" class="mov-chip active" data-kind="all" onclick="setPtStmtTypeFilter('all')">الكل</button>
+                <button type="button" class="mov-chip" data-kind="invoices" onclick="setPtStmtTypeFilter('invoices')">🧾 فواتير</button>
+                <button type="button" class="mov-chip" data-kind="vouchers" onclick="setPtStmtTypeFilter('vouchers')">💵 سندات قبض/دفع</button>
+                <button type="button" class="mov-chip" data-kind="returns" onclick="setPtStmtTypeFilter('returns')">↩️ مرتجعات/حسم</button>
+              </div>
               <div id="stmt-feed" class="stmt-feed-wrap"></div>
               <div class="table-wrap stmt-desktop-table">
                 <table>
@@ -3982,7 +4100,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=64" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=65" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;

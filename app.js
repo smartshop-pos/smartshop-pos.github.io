@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 64;
+    const APP_VERSION_NUM = 65;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -5103,6 +5103,290 @@
       }
     }
 
+    // ---------------- v65: SMART FILTER BARS, MOVEMENT CHIPS & TAP-TO-OPEN SOURCE DOC ----------------
+    let invLogStatusFilter = 'all'; // 'all' | 'paid' | 'credit' | 'partial' | 'reversed'
+    let cbStmtTypeFilter = 'all';   // 'all' | 'sales' | 'receipts' | 'expenses' | 'suppliers' | 'exchange'
+    let ptStmtTypeFilter = 'all';   // 'all' | 'invoices' | 'vouchers' | 'returns'
+    let ldgTypeFilter = 'all';      // 'all' | 'in' | 'out' | 'adj'
+    const smartFilterOpenState = { invlog: false, cbstmt: false, cbexp: false, ldg: false, ptstmt: false };
+
+    function toggleSmartFilterBar(key, forceOpen = null) {
+      if (!(key in smartFilterOpenState)) return;
+      const next = (forceOpen === null) ? !smartFilterOpenState[key] : Boolean(forceOpen);
+      smartFilterOpenState[key] = next;
+      document.getElementById('flt-body-' + key)?.classList.toggle('hidden', !next);
+      const btn = document.getElementById('flt-btn-' + key);
+      if (btn) btn.textContent = next ? 'طيّ ▲' : 'تصفية ▾';
+    }
+
+    function formatCompactPeriodLabel(fromId, toId) {
+      const df = document.getElementById(fromId)?.value || '';
+      const dt = document.getElementById(toId)?.value || '';
+      const td = serverTodayStr || todayIso();
+      if (!df && !dt) return '📅 كل الفترات';
+      if (df === td && dt === td) return '📅 اليوم';
+      if (df && dt && df === dt) return `📅 ${df}`;
+      if (df && dt && df === `${td.slice(0, 7)}-01` && dt === td) return '📅 هذا الشهر';
+      return `📅 ${df || 'البداية'} ← ${dt || 'اليوم'}`;
+    }
+
+    function syncSmartFilterPills(key) {
+      if (key === 'invlog') {
+        const el = document.getElementById('flt-pill-invlog-period');
+        if (el) el.textContent = formatCompactPeriodLabel('inv-log-from', 'inv-log-to');
+      } else if (key === 'cbstmt') {
+        const curr = document.getElementById('cb-stmt-curr')?.value || 'SYP';
+        const cEl = document.getElementById('flt-pill-cbstmt-curr');
+        if (cEl) cEl.textContent = curr === 'USD' ? '💲 الدولار ⇄' : '💵 الليرة ⇄';
+        const pEl = document.getElementById('flt-pill-cbstmt-period');
+        if (pEl) pEl.textContent = formatCompactPeriodLabel('cb-stmt-from', 'cb-stmt-to');
+      } else if (key === 'cbexp') {
+        const pEl = document.getElementById('flt-pill-cbexp-period');
+        if (pEl) pEl.textContent = formatCompactPeriodLabel('cb-exp-from', 'cb-exp-to');
+        const accSel = document.getElementById('cb-exp-acc');
+        const aEl = document.getElementById('flt-pill-cbexp-acc');
+        if (aEl && accSel) aEl.textContent = accSel.value ? (accSel.options[accSel.selectedIndex]?.textContent || 'بند') : 'كل البنود';
+        const curSel = document.getElementById('cb-exp-curr');
+        const curEl = document.getElementById('flt-pill-cbexp-curr');
+        if (curEl && curSel) curEl.textContent = curSel.value === 'SYP' ? 'ل.س فقط' : (curSel.value === 'USD' ? '$ فقط' : 'ل.س + $');
+      } else if (key === 'ldg') {
+        const pEl = document.getElementById('flt-pill-ldg-period');
+        if (pEl) pEl.textContent = formatCompactPeriodLabel('ldg-from', 'ldg-to');
+      } else if (key === 'ptstmt') {
+        const pEl = document.getElementById('flt-pill-ptstmt-period');
+        if (pEl) pEl.textContent = formatCompactPeriodLabel('stmt-from', 'stmt-to');
+        const mEl = document.getElementById('flt-pill-ptstmt-mode');
+        if (mEl) mEl.textContent = (partyStmtDetailed ? '🧾 تفصيلي' : '📋 ملخص') + (partyStmtShowCash ? ' + النقدية' : '');
+      }
+    }
+
+    function quickToggleCbStmtCurrency() {
+      const sel = document.getElementById('cb-stmt-curr');
+      if (!sel) return;
+      sel.value = sel.value === 'USD' ? 'SYP' : 'USD';
+      loadCashboxStatement();
+    }
+
+    function setInvLogStatusFilter(st) {
+      invLogStatusFilter = ['all', 'paid', 'credit', 'partial', 'reversed'].includes(st) ? st : 'all';
+      document.querySelectorAll('#inv-log-status-chips .mov-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.st === invLogStatusFilter);
+      });
+      renderInvoicesLog();
+    }
+
+    function classifyInvoicePayStatus(inv) {
+      if (!inv) return { key: 'paid', label: 'مسدّدة', cls: 'st-paid', tone: 'tone-green' };
+      if (inv.status !== 'posted') return { key: 'reversed', label: '🚫 ملغاة', cls: 'st-rev', tone: 'tone-amber' };
+      if (inv.invoice_type === 'owner_draw') return { key: 'paid', label: '👤 مسحوبات', cls: 'st-draw', tone: 'tone-sky' };
+      const net = Number(inv.net_total || 0);
+      const cred = Number(inv.credit_amount || 0);
+      const tol = inv.currency === 'USD' ? 0.01 : 1;
+      if (cred <= tol) return { key: 'paid', label: '✅ مسدّدة', cls: 'st-paid', tone: 'tone-green' };
+      if (cred >= net - tol) return { key: 'credit', label: '📋 آجل', cls: 'st-credit', tone: 'tone-amber' };
+      return { key: 'partial', label: '🌓 جزئي', cls: 'st-partial', tone: 'tone-sky' };
+    }
+
+    function classifyCbStmtRowKind(r) {
+      if (!r || r.isOpening) return 'opening';
+      const st = String(r.source_type || '').toLowerCase();
+      const sub = String(r.sub_type || '').toLowerCase();
+      const d = String(r.desc || '');
+      if (sub === 'exchange' || /تصريف/.test(d)) return 'exchange';
+      if (sub === 'expense' || /مصروف/.test(d)) return 'expenses';
+      if (sub === 'payment_supplier' || sub === 'purchase' || sub === 'purchase_return' || /مورد|شراء/.test(d)) return 'suppliers';
+      if (sub === 'receipt_customer' || sub === 'other_income' || sub === 'owner_inject' || /قبض|إيراد|رأس مال/.test(d)) return 'receipts';
+      if (st === 'invoice' || sub === 'sale' || sub === 'sale_return' || /فاتورة|بيع/.test(d)) return 'sales';
+      return r.inAmt > 0.0005 ? 'receipts' : 'expenses';
+    }
+
+    function setCbStmtTypeFilter(kind) {
+      cbStmtTypeFilter = kind || 'all';
+      document.querySelectorAll('#cb-stmt-type-chips .mov-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.kind === cbStmtTypeFilter);
+      });
+      if (lastCbStmtRows.length) {
+        renderCashboxStatementRows(
+          lastCbStmtRows,
+          lastCbStmtSummary.openBal || 0,
+          lastCbStmtSummary.inAmt || 0,
+          lastCbStmtSummary.outAmt || 0,
+          lastCbStmtSummary.finalBal || 0,
+          lastCbStmtCurr
+        );
+      }
+    }
+
+    function classifyPtStmtRowKind(r) {
+      if (!r || r.isOpening) return 'opening';
+      const sub = String(r.sub_type || '').toLowerCase();
+      const st = String(r.source_type || '').toLowerCase();
+      if (['sale_return', 'purchase_return', 'payment_discount', 'bad_debt', 'bad_debt_recovery'].includes(sub) || st === 'reversal') return 'returns';
+      if (r.invoice_id || st === 'invoice' || ['sale', 'purchase'].includes(sub)) return 'invoices';
+      return 'vouchers';
+    }
+
+    function setPtStmtTypeFilter(kind) {
+      ptStmtTypeFilter = kind || 'all';
+      document.querySelectorAll('#pt-stmt-type-chips .mov-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.kind === ptStmtTypeFilter);
+      });
+      if (lastStatementParty) renderPartyStatementView();
+    }
+
+    function setLdgTypeFilter(kind) {
+      ldgTypeFilter = kind || 'all';
+      document.querySelectorAll('#ldg-type-chips .mov-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.kind === ldgTypeFilter);
+      });
+      if (lastItemLedgerData) renderItemLedgerView();
+    }
+
+    function isInvoiceDocRef(refNo, sourceType = '', subType = '') {
+      const st = String(sourceType || '').toLowerCase();
+      const sub = String(subType || '').toLowerCase();
+      const ref = String(refNo || '').trim().toUpperCase();
+      if (st === 'invoice') return true;
+      if (['sale', 'sale_return', 'purchase', 'purchase_return', 'owner_draw'].includes(sub)) return true;
+      return /^(INV|SAL|PUR|SR|PR|RET|DRW)-/.test(ref);
+    }
+
+    async function openStatementSourceDocument(refNo, sourceType = '', subType = '', directInvId = null, fallbackMeta = null) {
+      if (directInvId && Number(directInvId) > 0) {
+        await previewPostedInvoicePdf(Number(directInvId));
+        return;
+      }
+      const ref = String(refNo || '').trim();
+      if (!ref || ref === '—' || ref === 'رصيد') return;
+
+      // 1) محاولة فتحه كفاتورة أولاً إن كان مرجع فاتورة
+      if (isInvoiceDocRef(ref, sourceType, subType)) {
+        let localInv = invoicesList.find(x => String(x.doc_no || '').trim() === ref);
+        if (localInv) {
+          await previewPostedInvoicePdf(localInv.id);
+          return;
+        }
+        try {
+          const rInv = await sb.from('invoices').select('id').eq('store_id', me.store_id).eq('doc_no', ref).maybeSingle();
+          if (!rInv.error && rInv.data?.id) {
+            await previewPostedInvoicePdf(rInv.data.id);
+            return;
+          }
+        } catch {}
+      }
+
+      // 2) محاولة فتحه كسند من جدول vouchers
+      try {
+        const rVch = await sb.from('vouchers').select('*').eq('store_id', me.store_id).eq('doc_no', ref).maybeSingle();
+        if (!rVch.error && rVch.data) {
+          const v = rVch.data;
+          const vLabels = {
+            receipt_customer: 'سند قبض من زبون',
+            other_income: 'سند إيرادات متنوعة',
+            owner_inject: 'سند زيادة رأس المال',
+            expense: 'سند مصروف',
+            payment_supplier: 'سند دفع لمورد',
+            owner_draw: 'سند سحب شخصي للمالك',
+            exchange: 'سند تصريف عملة',
+            payment_discount: 'سند حسم سداد',
+            opening_cash: 'سند رصيد افتتاحي للصندوق',
+            opening_party: 'سند رصيد افتتاحي لحساب',
+            cash_overage: 'سند زيادة جرد صندوق',
+            cash_shortage: 'سند عجز جرد صندوق',
+            bad_debt: 'سند شطب دين',
+            bad_debt_recovery: 'سند تحصيل دين مشطوب'
+          };
+          const pName = v.party_id ? (partiesList.find(p => Number(p.id) === Number(v.party_id))?.name || '') : '';
+          const vStatus = String(v.status || 'posted').toLowerCase();
+          const stNorm = vStatus === 'draft' ? 'draft' : (vStatus !== 'posted' ? 'reversed' : 'posted');
+          const lines = [];
+          const totals = [];
+          if (v.voucher_type === 'exchange' && v.target_currency && Number(v.target_amount || 0) > 0) {
+            lines.push({ desc: 'المبلغ الخارج من الصندوق', currency: v.currency, amountTxt: fmtCurrVal(v.amount, v.currency) });
+            lines.push({ desc: 'المبلغ الداخل إلى الصندوق', currency: v.target_currency, amountTxt: fmtCurrVal(v.target_amount, v.target_currency) });
+            totals.push({ label: 'الخارج', value: fmtCurrVal(v.amount, v.currency) });
+            totals.push({ label: 'الداخل', value: fmtCurrVal(v.target_amount, v.target_currency), cls: 'is-net' });
+          } else {
+            const pSyp = Number(v.paid_syp || 0);
+            const pUsd = Number(v.paid_usd || 0);
+            if (pSyp > 0.5 || pUsd > 0.0005) {
+              if (pSyp > 0.5) { lines.push({ desc: 'نقداً بالليرة السورية', currency: 'SYP', amountTxt: fmtSyp(pSyp, 0) }); totals.push({ label: 'الليرة (ل.س)', value: fmtSyp(pSyp, 0), cls: 'is-net' }); }
+              if (pUsd > 0.0005) { lines.push({ desc: 'نقداً بالدولار الأمريكي', currency: 'USD', amountTxt: `$${fmt(pUsd, 2)}` }); totals.push({ label: 'الدولار ($)', value: `$${fmt(pUsd, 2)}`, cls: 'is-net' }); }
+            } else {
+              lines.push({ desc: v.notes || vLabels[v.voucher_type] || 'سند مالي', currency: v.currency || 'SYP', amountTxt: fmtCurrVal(v.amount, v.currency || 'SYP') });
+              totals.push({ label: 'قيمة السند', value: fmtCurrVal(v.amount, v.currency || 'SYP'), cls: 'is-net' });
+            }
+          }
+          renderEditorialVoucherPdf({
+            title: vLabels[v.voucher_type] || 'سند صندوق',
+            doc_no: v.doc_no || ref,
+            date: String(v.voucher_date || '').slice(0, 10) || (fallbackMeta?.date || '—'),
+            status: stNorm,
+            subjectLabel: pName ? 'الحساب' : 'النوع',
+            subjectValue: pName || (vLabels[v.voucher_type] || fallbackMeta?.desc || 'حركة صندوق'),
+            metaRight: v.exchange_rate ? `سعر الصرف: ${fmtSyp(v.exchange_rate, 0)}` : '',
+            notes: v.notes || '',
+            lines,
+            totals
+          });
+          return;
+        }
+      } catch {}
+
+      // 3) محاولة احتياطية: إذا لم نكتشف أنها فاتورة من البادئة، نبحث بجدول الفواتير مباشرةً
+      try {
+        const rInv2 = await sb.from('invoices').select('id').eq('store_id', me.store_id).eq('doc_no', ref).maybeSingle();
+        if (!rInv2.error && rInv2.data?.id) {
+          await previewPostedInvoicePdf(rInv2.data.id);
+          return;
+        }
+      } catch {}
+
+      // 4) عرض ملخص الحركة كإيصال تحريري إن توفّرت بياناتها
+      if (fallbackMeta) {
+        const amtTxt = fallbackMeta.amountTxt || '—';
+        renderEditorialVoucherPdf({
+          title: 'إيصال حركة مالية',
+          doc_no: ref,
+          date: fallbackMeta.date || '—',
+          status: 'posted',
+          subjectLabel: 'البيان',
+          subjectValue: fallbackMeta.desc || 'حركة حساب',
+          metaRight: '',
+          notes: fallbackMeta.note || '',
+          lines: [{ desc: fallbackMeta.desc || 'حركة مالية', currency: fallbackMeta.curr || '—', amountTxt: amtTxt }],
+          totals: [{ label: 'المبلغ', value: amtTxt, cls: 'is-net' }]
+        });
+        return;
+      }
+      toast('تعذّر العثور على تفاصيل هذا المستند', 'info');
+    }
+
+    function openCbStmtRowDoc(idx) {
+      const r = window.__cbStmtVisibleRows?.[idx];
+      if (!r || r.isOpening) return;
+      const amtTxt = r.inAmt > 0.0005 ? `+${fmtCurrVal(r.inAmt, lastCbStmtCurr)}` : `-${fmtCurrVal(r.outAmt, lastCbStmtCurr)}`;
+      openStatementSourceDocument(r.ref, r.source_type, r.sub_type, r.invoice_id || null, {
+        date: r.date, desc: r.desc, curr: lastCbStmtCurr, amountTxt: amtTxt
+      });
+    }
+
+    function openPtStmtRowDoc(idx) {
+      const r = window.__ptStmtVisibleRows?.[idx];
+      if (!r || r.isOpening) return;
+      const pCurr = lastPartyStmtSummary?.pCurr || 'SYP';
+      const amtTxt = r.is_cash_invoice ? fmtCurrVal(r.cash_total, r.invoice_currency || pCurr) : (r.debit > 0.0005 ? fmtCurrVal(r.debit, pCurr) : fmtCurrVal(r.credit, pCurr));
+      openStatementSourceDocument(r.ref, r.source_type, r.sub_type, r.invoice_id || null, {
+        date: r.date, desc: r.desc, note: r.note || '', curr: pCurr, amountTxt: amtTxt
+      });
+    }
+
+    function openLdgRowDoc(idx) {
+      const r = window.__ldgVisibleRows?.[idx];
+      if (!r || r.isOpening) return;
+      openStatementSourceDocument(r.doc_no, r.source_type, '', r.invoice_id || null, null);
+    }
+
     function syncInvLogModeTabs() {
       const isPurch = (activeInvoiceMode === 'purchases' && me?.role === 'owner');
       const isOwner = me?.role === 'owner';
@@ -5143,13 +5427,15 @@
 
     function renderInvoicesLog() {
       const tb = document.getElementById('inv-hist-tbody');
+      const feed = document.getElementById('inv-log-feed');
       if (!tb) return;
       syncInvLogModeTabs();
+      syncSmartFilterPills('invlog');
       const q = (document.getElementById('inv-log-search')?.value || '').trim().toLowerCase();
       const isPurch = (activeInvoiceMode === 'purchases' && me?.role === 'owner');
       const allowedTypes = isPurch ? ['purchase', 'purchase_return'] : ['sale', 'sale_return', 'owner_draw'];
 
-      const filtered = invoicesList.filter(inv => {
+      const baseList = invoicesList.filter(inv => {
         if (!allowedTypes.includes(inv.invoice_type)) return false;
         if (invLogFilter !== 'all' && inv.invoice_type !== invLogFilter) return false;
         if (q) {
@@ -5159,45 +5445,163 @@
         }
         return true;
       });
+
+      // تحديث عدّادات شرائح حالة التسديد + شريط الإجماليات الحيّ (KPIs)
+      const stCounts = { all: baseList.length, paid: 0, credit: 0, partial: 0, reversed: 0 };
+      let postedCnt = 0, revCnt = 0;
+      let totSyp = 0, totUsd = 0, paidSyp = 0, paidUsd = 0, credSyp = 0, credUsd = 0;
+
+      baseList.forEach(inv => {
+        const st = classifyInvoicePayStatus(inv);
+        stCounts[st.key] = (stCounts[st.key] || 0) + 1;
+        if (inv.status !== 'posted') { revCnt++; return; }
+        postedCnt++;
+        const sign = (inv.invoice_type === 'sale_return' || inv.invoice_type === 'purchase_return') ? -1 : 1;
+        const net = Number(inv.net_total || 0);
+        const cred = Number(inv.credit_amount || 0);
+        const paidNetSyp = Math.max(0, Number(inv.paid_syp || 0) - Number(inv.change_syp || 0));
+        const paidNetUsd = Math.max(0, Number(inv.paid_usd || 0) - Number(inv.change_usd || 0));
+        if (inv.currency === 'USD') { totUsd += sign * net; credUsd += sign * cred; }
+        else { totSyp += sign * net; credSyp += sign * cred; }
+        paidSyp += sign * paidNetSyp;
+        paidUsd += sign * paidNetUsd;
+      });
+
+      const statusLabels = { all: 'الكل', paid: '✅ مسدّدة', credit: '📋 آجل', partial: '🌓 جزئي', reversed: '🚫 ملغاة' };
+      document.querySelectorAll('#inv-log-status-chips .mov-chip').forEach(btn => {
+        const k = btn.dataset.st;
+        const c = stCounts[k] || 0;
+        btn.textContent = k === 'all' ? `${statusLabels[k]} (${fmt(c, 0)})` : (c > 0 ? `${statusLabels[k]} (${fmt(c, 0)})` : statusLabels[k]);
+        btn.classList.toggle('active', k === invLogStatusFilter);
+      });
+
+      const filtered = baseList.filter(inv => {
+        if (invLogStatusFilter === 'all') return true;
+        return classifyInvoicePayStatus(inv).key === invLogStatusFilter;
+      });
+
       filtered.sort((a, b) => {
         const dA = String(a.invoice_date || '');
         const dB = String(b.invoice_date || '');
         if (dA !== dB) return stmtSortOrder === 'asc' ? dA.localeCompare(dB) : dB.localeCompare(dA);
         return stmtSortOrder === 'asc' ? (Number(a.id) - Number(b.id)) : (Number(b.id) - Number(a.id));
       });
-      const todayStr = serverTodayStr || todayIso();
-      const isOwner = me?.role === 'owner';
+
+      const pillCnt = document.getElementById('flt-pill-invlog-count');
+      if (pillCnt) pillCnt.textContent = `${fmt(filtered.length, 0)} فاتورة`;
+
+      // تعبئة شريط الـ KPIs
+      const setKpiPair = (mainId, subId, sypV, usdV) => {
+        const mEl = document.getElementById(mainId);
+        const sEl = document.getElementById(subId);
+        if (!mEl) return;
+        const hasSyp = Math.abs(sypV) > 0.5;
+        const hasUsd = Math.abs(usdV) > 0.005;
+        if (hasSyp && hasUsd) {
+          mEl.textContent = fmtSyp(sypV, 0);
+          if (sEl) { sEl.textContent = `+ $${fmt(usdV, 2)}`; sEl.classList.remove('hidden'); }
+        } else if (hasUsd) {
+          mEl.textContent = `$${fmt(usdV, 2)}`;
+          sEl?.classList.add('hidden');
+        } else {
+          mEl.textContent = fmtSyp(sypV, 0);
+          sEl?.classList.add('hidden');
+        }
+      };
+      const kCnt = document.getElementById('inv-kpi-cnt');
+      const kCntSub = document.getElementById('inv-kpi-cnt-sub');
+      if (kCnt) kCnt.textContent = fmt(baseList.length, 0);
+      if (kCntSub) kCntSub.textContent = revCnt > 0 ? `مرحّلة: ${fmt(postedCnt, 0)} • ملغاة: ${fmt(revCnt, 0)}` : `مرحّلة: ${fmt(postedCnt, 0)}`;
+      const totLbl = document.getElementById('inv-kpi-tot-lbl');
+      const paidLbl = document.getElementById('inv-kpi-paid-lbl');
+      if (totLbl) totLbl.textContent = isPurch ? 'إجمالي المشتريات' : 'إجمالي المبيعات';
+      if (paidLbl) paidLbl.textContent = isPurch ? 'المدفوع نقداً' : 'المقبوض نقداً';
+      setKpiPair('inv-kpi-tot', 'inv-kpi-tot-usd', totSyp, totUsd);
+      setKpiPair('inv-kpi-paid', 'inv-kpi-paid-usd', paidSyp, paidUsd);
+      setKpiPair('inv-kpi-cred', 'inv-kpi-cred-usd', credSyp, credUsd);
+
       const typeMap = {
         sale: 'بيع',
         sale_return: 'مرتجع بيع',
-        owner_draw: '<span class="badge" style="background:var(--purple-bg);color:var(--purple-ink);">مسحوبات</span>',
+        owner_draw: 'مسحوبات',
         purchase: 'شراء',
         purchase_return: 'مرتجع شراء'
       };
+
+      if (!filtered.length) {
+        tb.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد فواتير مطابقة</td></tr>';
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد فواتير مطابقة للفلاتر الحالية</div>';
+        return;
+      }
+
       tb.innerHTML = filtered.map(inv => {
         const canCancel = canReverseInvoice(inv);
+        const st = classifyInvoicePayStatus(inv);
         const cancelHtml = inv.status !== 'posted'
-          ? '<span class="badge badge-gray">ملغاة</span>'
-          : (canCancel
-              ? `<button type="button" class="btn-outline btn-sm" onclick="reverseStoreInv(${inv.id})">إلغاء</button>`
-              : '<span class="badge badge-info">مُرحّلة</span>');
+          ? ''
+          : (canCancel ? `<button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation(); reverseStoreInv(${inv.id})">إلغاء</button>` : '');
         const partyTxt = inv.invoice_type === 'owner_draw'
           ? 'مسحوبات المالك'
-          : (partiesList.find(p => p.id === inv.party_id)?.name || 'نقدي');
+          : (partiesList.find(p => p.id === inv.party_id)?.name || 'زبون نقدي');
+        const netTxt = inv.currency === 'SYP' ? fmtSyp(inv.net_total, 0) : '$' + fmt(inv.net_total, 2);
         return `
-        <tr>
+        <tr class="stmt-doc-row" onclick="previewPostedInvoicePdf(${inv.id})">
           <td class="num font-bold">${escapeHtml(inv.doc_no)}</td>
-          <td>${typeMap[inv.invoice_type] || escapeHtml(inv.invoice_type)}</td>
+          <td>${escapeHtml(typeMap[inv.invoice_type] || inv.invoice_type)}</td>
           <td>${escapeHtml(partyTxt)}</td>
-          <td class="num font-bold">${inv.currency === 'SYP' ? fmtSyp(inv.net_total, 0) : '$' + fmt(inv.net_total, 2)}</td>
+          <td><span class="inv-st-badge ${st.cls}">${st.label}</span></td>
+          <td class="num font-bold">${escapeHtml(netTxt)}</td>
           <td class="num text-xs">${formatDateTime24Html(inv.invoice_date, inv.created_at)}</td>
-          <td class="flex gap-1">
+          <td class="flex gap-1" onclick="event.stopPropagation()">
             <button type="button" class="btn-pdf btn-sm" onclick="previewPostedInvoicePdf(${inv.id})">${UI_OUTLINE_ICONS.eye}<span>PDF</span></button>
             ${cancelHtml}
           </td>
         </tr>
       `;
-      }).join('') || '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد فواتير مطابقة</td></tr>';
+      }).join('');
+
+      if (feed) {
+        feed.innerHTML = filtered.map(inv => {
+          const canCancel = canReverseInvoice(inv);
+          const st = classifyInvoicePayStatus(inv);
+          const partyTxt = inv.invoice_type === 'owner_draw'
+            ? 'مسحوبات المالك'
+            : (partiesList.find(p => p.id === inv.party_id)?.name || 'زبون نقدي');
+          const netTxt = inv.currency === 'SYP' ? fmtSyp(inv.net_total, 0) : '$' + fmt(inv.net_total, 2);
+          const credVal = Number(inv.credit_amount || 0);
+          const credHint = (inv.status === 'posted' && credVal > (inv.currency === 'USD' ? 0.01 : 1))
+            ? `<span class="text-xs font-bold" style="color:var(--warn-ink);">متبقي: ${escapeHtml(fmtCurrVal(credVal, inv.currency))}</span>`
+            : '';
+          const cancelBtn = (inv.status === 'posted' && canCancel)
+            ? `<button type="button" class="btn-outline btn-sm" style="min-height:28px;padding:2px 9px;font-size:11.5px;color:var(--danger);border-color:var(--tone-red-bd);" onclick="event.stopPropagation(); reverseStoreInv(${inv.id})">إلغاء</button>`
+            : '';
+          return `
+            <div class="bank-card is-clickable ${st.tone}" onclick="previewPostedInvoicePdf(${inv.id})">
+              <div class="bank-card-top">
+                <div class="bank-card-desc">
+                  <span>${escapeHtml(partyTxt)}</span>
+                  <div class="flex items-center gap-1 flex-wrap" style="margin-top:3px;">
+                    <span class="badge badge-gray num">${escapeHtml(inv.doc_no)}</span>
+                    <span class="badge badge-info">${escapeHtml(typeMap[inv.invoice_type] || inv.invoice_type)}</span>
+                    <span class="inv-st-badge ${st.cls}">${st.label}</span>
+                  </div>
+                </div>
+                <div class="bank-card-amt num">${escapeHtml(netTxt)}</div>
+              </div>
+              <div class="bank-card-mid">
+                <div class="flex items-center gap-1 flex-wrap">
+                  ${formatDateTime24Html(inv.invoice_date, inv.created_at)}
+                  ${credHint}
+                </div>
+                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                  <button type="button" class="doc-open-chip" onclick="previewPostedInvoicePdf(${inv.id})">📄 PDF</button>
+                  ${cancelBtn}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     // ---------------- CASHBOX SUB-SCREENS (قبض / دفع / تصريف / كشف — ترقية v20) ----------------
@@ -6880,6 +7284,7 @@
     }
 
     function renderCashboxExpensesView() {
+      syncSmartFilterPills('cbexp');
       const tb = document.getElementById('cb-exp-tbody');
       const feed = document.getElementById('cb-exp-feed');
       const chipsEl = document.getElementById('cb-exp-chips');
@@ -6955,7 +7360,7 @@
           if (Number(r.paid_syp || 0) > 0.5) amtParts.push(fmtSyp(r.paid_syp, 0));
           if (Number(r.paid_usd || 0) > 0.0005) amtParts.push(`$${fmt(r.paid_usd, 2)}`);
           return `
-            <div class="bank-card tone-red">
+            <div class="bank-card tone-red is-clickable" onclick="previewExpenseVoucherReceiptPdf(${r.id})">
               <div class="bank-card-top">
                 <div class="bank-card-desc">
                   <span>${escapeHtml(r.account_name || 'مصروف')}</span>
@@ -7108,6 +7513,7 @@
     function renderCashboxStatementRows(rows, openBal, totIn, totOut, finalBal, curr) {
       lastCbStmtRows = rows;
       lastCbStmtSummary = { openBal: Number(openBal || 0), inAmt: Number(totIn || 0), outAmt: Number(totOut || 0), finalBal: Number(finalBal || 0) };
+      syncSmartFilterPills('cbstmt');
       const rate = getOfficialRate();
       const subEl = document.getElementById('cb-hero-sub');
       if (subEl) subEl.textContent = curr === 'USD' ? 'صندوق الدولار الأمريكي (USD)' : 'صندوق الليرة السورية (SYP)';
@@ -7126,36 +7532,61 @@
         }
       }
 
+      // تحديث عدّادات شرائح تصفية نوع الحركة
+      const kindCounts = { all: 0, sales: 0, receipts: 0, expenses: 0, suppliers: 0, exchange: 0 };
+      rows.forEach(r => {
+        if (r.isOpening) return;
+        kindCounts.all++;
+        const k = classifyCbStmtRowKind(r);
+        if (kindCounts[k] != null) kindCounts[k]++;
+      });
+      const kindLbls = { all: 'الكل', sales: '🧾 مبيعات', receipts: '📥 قبض', expenses: '📤 مصاريف', suppliers: '🚚 موردين/شراء', exchange: '💱 تصريف' };
+      document.querySelectorAll('#cb-stmt-type-chips .mov-chip').forEach(btn => {
+        const k = btn.dataset.kind;
+        const c = kindCounts[k] || 0;
+        btn.textContent = k === 'all' ? `${kindLbls[k]} (${fmt(c, 0)})` : (c > 0 ? `${kindLbls[k]} (${fmt(c, 0)})` : kindLbls[k]);
+        btn.classList.toggle('active', k === cbStmtTypeFilter);
+      });
+
       const tb = document.getElementById('cb-stmt-tbody');
       const feed = document.getElementById('cb-stmt-feed');
-      const ordered = getSortedStatementRows(rows);
+      const filtered = cbStmtTypeFilter === 'all'
+        ? rows
+        : rows.filter(r => !r.isOpening && classifyCbStmtRowKind(r) === cbStmtTypeFilter);
+      const ordered = getSortedStatementRows(filtered);
+      window.__cbStmtVisibleRows = ordered;
+
       if (!ordered.length) {
-        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات صندوق خلال الفترة المحددة</td></tr>';
-        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات صندوق خلال الفترة المحددة</div>';
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات صندوق مطابقة</td></tr>';
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات صندوق مطابقة للتصفية الحالية</div>';
         return;
       }
 
-      tb.innerHTML = ordered.map(r => `
-        <tr>
+      tb.innerHTML = ordered.map((r, idx) => {
+        const canOpen = !r.isOpening && r.ref && r.ref !== '—';
+        return `
+        <tr class="${canOpen ? 'stmt-doc-row' : ''}" ${canOpen ? `onclick="openCbStmtRowDoc(${idx})"` : ''}>
           <td class="num text-xs">${formatDateTime24Html(r.date, r.created_at)}</td>
-          <td class="num font-bold">${escapeHtml(r.ref)}</td>
+          <td class="num font-bold">${escapeHtml(r.ref)}${canOpen ? ' <span class="doc-open-chip" style="margin-right:4px;">📄</span>' : ''}</td>
           <td>${escapeHtml(r.desc)}</td>
           <td class="num" style="color:var(--pos-strong);">${r.inAmt > 0.0005 ? '+' + fmtCurrVal(r.inAmt, curr) : '—'}</td>
           <td class="num" style="color:var(--danger);">${r.outAmt > 0.0005 ? '-' + fmtCurrVal(r.outAmt, curr) : '—'}</td>
           <td class="num font-bold">${fmtCurrVal(r.bal, curr)}</td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       if (feed) {
-        feed.innerHTML = ordered.map(r => {
+        feed.innerHTML = ordered.map((r, idx) => {
           const isAmber = !r.isOpening && (r.source_type === 'reversal' || ['exchange', 'sale_return', 'purchase_return', 'cash_overage', 'cash_shortage'].includes(r.sub_type));
           const tone = r.isOpening ? 'tone-sky' : (isAmber ? 'tone-amber' : (r.inAmt > 0.0005 ? 'tone-green' : 'tone-red'));
           const amtCls = r.isOpening ? 'amt-sky' : (isAmber ? 'amt-amber' : (r.inAmt > 0.0005 ? 'amt-green' : 'amt-red'));
           const amtTxt = r.isOpening
             ? fmtCurrVal(r.bal, curr)
             : (r.inAmt > 0.0005 ? `+${fmtCurrVal(r.inAmt, curr)}` : `-${fmtCurrVal(r.outAmt, curr)}`);
+          const canOpen = !r.isOpening && r.ref && r.ref !== '—';
           return `
-            <div class="bank-card ${tone}">
+            <div class="bank-card ${tone} ${canOpen ? 'is-clickable' : ''}" ${canOpen ? `onclick="openCbStmtRowDoc(${idx})"` : ''}>
               <div class="bank-card-top">
                 <div class="bank-card-desc">${escapeHtml(r.desc)}</div>
                 <div class="bank-card-amt num ${amtCls}">${amtTxt}</div>
@@ -7164,6 +7595,7 @@
                 <div class="flex items-center gap-1 flex-wrap">
                   <span class="badge badge-gray num">${escapeHtml(r.ref)}</span>
                   ${formatDateTime24Html(r.date, r.created_at)}
+                  ${canOpen ? '<span class="doc-open-chip">📄 معاينة</span>' : ''}
                 </div>
                 <span class="bank-card-bal num">الرصيد: ${fmtCurrVal(r.bal, curr)}</span>
               </div>
@@ -8391,26 +8823,57 @@
       }
       rows.forEach(r => displayRows.push({ isOpening: false, ...r }));
 
-      const ordered = getSortedStatementRows(displayRows);
+      syncSmartFilterPills('ldg');
+      const ldgCounts = { all: 0, in: 0, out: 0, adj: 0 };
+      displayRows.forEach(r => {
+        if (r.isOpening) return;
+        ldgCounts.all++;
+        if (r.source_type === 'stock_adjustment' || r.source_type === 'reversal') ldgCounts.adj++;
+        else if (Number(r.qty_in || 0) > 0.0001) ldgCounts.in++;
+        else ldgCounts.out++;
+      });
+      const ldgLbls = { all: 'الكل', in: '📥 وارد (+)', out: '📤 صادر (−)', adj: '⚖️ تسويات وجرد' };
+      document.querySelectorAll('#ldg-type-chips .mov-chip').forEach(btn => {
+        const k = btn.dataset.kind;
+        const c = ldgCounts[k] || 0;
+        btn.textContent = k === 'all' ? `${ldgLbls[k]} (${fmt(c, 0)})` : (c > 0 ? `${ldgLbls[k]} (${fmt(c, 0)})` : ldgLbls[k]);
+        btn.classList.toggle('active', k === ldgTypeFilter);
+      });
+
+      const filteredRows = ldgTypeFilter === 'all'
+        ? displayRows
+        : displayRows.filter(r => {
+            if (r.isOpening) return false;
+            if (ldgTypeFilter === 'adj') return r.source_type === 'stock_adjustment' || r.source_type === 'reversal';
+            if (ldgTypeFilter === 'in') return Number(r.qty_in || 0) > 0.0001 && r.source_type !== 'stock_adjustment';
+            if (ldgTypeFilter === 'out') return Number(r.qty_out || 0) > 0.0001 && r.source_type !== 'stock_adjustment';
+            return true;
+          });
+
+      const ordered = getSortedStatementRows(filteredRows);
+      window.__ldgVisibleRows = ordered;
       if (!ordered.length) {
-        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات لهذه المادة خلال الفترة المحددة</td></tr>';
-        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات لهذه المادة خلال الفترة المحددة</div>';
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مطابقة لهذه المادة</td></tr>';
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات مطابقة لهذه المادة</div>';
         return;
       }
 
-      tb.innerHTML = ordered.map(r => `
-        <tr>
+      tb.innerHTML = ordered.map((r, idx) => {
+        const canOpen = !r.isOpening && r.doc_no && r.doc_no !== '—' && isInvoiceDocRef(r.doc_no, r.source_type, '');
+        return `
+        <tr class="${canOpen ? 'stmt-doc-row' : ''}" ${canOpen ? `onclick="openLdgRowDoc(${idx})"` : ''}>
           <td class="num text-xs">${formatDateTime24Html(r.move_date, r.created_at)}</td>
-          <td class="num font-bold">${escapeHtml(r.doc_no || '—')}</td>
+          <td class="num font-bold">${escapeHtml(r.doc_no || '—')}${canOpen ? ' <span class="doc-open-chip" style="margin-right:4px;">📄</span>' : ''}</td>
           <td>${escapeHtml(r.notes || 'حركة مخزون')}</td>
           <td class="num" style="color:var(--pos-strong);">${Number(r.qty_in || 0) > 0.0001 ? '+' + fmt(r.qty_in, dec) + escapeHtml(u) : '—'}</td>
           <td class="num" style="color:var(--danger);">${Number(r.qty_out || 0) > 0.0001 ? '-' + fmt(r.qty_out, dec) + escapeHtml(u) : '—'}</td>
           <td class="num font-bold">${fmt(r.balance_after, dec)}${escapeHtml(u)}</td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       if (feed) {
-        feed.innerHTML = ordered.map(r => {
+        feed.innerHTML = ordered.map((r, idx) => {
           const qIn = Number(r.qty_in || 0);
           const qOut = Number(r.qty_out || 0);
           const isAmber = !r.isOpening && (r.source_type === 'reversal' || r.source_type === 'stock_adjustment');
@@ -8419,8 +8882,9 @@
           const qtyTxt = r.isOpening
             ? `${fmt(r.balance_after, dec)}${escapeHtml(u)}`
             : (qIn > 0.0001 ? `+${fmt(qIn, dec)}${escapeHtml(u)}` : `-${fmt(qOut, dec)}${escapeHtml(u)}`);
+          const canOpen = !r.isOpening && r.doc_no && r.doc_no !== '—' && isInvoiceDocRef(r.doc_no, r.source_type, '');
           return `
-            <div class="bank-card ${tone}">
+            <div class="bank-card ${tone} ${canOpen ? 'is-clickable' : ''}" ${canOpen ? `onclick="openLdgRowDoc(${idx})"` : ''}>
               <div class="bank-card-top">
                 <div class="bank-card-desc">${escapeHtml(r.notes || 'حركة مخزون')}</div>
                 <div class="bank-card-amt num ${amtCls}">${qtyTxt}</div>
@@ -8429,6 +8893,7 @@
                 <div class="flex items-center gap-1 flex-wrap">
                   <span class="badge badge-gray num">${escapeHtml(r.doc_no || '—')}</span>
                   ${formatDateTime24Html(r.move_date, r.created_at)}
+                  ${canOpen ? '<span class="doc-open-chip">📄 الفاتورة</span>' : ''}
                 </div>
                 <span class="bank-card-bal num">الرصيد: ${fmt(r.balance_after, dec)}${escapeHtml(u)}</span>
               </div>
@@ -11099,6 +11564,7 @@
         document.getElementById('stmt-final-bal').textContent = '0';
         document.getElementById('stmt-final-bal-eq')?.classList.add('hidden');
         const subEl = document.getElementById('stmt-hero-party-sub'); if (subEl) subEl.textContent = 'اختر حساباً لعرض ملخصه';
+        syncSmartFilterPills('ptstmt');
         tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشف حسابه</td></tr>';
         if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">اختر حساباً لعرض كشف حسابه</div>';
         return;
@@ -11243,10 +11709,31 @@
         }
       }
 
-      const ordered = getSortedStatementRows(lastStatementRows);
+      syncSmartFilterPills('ptstmt');
+      const ptCounts = { all: 0, invoices: 0, vouchers: 0, returns: 0 };
+      lastStatementRows.forEach(r => {
+        if (r.isOpening) return;
+        ptCounts.all++;
+        const k = classifyPtStmtRowKind(r);
+        if (ptCounts[k] != null) ptCounts[k]++;
+      });
+      const ptLbls = { all: 'الكل', invoices: '🧾 فواتير', vouchers: '💵 سندات قبض/دفع', returns: '↩️ مرتجعات/حسم' };
+      document.querySelectorAll('#pt-stmt-type-chips .mov-chip').forEach(btn => {
+        const k = btn.dataset.kind;
+        const c = ptCounts[k] || 0;
+        btn.textContent = k === 'all' ? `${ptLbls[k]} (${fmt(c, 0)})` : (c > 0 ? `${ptLbls[k]} (${fmt(c, 0)})` : ptLbls[k]);
+        btn.classList.toggle('active', k === ptStmtTypeFilter);
+      });
+
+      const filteredRows = ptStmtTypeFilter === 'all'
+        ? lastStatementRows
+        : lastStatementRows.filter(r => !r.isOpening && classifyPtStmtRowKind(r) === ptStmtTypeFilter);
+      const ordered = getSortedStatementRows(filteredRows);
+      window.__ptStmtVisibleRows = ordered;
+
       if (!ordered.length) {
-        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجّلة لهذا الحساب خلال الفترة المحددة</td></tr>';
-        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات مسجّلة لهذا الحساب خلال الفترة المحددة</div>';
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجّلة مطابقة</td></tr>';
+        if (feed) feed.innerHTML = '<div class="card text-muted text-sm" style="text-align:center;padding:16px;">لا توجد حركات مطابقة للتصفية الحالية</div>';
         return;
       }
 
@@ -11265,17 +11752,22 @@
       };
 
       const desktopParts = [];
-      ordered.forEach(r => {
+      ordered.forEach((r, idx) => {
         const cashTag = r.is_cash_invoice ? ` <span class="badge badge-info">💵 نقدية مسدّدة (${fmtCurrVal(r.cash_total, r.invoice_currency || pCurr)})</span>` : '';
         const isLazyOpen = Boolean(!partyStmtDetailed && r.invoice_id && expandedStmtInvoiceIds.has(r.invoice_id));
+        const canOpen = !r.isOpening && (Boolean(r.invoice_id) || (r.ref && r.ref !== '—'));
         const lazyBtn = (!partyStmtDetailed && r.invoice_id)
-          ? `<div><button type="button" class="stmt-lazy-btn ${isLazyOpen ? 'is-open' : ''}" onclick="toggleLazyStmtInvoice(${r.invoice_id})">${isLazyOpen ? '▾ إخفاء البنود' : '▸ عرض البنود'}</button></div>`
+          ? `<button type="button" class="stmt-lazy-btn ${isLazyOpen ? 'is-open' : ''}" onclick="event.stopPropagation(); toggleLazyStmtInvoice(${r.invoice_id})">${isLazyOpen ? '▾ إخفاء البنود' : '▸ عرض البنود'}</button>`
           : '';
+        const openDocBtn = canOpen
+          ? `<button type="button" class="doc-open-chip" onclick="event.stopPropagation(); openPtStmtRowDoc(${idx})">📄 PDF</button>`
+          : '';
+        const inlineActs = (lazyBtn || openDocBtn) ? `<div class="flex items-center gap-1 flex-wrap mt-1">${lazyBtn}${openDocBtn}</div>` : '';
         desktopParts.push(`
-          <tr>
+          <tr class="${canOpen ? 'stmt-doc-row' : ''}" ${canOpen ? `onclick="openPtStmtRowDoc(${idx})"` : ''}>
             <td class="num text-xs">${formatDateTime24Html(r.date, r.created_at)}</td>
             <td class="num font-bold">${escapeHtml(r.ref)}</td>
-            <td>${escapeHtml(r.desc)}${cashTag}${r.note ? `<div class="text-xs text-muted">${escapeHtml(r.note)}</div>` : ''}${lazyBtn}</td>
+            <td>${escapeHtml(r.desc)}${cashTag}${r.note ? `<div class="text-xs text-muted">${escapeHtml(r.note)}</div>` : ''}${inlineActs}</td>
             <td class="num" style="color:var(--danger);">${r.debit > 0.0005 ? fmtCurrVal(r.debit, pCurr) : '—'}</td>
             <td class="num" style="color:var(--pos-strong);">${r.credit > 0.0005 ? fmtCurrVal(r.credit, pCurr) : '—'}</td>
             <td class="num font-bold">${fmtCurrVal(r.balance, pCurr)}</td>
@@ -11289,7 +11781,7 @@
       tb.innerHTML = desktopParts.join('');
 
       if (feed) {
-        feed.innerHTML = ordered.map(r => {
+        feed.innerHTML = ordered.map((r, idx) => {
           const isAmber = !r.isOpening && !r.is_cash_invoice && (
             r.source_type === 'reversal' ||
             ['payment_discount', 'sale_return', 'purchase_return', 'bad_debt'].includes(r.sub_type)
@@ -11301,13 +11793,17 @@
           else if (r.is_cash_invoice) amtTxt = `💵 ${fmtCurrVal(r.cash_total, r.invoice_currency || pCurr)}`;
           else if (r.debit > 0.0005) amtTxt = `عليه ${fmtCurrVal(r.debit, pCurr)}`;
           else amtTxt = `له ${fmtCurrVal(r.credit, pCurr)}`;
+          const canOpen = !r.isOpening && (Boolean(r.invoice_id) || (r.ref && r.ref !== '—'));
           const isLazyOpen = Boolean(!partyStmtDetailed && r.invoice_id && expandedStmtInvoiceIds.has(r.invoice_id));
           const lazyBtn = (!partyStmtDetailed && r.invoice_id)
-            ? `<button type="button" class="stmt-lazy-btn ${isLazyOpen ? 'is-open' : ''}" onclick="toggleLazyStmtInvoice(${r.invoice_id})">${isLazyOpen ? '▾ إخفاء البنود' : '▸ عرض البنود'}</button>`
+            ? `<button type="button" class="stmt-lazy-btn ${isLazyOpen ? 'is-open' : ''}" onclick="event.stopPropagation(); toggleLazyStmtInvoice(${r.invoice_id})">${isLazyOpen ? '▾ إخفاء البنود' : '▸ عرض البنود'}</button>`
+            : '';
+          const openDocBtn = canOpen
+            ? `<button type="button" class="doc-open-chip" onclick="event.stopPropagation(); openPtStmtRowDoc(${idx})">📄 المستند</button>`
             : '';
           const miniHtml = getExpandedReceiptHtml(r);
           return `
-            <div class="bank-card ${tone}">
+            <div class="bank-card ${tone} ${canOpen ? 'is-clickable' : ''}" ${canOpen ? `onclick="openPtStmtRowDoc(${idx})"` : ''}>
               <div class="bank-card-top">
                 <div class="bank-card-desc">${escapeHtml(r.desc)}${r.is_cash_invoice ? ' <span class="badge badge-info">نقدية مسدّدة</span>' : ''}${r.note ? `<div class="text-xs text-muted" style="font-weight:600;margin-top:2px;">${escapeHtml(r.note)}</div>` : ''}</div>
                 <div class="bank-card-amt num ${amtCls}">${amtTxt}</div>
@@ -11317,6 +11813,7 @@
                   <span class="badge badge-gray num">${escapeHtml(r.ref)}</span>
                   ${formatDateTime24Html(r.date, r.created_at)}
                   ${lazyBtn}
+                  ${openDocBtn}
                 </div>
                 <span class="bank-card-bal num">الرصيد: ${fmtCurrVal(r.balance, pCurr)}</span>
               </div>
@@ -12902,6 +13399,8 @@
         resetInvoiceFormToModeDefault(true);
       } else if (subKey === 'log') {
         invLogFilter = 'all';
+        invLogStatusFilter = 'all';
+        toggleSmartFilterBar('invlog', false);
         ['all', 'sale', 'sale_return', 'owner_draw', 'purchase', 'purchase_return'].forEach(k => {
           document.getElementById('inv-flt-' + k)?.classList.toggle('active', k === 'all');
         });
@@ -12931,8 +13430,11 @@
       const titleTxt = titles[subKey] || 'الصندوق';
       document.getElementById('sub-screen-title').textContent = titleTxt;
       if (subKey === 'statement') {
+        cbStmtTypeFilter = 'all';
+        toggleSmartFilterBar('cbstmt', false);
         loadCashboxStatement();
       } else if (subKey === 'expenses') {
+        toggleSmartFilterBar('cbexp', false);
         populateCashboxSelectors();
         if (!cbExpInitialized) {
           const td = serverTodayStr || todayIso();

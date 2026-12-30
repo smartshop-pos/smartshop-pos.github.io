@@ -5282,3 +5282,256 @@
     body.theme-dark .cb-imp-after { color: #7dd3fc; }
     body.theme-dark .cb-imp-row.is-warn .cb-imp-after { color: #fca5a5; }
     body.theme-dark .cb-imp-row.is-good .cb-imp-after { color: #34d399; }
+
+    /* =====================================================================
+       v65: ODOO SMART FILTER BARS, LIVE INVOICE KPIs, MOVEMENT CHIPS,
+       SQUARE ACTIVITY FEED & TAP-TO-OPEN SOURCE DOCUMENTS
+    ===================================================================== */
+    .smart-flt-wrap {
+      border: 1.5px solid #cbe6f7;
+      border-radius: 13px;
+      background: #f8fcff;
+      overflow: hidden;
+    }
+    .smart-flt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      flex-wrap: wrap;
+    }
+    .smart-flt-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .smart-flt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #bae0f5;
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      min-height: 28px;
+    }
+    .smart-flt-pill.is-primary {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+    .smart-flt-pill.clickable-pill {
+      cursor: pointer;
+    }
+    .smart-flt-pill.clickable-pill:hover {
+      background: #bae6fd;
+      border-color: var(--primary);
+    }
+    .smart-flt-toggle {
+      min-height: 30px !important;
+      padding: 3px 10px !important;
+      font-size: 12px !important;
+      flex-shrink: 0;
+    }
+    .smart-flt-body {
+      padding: 10px;
+      border-top: 1px dashed #cbe6f7;
+      background: #ffffff;
+    }
+
+    /* Live Invoice KPIs Strip (2x2 on Mobile, 4x1 on Laptop) */
+    .inv-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 720px) {
+      .inv-kpi-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .inv-kpi-card {
+      background: #f8fcff;
+      border: 1.5px solid #cbe6f7;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .inv-kpi-card.tone-sky {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f4fafe 100%);
+      border-color: #7dd3fc;
+    }
+    .inv-kpi-card.tone-green {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f4fafe 100%);
+      border-color: #a7f3d0;
+    }
+    .inv-kpi-card.tone-amber {
+      background: linear-gradient(135deg, #fffbeb 0%, #f8fcff 100%);
+      border-color: #fde68a;
+    }
+    .inv-kpi-lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .inv-kpi-val {
+      font-size: clamp(14.5px, 3.8vw, 17px);
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .inv-kpi-card.tone-sky .inv-kpi-val { color: #0369a1; }
+    .inv-kpi-card.tone-green .inv-kpi-val { color: #047857; }
+    .inv-kpi-card.tone-amber .inv-kpi-val { color: #b45309; }
+    .inv-kpi-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Quick Movement Type / Status Chips */
+    .mov-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mov-chips-row::-webkit-scrollbar { display: none; }
+    .mov-chip {
+      flex-shrink: 0;
+      min-height: 33px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #f0f9ff;
+      border: 1.5px solid #cbe6f7;
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .mov-chip:hover:not(.active) { background: #e0f2fe; border-color: #7dd3fc; }
+    .mov-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
+    }
+
+    /* Tap-to-Open Source Document Affordance on Statement Cards & Desktop Rows */
+    .bank-card.is-clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .bank-card.is-clickable:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+    }
+    .bank-card.is-clickable:active { transform: scale(0.99); }
+    .doc-open-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      min-height: 26px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .doc-open-chip:hover { background: #bae6fd; }
+    tr.stmt-doc-row { cursor: pointer; }
+    tr.stmt-doc-row:hover td { background: #f0f9ff; }
+
+    /* Invoice Status Badges */
+    .inv-st-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .inv-st-badge.st-paid { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .inv-st-badge.st-credit { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .inv-st-badge.st-partial { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .inv-st-badge.st-rev { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; text-decoration: line-through; }
+    .inv-st-badge.st-draw { background: var(--purple-bg); color: var(--purple-ink); border: 1px solid #ddd6fe; }
+
+    /* Dark Mode Parity for v65 */
+    body.theme-dark .smart-flt-wrap {
+      background: #0f2034;
+      border-color: #244366;
+    }
+    body.theme-dark .smart-flt-pill {
+      background: #14273f;
+      border-color: #26486e;
+      color: #cfe4fa;
+    }
+    body.theme-dark .smart-flt-pill.is-primary {
+      background: #163659;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    body.theme-dark .smart-flt-body {
+      background: #0c1a2c;
+      border-top-color: #234060;
+    }
+    body.theme-dark .inv-kpi-card {
+      background: #0f2034;
+      border-color: #244366;
+    }
+    body.theme-dark .inv-kpi-card.tone-sky {
+      background: linear-gradient(135deg, #132c48 0%, #0f2034 100%);
+      border-color: #2b6ea3;
+    }
+    body.theme-dark .inv-kpi-card.tone-green {
+      background: linear-gradient(135deg, #0d2d27 0%, #0f2034 100%);
+      border-color: #1f6b5a;
+    }
+    body.theme-dark .inv-kpi-card.tone-amber {
+      background: linear-gradient(135deg, #2d2312 0%, #0f2034 100%);
+      border-color: #7c581c;
+    }
+    body.theme-dark .inv-kpi-card.tone-sky .inv-kpi-val { color: #7dd3fc; }
+    body.theme-dark .inv-kpi-card.tone-green .inv-kpi-val { color: #34d399; }
+    body.theme-dark .inv-kpi-card.tone-amber .inv-kpi-val { color: #fcd34d; }
+    body.theme-dark .mov-chip {
+      background: #102136;
+      border-color: #254466;
+      color: #cfe4fa;
+    }
+    body.theme-dark .mov-chip.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    body.theme-dark .doc-open-chip {
+      background: #163659;
+      border-color: #2e6ca3;
+      color: #7dd3fc;
+    }
+    body.theme-dark tr.stmt-doc-row:hover td { background: #142a44; }
+    body.theme-dark .inv-st-badge.st-paid { background: #0e3028; color: #6ee7b7; border-color: #1f6b5a; }
+    body.theme-dark .inv-st-badge.st-credit { background: #332611; color: #fcd34d; border-color: #7c581c; }
+    body.theme-dark .inv-st-badge.st-partial { background: #153150; color: #7dd3fc; border-color: #2b6ea3; }
+    body.theme-dark .inv-st-badge.st-rev { background: #1e293b; color: #94a3b8; border-color: #334155; }
