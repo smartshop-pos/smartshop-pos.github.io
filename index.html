@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v69 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v70 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=69" />
+  <link rel="stylesheet" href="styles.css?v=70" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v69):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v70):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v69]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v70]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v69 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v70 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v69</span>
+          <span class="login-ver-badge" dir="ltr">v70</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v69 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v70 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v69</span>
+                  <span class="ver-pill" dir="ltr">v70</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -2629,24 +2629,36 @@
           <!-- فرع 4-1: إدارة الأصناف -->
           <div id="items-sub-cards_cats" class="hidden owner-only">
             <div class="card">
-              <div class="card-title"><span>🗂️ الأصناف</span></div>
-              <div class="flex gap-1">
-                <input type="text" id="new-cat-name" placeholder="اسم الصنف الجديد (مثال: معلبات، ألبان، منظفات...)" style="flex:1;" />
-                <button type="button" id="btn-create-cat" class="btn-primary" onclick="createStoreCategory()">➕ فتح صنف</button>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>🗂️ الأصناف</span>
+                <span id="cats-count-badge" class="badge badge-info num" style="flex-shrink:0;">0 صنف</span>
               </div>
-              <div id="categories-chips-wrap" class="cat-chips"></div>
+              <div class="ref-add-bar mb-2">
+                <input type="text" id="new-cat-name" placeholder="اسم الصنف الجديد (مثال: معلبات، ألبان، منظفات...)" onkeydown="if(event.key==='Enter'){event.preventDefault();createStoreCategory();}" />
+                <button type="button" id="btn-create-cat" class="btn-primary ref-add-btn" onclick="createStoreCategory()">➕ إضافة صنف</button>
+              </div>
+              <div id="cats-search-wrap" class="mb-2 hidden">
+                <input type="text" id="cats-search-inp" class="itm-search-inp" placeholder="🔍 تصفية الأصناف..." oninput="renderCategoriesUI()" />
+              </div>
+              <div id="categories-chips-wrap" class="ref-list-wrap"></div>
             </div>
           </div>
 
           <!-- فرع 4-2: إدارة وحدات القياس -->
           <div id="items-sub-cards_units" class="hidden owner-only">
             <div class="card">
-              <div class="card-title"><span>📏 وحدات القياس</span></div>
-              <div class="flex gap-1">
-                <input type="text" id="new-unit-name" placeholder="اسم الوحدة الجديدة (مثال: قطعة، كغ، علبة، ليتر...)" style="flex:1;" />
-                <button type="button" id="btn-create-unit" class="btn-primary" onclick="createStoreUnit()">➕ إضافة وحدة</button>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>📏 وحدات القياس</span>
+                <span id="units-count-badge" class="badge badge-info num" style="flex-shrink:0;">0 وحدة</span>
               </div>
-              <div id="units-chips-wrap" class="cat-chips"></div>
+              <div class="ref-add-bar mb-2">
+                <input type="text" id="new-unit-name" placeholder="اسم الوحدة الجديدة (مثال: قطعة، كغ، علبة، ليتر...)" onkeydown="if(event.key==='Enter'){event.preventDefault();createStoreUnit();}" />
+                <button type="button" id="btn-create-unit" class="btn-primary ref-add-btn" onclick="createStoreUnit()">➕ إضافة وحدة</button>
+              </div>
+              <div id="units-search-wrap" class="mb-2 hidden">
+                <input type="text" id="units-search-inp" class="itm-search-inp" placeholder="🔍 تصفية وحدات القياس..." oninput="renderUnitsUI()" />
+              </div>
+              <div id="units-chips-wrap" class="ref-list-wrap"></div>
             </div>
           </div>
 
@@ -3117,15 +3129,10 @@
               <div class="tile-title">كشف حساب تفصيلي</div>
               <div class="tile-sub">الفواتير والدفعات والرصيد التراكمي</div>
             </button>
-            <button type="button" class="sub-hub-tile owner-only" onclick="openPartiesSub('discount')">
-              <div class="tile-icon sb-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6L28.5 10.5H35V17L39.5 21.5L35 26V32.5H28.5L24 37L19.5 32.5H13V26L8.5 21.5L13 17V10.5H19.5L24 6Z" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.7"/><path d="M19 26.5L29 16.5" stroke="var(--ico-main)" stroke-width="2.8"/><circle cx="19.5" cy="17.5" r="2" fill="var(--ico-main)"/><circle cx="28.5" cy="25.5" r="2" fill="var(--ico-main)"/></svg></div>
-              <div class="tile-title">حسم سداد وتصفية كسور</div>
-              <div class="tile-sub">تخفيض ذمة زبون أو مورد دون حركة نقدية</div>
-            </button>
-            <button type="button" class="sub-hub-tile owner-only" onclick="openPartiesSub('baddebt')">
-              <div class="tile-icon sb-rose"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="var(--ico-danger)" fill-opacity="0.18" stroke="var(--ico-danger-dark)" stroke-width="2.8"/><path d="M13.5 13.5L34.5 34.5" stroke="var(--ico-danger)" stroke-width="3.2"/></svg></div>
-              <div class="tile-title">شطب ديون متعذّرة</div>
-              <div class="tile-sub">شطب دين لم يُحصّل • أو استرداده لاحقاً</div>
+            <button type="button" class="sub-hub-tile span-2-mob owner-only" onclick="openPartiesSub('settlements')">
+              <div class="tile-icon sb-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 9V38M15 39H33" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 16H38" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M14 16L9 27H19L14 16Z" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/><path d="M34 16L29 27H39L34 16Z" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/></svg></div>
+              <div class="tile-title">تسويات وتصفية الذمم</div>
+              <div class="tile-sub">حسم سداد • تصفية كسور • شطب وتحصيل ديون</div>
             </button>
           </div>
 
@@ -3344,120 +3351,276 @@
             </div>
           </div>
 
-          <!-- الفرع 3: حسم سداد وتصفية كسور (للمالك فقط) -->
-          <div id="parties-sub-discount" class="hidden owner-only">
-            <div class="card">
-              <div class="card-title"><span>🏷️ حسم سداد وتصفية كسور</span></div>
-              <div class="grid grid-2 grid-1-mob mb-2" style="align-items:end;">
-                <div>
-                  <label>تصفية النوع</label>
-                  <select id="dsc-pt-flt" onchange="populateDiscountPartySelect()">
-                    <option value="all">الكل (زبائن وموردون)</option>
-                    <option value="customer">الزبائن فقط</option>
-                    <option value="supplier">الموردون فقط</option>
-                  </select>
-                </div>
-                <div>
-                  <label>الحساب</label>
-                  <select id="dsc-pt-sel" onchange="onDiscountPartyChosen()"></select>
-                </div>
-              </div>
-              <div id="dsc-pt-hint" class="party-bal-hint mb-2 hidden"></div>
-
-              <div class="grid grid-2 mb-2" style="align-items:end;">
-                <div>
-                  <label id="dsc-amt-lbl">قيمة الحسم</label>
-                  <input type="text" id="dsc-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
-                </div>
-                <div>
-                  <label>التاريخ</label>
-                  <input type="date" id="dsc-date" />
-                </div>
-              </div>
-
-              <div class="mb-2">
-                <label>ملاحظة (اختياري)</label>
-                <input type="text" id="dsc-notes" placeholder="مثال: تصفية كسور عند السداد" />
-              </div>
-
-              <button type="button" id="btn-post-dsc" class="btn-primary" style="width:100%;" onclick="postStandalonePaymentDiscount()">✅ اعتماد حسم السداد</button>
-            </div>
-          </div>
-
-          <!-- الفرع 4: شطب ديون متعذّرة وتحصيلها لاحقاً (للمالك فقط) -->
-          <div id="parties-sub-baddebt" class="hidden owner-only">
-            <div class="inv-paymode-bar">
-              <button type="button" id="bd-btn-writeoff" class="inv-paymode-btn active" onclick="setBadDebtTab('writeoff')">🚫 شطب دين زبون</button>
-              <button type="button" id="bd-btn-recover" class="inv-paymode-btn" onclick="setBadDebtTab('recover')">💰 تحصيل دين مشطوب سابقاً</button>
+          <!-- الفرع 3: بوابة تسويات وتصفية الذمم الموحّدة (Square POS + Odoo — 3 تبويبات + أثر فوري + شريط سفلي) -->
+          <div id="parties-sub-settlements" class="hidden owner-only">
+            <!-- شريط التبويبات الثلاثة بلمسة واحدة -->
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="نوع تسوية الذمة">
+              <button type="button" id="stl-tab-btn-discount" class="cb-kind-btn active" onclick="setPartySettlementTab('discount')">🏷️ حسم وتصفية كسور</button>
+              <button type="button" id="stl-tab-btn-writeoff" class="cb-kind-btn" onclick="setPartySettlementTab('writeoff')">🚫 شطب دين</button>
+              <button type="button" id="stl-tab-btn-recover" class="cb-kind-btn" onclick="setPartySettlementTab('recover')">💰 تحصيل مشطوب</button>
             </div>
 
-            <!-- تبويب 1: شطب دين زبون -->
-            <div id="bd-tab-writeoff" class="card">
-              <div class="card-title"><span>🚫 شطب دين متعذّر التحصيل</span></div>
-              <div class="mb-2">
-                <label>اختر الزبون</label>
-                <select id="bd-cust-sel" onchange="onBadDebtCustomerChosen()"></select>
-                <div id="bd-cust-bar" class="flex items-center justify-between gap-2 flex-wrap mt-1 hidden">
-                  <div id="bd-cust-hint" class="party-bal-hint" style="margin-top:0;"></div>
-                  <button type="button" id="btn-bd-fill-full" class="btn-outline btn-sm" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="fillFullBadDebt()">✨ تعبئة كامل الدين</button>
+            <!-- التبويب 1: حسم سداد وتصفية كسور (بدون حركة نقدية) -->
+            <div id="parties-sub-discount">
+              <div class="cb-workspace-grid">
+                <div class="cb-main-col">
+                  <div class="card cb-entry-card">
+                    <div class="card-title cb-slim-title">
+                      <span>🏷️ حسم سداد وتصفية كسور</span>
+                      <span class="badge badge-info">بدون نقد</span>
+                    </div>
+
+                    <!-- شرائح تصفية نوع الحساب بلمسة واحدة -->
+                    <div class="itc-seg-pills stl-flt-pills mb-2" role="group" aria-label="تصفية نوع الحساب">
+                      <button type="button" id="btn-dsc-flt-all" class="itc-seg-btn active" onclick="selectDiscountPartyFilter('all')">الكل</button>
+                      <button type="button" id="btn-dsc-flt-customer" class="itc-seg-btn" onclick="selectDiscountPartyFilter('customer')">👤 الزبائن</button>
+                      <button type="button" id="btn-dsc-flt-supplier" class="itc-seg-btn" onclick="selectDiscountPartyFilter('supplier')">🚚 الموردون</button>
+                    </div>
+                    <select id="dsc-pt-flt" class="hidden" data-native-select="true" onchange="populateDiscountPartySelect()">
+                      <option value="all">الكل (زبائن وموردون)</option>
+                      <option value="customer">الزبائن فقط</option>
+                      <option value="supplier">الموردون فقط</option>
+                    </select>
+
+                    <!-- اختيار الحساب + شارة الرصيد + زرا «تصفية الكسر» و«كامل الرصيد» -->
+                    <div class="mb-2">
+                      <label for="dsc-pt-sel">الحساب</label>
+                      <select id="dsc-pt-sel" onchange="onDiscountPartyChosen()"></select>
+                      <div id="dsc-pt-bar" class="cb-party-strip mt-1 hidden">
+                        <div id="dsc-pt-hint" class="party-bal-hint" style="margin-top:0;"></div>
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <button type="button" id="btn-dsc-fill-frac" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 9px;font-size:12px;" onclick="fillDiscountRoundingFraction()">✨ تصفية الكسر</button>
+                          <button type="button" id="btn-dsc-fill-full" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 9px;font-size:12px;" onclick="fillDiscountFullBalance()">كامل الرصيد</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- حقل قيمة الحسم البارز -->
+                    <div class="cb-amt-box mb-2">
+                      <div class="cb-amt-box-top">
+                        <label id="dsc-amt-lbl" for="dsc-amt" style="margin:0;">قيمة الحسم</label>
+                        <span class="cb-box-bal" id="dsc-curr-tag"></span>
+                      </div>
+                      <input type="text" id="dsc-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="renderDiscountImpactCard()" />
+                    </div>
+
+                    <!-- الشرائح الاختيارية (Progressive Disclosure: + التاريخ / + ملاحظة) -->
+                    <div class="inv-opt-chips-row">
+                      <button type="button" id="stl-dsc-chip-date" class="inv-opt-chip" onclick="toggleStlOptDrawer('dsc','date')">📅 التاريخ: اليوم</button>
+                      <button type="button" id="stl-dsc-chip-notes" class="inv-opt-chip" onclick="toggleStlOptDrawer('dsc','notes')">+ ملاحظة / بيان</button>
+                    </div>
+                    <div id="stl-dsc-drawer-date" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="dsc-date" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📅 تاريخ السند</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleStlOptDrawer('dsc','date',false)">طيّ ▴</button>
+                      </div>
+                      <input type="date" id="dsc-date" onchange="syncStlOptChipsUI('dsc')" />
+                    </div>
+                    <div id="stl-dsc-drawer-notes" class="inv-opt-drawer hidden">
+                      <div class="inv-opt-drawer-hdr">
+                        <label for="dsc-notes" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 ملاحظة (اختياري)</label>
+                        <button type="button" class="inv-drawer-close" onclick="toggleStlOptDrawer('dsc','notes',false)">طيّ ▴</button>
+                      </div>
+                      <input type="text" id="dsc-notes" placeholder="مثال: تصفية كسور عند السداد" oninput="syncStlOptChipsUI('dsc')" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- العمود الأيسر (Sticky على اللابتوب): بطاقة الأثر الفوري لحسم السداد -->
+                <div class="cb-summary-col">
+                  <div class="card cb-impact-card tone-ex">
+                    <div class="cb-impact-hero">
+                      <span class="cb-impact-lbl">قيمة حسم السداد</span>
+                      <div class="cb-impact-val num" id="stl-dsc-hero-val">0 ل.س</div>
+                      <div class="cb-impact-sub hidden" id="stl-dsc-hero-sub"></div>
+                    </div>
+                    <div class="cb-impact-rows" id="stl-dsc-impact-rows"></div>
+                    <button type="button" id="btn-post-dsc" class="btn-primary" style="width:100%;" onclick="postStandalonePaymentDiscount()">✅ اعتماد حسم السداد</button>
+                  </div>
                 </div>
               </div>
 
-              <div class="grid grid-2 mb-2" style="align-items:end;">
-                <div>
-                  <label id="bd-amt-lbl">مبلغ الشطب</label>
-                  <input type="text" id="bd-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
+              <!-- شريط الاعتماد الملتصق على الموبايل (حسم السداد) -->
+              <div id="stl-dsc-sticky-bar" class="inv-mobile-sticky-bar">
+                <div class="inv-mob-sticky-info">
+                  <div class="inv-mob-sticky-net num" id="stl-dsc-mob-val">0 ل.س</div>
+                  <div class="inv-mob-sticky-sub" id="stl-dsc-mob-sub">حسم سداد وتصفية كسور</div>
                 </div>
-                <div>
-                  <label>التاريخ</label>
-                  <input type="date" id="bd-date" />
+                <div class="inv-mob-sticky-acts">
+                  <button type="button" id="btn-mob-post-dsc" class="btn-primary inv-mob-post-btn" onclick="postStandalonePaymentDiscount()">✅ اعتماد الحسم</button>
                 </div>
               </div>
-
-              <div class="mb-2">
-                <label>سبب الشطب (إلزامي)</label>
-                <input type="text" id="bd-reason" placeholder="مثال: تعذّر التحصيل / انقطاع الزبون / مسامحة" />
-              </div>
-
-              <button type="button" id="btn-post-bd" class="btn-danger" style="width:100%;" onclick="postBadDebtWriteOff()">🚫 اعتماد شطب الدين</button>
             </div>
 
-            <!-- تبويب 2: تحصيل دين مشطوب سابقاً -->
-            <div id="bd-tab-recover" class="card hidden">
-              <div class="card-title"><span>💰 تحصيل دين مشطوب سابقاً</span></div>
-              <div class="mb-2">
-                <label>اختر الزبون</label>
-                <select id="bdr-cust-sel" onchange="onBadDebtRecoveryCustomerChosen()"></select>
-                <div id="bdr-cust-bar" class="flex items-center justify-between gap-2 flex-wrap mt-1 hidden">
-                  <div id="bdr-cust-hint" class="party-bal-hint" style="margin-top:0;"></div>
-                  <button type="button" id="btn-bdr-fill-rem" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="fillRemainingWrittenOffDebt()">✨ تعبئة المبلغ المشطوب</button>
+            <!-- التبويبان 2 و3: شطب ديون متعذّرة + تحصيل دين مشطوب سابقاً -->
+            <div id="parties-sub-baddebt" class="hidden">
+              <!-- أزرار مخفية للتوافق المرجعي مع الدوال القديمة إن استُدعيت -->
+              <div class="hidden">
+                <button type="button" id="bd-btn-writeoff" onclick="setBadDebtTab('writeoff')"></button>
+                <button type="button" id="bd-btn-recover" onclick="setBadDebtTab('recover')"></button>
+              </div>
+
+              <!-- تبويب 2: شطب دين زبون -->
+              <div id="bd-tab-writeoff">
+                <div class="cb-workspace-grid">
+                  <div class="cb-main-col">
+                    <div class="card cb-entry-card">
+                      <div class="card-title cb-slim-title">
+                        <span>🚫 شطب دين متعذّر التحصيل</span>
+                        <span class="badge badge-danger">خسارة ذمة</span>
+                      </div>
+                      <div class="mb-2">
+                        <label for="bd-cust-sel">اختر الزبون</label>
+                        <select id="bd-cust-sel" onchange="onBadDebtCustomerChosen()"></select>
+                        <div id="bd-cust-bar" class="cb-party-strip mt-1 hidden">
+                          <div id="bd-cust-hint" class="party-bal-hint" style="margin-top:0;"></div>
+                          <button type="button" id="btn-bd-fill-full" class="btn-outline btn-sm" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="fillFullBadDebt()">✨ كامل الدين</button>
+                        </div>
+                      </div>
+
+                      <div class="cb-amt-box mb-2">
+                        <div class="cb-amt-box-top">
+                          <label id="bd-amt-lbl" for="bd-amt" style="margin:0;">مبلغ الشطب</label>
+                          <span class="cb-box-bal" id="bd-curr-tag"></span>
+                        </div>
+                        <input type="text" id="bd-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="renderBadDebtImpactCard()" />
+                      </div>
+
+                      <!-- شرائح أسباب شطب جاهزة بلمسة واحدة + حقل السبب -->
+                      <div class="mb-2">
+                        <label for="bd-reason">سبب الشطب (إلزامي)</label>
+                        <div class="mov-chips-row mb-1" id="bd-reason-presets">
+                          <button type="button" class="mov-chip" onclick="applyBadDebtReasonPreset('تعذّر التحصيل')">تعذّر التحصيل</button>
+                          <button type="button" class="mov-chip" onclick="applyBadDebtReasonPreset('مسامحة وإبراء ذمة')">مسامحة</button>
+                          <button type="button" class="mov-chip" onclick="applyBadDebtReasonPreset('انقطاع الزبون')">انقطاع الزبون</button>
+                          <button type="button" class="mov-chip" onclick="applyBadDebtReasonPreset('تسوية ودّية نهائية')">تسوية ودّية</button>
+                        </div>
+                        <input type="text" id="bd-reason" placeholder="اختر سبباً أعلاه أو اكتب سبباً..." oninput="renderBadDebtImpactCard()" />
+                      </div>
+
+                      <!-- شريحة التاريخ الاختيارية -->
+                      <div class="inv-opt-chips-row">
+                        <button type="button" id="stl-bd-chip-date" class="inv-opt-chip" onclick="toggleStlOptDrawer('bd','date')">📅 التاريخ: اليوم</button>
+                      </div>
+                      <div id="stl-bd-drawer-date" class="inv-opt-drawer hidden">
+                        <div class="inv-opt-drawer-hdr">
+                          <label for="bd-date" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📅 تاريخ الشطب</label>
+                          <button type="button" class="inv-drawer-close" onclick="toggleStlOptDrawer('bd','date',false)">طيّ ▴</button>
+                        </div>
+                        <input type="date" id="bd-date" onchange="syncStlOptChipsUI('bd')" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- العمود الأيسر: بطاقة الأثر الفوري لشطب الدين -->
+                  <div class="cb-summary-col">
+                    <div class="card cb-impact-card tone-out">
+                      <div class="cb-impact-hero">
+                        <span class="cb-impact-lbl">مبلغ الدين المشطوب</span>
+                        <div class="cb-impact-val num" id="stl-bd-hero-val">0 ل.س</div>
+                        <div class="cb-impact-sub hidden" id="stl-bd-hero-sub"></div>
+                      </div>
+                      <div class="cb-impact-rows" id="stl-bd-impact-rows"></div>
+                      <button type="button" id="btn-post-bd" class="btn-danger" style="width:100%;" onclick="postBadDebtWriteOff()">🚫 اعتماد شطب الدين</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- شريط الاعتماد الملتصق على الموبايل (شطب دين) -->
+                <div id="stl-bd-sticky-bar" class="inv-mobile-sticky-bar">
+                  <div class="inv-mob-sticky-info">
+                    <div class="inv-mob-sticky-net num" id="stl-bd-mob-val" style="color:var(--danger);">0 ل.س</div>
+                    <div class="inv-mob-sticky-sub" id="stl-bd-mob-sub">شطب دين زبون</div>
+                  </div>
+                  <div class="inv-mob-sticky-acts">
+                    <button type="button" id="btn-mob-post-bd" class="btn-danger inv-mob-post-btn" onclick="postBadDebtWriteOff()">🚫 اعتماد الشطب</button>
+                  </div>
                 </div>
               </div>
 
-              <div class="grid grid-3 mb-2" style="align-items:end;">
-                <div>
-                  <label>الصندوق المستلم</label>
-                  <select id="bdr-curr">
-                    <option value="SYP">ليرة سورية (ل.س)</option>
-                    <option value="USD">دولار أمريكي ($)</option>
-                  </select>
+              <!-- تبويب 3: تحصيل دين مشطوب سابقاً -->
+              <div id="bd-tab-recover" class="hidden">
+                <div class="cb-workspace-grid">
+                  <div class="cb-main-col">
+                    <div class="card cb-entry-card">
+                      <div class="card-title cb-slim-title">
+                        <span>💰 تحصيل دين مشطوب سابقاً</span>
+                        <span class="badge badge-success">إيداع صندوق (+)</span>
+                      </div>
+                      <div class="mb-2">
+                        <label for="bdr-cust-sel">اختر الزبون</label>
+                        <select id="bdr-cust-sel" onchange="onBadDebtRecoveryCustomerChosen()"></select>
+                        <div id="bdr-cust-bar" class="cb-party-strip mt-1 hidden">
+                          <div id="bdr-cust-hint" class="party-bal-hint" style="margin-top:0;"></div>
+                          <button type="button" id="btn-bdr-fill-rem" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 10px;font-size:12px;" onclick="fillRemainingWrittenOffDebt()">✨ تعبئة المشطوب</button>
+                        </div>
+                      </div>
+
+                      <!-- اختيار الصندوق المستلم بلمسة واحدة -->
+                      <div class="cb-curr-pills mb-2" role="group" aria-label="الصندوق المستلم">
+                        <button type="button" id="btn-bdr-curr-syp" class="cb-curr-pill active" onclick="selectBdrCurrPill('SYP')">💵 صندوق الليرة (ل.س)</button>
+                        <button type="button" id="btn-bdr-curr-usd" class="cb-curr-pill" onclick="selectBdrCurrPill('USD')">💲 صندوق الدولار ($)</button>
+                      </div>
+                      <select id="bdr-curr" class="hidden" data-native-select="true" onchange="syncBdrCurrPills(); renderBadDebtRecImpactCard();">
+                        <option value="SYP">ليرة سورية (ل.س)</option>
+                        <option value="USD">دولار أمريكي ($)</option>
+                      </select>
+
+                      <div class="cb-amt-box mb-2">
+                        <div class="cb-amt-box-top">
+                          <label for="bdr-amt" style="margin:0;">المبلغ المحصّل</label>
+                          <span class="cb-box-bal num" id="bdr-avail-cb"></span>
+                        </div>
+                        <input type="text" id="bdr-amt" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="renderBadDebtRecImpactCard()" />
+                      </div>
+
+                      <!-- الشرائح الاختيارية (+ التاريخ / + ملاحظة) -->
+                      <div class="inv-opt-chips-row">
+                        <button type="button" id="stl-bdr-chip-date" class="inv-opt-chip" onclick="toggleStlOptDrawer('bdr','date')">📅 التاريخ: اليوم</button>
+                        <button type="button" id="stl-bdr-chip-notes" class="inv-opt-chip" onclick="toggleStlOptDrawer('bdr','notes')">+ ملاحظة / بيان</button>
+                      </div>
+                      <div id="stl-bdr-drawer-date" class="inv-opt-drawer hidden">
+                        <div class="inv-opt-drawer-hdr">
+                          <label for="bdr-date" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📅 تاريخ التحصيل</label>
+                          <button type="button" class="inv-drawer-close" onclick="toggleStlOptDrawer('bdr','date',false)">طيّ ▴</button>
+                        </div>
+                        <input type="date" id="bdr-date" onchange="syncStlOptChipsUI('bdr')" />
+                      </div>
+                      <div id="stl-bdr-drawer-notes" class="inv-opt-drawer hidden">
+                        <div class="inv-opt-drawer-hdr">
+                          <label for="bdr-notes" class="font-bold text-sm" style="margin:0;color:var(--secondary);">📝 ملاحظة (اختياري)</label>
+                          <button type="button" class="inv-drawer-close" onclick="toggleStlOptDrawer('bdr','notes',false)">طيّ ▴</button>
+                        </div>
+                        <input type="text" id="bdr-notes" placeholder="مثال: سداد لاحق لدين كان مشطوباً" oninput="syncStlOptChipsUI('bdr')" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- العمود الأيسر: بطاقة الأثر الفوري لتحصيل دين مشطوب -->
+                  <div class="cb-summary-col">
+                    <div class="card cb-impact-card tone-in">
+                      <div class="cb-impact-hero">
+                        <span class="cb-impact-lbl">المبلغ المحصّل والمُودع بالصندوق</span>
+                        <div class="cb-impact-val num" id="stl-bdr-hero-val">0 ل.س</div>
+                        <div class="cb-impact-sub hidden" id="stl-bdr-hero-sub"></div>
+                      </div>
+                      <div class="cb-impact-rows" id="stl-bdr-impact-rows"></div>
+                      <button type="button" id="btn-post-bdr" class="btn-primary" style="width:100%;" onclick="postBadDebtRecovery()">💰 اعتماد التحصيل وإيداعه بالصندوق</button>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label>المبلغ المحصّل</label>
-                  <input type="text" id="bdr-amt" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
-                </div>
-                <div class="span-2-mob">
-                  <label>التاريخ</label>
-                  <input type="date" id="bdr-date" />
+
+                <!-- شريط الاعتماد الملتصق على الموبايل (تحصيل مشطوب) -->
+                <div id="stl-bdr-sticky-bar" class="inv-mobile-sticky-bar">
+                  <div class="inv-mob-sticky-info">
+                    <div class="inv-mob-sticky-net num" id="stl-bdr-mob-val">0 ل.س</div>
+                    <div class="inv-mob-sticky-sub" id="stl-bdr-mob-sub">تحصيل دين مشطوب</div>
+                  </div>
+                  <div class="inv-mob-sticky-acts">
+                    <button type="button" id="btn-mob-post-bdr" class="btn-primary inv-mob-post-btn" onclick="postBadDebtRecovery()">💰 اعتماد التحصيل</button>
+                  </div>
                 </div>
               </div>
-
-              <div class="mb-2">
-                <label>ملاحظة (اختياري)</label>
-                <input type="text" id="bdr-notes" placeholder="مثال: سداد لاحق لدين كان مشطوباً" />
-              </div>
-
-              <button type="button" id="btn-post-bdr" class="btn-primary" style="width:100%;" onclick="postBadDebtRecovery()">💰 اعتماد التحصيل وإيداعه بالصندوق</button>
             </div>
           </div>
         </div>
@@ -4199,7 +4362,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=69" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=70" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;

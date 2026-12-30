@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 69;
+    const APP_VERSION_NUM = 70;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -7922,18 +7922,58 @@
     }
 
     // ---------------- CATEGORIES & ITEM CARDS (الأصناف وبطاقات المواد) ----------------
+    function openCategoryInDirectory(catId) {
+      openItemsSub('cards_item_dir');
+      setTimeout(() => {
+        const sel = document.getElementById('cards-dir-cat-filter');
+        if (sel) {
+          sel.value = String(catId || '');
+          renderItemCardsTable();
+        }
+      }, 20);
+    }
+
     function renderCategoriesUI() {
       const chipsWrap = document.getElementById('categories-chips-wrap');
+      const cntBadge = document.getElementById('cats-count-badge');
+      const searchWrap = document.getElementById('cats-search-wrap');
+      const q = normalizeSearchArabic(document.getElementById('cats-search-inp')?.value || '');
+      if (cntBadge) cntBadge.textContent = `${fmt(categoriesList.length, 0)} صنف`;
+      if (searchWrap) searchWrap.classList.toggle('hidden', categoriesList.length <= 8 && !q);
+
       if (chipsWrap) {
-        chipsWrap.innerHTML = categoriesList.length
-          ? categoriesList.map(c => `
-              <span class="cat-chip">
-                <span>🏷️ ${escapeHtml(c.name)}</span>
-                <button type="button" class="cat-chip-edit" onclick="editStoreCategory(${c.id})" title="تعديل اسم الصنف">${UI_OUTLINE_ICONS.edit}</button>
-                <button type="button" class="cat-chip-del" onclick="deleteStoreCategory(${c.id})" title="حذف الصنف">${UI_OUTLINE_ICONS.x}</button>
-              </span>
-            `).join('')
-          : '<span class="text-xs text-muted">لا توجد أصناف مسجّلة بعد</span>';
+        const countMap = new Map();
+        itemsList.forEach(it => {
+          const cid = Number(it.category_id || 0);
+          if (cid) countMap.set(cid, (countMap.get(cid) || 0) + 1);
+        });
+        const shown = q
+          ? categoriesList.filter(c => normalizeSearchArabic(c.name).includes(q))
+          : categoriesList;
+        chipsWrap.innerHTML = shown.length
+          ? shown.map(c => {
+              const cnt = countMap.get(Number(c.id)) || 0;
+              const cntPill = cnt > 0
+                ? `<span class="ref-cnt-pill num">${fmt(cnt, 0)} ${cnt === 1 ? 'مادة' : 'مواد'}</span>`
+                : '<span class="ref-cnt-pill is-empty">فارغ</span>';
+              const usedCls = cnt > 0 ? 'is-used' : '';
+              return `
+                <div class="ref-list-row ${cnt > 0 ? 'is-clickable' : ''}" ${cnt > 0 ? `onclick="openCategoryInDirectory(${c.id})"` : ''}>
+                  <div class="ref-list-main">
+                    <div class="ref-list-ico is-cat" aria-hidden="true">🏷️</div>
+                    <div class="ref-list-info">
+                      <div class="ref-list-name">${escapeHtml(c.name)}</div>
+                      <div class="ref-list-meta">${cntPill}${cnt > 0 ? '<span>• اضغط لعرض مواده</span>' : ''}</div>
+                    </div>
+                  </div>
+                  <div class="ref-list-acts" onclick="event.stopPropagation()">
+                    <button type="button" class="ref-act-btn" onclick="editStoreCategory(${c.id})" title="تعديل اسم الصنف" aria-label="تعديل">${UI_OUTLINE_ICONS.edit}</button>
+                    <button type="button" class="ref-act-btn del ${usedCls}" onclick="deleteStoreCategory(${c.id})" title="${cnt > 0 ? 'مرتبط بمواد مسجّلة' : 'حذف الصنف'}" aria-label="حذف">${UI_OUTLINE_ICONS.trash}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="text-sm text-muted" style="text-align:center;padding:16px;">${q ? 'لا توجد أصناف مطابقة للبحث' : 'لا توجد أصناف مسجّلة بعد — أضف أول صنف أعلاه'}</div>`;
       }
       const catSel = document.getElementById('new-it-cat');
       if (catSel) {
@@ -8003,7 +8043,12 @@
     }
 
     async function deleteStoreCategory(catId) {
-      if (!(await skyConfirm('هل أنت متأكد من حذف هذا الصنف؟'))) return;
+      const usedCnt = itemsList.filter(it => Number(it.category_id || 0) === Number(catId)).length;
+      if (usedCnt > 0) {
+        toast(`لا يمكن حذف هذا الصنف لارتباطه بـ ${fmt(usedCnt, 0)} مادة مسجّلة — عدّل صنف المواد أولاً.`, 'warning');
+        return;
+      }
+      if (!(await skyConfirm('هل أنت متأكد من حذف هذا الصنف؟', { title: 'حذف صنف', okText: 'حذف', tone: 'danger' }))) return;
       const { error } = await sb.from('categories').delete().eq('id', catId).eq('store_id', me.store_id);
       if (error) { toast(error.message, 'error'); return; }
       toast('تم حذف الصنف ✓', 'success');
@@ -8012,16 +8057,47 @@
 
     function renderUnitsUI() {
       const wrap = document.getElementById('units-chips-wrap');
+      const cntBadge = document.getElementById('units-count-badge');
+      const searchWrap = document.getElementById('units-search-wrap');
+      const q = normalizeSearchArabic(document.getElementById('units-search-inp')?.value || '');
+      if (cntBadge) cntBadge.textContent = `${fmt(unitsList.length, 0)} وحدة`;
+      if (searchWrap) searchWrap.classList.toggle('hidden', unitsList.length <= 8 && !q);
+
       if (wrap) {
-        wrap.innerHTML = unitsList.length
-          ? unitsList.map(u => `
-              <span class="cat-chip">
-                <span>📏 ${escapeHtml(u.name)}</span>
-                <button type="button" class="cat-chip-edit" onclick="editStoreUnit(${u.id})" title="تعديل اسم الوحدة">${UI_OUTLINE_ICONS.edit}</button>
-                <button type="button" class="cat-chip-del" onclick="deleteStoreUnit(${u.id})" title="حذف الوحدة">${UI_OUTLINE_ICONS.x}</button>
-              </span>
-            `).join('')
-          : '<span class="text-xs text-muted">لا توجد وحدات مسجّلة بعد</span>';
+        const countMap = new Map();
+        itemsList.forEach(it => {
+          const uid = Number(it.unit_id || 0);
+          if (uid) countMap.set(uid, (countMap.get(uid) || 0) + 1);
+        });
+        const fracPattern = /(كغ|كيلو|ليتر|لتر|متر|غرام|وزن|kg|liter|meter)/i;
+        const shown = q
+          ? unitsList.filter(u => normalizeSearchArabic(u.name).includes(q))
+          : unitsList;
+        wrap.innerHTML = shown.length
+          ? shown.map(u => {
+              const cnt = countMap.get(Number(u.id)) || 0;
+              const cntPill = cnt > 0
+                ? `<span class="ref-cnt-pill num">${fmt(cnt, 0)} ${cnt === 1 ? 'مادة' : 'مواد'}</span>`
+                : '<span class="ref-cnt-pill is-empty">غير مستخدمة</span>';
+              const fracLbl = fracPattern.test(String(u.name || '')) ? '⚖️ تقبل الكسور افتراضياً' : '🔢 أعداد صحيحة افتراضياً';
+              const usedCls = cnt > 0 ? 'is-used' : '';
+              return `
+                <div class="ref-list-row">
+                  <div class="ref-list-main">
+                    <div class="ref-list-ico" aria-hidden="true">📏</div>
+                    <div class="ref-list-info">
+                      <div class="ref-list-name">${escapeHtml(u.name)}</div>
+                      <div class="ref-list-meta">${cntPill}<span>• ${fracLbl}</span></div>
+                    </div>
+                  </div>
+                  <div class="ref-list-acts">
+                    <button type="button" class="ref-act-btn" onclick="editStoreUnit(${u.id})" title="تعديل اسم الوحدة" aria-label="تعديل">${UI_OUTLINE_ICONS.edit}</button>
+                    <button type="button" class="ref-act-btn del ${usedCls}" onclick="deleteStoreUnit(${u.id})" title="${cnt > 0 ? 'مستخدمة في مواد مسجّلة' : 'حذف الوحدة'}" aria-label="حذف">${UI_OUTLINE_ICONS.trash}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="text-sm text-muted" style="text-align:center;padding:16px;">${q ? 'لا توجد وحدات مطابقة للبحث' : 'لا توجد وحدات قياس مسجّلة بعد — أضف أول وحدة أعلاه'}</div>`;
       }
       const uSel = document.getElementById('new-it-unit');
       if (uSel) {
@@ -8075,7 +8151,12 @@
     }
 
     async function deleteStoreUnit(unitId) {
-      if (!(await skyConfirm('هل أنت متأكد من حذف هذه الوحدة؟'))) return;
+      const usedCnt = itemsList.filter(it => Number(it.unit_id || 0) === Number(unitId)).length;
+      if (usedCnt > 0) {
+        toast(`لا يمكن حذف هذه الوحدة لارتباطها بـ ${fmt(usedCnt, 0)} مادة مسجّلة.`, 'warning');
+        return;
+      }
+      if (!(await skyConfirm('هل أنت متأكد من حذف هذه الوحدة؟', { title: 'حذف وحدة قياس', okText: 'حذف', tone: 'danger' }))) return;
       const { error } = await sb.from('units').delete().eq('id', unitId).eq('store_id', me.store_id);
       if (error) { toast(error.message, 'error'); return; }
       toast('تم حذف الوحدة ✓', 'success');
@@ -9544,16 +9625,109 @@
       });
     }
 
-    // ---------------- STANDALONE PAYMENT DISCOUNT (حسم السداد داخل الزبائن والموردين) ----------------
+    // ---------------- UNIFIED PARTY SETTLEMENTS ENGINE (v70 — Square POS + Odoo) ----------------
+    let activePartySettlementTab = 'discount'; // 'discount' | 'writeoff' | 'recover'
+    let stlOptOpen = {
+      dsc: { date: false, notes: false },
+      bd: { date: false },
+      bdr: { date: false, notes: false }
+    };
+
+    function setPartySettlementTab(tab) {
+      const next = ['discount', 'writeoff', 'recover'].includes(tab) ? tab : 'discount';
+      activePartySettlementTab = next;
+      document.getElementById('stl-tab-btn-discount')?.classList.toggle('active', next === 'discount');
+      document.getElementById('stl-tab-btn-writeoff')?.classList.toggle('active', next === 'writeoff');
+      document.getElementById('stl-tab-btn-recover')?.classList.toggle('active', next === 'recover');
+
+      const dscWrap = document.getElementById('parties-sub-discount');
+      const bdWrap = document.getElementById('parties-sub-baddebt');
+      dscWrap?.classList.toggle('hidden', next !== 'discount');
+      bdWrap?.classList.toggle('hidden', next === 'discount');
+
+      if (next === 'discount') {
+        populateDiscountPartySelect();
+        renderDiscountImpactCard();
+      } else {
+        populateBadDebtSelectors();
+        setBadDebtTab(next);
+      }
+    }
+
+    function toggleStlOptDrawer(sec, key, forceOpen = null) {
+      if (!stlOptOpen[sec]) return;
+      const next = (forceOpen === null) ? !stlOptOpen[sec][key] : Boolean(forceOpen);
+      stlOptOpen[sec][key] = next;
+      document.getElementById(`stl-${sec}-drawer-${key}`)?.classList.toggle('hidden', !next);
+      syncStlOptChipsUI(sec);
+      if (next) {
+        const inpId = `${sec}-${key}`;
+        setTimeout(() => document.getElementById(inpId)?.focus(), 30);
+      }
+    }
+
+    function syncStlOptChipsUI(sec) {
+      const td = serverTodayStr || todayIso();
+      const dtVal = document.getElementById(`${sec}-date`)?.value || td;
+      const isCustomDt = Boolean(dtVal && dtVal !== td);
+      const dtChip = document.getElementById(`stl-${sec}-chip-date`);
+      if (dtChip) {
+        dtChip.classList.toggle('is-open', Boolean(stlOptOpen[sec]?.date));
+        dtChip.classList.toggle('is-active', isCustomDt);
+        dtChip.textContent = isCustomDt ? `📅 ${dtVal}` : '📅 التاريخ: اليوم';
+      }
+      if (sec === 'dsc' || sec === 'bdr') {
+        const nVal = (document.getElementById(`${sec}-notes`)?.value || '').trim();
+        const nChip = document.getElementById(`stl-${sec}-chip-notes`);
+        if (nChip) {
+          nChip.classList.toggle('is-open', Boolean(stlOptOpen[sec]?.notes));
+          nChip.classList.toggle('is-active', Boolean(nVal));
+          nChip.textContent = nVal ? '📝 ملاحظة ✓' : '+ ملاحظة / بيان';
+        }
+      }
+    }
+
+    function selectDiscountPartyFilter(flt) {
+      const sel = document.getElementById('dsc-pt-flt');
+      if (sel) sel.value = ['all', 'customer', 'supplier'].includes(flt) ? flt : 'all';
+      ['all', 'customer', 'supplier'].forEach(k => {
+        document.getElementById('btn-dsc-flt-' + k)?.classList.toggle('active', k === (sel?.value || 'all'));
+      });
+      populateDiscountPartySelect();
+    }
+
+    function calcSmartRoundingFraction(bal, curr) {
+      const n = Math.max(0, Number(bal || 0));
+      if (curr === 'USD') {
+        if (n <= 0.01) return 0;
+        const cents = roundClean(n - Math.floor(n), 2);
+        if (cents >= 0.01) return cents;
+        const mod5 = roundClean(n % 5, 2);
+        if (mod5 > 0.01 && mod5 < n) return mod5;
+        return roundClean(n, 2);
+      }
+      const r = Math.round(n);
+      if (r <= 0) return 0;
+      if (r % 1000 > 0) return r % 1000;
+      if (r % 5000 > 0) return r % 5000;
+      if (r % 10000 > 0) return r % 10000;
+      return r;
+    }
+
     function populateDiscountPartySelect() {
       const flt = document.getElementById('dsc-pt-flt')?.value || 'all';
+      ['all', 'customer', 'supplier'].forEach(k => {
+        document.getElementById('btn-dsc-flt-' + k)?.classList.toggle('active', k === flt);
+      });
       const sel = document.getElementById('dsc-pt-sel');
       if (!sel) return;
       const prev = sel.value;
       const list = partiesList.filter(p => flt === 'all' || p.party_type === flt);
       sel.innerHTML = '<option value="">-- اختر الزبون أو المورد --</option>' + list.map(p => {
         const tag = p.party_type === 'customer' ? 'زبون' : 'مورد';
-        return `<option value="${p.id}">${escapeHtml(p.name)} — ${tag} (${p.currency})</option>`;
+        const bal = getPartyBalanceVal(p);
+        const balStr = Math.abs(bal) > (p.currency === 'USD' ? 0.01 : 0.5) ? ` • ${fmtCurrVal(Math.abs(bal), p.currency)}` : '';
+        return `<option value="${p.id}">${escapeHtml(p.name)} — ${tag} (${p.currency})${escapeHtml(balStr)}</option>`;
       }).join('');
       if (prev && list.some(p => String(p.id) === prev)) sel.value = prev;
       onDiscountPartyChosen();
@@ -9562,21 +9736,113 @@
     function onDiscountPartyChosen() {
       const pid = Number(document.getElementById('dsc-pt-sel')?.value || 0);
       const p = partiesList.find(x => x.id === pid);
+      const bar = document.getElementById('dsc-pt-bar');
       const hint = document.getElementById('dsc-pt-hint');
       const amtLbl = document.getElementById('dsc-amt-lbl');
+      const currTag = document.getElementById('dsc-curr-tag');
+      const fracBtn = document.getElementById('btn-dsc-fill-frac');
+      const fullBtn = document.getElementById('btn-dsc-fill-full');
+
       if (!p) {
-        hint?.classList.add('hidden');
+        bar?.classList.add('hidden');
         if (amtLbl) amtLbl.textContent = 'قيمة الحسم';
+        if (currTag) currTag.textContent = '';
+        renderDiscountImpactCard();
         return;
       }
       const isCust = p.party_type === 'customer';
       const bal = getPartyBalanceVal(p);
-      const sideTxt = isCust ? (bal >= 0 ? 'لنا عنده' : 'له عندنا') : (bal >= 0 ? 'علينا له' : 'لنا عنده');
-      if (hint) {
-        hint.textContent = `الرصيد الحالي: ${fmtCurrVal(Math.abs(bal), p.currency)} (${sideTxt})`;
-        hint.classList.remove('hidden');
-      }
+      const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+      const sideTxt = isCust ? (bal > tol ? 'لنا عنده' : (bal < -tol ? 'له عندنا' : 'مصفّر')) : (bal > tol ? 'علينا له' : (bal < -tol ? 'سلفة لنا' : 'مصفّر'));
+      if (hint) hint.textContent = `الرصيد الحالي: ${fmtCurrVal(Math.abs(bal), p.currency)} (${sideTxt})`;
+      bar?.classList.remove('hidden');
       if (amtLbl) amtLbl.textContent = `قيمة الحسم (${p.currency === 'USD' ? '$' : 'ل.س'})`;
+      if (currTag) currTag.textContent = p.currency === 'USD' ? 'USD ($)' : 'SYP (ل.س)';
+
+      const hasPos = bal > tol;
+      const fracVal = hasPos ? calcSmartRoundingFraction(bal, p.currency) : 0;
+      const showFrac = hasPos && fracVal > tol && fracVal < bal - tol;
+      if (fracBtn) {
+        fracBtn.classList.toggle('hidden', !showFrac);
+        if (showFrac) fracBtn.textContent = `✨ تصفية الكسر (${fmtCurrVal(fracVal, p.currency)})`;
+      }
+      if (fullBtn) fullBtn.classList.toggle('hidden', !hasPos);
+      renderDiscountImpactCard();
+    }
+
+    function fillDiscountRoundingFraction() {
+      const pid = Number(document.getElementById('dsc-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      if (!p) return;
+      const bal = getPartyBalanceVal(p);
+      const frac = calcSmartRoundingFraction(bal, p.currency);
+      if (frac <= 0) return;
+      setFormattedNumInput('dsc-amt', p.currency === 'SYP' ? Math.round(frac) : roundClean(frac, 2));
+      pendingDscReqId = null;
+      renderDiscountImpactCard();
+    }
+
+    function fillDiscountFullBalance() {
+      const pid = Number(document.getElementById('dsc-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      if (!p) return;
+      const bal = getPartyBalanceVal(p);
+      const tol = p.currency === 'SYP' ? 0.5 : 0.01;
+      if (bal <= tol) { toast('لا يوجد رصيد مستحق لتصفيته', 'info'); return; }
+      setFormattedNumInput('dsc-amt', p.currency === 'SYP' ? Math.round(bal) : roundClean(bal, 2));
+      pendingDscReqId = null;
+      renderDiscountImpactCard();
+    }
+
+    function renderDiscountImpactCard() {
+      const pid = Number(document.getElementById('dsc-pt-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const amt = Math.max(0, parseNum(document.getElementById('dsc-amt')?.value));
+      const curr = p?.currency || 'SYP';
+      const heroVal = document.getElementById('stl-dsc-hero-val');
+      const heroSub = document.getElementById('stl-dsc-hero-sub');
+      const rowsEl = document.getElementById('stl-dsc-impact-rows');
+      const mobVal = document.getElementById('stl-dsc-mob-val');
+      const mobSub = document.getElementById('stl-dsc-mob-sub');
+      const postBtn = document.getElementById('btn-post-dsc');
+      const mobBtn = document.getElementById('btn-mob-post-dsc');
+      if (!heroVal || !rowsEl) return;
+
+      const valTxt = fmtCurrVal(amt, curr);
+      heroVal.textContent = valTxt;
+      if (mobVal) mobVal.textContent = valTxt;
+
+      let blocked = !p || amt <= 0;
+      const rows = [];
+      let subTxt = '';
+      if (p) {
+        const bal = getPartyBalanceVal(p);
+        const tol = curr === 'SYP' ? 0.5 : 0.01;
+        const isCust = p.party_type === 'customer';
+        const overCust = isCust && amt > bal + tol;
+        if (overCust) blocked = true;
+        const afterBal = bal - amt;
+        const afterTxt = overCust
+          ? 'يتجاوز الدين!'
+          : (Math.abs(afterBal) <= tol ? fmtCurrVal(0, curr) + ' (مصفّر)' : fmtCurrVal(Math.abs(afterBal), curr));
+        rows.push(buildCbImpactRowHtml(
+          `${isCust ? '👤' : '🚚'} ${p.name}`,
+          fmtCurrVal(Math.abs(bal), curr),
+          afterTxt,
+          overCust ? 'is-warn' : (amt > 0 ? 'is-good' : '')
+        ));
+        subTxt = overCust ? 'قيمة الحسم تتجاوز دين الزبون' : (isCust ? 'حسم مسموح به للزبون (بدون نقد)' : 'حسم مكتسب من المورد (بدون نقد)');
+        if (mobSub) mobSub.textContent = p.name;
+      } else {
+        rows.push('<div class="cb-imp-row"><span class="cb-imp-title text-muted">اختر زبوناً أو مورّداً لعرض أثر الحسم</span></div>');
+        if (mobSub) mobSub.textContent = 'اختر الحساب أولاً';
+      }
+
+      if (heroSub) { heroSub.textContent = subTxt; heroSub.classList.toggle('hidden', !subTxt); }
+      rowsEl.innerHTML = rows.join('');
+      if (postBtn && !submitLocks.dsc) postBtn.disabled = blocked;
+      if (mobBtn && !submitLocks.dsc) mobBtn.disabled = blocked;
+      syncStlOptChipsUI('dsc');
     }
 
     async function postStandalonePaymentDiscount() {
@@ -9608,8 +9874,11 @@
       pendingDscReqId = null;
       document.getElementById('dsc-amt').value = '';
       document.getElementById('dsc-notes').value = '';
+      stlOptOpen.dsc = { date: false, notes: false };
+      document.getElementById('stl-dsc-drawer-date')?.classList.add('hidden');
+      document.getElementById('stl-dsc-drawer-notes')?.classList.add('hidden');
       await refreshAfterTransaction({ items: false, invoices: false });
-      onDiscountPartyChosen();
+      populateDiscountPartySelect();
     }
 
     // ---------------- شطب الديون المتعذّرة وتحصيلها لاحقاً (للمالك فقط) ----------------
@@ -9622,8 +9891,30 @@
       document.getElementById('bd-tab-writeoff')?.classList.toggle('hidden', activeBadDebtTab !== 'writeoff');
       document.getElementById('bd-tab-recover')?.classList.toggle('hidden', activeBadDebtTab !== 'recover');
       if (switched) resetBadDebtForms(activeBadDebtTab);
-      if (activeBadDebtTab === 'writeoff') onBadDebtCustomerChosen();
-      else onBadDebtRecoveryCustomerChosen();
+      if (activeBadDebtTab === 'writeoff') { onBadDebtCustomerChosen(); renderBadDebtImpactCard(); }
+      else { onBadDebtRecoveryCustomerChosen(); renderBadDebtRecImpactCard(); }
+    }
+
+    function applyBadDebtReasonPreset(txt) {
+      const el = document.getElementById('bd-reason');
+      if (el) el.value = txt;
+      document.querySelectorAll('#bd-reason-presets .mov-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === txt || txt.startsWith(btn.textContent.trim()));
+      });
+      renderBadDebtImpactCard();
+    }
+
+    function selectBdrCurrPill(curr) {
+      const sel = document.getElementById('bdr-curr');
+      if (sel) sel.value = curr === 'USD' ? 'USD' : 'SYP';
+      syncBdrCurrPills();
+      renderBadDebtRecImpactCard();
+    }
+
+    function syncBdrCurrPills() {
+      const cur = document.getElementById('bdr-curr')?.value || 'SYP';
+      document.getElementById('btn-bdr-curr-syp')?.classList.toggle('active', cur !== 'USD');
+      document.getElementById('btn-bdr-curr-usd')?.classList.toggle('active', cur === 'USD');
     }
 
     function populateBadDebtSelectors() {
@@ -9646,7 +9937,7 @@
           `<option value="${p.id}">${escapeHtml(p.name)} (${p.currency})</option>`
         ).join('');
         if (prev && custs.some(p => String(p.id) === prev)) bdrSel.value = prev;
-        if (activeStoreSec === 'parties' && activePartiesSub === 'baddebt' && activeBadDebtTab === 'recover') {
+        if (activeStoreSec === 'parties' && activePartiesSub === 'settlements' && activePartySettlementTab === 'recover') {
           onBadDebtRecoveryCustomerChosen();
         }
       }
@@ -9659,9 +9950,12 @@
       const hint = document.getElementById('bd-cust-hint');
       const fillBtn = document.getElementById('btn-bd-fill-full');
       const amtLbl = document.getElementById('bd-amt-lbl');
+      const currTag = document.getElementById('bd-curr-tag');
       if (!p) {
         bar?.classList.add('hidden');
         if (amtLbl) amtLbl.textContent = 'مبلغ الشطب';
+        if (currTag) currTag.textContent = '';
+        renderBadDebtImpactCard();
         return;
       }
       const bal = getPartyBalanceVal(p);
@@ -9671,6 +9965,8 @@
       bar?.classList.remove('hidden');
       fillBtn?.classList.toggle('hidden', bal <= tol);
       if (amtLbl) amtLbl.textContent = `مبلغ الشطب (${p.currency === 'USD' ? '$' : 'ل.س'})`;
+      if (currTag) currTag.textContent = p.currency === 'USD' ? 'USD ($)' : 'SYP (ل.س)';
+      renderBadDebtImpactCard();
     }
 
     function fillFullBadDebt() {
@@ -9682,6 +9978,55 @@
       if (bal <= tol) { toast('لا يوجد دين مستحق على هذا الزبون لشطبه', 'info'); return; }
       setFormattedNumInput('bd-amt', p.currency === 'SYP' ? Math.round(bal) : roundClean(bal, 2));
       pendingBadDebtReqId = null;
+      renderBadDebtImpactCard();
+    }
+
+    function renderBadDebtImpactCard() {
+      const pid = Number(document.getElementById('bd-cust-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const amt = Math.max(0, parseNum(document.getElementById('bd-amt')?.value));
+      const reason = (document.getElementById('bd-reason')?.value || '').trim();
+      const curr = p?.currency || 'SYP';
+      const heroVal = document.getElementById('stl-bd-hero-val');
+      const heroSub = document.getElementById('stl-bd-hero-sub');
+      const rowsEl = document.getElementById('stl-bd-impact-rows');
+      const mobVal = document.getElementById('stl-bd-mob-val');
+      const mobSub = document.getElementById('stl-bd-mob-sub');
+      const postBtn = document.getElementById('btn-post-bd');
+      const mobBtn = document.getElementById('btn-mob-post-bd');
+      if (!heroVal || !rowsEl) return;
+
+      const valTxt = fmtCurrVal(amt, curr);
+      heroVal.textContent = valTxt;
+      if (mobVal) mobVal.textContent = valTxt;
+
+      let blocked = !p || amt <= 0;
+      const rows = [];
+      let subTxt = '';
+      if (p) {
+        const bal = getPartyBalanceVal(p);
+        const tol = curr === 'SYP' ? 0.5 : 0.01;
+        const over = amt > bal + tol;
+        if (over || bal <= tol) blocked = true;
+        const remAfter = Math.max(0, bal - amt);
+        rows.push(buildCbImpactRowHtml(
+          `👤 ${p.name}`,
+          fmtCurrVal(Math.max(0, bal), curr),
+          over ? 'يتجاوز الدين!' : fmtCurrVal(remAfter, curr),
+          over ? 'is-warn' : ''
+        ));
+        subTxt = over ? 'مبلغ الشطب يتجاوز الدين المستحق' : (reason ? `السبب: ${reason}` : 'اختر أو اكتب سبب الشطب قبل الاعتماد');
+        if (mobSub) mobSub.textContent = p.name;
+      } else {
+        rows.push('<div class="cb-imp-row"><span class="cb-imp-title text-muted">اختر زبوناً لعرض أثر شطب الدين</span></div>');
+        if (mobSub) mobSub.textContent = 'اختر الزبون أولاً';
+      }
+
+      if (heroSub) { heroSub.textContent = subTxt; heroSub.classList.toggle('hidden', !subTxt); }
+      rowsEl.innerHTML = rows.join('');
+      if (postBtn && !submitLocks.bad_debt) postBtn.disabled = blocked;
+      if (mobBtn && !submitLocks.bad_debt) mobBtn.disabled = blocked;
+      syncStlOptChipsUI('bd');
     }
 
     async function postBadDebtWriteOff() {
@@ -9695,7 +10040,7 @@
       if (!p) { toast('اختر الزبون أولاً', 'error'); return; }
       if (amt <= 0) { toast('أدخل مبلغ الشطب أكبر من صفر', 'error'); return; }
       if (!reason) {
-        toast('يرجى كتابة سبب شطب الدين (إلزامي)', 'error');
+        toast('يرجى اختيار أو كتابة سبب شطب الدين (إلزامي)', 'error');
         document.getElementById('bd-reason')?.focus();
         return;
       }
@@ -9724,8 +10069,12 @@
       pendingBadDebtReqId = null;
       document.getElementById('bd-amt').value = '';
       document.getElementById('bd-reason').value = '';
+      document.querySelectorAll('#bd-reason-presets .mov-chip').forEach(b => b.classList.remove('active'));
+      stlOptOpen.bd.date = false;
+      document.getElementById('stl-bd-drawer-date')?.classList.add('hidden');
       await refreshAfterTransaction({ items: false, invoices: false });
       populateBadDebtSelectors();
+      renderBadDebtImpactCard();
     }
 
     async function onBadDebtRecoveryCustomerChosen() {
@@ -9739,14 +10088,19 @@
       if (!p) {
         bar?.classList.add('hidden');
         fillBtn?.classList.add('hidden');
+        renderBadDebtRecImpactCard();
         return;
       }
       const currSel = document.getElementById('bdr-curr');
-      if (currSel && (p.currency === 'SYP' || p.currency === 'USD')) currSel.value = p.currency;
+      if (currSel && (p.currency === 'SYP' || p.currency === 'USD')) {
+        currSel.value = p.currency;
+        syncBdrCurrPills();
+      }
 
       if (hint) hint.textContent = 'جاري فحص الديون المشطوبة سابقاً لهذا الزبون...';
       bar?.classList.remove('hidden');
       fillBtn?.classList.add('hidden');
+      renderBadDebtRecImpactCard();
 
       try {
         const { data, error } = await sb
@@ -9759,6 +10113,7 @@
 
         if (error) {
           if (hint) hint.textContent = `العملة المعتادة للزبون: ${p.currency === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)'}`;
+          renderBadDebtRecImpactCard();
           return;
         }
         let bdAmt = 0;
@@ -9773,30 +10128,87 @@
         if (bdAmt > tol) {
           if (hint) {
             hint.textContent = recAmt > tol
-              ? `مشطوب سابقاً: ${fmtCurrVal(bdAmt, p.currency)} • محصّل منه: ${fmtCurrVal(recAmt, p.currency)} • المتبقي: ${fmtCurrVal(rem, p.currency)}`
-              : `إجمالي الديون المشطوبة سابقاً لهذا الزبون: ${fmtCurrVal(bdAmt, p.currency)}`;
+              ? `مشطوب: ${fmtCurrVal(bdAmt, p.currency)} • محصّل: ${fmtCurrVal(recAmt, p.currency)} • متبقي: ${fmtCurrVal(rem, p.currency)}`
+              : `إجمالي الديون المشطوبة سابقاً: ${fmtCurrVal(bdAmt, p.currency)}`;
           }
           if (rem > tol) {
             lastBadDebtRemInfo = { amount: rem, currency: p.currency };
             fillBtn?.classList.remove('hidden');
           }
         } else {
-          if (hint) hint.textContent = 'لا توجد سندات شطب سابقة مسجّلة على النظام لهذا الزبون (يمكنك تسجيل تحصيل لدين قديم قبل النظام)';
+          if (hint) hint.textContent = 'لا توجد سندات شطب سابقة مسجّلة على النظام (يمكن تسجيل تحصيل دين قديم)';
         }
       } catch {
         if (hint) hint.textContent = `العملة المعتادة للزبون: ${p.currency === 'USD' ? 'دولار ($)' : 'ليرة (ل.س)'}`;
       }
+      renderBadDebtRecImpactCard();
     }
 
     function fillRemainingWrittenOffDebt() {
       if (!lastBadDebtRemInfo) return;
       const cSel = document.getElementById('bdr-curr');
-      if (cSel) cSel.value = lastBadDebtRemInfo.currency;
+      if (cSel) { cSel.value = lastBadDebtRemInfo.currency; syncBdrCurrPills(); }
       const val = lastBadDebtRemInfo.currency === 'SYP'
         ? Math.round(lastBadDebtRemInfo.amount)
         : roundClean(lastBadDebtRemInfo.amount, 2);
       setFormattedNumInput('bdr-amt', val);
       pendingBadDebtRecReqId = null;
+      renderBadDebtRecImpactCard();
+    }
+
+    function renderBadDebtRecImpactCard() {
+      syncBdrCurrPills();
+      const pid = Number(document.getElementById('bdr-cust-sel')?.value || 0);
+      const p = partiesList.find(x => x.id === pid);
+      const curr = document.getElementById('bdr-curr')?.value || 'SYP';
+      const amt = Math.max(0, parseNum(document.getElementById('bdr-amt')?.value));
+      const curCb = Number(curr === 'USD' ? (cashboxes.USD || 0) : (cashboxes.SYP || 0));
+
+      const availEl = document.getElementById('bdr-avail-cb');
+      if (availEl) availEl.textContent = `الرصيد: ${fmtCurrVal(curCb, curr)}`;
+
+      const heroVal = document.getElementById('stl-bdr-hero-val');
+      const heroSub = document.getElementById('stl-bdr-hero-sub');
+      const rowsEl = document.getElementById('stl-bdr-impact-rows');
+      const mobVal = document.getElementById('stl-bdr-mob-val');
+      const mobSub = document.getElementById('stl-bdr-mob-sub');
+      const postBtn = document.getElementById('btn-post-bdr');
+      const mobBtn = document.getElementById('btn-mob-post-bdr');
+      if (!heroVal || !rowsEl) return;
+
+      const valTxt = fmtCurrVal(amt, curr);
+      heroVal.textContent = valTxt;
+      if (mobVal) mobVal.textContent = valTxt;
+
+      const rows = [
+        buildCbImpactRowHtml(
+          curr === 'USD' ? '💲 صندوق الدولار' : '💵 صندوق الليرة',
+          fmtCurrVal(curCb, curr),
+          fmtCurrVal(curCb + amt, curr),
+          amt > 0 ? 'is-good' : ''
+        )
+      ];
+      if (lastBadDebtRemInfo && lastBadDebtRemInfo.currency === curr) {
+        const remAfter = Math.max(0, lastBadDebtRemInfo.amount - amt);
+        rows.push(buildCbImpactRowHtml(
+          '🚫 المتبقي من المشطوب',
+          fmtCurrVal(lastBadDebtRemInfo.amount, curr),
+          fmtCurrVal(remAfter, curr),
+          amt > 0 ? 'is-good' : ''
+        ));
+      }
+      if (heroSub) {
+        const s = p ? `تحصيل مسترد من: ${p.name}` : 'اختر الزبون أولاً';
+        heroSub.textContent = s;
+        heroSub.classList.remove('hidden');
+      }
+      if (mobSub) mobSub.textContent = p ? p.name : 'اختر الزبون أولاً';
+      rowsEl.innerHTML = rows.join('');
+
+      const blocked = !p || amt <= 0;
+      if (postBtn && !submitLocks.bad_debt_rec) postBtn.disabled = blocked;
+      if (mobBtn && !submitLocks.bad_debt_rec) mobBtn.disabled = blocked;
+      syncStlOptChipsUI('bdr');
     }
 
     async function postBadDebtRecovery() {
@@ -9826,6 +10238,9 @@
       pendingBadDebtRecReqId = null;
       document.getElementById('bdr-amt').value = '';
       document.getElementById('bdr-notes').value = '';
+      stlOptOpen.bdr = { date: false, notes: false };
+      document.getElementById('stl-bdr-drawer-date')?.classList.add('hidden');
+      document.getElementById('stl-bdr-drawer-notes')?.classList.add('hidden');
       await refreshAfterTransaction({ items: false, invoices: false });
       onBadDebtRecoveryCustomerChosen();
     }
@@ -11747,8 +12162,7 @@
       document.getElementById('parties-sub-add-new')?.classList.add('hidden');
       document.getElementById('parties-sub-directory')?.classList.add('hidden');
       document.getElementById('parties-sub-statement')?.classList.add('hidden');
-      document.getElementById('parties-sub-discount')?.classList.add('hidden');
-      document.getElementById('parties-sub-baddebt')?.classList.add('hidden');
+      document.getElementById('parties-sub-settlements')?.classList.add('hidden');
       const titleTxt = me?.role === 'owner' ? 'الزبائن والموردون' : 'الزبائن';
       document.getElementById('sub-screen-title').textContent = titleTxt;
       if (pushHist) pushAppHistoryState({ sec: 'parties', sub: 'hub', title: titleTxt });
@@ -11756,7 +12170,10 @@
 
     function openPartiesSub(subKey, preselectPartyId = null, fromPop = false) {
       if (subKey === 'add') subKey = 'add_hub';
-      if ((subKey === 'discount' || subKey === 'baddebt') && me?.role !== 'owner') subKey = 'add_hub';
+      let initialStlTab = 'discount';
+      if (subKey === 'discount') { subKey = 'settlements'; initialStlTab = 'discount'; }
+      else if (subKey === 'baddebt') { subKey = 'settlements'; initialStlTab = 'writeoff'; }
+      if (subKey === 'settlements' && me?.role !== 'owner') subKey = 'add_hub';
       activePartiesSub = subKey;
       closeEditPartyCard();
       document.getElementById('parties-hub')?.classList.add('hidden');
@@ -11764,8 +12181,7 @@
       document.getElementById('parties-sub-add-new')?.classList.toggle('hidden', subKey !== 'add_new');
       document.getElementById('parties-sub-directory')?.classList.toggle('hidden', subKey !== 'directory');
       document.getElementById('parties-sub-statement')?.classList.toggle('hidden', subKey !== 'statement');
-      document.getElementById('parties-sub-discount')?.classList.toggle('hidden', subKey !== 'discount');
-      document.getElementById('parties-sub-baddebt')?.classList.toggle('hidden', subKey !== 'baddebt');
+      document.getElementById('parties-sub-settlements')?.classList.toggle('hidden', subKey !== 'settlements');
       let titleTxt = 'الزبائن والموردون';
       if (subKey === 'add_hub') {
         titleTxt = me?.role === 'owner' ? 'إضافة ودليل الحسابات' : 'إضافة ودليل الزبائن';
@@ -11787,16 +12203,12 @@
         document.getElementById('sub-screen-title').textContent = titleTxt;
         populateStatementPartySelect(preselectPartyId);
         loadPartyStatement();
-      } else if (subKey === 'discount') {
-        titleTxt = 'حسم سداد وتصفية كسور';
+      } else if (subKey === 'settlements') {
+        titleTxt = 'تسويات وتصفية الذمم';
         document.getElementById('sub-screen-title').textContent = titleTxt;
         resetPaymentDiscountForm();
-      } else if (subKey === 'baddebt') {
-        titleTxt = 'شطب ديون متعذّرة';
-        document.getElementById('sub-screen-title').textContent = titleTxt;
-        populateBadDebtSelectors();
         resetBadDebtForms();
-        setBadDebtTab('writeoff');
+        setPartySettlementTab(initialStlTab);
       }
       if (!fromPop) {
         pushAppHistoryState({ sec: 'parties', sub: subKey, partyId: preselectPartyId, title: titleTxt });
@@ -13828,6 +14240,9 @@
       });
       const dtEl = document.getElementById('dsc-date');
       if (dtEl) dtEl.value = baseToday;
+      stlOptOpen.dsc = { date: false, notes: false };
+      document.getElementById('stl-dsc-drawer-date')?.classList.add('hidden');
+      document.getElementById('stl-dsc-drawer-notes')?.classList.add('hidden');
       onDiscountPartyChosen();
     }
 
@@ -13856,6 +14271,15 @@
         if (d2) d2.value = baseToday;
         document.getElementById('bdr-cust-bar')?.classList.add('hidden');
         document.getElementById('btn-bdr-fill-rem')?.classList.add('hidden');
+        stlOptOpen.bdr = { date: false, notes: false };
+        document.getElementById('stl-bdr-drawer-date')?.classList.add('hidden');
+        document.getElementById('stl-bdr-drawer-notes')?.classList.add('hidden');
+        syncBdrCurrPills();
+      }
+      if (!tabOnly || tabOnly === 'writeoff') {
+        stlOptOpen.bd = { date: false };
+        document.getElementById('stl-bd-drawer-date')?.classList.add('hidden');
+        document.querySelectorAll('#bd-reason-presets .mov-chip').forEach(b => b.classList.remove('active'));
       }
     }
 
