@@ -3683,3 +3683,594 @@
     body.theme-dark .cpl-opts-row { background: #102238; border-color: #234060; }
     body.theme-dark .cpl-opt-check { color: #dbeafe; }
     body.theme-dark .cpl-preview-banner { background: linear-gradient(90deg, #102035 0%, #163354 100%); border-color: #24486e; border-right-color: #38bdf8; }
+
+    /* =====================================================================
+       v58: SQUARE POS (MOBILE) + ODOO (DESKTOP) HYBRID INVOICE REDESIGN
+       & EDITORIAL A4 INVOICE PRINT TEMPLATE
+    ===================================================================== */
+    .inv-compact-hdr-card { padding: 10px 12px; margin-bottom: 10px; }
+    .inv-hdr-toggle-btn { min-height: 30px !important; padding: 3px 10px !important; font-size: 12px !important; flex-shrink: 0; }
+    .inv-hdr-chip.chip-bal {
+      background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; font-weight: 800;
+    }
+
+    /* Responsive Workspace Grid: 1-Col Mobile (Square) -> 2-Col Laptop (Odoo 64% / 36%) */
+    .inv-workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      padding-bottom: 84px;
+    }
+    .inv-main-col, .inv-checkout-col { min-width: 0; }
+    .inv-card-slim-title { margin-bottom: 9px !important; padding-bottom: 7px !important; }
+    .inv-entry-card { padding: 12px 13px; }
+    .inv-checkout-card { padding: 13px; }
+
+    /* Compact Entry Row + Quick Quantity Stepper (- / qty / +) */
+    .inv-entry-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    .inv-entry-qty-cell { grid-column: 1 / -1; }
+    .inv-entry-act-cell { grid-column: 1 / -1; }
+    .inv-entry-act-spacer { display: none; }
+    .inv-add-btn { width: 100%; flex: 1; }
+    .inv-qty-stepper {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 42px;
+      align-items: stretch;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fcff;
+    }
+    .inv-qty-stepper input {
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      text-align: center !important;
+      padding: 6px 4px !important;
+      min-height: 42px;
+      font-size: 15px;
+      background: transparent !important;
+    }
+    .inv-step-btn {
+      min-height: 42px;
+      padding: 0;
+      border-radius: 0;
+      background: #edf7fd;
+      color: var(--secondary);
+      font-size: 19px;
+      font-weight: 800;
+      border-left: 1px solid var(--border);
+    }
+    .inv-step-btn.plus {
+      border-left: none;
+      border-right: 1px solid var(--border);
+      color: var(--primary-dark);
+    }
+    .inv-step-btn:active { background: #bae6fd; transform: none; }
+
+    /* Line Items: Mobile Clean Cards + Inline Stepper + Below-Cost Highlight */
+    .inv-cart-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 10px 11px;
+      background: #fbfdff;
+      border: 1px solid #cbe6f7;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);
+    }
+    .inv-cart-row.is-below-cost {
+      background: #fff5f5;
+      border-color: #fca5a5;
+      border-right: 4px solid #dc2626;
+    }
+    .inv-cart-row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .inv-cart-row-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .inv-cart-inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #bae0f5;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .inv-row-step-btn {
+      width: 30px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0;
+      border-radius: 0;
+      background: #edf7fd;
+      color: var(--secondary);
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .inv-row-step-btn:active { background: #bae6fd; transform: none; }
+    .inv-row-step-val {
+      min-width: 36px;
+      padding: 0 6px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .inv-cost-warn-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+    .num-dec-sm { font-size: 0.78em; opacity: 0.82; }
+
+    /* Desktop Odoo Table (Hidden on Mobile, Shown on >= 960px) */
+    .inv-odoo-table-wrap { display: none; }
+
+    /* Progressive Disclosure Optional Chips */
+    .inv-opt-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px dashed #cbe6f7;
+    }
+    .inv-opt-chip {
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1.5px dashed #93c5e6;
+      background: #f8fcff;
+      color: var(--secondary);
+      gap: 5px;
+    }
+    .inv-opt-chip:hover { border-color: var(--primary); background: #edf7fd; }
+    .inv-opt-chip.is-open { border-style: solid; border-color: var(--primary); background: #edf7fd; color: var(--primary-dark); }
+    .inv-opt-chip.is-active {
+      border-style: solid;
+      border-color: var(--primary);
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+    }
+    .inv-opt-drawer {
+      margin-top: 9px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae0f5;
+    }
+    .inv-opt-drawer-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .inv-drawer-close {
+      min-height: 28px;
+      padding: 2px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1px solid #bae0f5;
+      color: var(--muted);
+    }
+
+    /* Checkout Card & Square One-Tap Settle Tabs */
+    .inv-summary-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .inv-sum-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .inv-net-hero {
+      font-size: clamp(18px, 5vw, 22px) !important;
+      font-weight: 800;
+    }
+    .inv-quick-settle-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .inv-settle-btn {
+      min-height: 40px;
+      padding: 6px 5px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #edf7fd;
+      color: var(--secondary);
+      border: 1.5px solid #bae0f5;
+      white-space: nowrap;
+    }
+    .inv-settle-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22);
+    }
+    .inv-settle-btn.active.is-credit {
+      background: #d97706;
+      border-color: #d97706;
+    }
+    .inv-cash-full-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--tone-green-bg);
+      border: 1px solid var(--tone-green-bd);
+      color: var(--tone-green-ink);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    /* Mobile Sticky Checkout Bar (Fixed cleanly above .bottom-nav) */
+    .inv-mobile-sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(61px + env(safe-area-inset-bottom));
+      z-index: 44;
+      background: rgba(248, 252, 255, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1.5px solid #bae0f5;
+      box-shadow: 0 -5px 18px rgba(12, 74, 110, 0.14);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    body.inv-kb-open .inv-mobile-sticky-bar {
+      transform: translateY(120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .inv-mob-sticky-info { min-width: 0; }
+    .inv-mob-sticky-net {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .inv-mob-sticky-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inv-mob-sticky-acts {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .inv-mob-pdf-btn {
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 11px;
+    }
+    .inv-mob-post-btn {
+      min-height: 44px;
+      padding: 8px 18px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Desktop / Laptop >= 960px (Odoo 2-Column Layout + Clean Table) */
+    @media (min-width: 960px) {
+      .inv-workspace-grid {
+        grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+        align-items: start;
+        gap: 14px;
+        padding-bottom: 18px;
+      }
+      .inv-checkout-col {
+        position: sticky;
+        top: 86px;
+      }
+      .inv-mobile-sticky-bar { display: none !important; }
+      .inv-entry-row {
+        grid-template-columns: 148px minmax(105px, 1fr) minmax(110px, 1fr) auto;
+        gap: 9px;
+      }
+      .inv-entry-qty-cell, .inv-entry-act-cell { grid-column: auto; }
+      .inv-entry-act-spacer { display: block; }
+      .inv-add-btn { min-width: 108px; }
+      #inv-cart-list { display: none; }
+      .inv-odoo-table-wrap {
+        display: block;
+        border: 1px solid #d8edf9;
+        border-radius: 11px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      .inv-odoo-table {
+        width: 100%;
+        min-width: 0 !important;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      .inv-odoo-table th {
+        background: #edf7fd;
+        color: var(--secondary);
+        font-weight: 800;
+        padding: 8px 10px;
+        border-bottom: 1.5px solid #cbe6f7;
+        text-align: right;
+      }
+      .inv-odoo-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e6f2fa;
+        vertical-align: middle;
+        white-space: normal;
+      }
+      .inv-odoo-table tbody tr:last-child td { border-bottom: none; }
+      .inv-odoo-table tbody tr.editing td { background: #e0f2fe; }
+      .inv-odoo-table tbody tr.is-below-cost td { background: #fff5f5; }
+    }
+
+    /* Editorial A4 Invoice Print Template (Odoo Clean White Paper) */
+    .ed-inv-hdr {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #cbd5e1;
+    }
+    .ed-inv-shop { font-size: 20px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .ed-inv-shop-sub { font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.5; }
+    .ed-inv-meta { text-align: left; font-size: 12px; color: #334155; line-height: 1.55; flex-shrink: 0; }
+    .ed-inv-title { font-size: 16.5px; font-weight: 800; color: #0369a1; margin-bottom: 2px; }
+    .ed-inv-party-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #1e293b;
+    }
+    .ed-inv-table {
+      width: 100% !important;
+      min-width: 0 !important;
+      border-collapse: collapse !important;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .ed-inv-table thead { display: table-header-group !important; }
+    .ed-inv-table tbody { display: table-row-group !important; }
+    .ed-inv-table tr { display: table-row !important; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+    .ed-inv-table th {
+      display: table-cell !important;
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      font-weight: 800;
+      padding: 8px 9px !important;
+      border-top: 1.5px solid #94a3b8 !important;
+      border-bottom: 1.5px solid #94a3b8 !important;
+      border-left: none !important;
+      border-right: none !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+    }
+    .ed-inv-table th.col-desc { text-align: right !important; }
+    .ed-inv-table td {
+      display: table-cell !important;
+      padding: 7px 9px !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+      text-align: center !important;
+      color: #0f172a !important;
+      white-space: nowrap !important;
+    }
+    .ed-inv-table td.col-desc {
+      text-align: right !important;
+      white-space: normal !important;
+      min-width: 180px;
+    }
+    .ed-inv-table td::before { content: none !important; display: none !important; }
+    .ed-inv-bottom {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .ed-inv-notes-col {
+      flex: 1;
+      min-width: 220px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.65;
+    }
+    .ed-inv-internal-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .ed-inv-totals-card {
+      width: 280px;
+      max-width: 100%;
+      margin-right: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .ed-tot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .ed-tot-row:last-child { border-bottom: none; }
+    .ed-tot-row.is-net {
+      background: #f0f9ff;
+      color: #0c4a6e;
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 8px 11px;
+      border-top: 1.5px solid #0284c7;
+      border-bottom: 1.5px solid #bae6fd;
+    }
+    .ed-tot-row.is-rem {
+      background: #fffbeb;
+      color: #92400e;
+      font-weight: 800;
+    }
+    .ed-inv-footer {
+      margin-top: 18px;
+      padding-top: 9px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #64748b;
+      gap: 10px;
+    }
+
+    /* Dark Mode Parity for v58 Invoice Components */
+    body.theme-dark .inv-hdr-chip.chip-bal {
+      background: #153557; color: #7dd3fc; border-color: #2e6ca3;
+    }
+    body.theme-dark .inv-qty-stepper {
+      background: #0e1c2f; border-color: #264568;
+    }
+    body.theme-dark .inv-step-btn {
+      background: #152b45; color: #dbeafe; border-color: #264568;
+    }
+    body.theme-dark .inv-step-btn.plus { color: #7dd3fc; }
+    body.theme-dark .inv-step-btn:active { background: #1e3f66; }
+    body.theme-dark .inv-cart-row {
+      background: #0f2034; border-color: #244366;
+    }
+    body.theme-dark .inv-cart-row.is-below-cost {
+      background: #331720; border-color: #993448; border-right-color: #f87171;
+    }
+    body.theme-dark .inv-cart-inline-stepper {
+      background: #0e1c2f; border-color: #26486e;
+    }
+    body.theme-dark .inv-row-step-btn {
+      background: #152d4a; color: #dbeafe;
+    }
+    body.theme-dark .inv-row-step-val { color: #e6f1ff; }
+    body.theme-dark .inv-cost-warn-pill {
+      background: #3b1822; color: #fca5a5; border-color: #7f2b3c;
+    }
+    body.theme-dark .inv-opt-chips-row { border-top-color: #234060; }
+    body.theme-dark .inv-opt-chip {
+      background: #0f2034; border-color: #29527a; color: #cfe4fa;
+    }
+    body.theme-dark .inv-opt-chip.is-open,
+    body.theme-dark .inv-opt-chip.is-active {
+      background: #163659; border-color: #38bdf8; color: #e0f2fe;
+    }
+    body.theme-dark .inv-opt-drawer {
+      background: #10243b; border-color: #264c73;
+    }
+    body.theme-dark .inv-drawer-close {
+      background: #153150; border-color: #285680; color: #9ec0e0;
+    }
+    body.theme-dark .inv-settle-btn {
+      background: #102136; color: #cfe4fa; border-color: #254466;
+    }
+    body.theme-dark .inv-settle-btn.active {
+      background: #0284c7; color: #ffffff; border-color: #38bdf8;
+    }
+    body.theme-dark .inv-settle-btn.active.is-credit {
+      background: #b45309; border-color: #f59e0b;
+    }
+    body.theme-dark .inv-mobile-sticky-bar {
+      background: rgba(12, 26, 44, 0.96);
+      border-top-color: #25486e;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.45);
+    }
+    body.theme-dark .inv-mob-sticky-net { color: #7dd3fc; }
+    @media (min-width: 960px) {
+      body.theme-dark .inv-odoo-table-wrap { background: #0f1e30; border-color: #234060; }
+      body.theme-dark .inv-odoo-table th { background: #162c47; border-bottom-color: #244366; color: #cfe6ff; }
+      body.theme-dark .inv-odoo-table td { border-bottom-color: #1b3452; color: #e6f1ff; }
+      body.theme-dark .inv-odoo-table tbody tr.editing td { background: #173659; }
+      body.theme-dark .inv-odoo-table tbody tr.is-below-cost td { background: #331720; }
+    }
+    /* Keep Editorial Invoice PDF strictly crisp white paper in dark mode */
+    body.theme-dark #pdf-print-sheet .ed-inv-shop,
+    body.theme-dark #pdf-print-sheet .ed-inv-table td { color: #0f172a !important; }
+    body.theme-dark #pdf-print-sheet .ed-inv-title { color: #0369a1 !important; }
+    body.theme-dark #pdf-print-sheet .ed-inv-shop-sub,
+    body.theme-dark #pdf-print-sheet .ed-inv-meta,
+    body.theme-dark #pdf-print-sheet .ed-inv-notes-col,
+    body.theme-dark #pdf-print-sheet .ed-tot-row { color: #334155 !important; }
+    body.theme-dark #pdf-print-sheet .ed-inv-party-strip,
+    body.theme-dark #pdf-print-sheet .ed-inv-internal-box { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
+    body.theme-dark #pdf-print-sheet .ed-inv-table th { background: #f1f5f9 !important; color: #0f172a !important; border-color: #94a3b8 !important; }
+    body.theme-dark #pdf-print-sheet .ed-inv-totals-card { background: #ffffff !important; border-color: #cbd5e1 !important; }
+    body.theme-dark #pdf-print-sheet .ed-tot-row.is-net { background: #f0f9ff !important; color: #0c4a6e !important; }
+    body.theme-dark #pdf-print-sheet .ed-tot-row.is-rem { background: #fffbeb !important; color: #92400e !important; }

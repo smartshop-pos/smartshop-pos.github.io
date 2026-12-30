@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v57d -->
+<!-- SMART SHOP POS Multi-Tenant PWA v58 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=57" />
+  <link rel="stylesheet" href="styles.css?v=58" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v57d):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v58):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v57d]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v58]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -264,7 +264,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v57d</span>
+          <span class="login-ver-badge" dir="ltr">v58</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -284,7 +284,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v57d وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v58 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -317,6 +317,7 @@
     <div id="pdf-preview-bar" class="pdf-modal-bar">
       <span class="pdf-modal-bar-title">📄 معاينة PDF</span>
       <div class="pdf-modal-actions">
+        <button type="button" id="btn-pdf-inv-mode" class="btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.4);" onclick="toggleInvoicePdfCopyMode()" title="التبديل بين نسخة العميل المختصرة والنسخة الداخلية">📄 نسخة العميل</button>
         <button type="button" id="btn-pdf-wa-pdf" class="btn-sm pdf-wa-btn" onclick="sharePdfPreviewViaWhatsApp('pdf')" title="مشاركة ملف PDF عبر واتساب"><span>💬 واتساب PDF</span></button>
         <button type="button" id="btn-pdf-wa-img" class="btn-sm pdf-img-btn" onclick="sharePdfPreviewViaWhatsApp('image')" title="مشاركة كصورة عالية الدقة"><span>🖼️ واتساب صورة</span></button>
         <button type="button" id="btn-pdf-zoom-toggle" class="btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="togglePdfPreviewZoom()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg><span>تكبير 100%</span></button>
@@ -350,7 +351,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v57d</span>
+                  <span class="ver-pill" dir="ltr">v58</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -1284,32 +1285,27 @@
               </div>
             </div>
 
-            <!-- البطاقة 1: الترويسة (مطوية افتراضياً لراحة النظر) -->
-            <div id="inv-hdr-card" class="card inv-hdr-card type-sale">
+            <!-- المنطقة 1: شريط الترويسة الذكي المضغوط (Odoo Smart Compact Header) -->
+            <div id="inv-hdr-card" class="card inv-hdr-card inv-compact-hdr-card type-sale">
               <div class="inv-hdr-summary" onclick="toggleInvHeaderCard()">
                 <div class="inv-hdr-chips">
                   <span id="inv-hdr-chip-type" class="inv-hdr-chip chip-sale">🧾 فاتورة بيع</span>
-                  <span id="inv-hdr-chip-party" class="inv-hdr-chip">👤 نقدي</span>
-                  <span id="inv-hdr-chip-curr" class="inv-hdr-chip">ل.س</span>
+                  <span id="inv-hdr-chip-curr" class="inv-hdr-chip">💵 ل.س</span>
                   <span id="inv-hdr-chip-tier" class="inv-hdr-chip">🛒 مفرق</span>
+                  <span id="inv-hdr-chip-party" class="inv-hdr-chip">👤 زبون نقدي</span>
+                  <span id="inv-hdr-chip-bal" class="inv-hdr-chip chip-bal num hidden"></span>
                 </div>
-                <button type="button" id="btn-toggle-inv-hdr" class="btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">⚙️ تعديل</button>
+                <button type="button" id="btn-toggle-inv-hdr" class="btn-outline btn-sm inv-hdr-toggle-btn">تعديل ▾</button>
               </div>
 
               <div id="inv-party-bal-hint" class="party-bal-hint hidden"></div>
 
               <div id="inv-hdr-body" class="inv-hdr-body hidden">
-                <div class="grid grid-2 mb-2">
+                <div class="grid grid-3 mb-2">
                   <div>
                     <label>نوع الفاتورة</label>
                     <select id="inv-type" onchange="onInvTypeSwitch()"></select>
                   </div>
-                  <div>
-                    <label id="inv-party-lbl">الزبون / المورد (اختياري للنقدي)</label>
-                    <select id="inv-party-sel" onchange="onInvPartyChosen()"></select>
-                  </div>
-                </div>
-                <div class="grid grid-2 mb-2">
                   <div>
                     <label>العملة</label>
                     <select id="inv-curr" onchange="onInvCurrencySwitch()">
@@ -1317,7 +1313,7 @@
                       <option value="USD">دولار أمريكي (USD)</option>
                     </select>
                   </div>
-                  <div>
+                  <div class="span-2-mob">
                     <label>فئة التسعير</label>
                     <select id="inv-tier" onchange="onInvTierSwitch()">
                       <option value="retail">🛒 مفرق</option>
@@ -1326,225 +1322,310 @@
                   </div>
                 </div>
                 <div>
-                  <label>ملاحظات على الفاتورة (اختياري)</label>
-                  <input type="text" id="inv-notes" placeholder="مثال: توصيل / رقم وصل..." />
+                  <label id="inv-party-lbl">الزبون / المورد (اختياري للنقدي)</label>
+                  <div class="flex gap-1 items-center">
+                    <select id="inv-party-sel" onchange="onInvPartyChosen()" style="flex:1;"></select>
+                    <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;min-height:44px;padding:0 11px;" onclick="quickAddPartyFromInvoice()" title="إضافة زبون أو مورد سريع">➕ جديد</button>
+                  </div>
                 </div>
               </div>
 
               <!-- سبب المرتجع وربط الفاتورة الأصلية الاختياري يبقيان ظاهرَين عند اختيار مرتجع -->
               <div id="inv-ret-reason-wrap" class="mt-2 hidden">
-                <div class="mb-2">
-                  <label>ربط بفاتورة أصلية (اختياري)</label>
-                  <select id="inv-orig-inv-sel">
-                    <option value="">-- مرتجع عام --</option>
-                  </select>
-                </div>
-                <div>
-                  <label>سبب المرتجع (إلزامي)</label>
-                  <input type="text" id="inv-ret-reason" placeholder="اذكر سبب المرتجع..." />
+                <div class="grid grid-2">
+                  <div>
+                    <label>ربط بفاتورة أصلية (اختياري)</label>
+                    <select id="inv-orig-inv-sel">
+                      <option value="">-- مرتجع عام --</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>سبب المرتجع (إلزامي)</label>
+                    <input type="text" id="inv-ret-reason" placeholder="اذكر سبب المرتجع..." />
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- البطاقة 2: جسم الفاتورة (إدخال المواد + السلة) -->
-            <div class="card">
-              <div class="card-title">
-                <span>📦 المواد والبنود</span>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <span id="inv-cart-count-badge" class="badge badge-info num">0 مادة</span>
-                  <button type="button" id="btn-clear-inv-cart" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 8px;font-size:11.5px;color:var(--danger);" onclick="clearInvCart()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>إفراغ</span></button>
-                </div>
-              </div>
-
-              <div class="mb-2">
-                <label>اختيار المادة</label>
-                <input type="hidden" id="inv-item-sel" value="" />
-                <div id="picker-inv" class="ipk-wrap"></div>
-              </div>
-
-              <!-- شريط التبديل الذكي بين وحدة التجزئة والوحدة الأساسية (يظهر فقط للمواد المفعّل لها التجزئة) -->
-              <div id="inv-unit-mode-bar" class="inv-unit-bar hidden">
-                <div class="inv-unit-bar-top">
-                  <span class="inv-unit-bar-lbl" id="inv-unit-bar-lbl">🧩 وحدة البيع لهذا السطر:</span>
-                  <div class="inv-unit-seg" role="group" aria-label="تبديل وحدة السطر">
-                    <button type="button" id="btn-inv-um-sub" class="inv-unit-btn" onclick="setInvLineUnitMode('sub')">🧩 قطعة</button>
-                    <button type="button" id="btn-inv-um-base" class="inv-unit-btn active" onclick="setInvLineUnitMode('base')">⚖️ الوحدة الأساسية</button>
+            <!-- شبكة العمل المتجاوبة: عمود واحد Square على الموبايل • عمودان Odoo (64% / 36%) على اللابتوب -->
+            <div class="inv-workspace-grid">
+              <!-- العمود الأيمن (الرئيسي): إضافة المواد + البنود + الشرائح الاختيارية -->
+              <div class="inv-main-col">
+                <!-- المنطقة 2: شريط إضافة المواد والبنود (القالب الهجين + عدّاد Square) -->
+                <div class="card inv-entry-card">
+                  <div class="card-title inv-card-slim-title">
+                    <span>📦 المواد والبنود</span>
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span id="inv-cart-count-badge" class="badge badge-info num">0 مادة</span>
+                      <button type="button" id="btn-clear-inv-cart" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 8px;font-size:11.5px;color:var(--danger);" onclick="clearInvCart()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>إفراغ</span></button>
+                    </div>
                   </div>
-                </div>
-                <div id="inv-unit-mode-hint" class="inv-unit-hint"></div>
-              </div>
 
-              <!-- الحقول الثلاثة المترابطة تلقائياً: الكمية، سعر الوحدة، الإجمالي -->
-              <div class="grid grid-3 mb-2">
-                <div>
-                  <label id="inv-qty-lbl">الكمية</label>
-                  <input type="text" id="inv-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('qty')" onkeydown="onInvEntryKeydown(event)" />
-                </div>
-                <div>
-                  <label id="inv-price-lbl">سعر الوحدة</label>
-                  <input type="text" id="inv-price" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('price')" onkeydown="onInvEntryKeydown(event)" />
-                </div>
-                <div class="span-2-mob">
-                  <label id="inv-total-lbl">الإجمالي</label>
-                  <input type="text" id="inv-total" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('total')" onkeydown="onInvEntryKeydown(event)" />
-                </div>
-              </div>
-
-              <div class="flex gap-1">
-                <button type="button" id="btn-add-inv-line" class="btn-secondary" style="flex:1;" onclick="addOrUpdateInvCartLine()">➕ إضافة للفاتورة</button>
-                <button type="button" id="btn-cancel-edit-line" class="btn-outline hidden" onclick="cancelEditInvCartLine()">إلغاء</button>
-              </div>
-
-              <div id="inv-cart-wrap" class="inv-cart-wrap hidden">
-                <div id="inv-cart-list" class="inv-cart-list"></div>
-              </div>
-            </div>
-
-            <!-- البطاقة 3: البنود المالية والترحيل (طريقة الدفع + الحسم + الفراطة + المعاينة) -->
-            <div class="card">
-              <div class="card-title"><span>💵 البنود المالية والترحيل</span></div>
-
-              <!-- اختيار طريقة الدفع (تظهر المسحوبات الشخصية للمالك في المبيعات فقط) -->
-              <div id="inv-paymode-bar" class="inv-paymode-bar hidden">
-                <button type="button" id="btn-pm-normal" class="inv-paymode-btn active" onclick="setInvPayMode('normal')">💵 نقدي / آجل</button>
-                <button type="button" id="btn-pm-draw" class="inv-paymode-btn" onclick="setInvPayMode('owner_draw')">👤 مسحوبات شخصية</button>
-              </div>
-
-              <!-- لوحة المسحوبات الشخصية للمالك -->
-              <div id="inv-draw-info-box" class="inv-draw-info hidden">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-sm">👤 قيمة السحب بالتكلفة:</span>
-                  <span class="font-bold num" id="inv-draw-cost-lbl" style="font-size:15px;color:var(--purple-ink);">$0.00</span>
-                </div>
-                <div id="inv-draw-zero-warn" class="text-xs mt-1 hidden" style="color:var(--warn-ink);font-weight:700;"></div>
-              </div>
-
-              <!-- البنود المالية العادية (نقدي / آجل) -->
-              <div id="inv-normal-fin-wrap">
-                <div class="grid grid-2 mb-2" style="align-items:end;">
-                  <div>
-                    <label>المجموع الفرعي</label>
-                    <div class="inv-sub-box num" id="inv-sub-lbl">0</div>
+                  <div class="mb-2">
+                    <input type="hidden" id="inv-item-sel" value="" />
+                    <div id="picker-inv" class="ipk-wrap"></div>
                   </div>
-                  <div>
-                    <label id="inv-disc-plain-lbl">الحسم (SYP)</label>
-                    <!-- زر التبديل العريض (36px) يظهر في الشراء ومرتجع الشراء فقط -->
+
+                  <!-- كبسولة تبديل وحدة التجزئة / الوحدة الأساسية (تظهر فقط للمواد المفعّل لها التجزئة) -->
+                  <div id="inv-unit-mode-bar" class="inv-unit-bar hidden">
+                    <div class="inv-unit-bar-top">
+                      <span class="inv-unit-bar-lbl" id="inv-unit-bar-lbl">🧩 وحدة البيع لهذا السطر:</span>
+                      <div class="inv-unit-seg" role="group" aria-label="تبديل وحدة السطر">
+                        <button type="button" id="btn-inv-um-sub" class="inv-unit-btn" onclick="setInvLineUnitMode('sub')">🧩 قطعة</button>
+                        <button type="button" id="btn-inv-um-base" class="inv-unit-btn active" onclick="setInvLineUnitMode('base')">⚖️ الوحدة الأساسية</button>
+                      </div>
+                    </div>
+                    <div id="inv-unit-mode-hint" class="inv-unit-hint"></div>
+                  </div>
+
+                  <!-- صف إدخال البند المضغوط (عدّاد − / كمية / + | السعر | الإجمالي | زر إضافة) -->
+                  <div class="inv-entry-row mb-2">
+                    <div class="inv-entry-qty-cell">
+                      <label id="inv-qty-lbl">الكمية</label>
+                      <div class="inv-qty-stepper">
+                        <button type="button" class="inv-step-btn" onclick="stepInvEntryQty(-1)" aria-label="إنقاص الكمية">−</button>
+                        <input type="text" id="inv-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="1" oninput="onInvTriFieldInput('qty')" onkeydown="onInvEntryKeydown(event)" />
+                        <button type="button" class="inv-step-btn plus" onclick="stepInvEntryQty(1)" aria-label="زيادة الكمية">+</button>
+                      </div>
+                    </div>
+                    <div class="inv-entry-price-cell">
+                      <label id="inv-price-lbl">سعر الوحدة</label>
+                      <input type="text" id="inv-price" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('price')" onkeydown="onInvEntryKeydown(event)" />
+                    </div>
+                    <div class="inv-entry-tot-cell">
+                      <label id="inv-total-lbl">الإجمالي</label>
+                      <input type="text" id="inv-total" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('total')" onkeydown="onInvEntryKeydown(event)" />
+                    </div>
+                    <div class="inv-entry-act-cell">
+                      <label class="inv-entry-act-spacer">&nbsp;</label>
+                      <div class="flex gap-1">
+                        <button type="button" id="btn-add-inv-line" class="btn-secondary inv-add-btn" onclick="addOrUpdateInvCartLine()">➕ إضافة</button>
+                        <button type="button" id="btn-cancel-edit-line" class="btn-outline hidden" style="padding:0 10px;" onclick="cancelEditInvCartLine()" title="إلغاء التعديل">✕</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- المنطقة 3: قائمة البنود المركزية (بطاقات نظيفة على الموبايل + جدول Odoo على اللابتوب) -->
+                  <div id="inv-cart-wrap" class="inv-cart-wrap hidden">
+                    <div id="inv-cart-list" class="inv-cart-list"></div>
+                    <div class="inv-odoo-table-wrap">
+                      <table class="inv-odoo-table">
+                        <thead>
+                          <tr>
+                            <th style="width:36px;">#</th>
+                            <th>المادة</th>
+                            <th style="width:136px;">الكمية</th>
+                            <th style="width:105px;">السعر</th>
+                            <th style="width:115px;">الإجمالي</th>
+                            <th style="width:76px;">إجراءات</th>
+                          </tr>
+                        </thead>
+                        <tbody id="inv-cart-table-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- المنطقة 4: الشرائح الاختيارية الذكية (Progressive Disclosure Chips) -->
+                  <div id="inv-opt-chips-row" class="inv-opt-chips-row">
+                    <button type="button" id="inv-chip-disc" class="inv-opt-chip" onclick="toggleInvOptDrawer('disc')">+ حسم</button>
+                    <button type="button" id="inv-chip-pexp" class="inv-opt-chip hidden" onclick="toggleInvOptDrawer('pexp')">+ مصاريف شراء</button>
+                    <button type="button" id="inv-chip-notes" class="inv-opt-chip" onclick="toggleInvOptDrawer('notes')">+ ملاحظة</button>
+                  </div>
+
+                  <!-- درج الحسم الاختياري (مطوي افتراضياً) -->
+                  <div id="inv-drawer-disc" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <span id="inv-disc-plain-lbl" class="font-bold text-sm" style="color:var(--secondary);">🏷️ الحسم (SYP)</span>
+                      <button type="button" class="inv-drawer-close" onclick="clearAndCloseInvDisc()" title="مسح الحسم وإغلاق">✕ مسح</button>
+                    </div>
                     <div id="inv-disc-toggle-wrap" class="inv-disc-toggle hidden">
                       <button type="button" id="btn-disc-mode-amt" class="inv-disc-btn active-amt" onclick="setInvDiscountMode('amount')">حسم مبلغ</button>
                       <button type="button" id="btn-disc-mode-pct" class="inv-disc-btn" onclick="setInvDiscountMode('pct')">حسم نسبة %</button>
                     </div>
                     <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvDiscountInput()" disabled />
+                    <div id="inv-disc-pct-hint" class="inv-disc-pct-hint hidden"></div>
+                    <div id="inv-disc-err" class="text-xs font-bold mt-1 hidden" style="color:var(--danger);">🚫 قيمة الحسم لا يمكن أن تتجاوز المجموع الفرعي للفاتورة</div>
                   </div>
-                </div>
-                <div id="inv-disc-pct-hint" class="inv-disc-pct-hint mb-2 hidden"></div>
-                <div id="inv-disc-err" class="text-xs font-bold mb-2 hidden" style="color:var(--danger);">🚫 قيمة الحسم لا يمكن أن تتجاوز المجموع الفرعي للفاتورة</div>
 
-                <div class="inv-fin-row net mb-2" style="flex-wrap:wrap;">
-                  <span class="stat-label" style="font-size:14px;color:var(--primary-dark);">صافي الفاتورة المطلوب</span>
-                  <div style="text-align:left;">
-                    <span class="stat-val num" id="inv-net-lbl" style="margin-top:0;color:var(--primary-dark);">0</span>
-                    <div id="inv-net-syp-eq" class="usd-syp-eq num hidden"></div>
-                  </div>
-                </div>
-
-                <div class="grid grid-2 mb-2">
-                  <div>
-                    <label id="inv-paid-syp-lbl">المدفوع بالليرة (SYP)</label>
-                    <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
-                  </div>
-                  <div>
-                    <label id="inv-paid-usd-lbl">المدفوع بالدولار (USD)</label>
-                    <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
-                  </div>
-                </div>
-
-                <!-- حقل ذكي لسعر الصرف الفعلي على أرض الواقع (يفتح تلقائياً عند وجود عملة مخالفة في المقبوض أو المرجع للزبون) -->
-                <div id="inv-pay-rate-wrap" class="inv-fx-rate-box hidden">
-                  <label id="inv-pay-rate-lbl">💱 سعر الصرف الفعلي للدفع (ل.س لكل 1$)</label>
-                  <div class="flex gap-1">
-                    <input type="text" id="inv-paid-usd-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPayRateInput()" style="flex:1;" />
-                    <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetInvPaidRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
-                  </div>
-                  <div id="inv-pay-rate-hint" class="inv-fx-rate-hint"></div>
-                </div>
-
-                <!-- شريط المتبقي ذمة (يظهر عندما المدفوع <= الصافي) -->
-                <div id="inv-rem-bar" class="inv-rem-bar" style="flex-wrap:wrap;">
-                  <div class="inv-rem-info">
-                    <span id="inv-rem-title">المتبقي ذمة (آجل):</span>
-                    <span class="num rem-val" id="inv-rem-lbl">0</span>
-                    <span id="inv-rem-syp-eq" class="usd-syp-eq num hidden" style="margin-top:0;"></span>
-                  </div>
-                  <div class="flex items-center gap-1" style="flex-shrink:0;">
-                    <button type="button" id="btn-inv-pay-syp" class="btn-pay-syp-quick hidden" onclick="payFullInvoiceSyp()" disabled title="تعبئة التسديد الكامل بالليرة السورية">💵 بالليرة</button>
-                  </div>
-                </div>
-
-                <!-- شريط الباقي المرجع للزبون بالعملتين (يظهر تلقائياً في فواتير البيع فقط عندما المقبوض > الصافي) -->
-                <div id="inv-change-bar" class="inv-change-bar hidden">
-                  <div class="inv-change-top">
-                    <div class="inv-rem-info" style="color:var(--tone-blue-ink);">
-                      <span>💵 الباقي المرجع للزبون:</span>
-                      <span class="num rem-val" id="inv-change-lbl">&#x2067;&#x2066;0&#x2069;&nbsp;ل.س&#x2069;</span>
-                    </div>
-                    <button type="button" class="btn-pay-full" style="border-color:var(--tone-blue-bd);color:var(--tone-blue-ink);" onclick="payFullInvoiceCash()">ضبط مطابق</button>
-                  </div>
-                  <div class="inv-change-inputs">
-                    <div>
-                      <label>مرجع بالدولار ($)</label>
-                      <input type="text" id="inv-change-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="onInvChangeInput('usd')" />
-                    </div>
-                    <div>
-                      <label>مرجع بالليرة (ل.س)</label>
-                      <input type="text" id="inv-change-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="onInvChangeInput('syp')" />
-                    </div>
-                  </div>
-                  <div id="inv-change-err" class="inv-change-err hidden"></div>
-                </div>
-
-                <!-- شريط تحذير تجاوز الدفع (لفواتير المشتريات والمرتجعات — لا فراطة فيها) -->
-                <div id="inv-overpay-bar" class="inv-overpay-bar hidden">
-                  <div class="inv-rem-info" style="color:var(--tone-red-ink);">
-                    <span id="inv-overpay-txt">🚫 المدفوع يتجاوز صافي الفاتورة</span>
-                  </div>
-                  <button type="button" class="btn-pay-full" style="border-color:var(--tone-red-bd);color:var(--tone-red-ink);" onclick="payFullInvoiceCash()">ضبط مطابق</button>
-                </div>
-
-                <!-- شريط رسملة مصاريف الشراء (مطوي افتراضياً — يظهر في فاتورة الشراء فقط) -->
-                <div id="inv-pexp-box" class="inv-pexp-box hidden">
-                  <div class="inv-pexp-hdr" onclick="toggleInvPurchExpPanel()">
-                    <span>🚚 مصاريف الشراء (نقل • تنزيل • تحويل)</span>
-                    <div class="flex items-center gap-1">
-                      <span id="inv-pexp-badge" class="badge badge-info num">0</span>
-                      <span id="inv-pexp-arrow">◂</span>
-                    </div>
-                  </div>
-                  <div id="inv-pexp-body" class="inv-pexp-body hidden">
-                    <div class="grid grid-2 mb-2">
-                      <div>
-                        <label>مصاريف بالليرة (SYP)</label>
-                        <input type="text" id="inv-pexp-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
-                      </div>
-                      <div>
-                        <label>مصاريف بالدولار (USD)</label>
-                        <input type="text" id="inv-pexp-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
+                  <!-- درج رسملة مصاريف الشراء (مطوي افتراضياً — يظهر في فاتورة الشراء فقط) -->
+                  <div id="inv-pexp-box" class="inv-pexp-box inv-opt-drawer hidden">
+                    <div class="inv-pexp-hdr" onclick="toggleInvPurchExpPanel()">
+                      <span>🚚 مصاريف الشراء المرسملة (نقل • تنزيل • تحويل)</span>
+                      <div class="flex items-center gap-1">
+                        <span id="inv-pexp-badge" class="badge badge-info num">0</span>
+                        <span id="inv-pexp-arrow">▾</span>
                       </div>
                     </div>
-                    <div>
-                      <label>طريقة توزيع المصاريف على المواد</label>
-                      <select id="inv-pexp-method" onchange="onInvPurchExpInput()">
-                        <option value="value">حسب قيمة كل مادة (افتراضي)</option>
-                        <option value="qty">حسب كمية كل مادة</option>
-                      </select>
+                    <div id="inv-pexp-body" class="inv-pexp-body">
+                      <div class="grid grid-2 mb-2">
+                        <div>
+                          <label>مصاريف بالليرة (SYP)</label>
+                          <input type="text" id="inv-pexp-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
+                        </div>
+                        <div>
+                          <label>مصاريف بالدولار (USD)</label>
+                          <input type="text" id="inv-pexp-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
+                        </div>
+                      </div>
+                      <div>
+                        <label>طريقة توزيع المصاريف على المواد</label>
+                        <select id="inv-pexp-method" onchange="onInvPurchExpInput()">
+                          <option value="value">حسب قيمة كل مادة (افتراضي)</option>
+                          <option value="qty">حسب كمية كل مادة</option>
+                        </select>
+                      </div>
+                      <div id="inv-pexp-preview" class="inv-fx-rate-hint hidden"></div>
                     </div>
-                    <div id="inv-pexp-preview" class="inv-fx-rate-hint hidden"></div>
+                  </div>
+
+                  <!-- درج الملاحظة الاختيارية (مطوي افتراضياً) -->
+                  <div id="inv-drawer-notes" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <span class="font-bold text-sm" style="color:var(--secondary);">📝 ملاحظة على الفاتورة</span>
+                      <button type="button" class="inv-drawer-close" onclick="toggleInvOptDrawer('notes', false)">طيّ ▴</button>
+                    </div>
+                    <input type="text" id="inv-notes" placeholder="مثال: توصيل / رقم وصل / ملاحظة للعميل..." oninput="syncInvOptChipsUI(); saveInvoiceDraft();" />
                   </div>
                 </div>
               </div>
 
-              <div class="flex gap-2">
-                <button type="button" id="btn-preview-inv" class="btn-pdf" style="flex:0 0 auto;min-width:120px;" onclick="previewDraftInvoicePdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
-                <button type="button" id="btn-post-inv" class="btn-primary" style="flex:1;" onclick="postStoreInvoice()">✅ ترحيل الفاتورة</button>
+              <!-- العمود الأيسر (Sticky على اللابتوب): المنطقة 5 — الدفع والتسديد والترحيل -->
+              <div class="inv-checkout-col">
+                <div class="card inv-checkout-card">
+                  <!-- اختيار طريقة الدفع للمالك في المبيعات فقط (عادي / مسحوبات شخصية) -->
+                  <div id="inv-paymode-bar" class="inv-paymode-bar hidden">
+                    <button type="button" id="btn-pm-normal" class="inv-paymode-btn active" onclick="setInvPayMode('normal')">💵 فاتورة بيع</button>
+                    <button type="button" id="btn-pm-draw" class="inv-paymode-btn" onclick="setInvPayMode('owner_draw')">👤 مسحوبات شخصية</button>
+                  </div>
+
+                  <!-- لوحة المسحوبات الشخصية للمالك -->
+                  <div id="inv-draw-info-box" class="inv-draw-info hidden">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-sm">👤 قيمة السحب بالتكلفة:</span>
+                      <span class="font-bold num" id="inv-draw-cost-lbl" style="font-size:15px;color:var(--purple-ink);">$0.00</span>
+                    </div>
+                    <div id="inv-draw-zero-warn" class="text-xs mt-1 hidden" style="color:var(--warn-ink);font-weight:700;"></div>
+                  </div>
+
+                  <!-- البنود المالية العادية (Square Quick Settle + الإجماليات النظيفة) -->
+                  <div id="inv-normal-fin-wrap">
+                    <!-- ملخص الأرقام المضغوط -->
+                    <div class="inv-summary-panel mb-2">
+                      <div id="inv-sum-sub-row" class="inv-sum-mini-row hidden">
+                        <span>المجموع الفرعي</span>
+                        <span class="num font-bold" id="inv-sub-lbl">0</span>
+                      </div>
+                      <div id="inv-sum-disc-row" class="inv-sum-mini-row hidden" style="color:var(--warn-ink);">
+                        <span id="inv-sum-disc-lbl">الحسم</span>
+                        <span class="num font-bold" id="inv-sum-disc-val">0</span>
+                      </div>
+                      <div class="inv-fin-row net" style="flex-wrap:wrap;">
+                        <span class="stat-label" style="font-size:14px;color:var(--primary-dark);">الصافي المطلوب</span>
+                        <div style="text-align:left;">
+                          <span class="stat-val num inv-net-hero" id="inv-net-lbl" style="margin-top:0;color:var(--primary-dark);">0</span>
+                          <div id="inv-net-syp-eq" class="usd-syp-eq num hidden"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- أزرار التسديد الفوري بلمسة واحدة (Square Signature 3 Tabs) -->
+                    <div class="inv-quick-settle-tabs" role="group" aria-label="طريقة التسديد">
+                      <button type="button" id="btn-settle-cash" class="inv-settle-btn active" onclick="setInvSettleMode('cash')">💵 نقدي كامل</button>
+                      <button type="button" id="btn-settle-credit" class="inv-settle-btn" onclick="setInvSettleMode('credit')">📋 آجل</button>
+                      <button type="button" id="btn-settle-mixed" class="inv-settle-btn" onclick="setInvSettleMode('mixed')">💱 دفع مختلط</button>
+                    </div>
+
+                    <!-- شريط الحالة المختصر لوضع «نقدي كامل» -->
+                    <div id="inv-cash-full-pill" class="inv-cash-full-pill hidden">
+                      <span>✅ مسدّد نقداً بالكامل بعملة الفاتورة</span>
+                      <button type="button" id="btn-inv-pay-syp-cash" class="btn-pay-syp-quick hidden" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="payFullInvoiceSyp()">💵 قبض بالليرة</button>
+                    </div>
+
+                    <!-- حقول الدفع المختلط / الجزئي (تظهر فقط في وضع «دفع مختلط») -->
+                    <div id="inv-mixed-pay-wrap" class="hidden">
+                      <div class="grid grid-2 mb-2">
+                        <div>
+                          <label id="inv-paid-syp-lbl">المقبوض بالليرة (SYP)</label>
+                          <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
+                        </div>
+                        <div>
+                          <label id="inv-paid-usd-lbl">المقبوض بالدولار (USD)</label>
+                          <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
+                        </div>
+                      </div>
+
+                      <!-- حقل ذكي لسعر الصرف الفعلي (يفتح تلقائياً عند الدفع بعملة مخالفة فقط) -->
+                      <div id="inv-pay-rate-wrap" class="inv-fx-rate-box hidden">
+                        <label id="inv-pay-rate-lbl">💱 سعر الصرف الفعلي للدفع (ل.س لكل 1$)</label>
+                        <div class="flex gap-1">
+                          <input type="text" id="inv-paid-usd-rate" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPayRateInput()" style="flex:1;" />
+                          <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="resetInvPaidRateToOfficial()" title="العودة للسعر الرسمي المعتمد">↺ الرسمي</button>
+                        </div>
+                        <div id="inv-pay-rate-hint" class="inv-fx-rate-hint"></div>
+                      </div>
+                    </div>
+
+                    <!-- شريط المتبقي ذمة (يظهر في وضع آجل أو عند وجود متبقٍ في المختلط) -->
+                    <div id="inv-rem-bar" class="inv-rem-bar hidden" style="flex-wrap:wrap;">
+                      <div class="inv-rem-info">
+                        <span id="inv-rem-title">المتبقي ذمة (آجل):</span>
+                        <span class="num rem-val" id="inv-rem-lbl">0</span>
+                        <span id="inv-rem-syp-eq" class="usd-syp-eq num hidden" style="margin-top:0;"></span>
+                      </div>
+                      <div class="flex items-center gap-1" style="flex-shrink:0;">
+                        <button type="button" id="btn-inv-pay-syp" class="btn-pay-syp-quick hidden" onclick="payFullInvoiceSyp()" disabled title="تعبئة التسديد الكامل بالليرة السورية">💵 بالليرة</button>
+                      </div>
+                    </div>
+
+                    <!-- شريط الباقي المرجع للزبون بالعملتين (يظهر تلقائياً في فواتير البيع عند تجاوز المقبوض للصافي) -->
+                    <div id="inv-change-bar" class="inv-change-bar hidden">
+                      <div class="inv-change-top">
+                        <div class="inv-rem-info" style="color:var(--tone-blue-ink);">
+                          <span>💵 الباقي المرجع للزبون:</span>
+                          <span class="num rem-val" id="inv-change-lbl">&#x2067;&#x2066;0&#x2069;&nbsp;ل.س&#x2069;</span>
+                        </div>
+                        <button type="button" class="btn-pay-full" style="border-color:var(--tone-blue-bd);color:var(--tone-blue-ink);" onclick="payFullInvoiceCash()">ضبط مطابق</button>
+                      </div>
+                      <div class="inv-change-inputs">
+                        <div>
+                          <label>مرجع بالدولار ($)</label>
+                          <input type="text" id="inv-change-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="onInvChangeInput('usd')" />
+                        </div>
+                        <div>
+                          <label>مرجع بالليرة (ل.س)</label>
+                          <input type="text" id="inv-change-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="onInvChangeInput('syp')" />
+                        </div>
+                      </div>
+                      <div id="inv-change-err" class="inv-change-err hidden"></div>
+                    </div>
+
+                    <!-- شريط تحذير تجاوز الدفع (لفواتير المشتريات والمرتجعات) -->
+                    <div id="inv-overpay-bar" class="inv-overpay-bar hidden">
+                      <div class="inv-rem-info" style="color:var(--tone-red-ink);">
+                        <span id="inv-overpay-txt">🚫 المدفوع يتجاوز صافي الفاتورة</span>
+                      </div>
+                      <button type="button" class="btn-pay-full" style="border-color:var(--tone-red-bd);color:var(--tone-red-ink);" onclick="payFullInvoiceCash()">ضبط مطابق</button>
+                    </div>
+                  </div>
+
+                  <!-- أزرار الترحيل والمعاينة الرئيسية (في البطاقة على اللابتوب + نسخة سريعة على الشريط الملتصق بالموبايل) -->
+                  <div class="flex gap-2 inv-desktop-actions">
+                    <button type="button" id="btn-preview-inv" class="btn-pdf" style="flex:0 0 auto;min-width:116px;" onclick="previewDraftInvoicePdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة PDF</span></button>
+                    <button type="button" id="btn-post-inv" class="btn-primary" style="flex:1;" onclick="postStoreInvoice()">✅ ترحيل الفاتورة</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- شريط الدفع والترحيل الملتصق أسفل شاشة الموبايل (Square Sticky Checkout Bar) -->
+            <div id="inv-mobile-sticky-bar" class="inv-mobile-sticky-bar">
+              <div class="inv-mob-sticky-info">
+                <div class="inv-mob-sticky-net num" id="inv-mob-net">0</div>
+                <div class="inv-mob-sticky-sub" id="inv-mob-cnt">0 مادة • نقدي</div>
+              </div>
+              <div class="inv-mob-sticky-acts">
+                <button type="button" id="btn-mob-preview-inv" class="btn-pdf inv-mob-pdf-btn" onclick="previewDraftInvoicePdf()" title="معاينة PDF" aria-label="معاينة PDF"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button type="button" id="btn-mob-post-inv" class="btn-primary inv-mob-post-btn" onclick="postStoreInvoice()">✅ ترحيل</button>
               </div>
             </div>
           </div>
@@ -3829,7 +3910,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=57d" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=58" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;
