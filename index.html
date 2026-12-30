@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v66 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v67 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=66" />
+  <link rel="stylesheet" href="styles.css?v=67" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v66):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v67):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v66]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v67]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v66 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v67 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v66</span>
+          <span class="login-ver-badge" dir="ltr">v67</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v66 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v67 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v66</span>
+                  <span class="ver-pill" dir="ltr">v67</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -2656,115 +2656,220 @@
 
           <!-- فرع 4-3-أ: إضافة / تعديل بطاقة مادة -->
           <div id="items-sub-cards_item_form" class="hidden owner-only">
-            <div class="card">
-              <div class="card-title">
-                <span id="item-card-form-title">➕ بطاقة مادة جديدة</span>
-                <button type="button" id="btn-cancel-edit-item" class="btn-outline btn-sm hidden" onclick="cancelEditItemCard()">إلغاء التعديل</button>
-              </div>
-              <input type="hidden" id="edit-item-id" value="" />
-              <div id="item-stock-lock-note" class="warn-note-box hidden"></div>
-              <div class="grid grid-2 mb-2">
-                <div><label>اسم المادة</label><input type="text" id="new-it-name" placeholder="اسم المادة" /></div>
-                <div>
-                  <label>الصنف</label>
-                  <select id="new-it-cat">
-                    <option value="">-- بدون صنف --</option>
-                  </select>
-                </div>
-                <div>
-                  <label>وحدة القياس</label>
-                  <select id="new-it-unit" onchange="onItemUnitChosen()">
-                    <option value="">-- بدون وحدة --</option>
-                  </select>
-                </div>
-                <div><label>الباركود (اختياري)</label><input type="text" id="new-it-bar" dir="ltr" placeholder="123456" /></div>
-                <div class="span-2-mob"><label>المواصفة (اختياري)</label><input type="text" id="new-it-spec" placeholder="قياس / لون / سعة" /></div>
-              </div>
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>نمط تسعير الجملة</label>
-                  <select id="new-it-curr" onchange="onItemPricingCurrencyChange()">
-                    <option value="SYP">المفرق والجملة ليرة ثابتة (SYP)</option>
-                    <option value="USD">المفرق ليرة ثابتة • الجملة بالدولار ($ متغيّر)</option>
-                  </select>
-                </div>
-                <div>
-                  <label>قبول الكسور في الكمية</label>
-                  <select id="new-it-decimals">
-                    <option value="true">✓ تقبل الكسور</option>
-                    <option value="false">✗ لا تقبل الكسور (أعداد صحيحة)</option>
-                  </select>
-                </div>
-              </div>
-              <div id="new-it-cost-ref-bar" class="item-cost-ref-bar hidden"></div>
-              <div class="grid grid-3 mb-2">
-                <div>
-                  <label id="new-it-ret-lbl">سعر المفرق (ل.س ثابت)</label>
-                  <input type="text" id="new-it-ret" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateItemCardPriceEquiv()" />
-                  <div id="new-it-ret-eq" class="item-eq-hint"></div>
-                </div>
-                <div>
-                  <label id="new-it-wh-lbl">سعر الجملة (ل.س ثابت)</label>
-                  <input type="text" id="new-it-wh" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="updateItemCardPriceEquiv()" />
-                  <div id="new-it-wh-eq" class="item-eq-hint"></div>
-                </div>
-                <div class="span-2-mob">
-                  <label>الحد الأدنى للتنبيه</label>
-                  <input type="text" id="new-it-min" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" />
-                  <div class="item-eq-hint"></div>
-                </div>
-              </div>
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>نسبة ربح المفرق المستهدفة % (اختياري)</label>
-                  <input type="text" id="new-it-tgt-ret" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 15" oninput="updateItemCardPriceEquiv()" />
-                </div>
-                <div>
-                  <label>نسبة ربح الجملة المستهدفة % (اختياري)</label>
-                  <input type="text" id="new-it-tgt-wh" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 8" oninput="updateItemCardPriceEquiv()" />
-                </div>
-              </div>
-              <div class="major-unit-box">
-                <div class="major-unit-hdr">
-                  <span>📦 الوحدة الكبرى ($)</span>
-                </div>
-                <div class="grid grid-2">
-                  <div>
-                    <label>الوحدة الكبرى</label>
-                    <select id="new-it-major-unit">
-                      <option value="">-- بدون وحدة كبرى --</option>
-                    </select>
+            <input type="hidden" id="edit-item-id" value="" />
+
+            <div class="itc-workspace-grid">
+              <!-- العمود الأيمن: الحقول الأساسية فقط + الشرائح الاختيارية المطوية (Square Progressive Disclosure) -->
+              <div class="itc-main-col">
+                <div class="card itc-entry-card">
+                  <div class="card-title cb-slim-title">
+                    <span id="item-card-form-title">➕ بطاقة مادة جديدة</span>
+                    <button type="button" id="btn-cancel-edit-item" class="btn-outline btn-sm hidden" onclick="cancelEditItemCard()">إلغاء التعديل</button>
                   </div>
-                  <div>
-                    <label>معامل التحويل</label>
-                    <input type="text" id="new-it-major-factor" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 12 أو 1000" />
+
+                  <div id="item-stock-lock-note" class="warn-note-box hidden"></div>
+                  <div id="new-it-cost-ref-bar" class="item-cost-ref-bar hidden"></div>
+
+                  <!-- 1) اسم المادة (البطل الرئيسي) -->
+                  <div class="mb-2">
+                    <label for="new-it-name">اسم المادة *</label>
+                    <input type="text" id="new-it-name" placeholder="مثال: زيت دوار الشمس 1 لتر" oninput="renderItemCardLivePreview()" />
                   </div>
-                </div>
-              </div>
-              <div class="major-unit-box" style="border-style:solid;">
-                <label class="flex items-center gap-2" style="cursor:pointer;margin-bottom:0;font-weight:800;font-size:13px;color:var(--secondary);">
-                  <input type="checkbox" id="new-it-has-pieces" onchange="onItemHasPiecesToggle()" style="width:18px;height:18px;min-height:auto;" />
-                  <span>🧩 تفعيل البيع بالتجزئة بالقطعة من الوحدة الأساسية (مثلاً: قطعة من الكيلو أو الكرتونة)</span>
-                </label>
-                <div id="new-it-pieces-fields" class="hidden mt-2">
-                  <div class="grid grid-3">
+
+                  <!-- 2) الصنف ووحدة القياس -->
+                  <div class="grid grid-2 mb-2">
                     <div>
-                      <label>اسم وحدة التجزئة</label>
-                      <input type="text" id="new-it-sub-unit-name" placeholder="قطعة" oninput="updateItemCardSubUnitHint()" />
+                      <label for="new-it-cat">الصنف</label>
+                      <select id="new-it-cat" onchange="renderItemCardLivePreview()">
+                        <option value="">-- بدون صنف --</option>
+                      </select>
                     </div>
                     <div>
-                      <label>عدد القطع في الوحدة</label>
-                      <input type="text" id="new-it-sub-unit-factor" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 12 أو 20" oninput="onItemSubUnitFactorInput()" />
-                    </div>
-                    <div class="span-2-mob">
-                      <label>سعر القطعة مفرق (ل.س — اختياري)</label>
-                      <input type="text" id="new-it-sub-unit-ret" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="تلقائي من سعر المفرق" oninput="updateItemCardSubUnitHint()" />
+                      <label for="new-it-unit">وحدة القياس</label>
+                      <select id="new-it-unit" onchange="onItemUnitChosen()">
+                        <option value="">-- بدون وحدة --</option>
+                      </select>
                     </div>
                   </div>
-                  <div id="new-it-sub-unit-hint" class="item-eq-hint"></div>
+
+                  <!-- 3) كبسولات الاختيار السريع بلمسة واحدة (نمط تسعير الجملة + قبول الكسور) -->
+                  <div class="itc-toggles-grid mb-2">
+                    <div>
+                      <label>نمط تسعير الجملة</label>
+                      <div class="itc-seg-pills" role="group" aria-label="نمط تسعير الجملة">
+                        <button type="button" id="btn-itc-curr-syp" class="itc-seg-btn active" onclick="selectItemCardCurrPill('SYP')">💵 ليرة ثابتة</button>
+                        <button type="button" id="btn-itc-curr-usd" class="itc-seg-btn" onclick="selectItemCardCurrPill('USD')">💲 جملة $</button>
+                      </div>
+                      <select id="new-it-curr" class="hidden" data-native-select="true" onchange="onItemPricingCurrencyChange()">
+                        <option value="SYP">المفرق والجملة ليرة ثابتة (SYP)</option>
+                        <option value="USD">المفرق ليرة ثابتة • الجملة بالدولار ($ متغيّر)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>قبول الكسور في الكمية</label>
+                      <div class="itc-seg-pills" role="group" aria-label="قبول الكسور">
+                        <button type="button" id="btn-itc-dec-false" class="itc-seg-btn active" onclick="selectItemCardDecPill(false)">🔢 صحيح فقط</button>
+                        <button type="button" id="btn-itc-dec-true" class="itc-seg-btn" onclick="selectItemCardDecPill(true)">⚖️ يقبل الكسور</button>
+                      </div>
+                      <select id="new-it-decimals" class="hidden" data-native-select="true" onchange="syncItemCardTogglePills(); renderItemCardLivePreview();">
+                        <option value="true">✓ تقبل الكسور</option>
+                        <option value="false">✗ لا تقبل الكسور (أعداد صحيحة)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- 4) الأسعار الأساسية (مفرق + جملة) داخل بطاقات رقمية واضحة -->
+                  <div class="grid grid-2 mb-2">
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label id="new-it-ret-lbl" for="new-it-ret" style="margin:0;">سعر المفرق (ل.س ثابت)</label>
+                      </div>
+                      <input type="text" id="new-it-ret" inputmode="numeric" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="updateItemCardPriceEquiv()" />
+                      <div id="new-it-ret-eq" class="item-eq-hint"></div>
+                    </div>
+                    <div class="cb-amt-box">
+                      <div class="cb-amt-box-top">
+                        <label id="new-it-wh-lbl" for="new-it-wh" style="margin:0;">سعر الجملة (ل.س ثابت)</label>
+                      </div>
+                      <input type="text" id="new-it-wh" inputmode="decimal" dir="ltr" class="num-fmt cb-hero-input" autocomplete="off" placeholder="0" oninput="updateItemCardPriceEquiv()" />
+                      <div id="new-it-wh-eq" class="item-eq-hint"></div>
+                    </div>
+                  </div>
+
+                  <!-- 5) الشرائح الاختيارية الذكية (Progressive Disclosure — مطوية افتراضياً لتسريع الإدخال) -->
+                  <div class="inv-opt-chips-row">
+                    <button type="button" id="itc-chip-meta" class="inv-opt-chip" onclick="toggleItemCardOptDrawer('meta')">+ باركود ومواصفة</button>
+                    <button type="button" id="itc-chip-sub" class="inv-opt-chip" onclick="toggleItemCardOptDrawer('sub')">+ البيع بالقطعة (تجزئة)</button>
+                    <button type="button" id="itc-chip-alerts" class="inv-opt-chip" onclick="toggleItemCardOptDrawer('alerts')">+ حد أدنى ونسب ربح</button>
+                    <button type="button" id="itc-chip-major" class="inv-opt-chip" onclick="toggleItemCardOptDrawer('major')">+ وحدة كبرى ($)</button>
+                  </div>
+
+                  <!-- درج 1: الباركود والمواصفة -->
+                  <div id="itc-drawer-meta" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <span class="font-bold text-sm" style="color:var(--secondary);">🏷️ الباركود والمواصفة</span>
+                      <button type="button" class="inv-drawer-close" onclick="toggleItemCardOptDrawer('meta', false)">طيّ ▴</button>
+                    </div>
+                    <div class="grid grid-2">
+                      <div>
+                        <label for="new-it-bar">الباركود (اختياري)</label>
+                        <input type="text" id="new-it-bar" dir="ltr" placeholder="123456" oninput="syncItemCardOptChipsUI(); renderItemCardLivePreview();" />
+                      </div>
+                      <div>
+                        <label for="new-it-spec">المواصفة (اختياري)</label>
+                        <input type="text" id="new-it-spec" placeholder="قياس / لون / سعة" oninput="syncItemCardOptChipsUI(); renderItemCardLivePreview();" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- درج 2: البيع بالتجزئة بالقطعة من الوحدة الأساسية -->
+                  <div id="itc-drawer-sub" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <span class="font-bold text-sm" style="color:var(--secondary);">🧩 البيع بالتجزئة (قطعة من الوحدة الأساسية)</span>
+                      <button type="button" class="inv-drawer-close" onclick="toggleItemCardOptDrawer('sub', false)">طيّ ▴</button>
+                    </div>
+                    <label class="flex items-center gap-2" style="cursor:pointer;margin-bottom:0;font-weight:800;font-size:13px;color:var(--secondary);">
+                      <input type="checkbox" id="new-it-has-pieces" onchange="onItemHasPiecesToggle()" style="width:18px;height:18px;min-height:auto;" />
+                      <span>تفعيل البيع بالقطعة (مثلاً: قطعة من الكيلو أو الكرتونة)</span>
+                    </label>
+                    <div id="new-it-pieces-fields" class="hidden mt-2">
+                      <div class="grid grid-3">
+                        <div>
+                          <label for="new-it-sub-unit-name">اسم وحدة التجزئة</label>
+                          <input type="text" id="new-it-sub-unit-name" placeholder="قطعة" oninput="updateItemCardSubUnitHint()" />
+                        </div>
+                        <div>
+                          <label for="new-it-sub-unit-factor">عدد القطع في الوحدة</label>
+                          <input type="text" id="new-it-sub-unit-factor" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 12 أو 20" oninput="onItemSubUnitFactorInput()" />
+                        </div>
+                        <div class="span-2-mob">
+                          <label for="new-it-sub-unit-ret">سعر القطعة مفرق (ل.س)</label>
+                          <input type="text" id="new-it-sub-unit-ret" inputmode="numeric" dir="ltr" class="num-fmt" autocomplete="off" placeholder="تلقائي من المفرق" oninput="updateItemCardSubUnitHint()" />
+                        </div>
+                      </div>
+                      <div id="new-it-sub-unit-hint" class="item-eq-hint"></div>
+                    </div>
+                  </div>
+
+                  <!-- درج 3: الحد الأدنى للتنبيه ونسب الربح المستهدفة -->
+                  <div id="itc-drawer-alerts" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <span class="font-bold text-sm" style="color:var(--secondary);">🎯 الحد الأدنى للتنبيه ونسب الربح المستهدفة</span>
+                      <button type="button" class="inv-drawer-close" onclick="toggleItemCardOptDrawer('alerts', false)">طيّ ▴</button>
+                    </div>
+                    <div class="grid grid-3">
+                      <div class="span-2-mob">
+                        <label for="new-it-min">الحد الأدنى للتنبيه</label>
+                        <input type="text" id="new-it-min" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 5" oninput="syncItemCardOptChipsUI(); renderItemCardLivePreview();" />
+                      </div>
+                      <div>
+                        <label for="new-it-tgt-ret">ربح المفرق %</label>
+                        <input type="text" id="new-it-tgt-ret" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="15" oninput="updateItemCardPriceEquiv()" />
+                      </div>
+                      <div>
+                        <label for="new-it-tgt-wh">ربح الجملة %</label>
+                        <input type="text" id="new-it-tgt-wh" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="8" oninput="updateItemCardPriceEquiv()" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- درج 4: الوحدة الكبرى الاختيارية -->
+                  <div id="itc-drawer-major" class="inv-opt-drawer hidden">
+                    <div class="inv-opt-drawer-hdr">
+                      <span class="font-bold text-sm" style="color:var(--secondary);">📦 الوحدة الكبرى الاختيارية ($)</span>
+                      <button type="button" class="inv-drawer-close" onclick="toggleItemCardOptDrawer('major', false)">طيّ ▴</button>
+                    </div>
+                    <div class="grid grid-2">
+                      <div>
+                        <label for="new-it-major-unit">الوحدة الكبرى</label>
+                        <select id="new-it-major-unit" onchange="syncItemCardOptChipsUI()">
+                          <option value="">-- بدون وحدة كبرى --</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="new-it-major-factor">معامل التحويل</label>
+                        <input type="text" id="new-it-major-factor" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="مثال: 12 أو 1000" oninput="syncItemCardOptChipsUI()" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <button type="button" id="btn-save-item" class="btn-primary" style="width:100%;" onclick="saveStoreItemCard()">💾 حفظ بطاقة المادة</button>
+
+              <!-- العمود الأيسر (Sticky على اللابتوب): معاينة بطاقة المادة الحيّة وزر الحفظ -->
+              <div class="itc-preview-col">
+                <div class="card itc-preview-card">
+                  <div class="itc-prev-head">
+                    <div class="itc-prev-name" id="itc-prev-name">بطاقة مادة جديدة</div>
+                    <div class="itc-prev-badges" id="itc-prev-badges"></div>
+                  </div>
+                  <div class="itc-prev-prices">
+                    <div class="itc-prev-pbox">
+                      <span class="itc-prev-plbl">سعر المفرق</span>
+                      <strong class="itc-prev-pval num" id="itc-prev-ret">—</strong>
+                    </div>
+                    <div class="itc-prev-pbox">
+                      <span class="itc-prev-plbl">سعر الجملة</span>
+                      <strong class="itc-prev-pval num" id="itc-prev-wh">—</strong>
+                    </div>
+                  </div>
+                  <div id="itc-prev-extras" class="itc-prev-extras hidden"></div>
+                  <div class="flex gap-2">
+                    <button type="button" id="btn-save-item" class="btn-primary" style="flex:1;" onclick="saveStoreItemCard()">💾 حفظ بطاقة المادة</button>
+                    <button type="button" class="btn-outline" style="flex:0 0 auto;" onclick="resetItemCardForm()" title="تصفير الحقول لإدخال مادة جديدة">↺</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- شريط الحفظ الملتصق أسفل شاشة الموبايل (Square Sticky Bar) -->
+            <div id="itc-mobile-sticky-bar" class="inv-mobile-sticky-bar">
+              <div class="inv-mob-sticky-info">
+                <div class="inv-mob-sticky-net" id="itc-mob-title" style="font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">بطاقة مادة جديدة</div>
+                <div class="inv-mob-sticky-sub num" id="itc-mob-sub">أدخل الاسم والأسعار ثم احفظ</div>
+              </div>
+              <div class="inv-mob-sticky-acts">
+                <button type="button" id="btn-mob-save-item" class="btn-primary inv-mob-post-btn" onclick="saveStoreItemCard()">💾 حفظ المادة</button>
+              </div>
             </div>
           </div>
 
@@ -4100,7 +4205,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=66" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=67" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;

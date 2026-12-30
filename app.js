@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 66;
+    const APP_VERSION_NUM = 67;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -8088,14 +8088,183 @@
       await refreshStoreData();
     }
 
+    // ---------------- v67: ITEM CARD PROGRESSIVE DISCLOSURE & LIVE PREVIEW ----------------
+    let itcOptOpen = { meta: false, sub: false, alerts: false, major: false };
+
+    function toggleItemCardOptDrawer(key, forceOpen = null) {
+      if (!(key in itcOptOpen)) return;
+      const next = (forceOpen === null) ? !itcOptOpen[key] : Boolean(forceOpen);
+      itcOptOpen[key] = next;
+      document.getElementById('itc-drawer-' + key)?.classList.toggle('hidden', !next);
+      syncItemCardOptChipsUI();
+      if (next) {
+        const focusMap = { meta: 'new-it-bar', sub: 'new-it-sub-unit-factor', alerts: 'new-it-min', major: 'new-it-major-unit' };
+        if (key === 'sub') {
+          const chk = document.getElementById('new-it-has-pieces');
+          if (chk && !chk.checked) { chk.checked = true; onItemHasPiecesToggle(); }
+        }
+        const fId = focusMap[key];
+        if (fId) setTimeout(() => document.getElementById(fId)?.focus(), 30);
+      }
+    }
+
+    function selectItemCardCurrPill(curr) {
+      const sel = document.getElementById('new-it-curr');
+      if (!sel) return;
+      sel.value = (curr === 'USD') ? 'USD' : 'SYP';
+      onItemPricingCurrencyChange();
+    }
+
+    function selectItemCardDecPill(allowDec) {
+      const sel = document.getElementById('new-it-decimals');
+      if (!sel || sel.disabled) return;
+      sel.value = allowDec ? 'true' : 'false';
+      syncItemCardTogglePills();
+      renderItemCardLivePreview();
+    }
+
+    function syncItemCardTogglePills() {
+      const curr = document.getElementById('new-it-curr')?.value || 'SYP';
+      document.getElementById('btn-itc-curr-syp')?.classList.toggle('active', curr !== 'USD');
+      document.getElementById('btn-itc-curr-usd')?.classList.toggle('active', curr === 'USD');
+
+      const decSel = document.getElementById('new-it-decimals');
+      const allowDec = decSel ? (decSel.value === 'true') : false;
+      const locked = Boolean(decSel?.disabled);
+      const bF = document.getElementById('btn-itc-dec-false');
+      const bT = document.getElementById('btn-itc-dec-true');
+      if (bF) { bF.classList.toggle('active', !allowDec); bF.disabled = locked; }
+      if (bT) { bT.classList.toggle('active', allowDec); bT.disabled = locked; }
+    }
+
+    function syncItemCardOptChipsUI() {
+      const hasBar = Boolean((document.getElementById('new-it-bar')?.value || '').trim());
+      const hasSpec = Boolean((document.getElementById('new-it-spec')?.value || '').trim());
+      const hasMeta = hasBar || hasSpec;
+      const cMeta = document.getElementById('itc-chip-meta');
+      if (cMeta) {
+        cMeta.classList.toggle('is-open', Boolean(itcOptOpen.meta));
+        cMeta.classList.toggle('is-active', hasMeta);
+        cMeta.textContent = hasMeta ? '🏷️ باركود / مواصفة ✓' : '+ باركود ومواصفة';
+      }
+
+      const hasSub = Boolean(document.getElementById('new-it-has-pieces')?.checked);
+      const subF = parseNum(document.getElementById('new-it-sub-unit-factor')?.value);
+      const subNm = (document.getElementById('new-it-sub-unit-name')?.value || '').trim() || 'قطعة';
+      const cSub = document.getElementById('itc-chip-sub');
+      if (cSub) {
+        cSub.classList.toggle('is-open', Boolean(itcOptOpen.sub));
+        cSub.classList.toggle('is-active', hasSub);
+        cSub.textContent = hasSub ? (subF > 1 ? `🧩 تجزئة: ${fmt(subF, 0)} ${subNm}` : '🧩 تجزئة مفعّلة ✓') : '+ البيع بالقطعة (تجزئة)';
+      }
+
+      const minV = parseNum(document.getElementById('new-it-min')?.value);
+      const tgtR = (document.getElementById('new-it-tgt-ret')?.value || '').trim();
+      const tgtW = (document.getElementById('new-it-tgt-wh')?.value || '').trim();
+      const hasAlerts = minV > 0 || tgtR !== '' || tgtW !== '';
+      const cAl = document.getElementById('itc-chip-alerts');
+      if (cAl) {
+        cAl.classList.toggle('is-open', Boolean(itcOptOpen.alerts));
+        cAl.classList.toggle('is-active', hasAlerts);
+        cAl.textContent = hasAlerts ? '🎯 حد أدنى / ربح ✓' : '+ حد أدنى ونسب ربح';
+      }
+
+      const majU = Number(document.getElementById('new-it-major-unit')?.value || 0);
+      const majF = parseNum(document.getElementById('new-it-major-factor')?.value);
+      const hasMaj = majU > 0 || majF > 0;
+      const cMaj = document.getElementById('itc-chip-major');
+      if (cMaj) {
+        cMaj.classList.toggle('is-open', Boolean(itcOptOpen.major));
+        cMaj.classList.toggle('is-active', hasMaj);
+        cMaj.textContent = hasMaj ? '📦 وحدة كبرى ✓' : '+ وحدة كبرى ($)';
+      }
+    }
+
+    function renderItemCardLivePreview() {
+      const nameEl = document.getElementById('itc-prev-name');
+      const badgesEl = document.getElementById('itc-prev-badges');
+      const retEl = document.getElementById('itc-prev-ret');
+      const whEl = document.getElementById('itc-prev-wh');
+      const extEl = document.getElementById('itc-prev-extras');
+      const mobTitle = document.getElementById('itc-mob-title');
+      const mobSub = document.getElementById('itc-mob-sub');
+      if (!nameEl) return;
+
+      const rawName = (document.getElementById('new-it-name')?.value || '').trim();
+      const editId = Number(document.getElementById('edit-item-id')?.value || 0);
+      const dispName = rawName || (editId ? 'تعديل بطاقة مادة' : 'بطاقة مادة جديدة');
+      nameEl.textContent = dispName;
+
+      const catId = Number(document.getElementById('new-it-cat')?.value || 0);
+      const unitId = Number(document.getElementById('new-it-unit')?.value || 0);
+      const catNm = catId ? getCategoryNameById(catId) : '';
+      const unitNm = unitId ? getUnitNameById(unitId) : '';
+      const curr = document.getElementById('new-it-curr')?.value || 'SYP';
+      const allowDec = document.getElementById('new-it-decimals')?.value === 'true';
+
+      const bList = [];
+      if (catNm && catNm !== '—') bList.push(`<span class="badge badge-info">🏷️ ${escapeHtml(catNm)}</span>`);
+      if (unitNm && unitNm !== '—') bList.push(`<span class="badge badge-gray">⚖️ ${escapeHtml(unitNm)}</span>`);
+      bList.push(`<span class="badge ${curr === 'USD' ? 'badge-warning' : 'badge-success'}">${curr === 'USD' ? 'جملة $' : 'ليرة ثابتة'}</span>`);
+      bList.push(`<span class="badge badge-gray">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span>`);
+      if (badgesEl) badgesEl.innerHTML = bList.join('');
+
+      const retVal = Math.max(0, Math.round(parseNum(document.getElementById('new-it-ret')?.value)));
+      const whVal = Math.max(0, parseNum(document.getElementById('new-it-wh')?.value));
+      const rate = getPricingRate();
+      const retStr = retVal > 0 ? fmtSyp(retVal, 0) : '—';
+      const whStr = whVal > 0
+        ? (curr === 'USD' ? `$${fmt(whVal, 2)} (${fmtSyp(roundSypByTier(whVal * rate, 'wholesale'), 0)})` : fmtSyp(Math.round(whVal), 0))
+        : '—';
+      if (retEl) retEl.textContent = retStr;
+      if (whEl) whEl.textContent = whStr;
+
+      const extras = [];
+      const hasSub = Boolean(document.getElementById('new-it-has-pieces')?.checked);
+      const subF = parseNum(document.getElementById('new-it-sub-unit-factor')?.value);
+      const subNm = (document.getElementById('new-it-sub-unit-name')?.value || '').trim() || 'قطعة';
+      if (hasSub && subF > 1) {
+        const subCustom = Math.round(parseNum(document.getElementById('new-it-sub-unit-ret')?.value));
+        const subEff = subCustom > 0 ? subCustom : (retVal > 0 ? roundSypByTier(retVal / subF, 'retail') : 0);
+        extras.push(`🧩 التجزئة: ${fmt(subF, 0)} ${subNm}${subEff > 0 ? ` • سعر الـ ${subNm}: ${fmtSyp(subEff, 0)}` : ''}`);
+      }
+      const minV = parseNum(document.getElementById('new-it-min')?.value);
+      if (minV > 0) extras.push(`🔔 حد التنبيه: ${fmt(minV, allowDec ? 2 : 0)}${unitNm && unitNm !== '—' ? ' ' + unitNm : ''}`);
+      const barV = (document.getElementById('new-it-bar')?.value || '').trim();
+      const specV = (document.getElementById('new-it-spec')?.value || '').trim();
+      if (barV || specV) extras.push(`🏷️ ${[barV ? `[${barV}]` : '', specV].filter(Boolean).join(' • ')}`);
+
+      if (extEl) {
+        if (extras.length) {
+          extEl.innerHTML = extras.map(x => `<div>${escapeHtml(x)}</div>`).join('');
+          extEl.classList.remove('hidden');
+        } else {
+          extEl.innerHTML = '';
+          extEl.classList.add('hidden');
+        }
+      }
+
+      if (mobTitle) mobTitle.textContent = dispName;
+      if (mobSub) {
+        const pParts = [];
+        if (retVal > 0) pParts.push(`مفرق: ${fmtSyp(retVal, 0)}`);
+        if (whVal > 0) pParts.push(`جملة: ${curr === 'USD' ? '$' + fmt(whVal, 2) : fmtSyp(Math.round(whVal), 0)}`);
+        mobSub.textContent = pParts.length ? pParts.join(' • ') : 'أدخل الاسم والأسعار ثم احفظ';
+      }
+    }
+
     function onItemUnitChosen() {
       const uid = Number(document.getElementById('new-it-unit')?.value || 0);
-      if (!uid) return;
-      const uName = getUnitNameById(uid).trim().toLowerCase();
       const decSel = document.getElementById('new-it-decimals');
-      if (!decSel || !uName) return;
-      const fracPattern = /(كغ|كيلو|ليتر|لتر|متر|غرام|وزن|kg|liter|meter)/i;
-      decSel.value = fracPattern.test(uName) ? 'true' : 'false';
+      if (uid && decSel && !decSel.disabled) {
+        const uName = getUnitNameById(uid).trim().toLowerCase();
+        if (uName) {
+          const fracPattern = /(كغ|كيلو|ليتر|لتر|متر|غرام|وزن|kg|liter|meter)/i;
+          decSel.value = fracPattern.test(uName) ? 'true' : 'false';
+        }
+      }
+      syncItemCardTogglePills();
+      renderItemCardLivePreview();
     }
 
     function applyBusinessTypeUIHints() {
@@ -8141,9 +8310,16 @@
       const hpChk = document.getElementById('new-it-has-pieces');
       if (hpChk) hpChk.checked = false;
       document.getElementById('new-it-pieces-fields')?.classList.add('hidden');
+      itcOptOpen = { meta: false, sub: false, alerts: false, major: false };
+      ['meta', 'sub', 'alerts', 'major'].forEach(k => document.getElementById('itc-drawer-' + k)?.classList.add('hidden'));
+      const mobSaveBtn = document.getElementById('btn-mob-save-item');
+      if (mobSaveBtn) mobSaveBtn.textContent = '💾 حفظ المادة';
       applyBusinessTypeUIHints();
+      syncItemCardTogglePills();
+      syncItemCardOptChipsUI();
       updateItemCardPriceEquiv();
       updateItemCardSubUnitHint();
+      renderItemCardLivePreview();
     }
 
     function onItemPricingCurrencyChange() {
@@ -8223,7 +8399,10 @@
           whEq.textContent = '';
         }
       }
+      syncItemCardTogglePills();
+      syncItemCardOptChipsUI();
       updateItemCardSubUnitHint();
+      renderItemCardLivePreview();
     }
 
     function onItemHasPiecesToggle() {
@@ -8236,7 +8415,10 @@
         const decSel = document.getElementById('new-it-decimals');
         if (decSel && !decSel.disabled) decSel.value = 'true';
       }
+      syncItemCardTogglePills();
+      syncItemCardOptChipsUI();
       updateItemCardSubUnitHint();
+      renderItemCardLivePreview();
     }
 
     function onItemSubUnitFactorInput() {
@@ -8247,7 +8429,10 @@
         if (nameEl && !nameEl.value.trim()) nameEl.value = 'قطعة';
         if (decSel && !decSel.disabled) decSel.value = 'true';
       }
+      syncItemCardTogglePills();
+      syncItemCardOptChipsUI();
       updateItemCardSubUnitHint();
+      renderItemCardLivePreview();
     }
 
     function updateItemCardSubUnitHint() {
@@ -8279,6 +8464,8 @@
       }
       parts.push(`كل 1 ${subName} يخصم ${fmt(1 / factor, 4)} من الوحدة الأساسية`);
       hintEl.textContent = parts.join(' • ');
+      syncItemCardOptChipsUI();
+      renderItemCardLivePreview();
     }
 
     function cancelEditItemCard() {
@@ -8345,6 +8532,20 @@
           lockNote.classList.add('hidden');
         }
       }
+      itcOptOpen = {
+        meta: Boolean((it.barcode || '').trim() || (it.specs || '').trim()),
+        sub: hasPcs,
+        alerts: Boolean(Number(it.min_stock || 0) > 0 || it.target_retail_margin_pct != null || it.target_wholesale_margin_pct != null),
+        major: Boolean(it.major_unit_id || Number(it.major_unit_factor || 0) > 0)
+      };
+      ['meta', 'sub', 'alerts', 'major'].forEach(k => {
+        document.getElementById('itc-drawer-' + k)?.classList.toggle('hidden', !itcOptOpen[k]);
+      });
+      const mobSaveBtn = document.getElementById('btn-mob-save-item');
+      if (mobSaveBtn) mobSaveBtn.textContent = '💾 حفظ التعديلات';
+      syncItemCardTogglePills();
+      syncItemCardOptChipsUI();
+      renderItemCardLivePreview();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -8387,10 +8588,12 @@
       const rawMajFactor = (document.getElementById('new-it-major-factor')?.value || '').trim();
       const majorFactor = rawMajFactor !== '' ? parseNum(rawMajFactor) : null;
       if (majorUnitId && (!majorFactor || majorFactor <= 0)) {
+        toggleItemCardOptDrawer('major', true);
         toast('أدخل معامل التحويل للوحدة الكبرى (أكبر من صفر) أو اترك الوحدة الكبرى فارغة.', 'error');
         return;
       }
       if (!majorUnitId && majorFactor && majorFactor > 0) {
+        toggleItemCardOptDrawer('major', true);
         toast('اختر اسم الوحدة الكبرى قبل إدخال معامل التحويل.', 'error');
         return;
       }
@@ -8401,6 +8604,7 @@
       const subUnitName = hasPiecesChecked ? ((document.getElementById('new-it-sub-unit-name')?.value || '').trim() || 'قطعة') : null;
       const subUnitRetSyp = hasPiecesChecked ? Math.max(0, Math.round(parseNum(document.getElementById('new-it-sub-unit-ret')?.value))) : 0;
       if (hasPiecesChecked && (!piecesPerUnit || piecesPerUnit <= 1)) {
+        toggleItemCardOptDrawer('sub', true);
         toast('أدخل عدد القطع في الوحدة الأساسية (أكبر من 1)، أو ألغِ تفعيل خيار التجزئة بالقطعة.', 'error');
         return;
       }
@@ -8438,8 +8642,11 @@
         payload.sub_unit_retail_syp = 0;
       }
 
+      const mobBtn = document.getElementById('btn-mob-save-item');
       const origBtnTxt = btn ? btn.textContent : '';
+      const origMobTxt = mobBtn ? mobBtn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري الحفظ...'; }
+      if (mobBtn) { mobBtn.disabled = true; mobBtn.textContent = '⏳ جاري الحفظ...'; }
       let res = { error: null };
       try {
         if (editId) {
@@ -8451,6 +8658,7 @@
         res = { error: { message: err?.message || 'تعذّر الاتصال بالسيرفر' } };
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = origBtnTxt || (editId ? '💾 حفظ التعديلات' : '💾 حفظ بطاقة المادة'); }
+        if (mobBtn) { mobBtn.disabled = false; mobBtn.textContent = origMobTxt || (editId ? '💾 حفظ التعديلات' : '💾 حفظ المادة'); }
       }
       if (res.error) { toast(res.error.message, 'error'); return; }
       toast(editId ? 'تم تحديث بطاقة المادة ✓' : 'تم حفظ بطاقة المادة ✓', 'success');
