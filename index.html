@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v65 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v66 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=65" />
+  <link rel="stylesheet" href="styles.css?v=66" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v65):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v66):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v65]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v66]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v65 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v66 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v65</span>
+          <span class="login-ver-badge" dir="ltr">v66</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v65 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v66 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v65</span>
+                  <span class="ver-pill" dir="ltr">v66</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -4100,7 +4100,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=65" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=66" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;

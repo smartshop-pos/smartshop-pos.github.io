@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 65;
+    const APP_VERSION_NUM = 66;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -6222,6 +6222,97 @@
       if (typeof schedulePdfImagePreRender === 'function') schedulePdfImagePreRender();
     }
 
+    // قالب طباعة الكشوفات التحريري النظيف (Editorial A4 — لكشوفات الصندوق والزبائن والموردين والمصاريف وحركة المادة)
+    function renderEditorialStatementPdf({
+      title = 'كشف حساب',
+      metaLines = [],
+      subjectLabel = '',
+      subjectValue = '',
+      stripRight = '',
+      kpis = [],
+      headers = [],
+      descColIdx = 1,
+      rowsHtml = '',
+      beforeTableHtml = '',
+      afterTableHtml = '',
+      footerNote = '',
+      preferFooterNote = false
+    }) {
+      lastPreviewInvoiceObj = null;
+      if (typeof syncInvoicePdfModeBtn === 'function') syncInvoicePdfModeBtn();
+      lastPdfExportTitle = String(title || 'statement');
+
+      const sheet = document.getElementById('pdf-print-sheet');
+      const modal = document.getElementById('pdf-preview-modal');
+      const stage = document.getElementById('pdf-stage');
+      if (!sheet || !modal) return;
+
+      const rawShop = String(storeCfg.shop_name || 'المتجر').trim();
+      const shopName = escapeHtml(rawShop.replace(/السماوي/g, '').trim() || 'المتجر');
+      const shopPhone = escapeHtml(storeCfg.shop_phone || '');
+      const shopAddress = escapeHtml(storeCfg.shop_address || '');
+      const shopFooter = escapeHtml((preferFooterNote && footerNote) ? footerNote : (storeCfg.shop_footer || footerNote || 'شكراً لتعاملكم معنا'));
+      const shopMeta = [shopAddress, shopPhone ? `هاتف: ${shopPhone}` : ''].filter(Boolean).join(' • ');
+
+      const nowDt = new Date();
+      const printedAt = `${nowDt.getFullYear()}-${String(nowDt.getMonth() + 1).padStart(2, '0')}-${String(nowDt.getDate()).padStart(2, '0')} ${String(nowDt.getHours()).padStart(2, '0')}:${String(nowDt.getMinutes()).padStart(2, '0')}`;
+
+      const kpiHtml = (kpis && kpis.length) ? `
+        <div class="ed-stmt-kpis">
+          ${kpis.map(k => `
+            <div class="ed-stmt-kpi ${k.isFinal ? 'is-final' : ''}">
+              <div class="ed-stmt-kpi-lbl">${escapeHtml(k.label)}</div>
+              <div class="ed-stmt-kpi-val num">${escapeHtml(k.value)}</div>
+            </div>
+          `).join('')}
+        </div>` : '';
+
+      const stripHtml = (subjectValue || stripRight) ? `
+        <div class="ed-inv-party-strip">
+          <span>${subjectLabel ? `<strong>${escapeHtml(subjectLabel)}:</strong> ` : ''}${escapeHtml(subjectValue)}</span>
+          ${stripRight ? `<span>${escapeHtml(stripRight)}</span>` : ''}
+        </div>` : '';
+
+      const tblHtml = (headers && headers.length) ? `
+        <table class="ed-inv-table">
+          <thead>
+            <tr>${headers.map((h, i) => `<th${i === descColIdx ? ' class="col-desc"' : ''}>${escapeHtml(h)}</th>`).join('')}</tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>` : '';
+
+      sheet.innerHTML = `
+        <div class="ed-inv-hdr">
+          <div>
+            <div class="ed-inv-shop">${shopName}</div>
+            ${shopMeta ? `<div class="ed-inv-shop-sub">${shopMeta}</div>` : ''}
+          </div>
+          <div class="ed-inv-meta">
+            <div class="ed-inv-title">${escapeHtml(title)}</div>
+            ${(metaLines || []).filter(Boolean).map(l => `<div>${escapeHtml(l)}</div>`).join('')}
+          </div>
+        </div>
+        ${stripHtml}
+        ${kpiHtml}
+        ${beforeTableHtml || ''}
+        ${tblHtml}
+        ${afterTableHtml || ''}
+        <div class="ed-inv-footer">
+          <span>${shopFooter}</span>
+          <span>طُبع بتاريخ: <span class="num">${escapeHtml(printedAt)}</span></span>
+        </div>
+      `;
+
+      pdfZoomMode = 'fit';
+      document.body.style.overflow = 'hidden';
+      modal.classList.remove('hidden');
+      if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
+      if (typeof invalidatePdfImagePreRender === 'function') invalidatePdfImagePreRender();
+      applyPdfPreviewScale();
+      requestAnimationFrame(() => applyPdfPreviewScale());
+      if (typeof schedulePdfImagePreRender === 'function') schedulePdfImagePreRender();
+    }
+
     function onCashboxPartyHint(selId, hintId) {
       const pid = Number(document.getElementById(selId)?.value || 0);
       const hint = document.getElementById(hintId);
@@ -7412,8 +7503,14 @@
     }
 
     function exportCashboxExpensesPdf() {
-      const rows = getFilteredExpenseRows();
+      const rows = getFilteredExpenseRows().slice().sort((a, b) => {
+        const dA = String(a.voucher_date || '');
+        const dB = String(b.voucher_date || '');
+        if (dA !== dB) return dA.localeCompare(dB);
+        return Number(a.id || 0) - Number(b.id || 0);
+      });
       if (!rows.length) { toast('لا توجد مصاريف لتصديرها', 'error'); return; }
+
       const dFrom = document.getElementById('cb-exp-from')?.value || '';
       const dTo = document.getElementById('cb-exp-to')?.value || '';
       const accSel = document.getElementById('cb-exp-acc');
@@ -7439,14 +7536,16 @@
 
       const catSummaryHtml = catList.length > 1 ? `
         <div style="margin-bottom:12px;">
-          <div style="font-size:12.5px;font-weight:800;color:#0c4a6e;margin-bottom:5px;">ملخص المصاريف حسب البند</div>
-          <table class="pdf-table">
-            <thead><tr><th>بند المصروف</th><th>عدد السندات</th><th>الإجمالي (ل.س)</th><th>الإجمالي ($)</th></tr></thead>
+          <div class="ed-stmt-sec-title">ملخص المصاريف حسب البند</div>
+          <table class="ed-inv-table" style="margin-bottom:8px;">
+            <thead>
+              <tr><th class="col-desc">بند المصروف</th><th>السندات</th><th>الإجمالي (ل.س)</th><th>الإجمالي ($)</th></tr>
+            </thead>
             <tbody>
               ${catList.map(c => `
                 <tr>
-                  <td class="pdf-desc" style="text-align:right !important;"><strong>${escapeHtml(c.name)}</strong></td>
-                  <td class="pdf-code">${fmt(c.cnt, 0)}</td>
+                  <td class="col-desc"><strong>${escapeHtml(c.name)}</strong></td>
+                  <td class="num">${fmt(c.cnt, 0)}</td>
                   <td class="num">${c.syp > 0.5 ? escapeHtml(fmtSyp(c.syp, 0)) : '—'}</td>
                   <td class="num">${c.usd > 0.0005 ? '$' + fmt(c.usd, 2) : '—'}</td>
                 </tr>
@@ -7455,30 +7554,42 @@
           </table>
         </div>` : '';
 
-      const detailRows = rows.map(r => `
+      const detailParts = rows.map(r => `
         <tr>
-          <td class="pdf-code">${formatDateTime24Html(r.voucher_date, r.created_at)}</td>
-          <td class="pdf-code"><strong>${escapeHtml(r.doc_no || '—')}</strong></td>
-          <td class="pdf-nowrap">${escapeHtml(r.account_name || 'مصروف')}</td>
-          <td class="pdf-desc" style="text-align:right !important;">${escapeHtml(r.notes || '—')}</td>
+          <td class="num">${escapeHtml(String(r.voucher_date || '').slice(0, 10) || '—')}</td>
+          <td><strong>${escapeHtml(r.account_name || 'مصروف')}</strong></td>
+          <td class="col-desc">${escapeHtml(r.notes || '—')}</td>
           <td class="num">${Number(r.paid_syp || 0) > 0.5 ? escapeHtml(fmtSyp(r.paid_syp, 0)) : '—'}</td>
           <td class="num">${Number(r.paid_usd || 0) > 0.0005 ? '$' + fmt(r.paid_usd, 2) : '—'}</td>
         </tr>
-      `).join('');
+      `);
+      detailParts.push(`
+        <tr class="row-totals">
+          <td colspan="3" class="col-desc">المجموع الإجمالي للمصاريف</td>
+          <td class="num">${sumSyp > 0.5 ? escapeHtml(fmtSyp(sumSyp, 0)) : '—'}</td>
+          <td class="num">${sumUsd > 0.0005 ? '$' + fmt(sumUsd, 2) : '—'}</td>
+        </tr>
+      `);
 
-      openPdfPreviewSheet({
+      renderEditorialStatementPdf({
         title: 'كشف مصاريف الصندوق',
-        subtitle: `التصفية: ${accLabel}`,
-        periodTxt: ((dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل') + ` • صرف: ${fmtSyp(rate, 0)}`,
-        summaryBoxes: [
+        metaLines: [
+          (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل',
+          `سعر الصرف: ${fmtSyp(rate, 0)}`
+        ],
+        subjectLabel: 'التصفية',
+        subjectValue: accLabel,
+        stripRight: `عدد السندات: ${fmt(rows.length, 0)}`,
+        kpis: [
           { label: 'عدد السندات', value: `${fmt(rows.length, 0)} سند` },
           { label: 'إجمالي الليرة', value: fmtSyp(sumSyp, 0) },
           { label: 'إجمالي الدولار', value: `$${fmt(sumUsd, 2)}` },
-          { label: 'المعادل الإجمالي', value: fmtSyp(eqSyp, 0) }
+          { label: 'المعادل الإجمالي', value: fmtSyp(eqSyp, 0), isFinal: true }
         ],
-        extraHtml: catSummaryHtml,
-        headers: ['التاريخ', 'المرجع', 'البند', 'البيان', 'الليرة', 'الدولار'],
-        rowsHtml: detailRows
+        beforeTableHtml: catSummaryHtml,
+        headers: ['التاريخ', 'البند', 'البيان', 'الليرة (ل.س)', 'الدولار ($)'],
+        descColIdx: 2,
+        rowsHtml: detailParts.join('')
       });
     }
 
@@ -7742,36 +7853,71 @@
     }
 
     function exportCashboxStatementPdf() {
-      if (!lastCbStmtRows.length) { toast('لا توجد حركات لتصديرها', 'error'); return; }
+      const openBal = Number(lastCbStmtSummary.openBal || 0);
+      const totIn = Number(lastCbStmtSummary.inAmt || 0);
+      const totOut = Number(lastCbStmtSummary.outAmt || 0);
+      const finalBal = Number(lastCbStmtSummary.finalBal || 0);
+      const movementsAsc = lastCbStmtRows.filter(r => !r.isOpening).slice();
+      if (!movementsAsc.length && Math.abs(openBal) <= 0.0005) {
+        toast('لا توجد حركات لتصديرها', 'error');
+        return;
+      }
+
       const dFrom = document.getElementById('cb-stmt-from')?.value || '';
       const dTo = document.getElementById('cb-stmt-to')?.value || '';
-      const sortLbl = stmtSortOrder === 'desc' ? 'الأحدث أولاً' : 'الأقدم أولاً';
-      const periodTxt = ((dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل') + ` • الترتيب: ${sortLbl}`;
-      const currLbl = lastCbStmtCurr === 'USD' ? 'صندوق الدولار الأمريكي (USD)' : 'صندوق الليرة السورية (SYP)';
-      const ordered = getSortedStatementRows(lastCbStmtRows);
-      const rowsHtml = ordered.map(r => `
-        <tr>
-          <td class="pdf-code">${formatDateTime24Html(r.date, r.created_at)}</td>
-          <td class="pdf-code"><strong>${escapeHtml(r.ref)}</strong></td>
-          <td class="pdf-desc">${escapeHtml(r.desc)}</td>
-          <td class="num">${r.inAmt > 0.0005 ? escapeHtml(fmtCurrVal(r.inAmt, lastCbStmtCurr)) : '—'}</td>
-          <td class="num">${r.outAmt > 0.0005 ? escapeHtml(fmtCurrVal(r.outAmt, lastCbStmtCurr)) : '—'}</td>
-          <td class="num"><strong>${escapeHtml(fmtCurrVal(r.bal, lastCbStmtCurr))}</strong></td>
-        </tr>
-      `).join('');
+      const periodLine = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const currLbl = lastCbStmtCurr === 'USD' ? 'صندوق الدولار الأمريكي ($)' : 'صندوق الليرة السورية (ل.س)';
 
-      openPdfPreviewSheet({
+      const rowsParts = [];
+      // أول صف دائماً: الرصيد السابق المدوّر في عمود الرصيد فقط (بترتيب زمني تصاعدي واضح)
+      rowsParts.push(`
+        <tr class="row-opening">
+          <td class="num">${escapeHtml(dFrom || '—')}</td>
+          <td class="col-desc">رصيد مدوّر (سابق)</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">${escapeHtml(fmtCurrVal(openBal, lastCbStmtCurr))}</td>
+        </tr>
+      `);
+
+      movementsAsc.forEach(r => {
+        const dateOnly = String(r.date || '').slice(0, 10) || '—';
+        rowsParts.push(`
+          <tr>
+            <td class="num">${escapeHtml(dateOnly)}</td>
+            <td class="col-desc">${escapeHtml(r.desc || 'حركة صندوق')}</td>
+            <td class="num">${r.inAmt > 0.0005 ? escapeHtml(fmtCurrVal(r.inAmt, lastCbStmtCurr)) : '—'}</td>
+            <td class="num">${r.outAmt > 0.0005 ? escapeHtml(fmtCurrVal(r.outAmt, lastCbStmtCurr)) : '—'}</td>
+            <td class="num"><strong>${escapeHtml(fmtCurrVal(r.bal, lastCbStmtCurr))}</strong></td>
+          </tr>
+        `);
+      });
+
+      // آخر صف دائماً: مجموع حركات الفترة والرصيد النهائي
+      rowsParts.push(`
+        <tr class="row-totals">
+          <td colspan="2" class="col-desc">المجموع والرصيد النهائي للصندوق</td>
+          <td class="num">${escapeHtml(fmtCurrVal(totIn, lastCbStmtCurr))}</td>
+          <td class="num">${escapeHtml(fmtCurrVal(totOut, lastCbStmtCurr))}</td>
+          <td class="num">${escapeHtml(fmtCurrVal(finalBal, lastCbStmtCurr))}</td>
+        </tr>
+      `);
+
+      renderEditorialStatementPdf({
         title: 'كشف حركات الصندوق',
-        subtitle: currLbl,
-        periodTxt,
-        summaryBoxes: [
-          { label: 'الرصيد السابق', value: fmtCurrVal(lastCbStmtSummary.openBal || 0, lastCbStmtCurr) },
-          { label: 'إجمالي الوارد (+)', value: fmtCurrVal(lastCbStmtSummary.inAmt, lastCbStmtCurr) },
-          { label: 'إجمالي الصادر (-)', value: fmtCurrVal(lastCbStmtSummary.outAmt, lastCbStmtCurr) },
-          { label: 'الرصيد النهائي', value: fmtCurrVal(lastCbStmtSummary.finalBal, lastCbStmtCurr) }
+        metaLines: [periodLine],
+        subjectLabel: 'الصندوق',
+        subjectValue: currLbl,
+        stripRight: `عدد الحركات: ${fmt(movementsAsc.length, 0)}`,
+        kpis: [
+          { label: 'رصيد مدوّر (سابق)', value: fmtCurrVal(openBal, lastCbStmtCurr) },
+          { label: 'إجمالي الوارد (+)', value: fmtCurrVal(totIn, lastCbStmtCurr) },
+          { label: 'إجمالي الصادر (−)', value: fmtCurrVal(totOut, lastCbStmtCurr) },
+          { label: 'الرصيد النهائي', value: fmtCurrVal(finalBal, lastCbStmtCurr), isFinal: true }
         ],
-        headers: ['التاريخ', 'المرجع', 'البيان', 'وارد (+)', 'صادر (-)', 'الرصيد'],
-        rowsHtml
+        headers: ['التاريخ', 'البيان', 'وارد (+)', 'صادر (−)', 'الرصيد'],
+        descColIdx: 1,
+        rowsHtml: rowsParts.join('')
       });
     }
 
@@ -8911,44 +9057,68 @@
       const u = it.unit_name ? ` ${it.unit_name}` : '';
       const dFrom = document.getElementById('ldg-from')?.value || '';
       const dTo = document.getElementById('ldg-to')?.value || '';
-      const sortLbl = stmtSortOrder === 'desc' ? 'الأحدث أولاً' : 'الأقدم أولاً';
-      const periodTxt = ((dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل') + ` • الترتيب: ${sortLbl}`;
-
-      const rows = [];
-      if (Math.abs(Number(d.opening_qty || 0)) > 0.0001) {
-        rows.push({
-          isOpening: true,
-          move_date: dFrom || '—', created_at: null, doc_no: 'رصيد', notes: 'رصيد سابق مدوّر',
-          qty_in: Number(d.opening_qty) > 0 ? Number(d.opening_qty) : 0,
-          qty_out: Number(d.opening_qty) < 0 ? Math.abs(Number(d.opening_qty)) : 0,
-          balance_after: Number(d.opening_qty)
-        });
+      const periodLine = (dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل';
+      const openQty = Number(d.opening_qty || 0);
+      const totIn = Number(d.total_in || 0);
+      const totOut = Number(d.total_out || 0);
+      const endQty = Number(d.ending_qty || 0);
+      const movesAsc = Array.isArray(d.rows) ? d.rows.slice() : [];
+      if (!movesAsc.length && Math.abs(openQty) <= 0.0001) {
+        toast('لا توجد حركات لتصديرها', 'error');
+        return;
       }
-      (d.rows || []).forEach(r => rows.push({ isOpening: false, ...r }));
-      if (!rows.length) { toast('لا توجد حركات لتصديرها', 'error'); return; }
-      const ordered = getSortedStatementRows(rows);
 
-      openPdfPreviewSheet({
-        title: 'كشف حركة مادة تفصيلي',
-        subtitle: `${it.name || ''}${it.category_name && it.category_name !== '—' ? ' (' + it.category_name + ')' : ''}`,
-        periodTxt,
-        summaryBoxes: [
-          { label: 'الرصيد السابق', value: `${fmt(d.opening_qty, dec)}${u}` },
-          { label: 'إجمالي الوارد (+)', value: `${fmt(d.total_in, dec)}${u}` },
-          { label: 'إجمالي الصادر (-)', value: `${fmt(d.total_out, dec)}${u}` },
-          { label: 'الرصيد النهائي', value: `${fmt(d.ending_qty, dec)}${u}` }
-        ],
-        headers: ['التاريخ', 'المرجع', 'البيان', 'وارد (+)', 'صادر (-)', 'الرصيد'],
-        rowsHtml: ordered.map(r => `
+      const rowsParts = [];
+      rowsParts.push(`
+        <tr class="row-opening">
+          <td class="num">${escapeHtml(dFrom || '—')}</td>
+          <td class="col-desc">رصيد مدوّر (سابق)</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">${escapeHtml(fmt(openQty, dec) + u)}</td>
+        </tr>
+      `);
+
+      movesAsc.forEach(r => {
+        const dateOnly = String(r.move_date || '').slice(0, 10) || '—';
+        const docRef = String(r.doc_no || '').trim();
+        const baseDesc = String(r.notes || 'حركة مخزون').trim();
+        const descFull = (docRef && docRef !== '—' && !baseDesc.includes(docRef)) ? `${baseDesc} (${docRef})` : baseDesc;
+        rowsParts.push(`
           <tr>
-            <td class="pdf-code">${formatDateTime24Html(r.move_date, r.created_at)}</td>
-            <td class="pdf-code"><strong>${escapeHtml(r.doc_no || '—')}</strong></td>
-            <td class="pdf-desc">${escapeHtml(r.notes || '—')}</td>
+            <td class="num">${escapeHtml(dateOnly)}</td>
+            <td class="col-desc">${escapeHtml(descFull)}</td>
             <td class="num">${Number(r.qty_in || 0) > 0.0001 ? escapeHtml(fmt(r.qty_in, dec) + u) : '—'}</td>
             <td class="num">${Number(r.qty_out || 0) > 0.0001 ? escapeHtml(fmt(r.qty_out, dec) + u) : '—'}</td>
             <td class="num"><strong>${escapeHtml(fmt(r.balance_after, dec) + u)}</strong></td>
           </tr>
-        `).join('')
+        `);
+      });
+
+      rowsParts.push(`
+        <tr class="row-totals">
+          <td colspan="2" class="col-desc">المجموع والرصيد النهائي للمادة</td>
+          <td class="num">${escapeHtml(fmt(totIn, dec) + u)}</td>
+          <td class="num">${escapeHtml(fmt(totOut, dec) + u)}</td>
+          <td class="num">${escapeHtml(fmt(endQty, dec) + u)}</td>
+        </tr>
+      `);
+
+      renderEditorialStatementPdf({
+        title: 'كشف حركة مادة تفصيلي',
+        metaLines: [periodLine],
+        subjectLabel: 'المادة',
+        subjectValue: `${it.name || ''}${it.category_name && it.category_name !== '—' ? ' (' + it.category_name + ')' : ''}`,
+        stripRight: `عدد الحركات: ${fmt(movesAsc.length, 0)}`,
+        kpis: [
+          { label: 'رصيد مدوّر (سابق)', value: `${fmt(openQty, dec)}${u}` },
+          { label: 'إجمالي الوارد (+)', value: `${fmt(totIn, dec)}${u}` },
+          { label: 'إجمالي الصادر (−)', value: `${fmt(totOut, dec)}${u}` },
+          { label: 'الرصيد النهائي', value: `${fmt(endQty, dec)}${u}`, isFinal: true }
+        ],
+        headers: ['التاريخ', 'البيان', 'وارد (+)', 'صادر (−)', 'الرصيد'],
+        descColIdx: 1,
+        rowsHtml: rowsParts.join('')
       });
     }
 
@@ -11846,6 +12016,15 @@
       return `${fmtSupplierPdfAmount(n, curr)} ${side}`;
     }
 
+    function fmtCustomerPdfBalance(val, curr) {
+      const n = Number(val || 0);
+      if (Math.abs(n) <= 0.005) {
+        return curr === 'USD' ? '0 دولار' : '0 ل.س';
+      }
+      const side = n > 0 ? 'عليه' : 'له';
+      return `${fmtSupplierPdfAmount(n, curr)} ${side}`;
+    }
+
     function exportPartyStatementPdf() {
       if (!lastStatementParty) {
         toast('اختر حساباً لتصدير كشفه', 'error');
@@ -11853,7 +12032,8 @@
       }
       const isSupp = (lastStatementParty.party_type === 'supplier');
       const openBal = Number(lastPartyStmtSummary.openBal || 0);
-      if (!lastStatementRows.length && (!isSupp || Math.abs(openBal) <= 0.0005)) {
+      const movementsAsc = lastStatementRows.filter(r => !r.isOpening).slice();
+      if (!movementsAsc.length && Math.abs(openBal) <= 0.0005) {
         toast('لا توجد حركات لتصديرها في كشف الحساب', 'error');
         return;
       }
@@ -11862,27 +12042,25 @@
       const dFrom = document.getElementById('stmt-from')?.value || '';
       const dTo = document.getElementById('stmt-to')?.value || '';
       const modeLbl = partyStmtDetailed ? 'تفصيلي بمواد الفواتير' : 'ملخص';
+      const periodLine = ((dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل') + ` • ${modeLbl}`;
 
-      // كشف حساب المورّد المحاسبي الاحترافي للجهات الخارجية (5 أعمدة • بدون صرف/معادل/ساعة • ترتيب ASC • صف مدوّر + صف مجموع + توقيعان)
+      const periodDebit = Number(lastPartyStmtSummary.totDebit || 0);
+      const periodCredit = Number(lastPartyStmtSummary.totCredit || 0);
+      const endingBal = Number(lastPartyStmtSummary.endingBal || 0);
+
+      // كشف حساب المورّد (Editorial A4 — 5 أعمدة • ترتيب تصاعدي • رصيد مدوّر بالأعلى • مجموع بالأسفل • توقيعان)
       if (isSupp) {
         const formalName = formatFormalSupplierName(lastStatementParty.name);
-        const periodTxt = ((dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل') + ` • ${modeLbl}`;
         const openDebit = openBal < -0.0005 ? Math.abs(openBal) : 0;
         const openCredit = openBal > 0.0005 ? Math.abs(openBal) : 0;
-        const periodDebit = Number(lastPartyStmtSummary.totDebit || 0);
-        const periodCredit = Number(lastPartyStmtSummary.totCredit || 0);
-        const endingBal = Number(lastPartyStmtSummary.endingBal || 0);
         const grandDebit = openDebit + periodDebit;
         const grandCredit = openCredit + periodCredit;
 
-        const movementsAsc = lastStatementRows.filter(r => !r.isOpening).slice();
         const rowsParts = [];
-
-        // أول صف داخل الجدول دائماً: الرصيد المدوّر (السابق)
         rowsParts.push(`
           <tr class="row-opening">
-            <td class="pdf-code">${escapeHtml(dFrom || '—')}</td>
-            <td class="pdf-desc" style="text-align:right !important;">رصيد مدوّر (سابق)</td>
+            <td class="num">${escapeHtml(dFrom || '—')}</td>
+            <td class="col-desc">رصيد مدوّر (سابق)</td>
             <td class="num">${openDebit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(openDebit, pCurr)) : '—'}</td>
             <td class="num">${openCredit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(openCredit, pCurr)) : '—'}</td>
             <td class="num">${escapeHtml(fmtSupplierPdfBalance(openBal, pCurr))}</td>
@@ -11895,22 +12073,21 @@
           const noteHtml = r.note ? `<div class="ps-pdf-note">${escapeHtml(r.note)}</div>` : '';
           rowsParts.push(`
             <tr>
-              <td class="pdf-code">${escapeHtml(dateOnly)}</td>
-              <td class="pdf-desc" style="text-align:right !important;"><div>${escapeHtml(r.desc)}${cashTag}</div>${noteHtml}</td>
+              <td class="num">${escapeHtml(dateOnly)}</td>
+              <td class="col-desc"><div>${escapeHtml(r.desc)}${cashTag}</div>${noteHtml}</td>
               <td class="num">${r.debit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.debit, pCurr)) : '—'}</td>
               <td class="num">${r.credit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.credit, pCurr)) : '—'}</td>
               <td class="num"><strong>${escapeHtml(fmtSupplierPdfBalance(r.balance, pCurr))}</strong></td>
             </tr>
           `);
           if (partyStmtDetailed && r.invoice_details && Array.isArray(r.invoice_details.items) && r.invoice_details.items.length) {
-            rowsParts.push(`<tr><td colspan="5" style="padding:5px 8px !important;background:#ffffff !important;">${buildInvoiceMiniReceiptHtml(r.invoice_details, true)}</td></tr>`);
+            rowsParts.push(`<tr class="ed-sub-detail"><td colspan="5">${buildInvoiceMiniReceiptHtml(r.invoice_details, true)}</td></tr>`);
           }
         });
 
-        // آخر صف داخل الجدول: المجموع وصافي الرصيد النهائي (شاملاً الرصيد المدوّر)
         rowsParts.push(`
           <tr class="row-totals">
-            <td colspan="2" style="text-align:right !important;">المجموع وصافي الرصيد النهائي</td>
+            <td colspan="2" class="col-desc">المجموع وصافي الرصيد النهائي</td>
             <td class="num">${escapeHtml(fmtSupplierPdfAmount(grandDebit, pCurr))}</td>
             <td class="num">${escapeHtml(fmtSupplierPdfAmount(grandCredit, pCurr))}</td>
             <td class="num">${escapeHtml(fmtSupplierPdfBalance(endingBal, pCurr))}</td>
@@ -11930,17 +12107,20 @@
           </div>
         `;
 
-        openPdfPreviewSheet({
+        renderEditorialStatementPdf({
           title: partyStmtDetailed ? 'كشف حساب مورّد تفصيلي' : 'كشف حساب مورّد',
-          subtitle: `حساب: ${formalName}`,
-          periodTxt,
-          summaryBoxes: [
+          metaLines: [periodLine],
+          subjectLabel: 'حساب',
+          subjectValue: `${formalName} (${pCurr === 'USD' ? 'دولار $' : 'ليرة سورية'})`,
+          stripRight: `عدد الحركات: ${fmt(movementsAsc.length, 0)}`,
+          kpis: [
             { label: 'رصيد مدوّر (سابق)', value: fmtSupplierPdfBalance(openBal, pCurr) },
             { label: 'مدين الفترة', value: fmtSupplierPdfAmount(periodDebit, pCurr) },
             { label: 'دائن الفترة', value: fmtSupplierPdfAmount(periodCredit, pCurr) },
-            { label: 'صافي الرصيد النهائي', value: fmtSupplierPdfBalance(endingBal, pCurr) }
+            { label: 'صافي الرصيد النهائي', value: fmtSupplierPdfBalance(endingBal, pCurr), isFinal: true }
           ],
           headers: ['التاريخ', 'البيان', 'مدين', 'دائن', 'الرصيد'],
+          descColIdx: 1,
           rowsHtml: rowsParts.join(''),
           afterTableHtml: sigsHtml,
           footerNote: 'يرجى مراجعة هذا الكشف ومطابقته مع سجلاتكم، وإشعارنا بأي ملاحظة.',
@@ -11949,50 +12129,69 @@
         return;
       }
 
-      // كشف حساب الزبائن (كما هو بدون تعديل)
-      const sortLbl = stmtSortOrder === 'desc' ? 'الأحدث أولاً' : 'الأقدم أولاً';
-      const periodTxt = ((dFrom || dTo) ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}` : 'الفترة: كامل السجل') + ` • ${modeLbl} • ${sortLbl}`;
-      const typeTag = 'زبون';
-      const ordered = getSortedStatementRows(lastStatementRows);
+      // كشف حساب الزبون (Editorial A4 — نفس المعيار المحاسبي النظيف للواتساب: 5 أعمدة • ترتيب تصاعدي • رصيد مدوّر بالأعلى • مجموع بالأسفل)
+      const openDebit = openBal > 0.0005 ? Math.abs(openBal) : 0;
+      const openCredit = openBal < -0.0005 ? Math.abs(openBal) : 0;
+      const grandDebit = openDebit + periodDebit;
+      const grandCredit = openCredit + periodCredit;
 
       const rowsParts = [];
-      ordered.forEach(r => {
-        const cashTag = r.is_cash_invoice ? ` <span style="font-size:10.5px;color:#0369a1;font-weight:700;">[نقدية مسدّدة: ${escapeHtml(fmtCurrVal(r.cash_total, r.invoice_currency || pCurr))}]</span>` : '';
+      rowsParts.push(`
+        <tr class="row-opening">
+          <td class="num">${escapeHtml(dFrom || '—')}</td>
+          <td class="col-desc">رصيد مدوّر (سابق)</td>
+          <td class="num">${openDebit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(openDebit, pCurr)) : '—'}</td>
+          <td class="num">${openCredit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(openCredit, pCurr)) : '—'}</td>
+          <td class="num">${escapeHtml(fmtCustomerPdfBalance(openBal, pCurr))}</td>
+        </tr>
+      `);
+
+      movementsAsc.forEach(r => {
+        const dateOnly = String(r.date || '').slice(0, 10) || '—';
+        const cashTag = r.is_cash_invoice ? ` <span style="font-size:10.5px;color:#0369a1;font-weight:700;">[نقدية مسدّدة: ${escapeHtml(fmtSupplierPdfAmount(r.cash_total, r.invoice_currency || pCurr))}]</span>` : '';
         const noteHtml = r.note ? `<div class="ps-pdf-note">${escapeHtml(r.note)}</div>` : '';
         rowsParts.push(`
           <tr>
-            <td class="pdf-code">${formatDateTime24Html(r.date, r.created_at)}</td>
-            <td class="pdf-code"><strong>${escapeHtml(r.ref)}</strong></td>
-            <td class="pdf-desc">${escapeHtml(r.desc)}${cashTag}${noteHtml}</td>
-            <td class="num">${r.debit > 0.0005 ? escapeHtml(fmtCurrVal(r.debit, pCurr)) : '—'}</td>
-            <td class="num">${r.credit > 0.0005 ? escapeHtml(fmtCurrVal(r.credit, pCurr)) : '—'}</td>
-            <td class="num"><strong>${escapeHtml(fmtCurrVal(r.balance, pCurr))}</strong></td>
+            <td class="num">${escapeHtml(dateOnly)}</td>
+            <td class="col-desc"><div>${escapeHtml(r.desc)}${cashTag}</div>${noteHtml}</td>
+            <td class="num">${r.debit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.debit, pCurr)) : '—'}</td>
+            <td class="num">${r.credit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.credit, pCurr)) : '—'}</td>
+            <td class="num"><strong>${escapeHtml(fmtCustomerPdfBalance(r.balance, pCurr))}</strong></td>
           </tr>
         `);
         if (partyStmtDetailed && r.invoice_details && Array.isArray(r.invoice_details.items) && r.invoice_details.items.length) {
-          rowsParts.push(`<tr><td colspan="6" style="padding:5px 8px !important;background:#ffffff !important;">${buildInvoiceMiniReceiptHtml(r.invoice_details, true)}</td></tr>`);
+          rowsParts.push(`<tr class="ed-sub-detail"><td colspan="5">${buildInvoiceMiniReceiptHtml(r.invoice_details, true)}</td></tr>`);
         }
       });
 
-      const rate = getOfficialRate();
-      const endValTxt = fmtCurrVal(Math.abs(lastPartyStmtSummary.endingBal || 0), pCurr) +
-        (pCurr === 'USD' && Math.abs(lastPartyStmtSummary.endingBal || 0) > 0.005 ? ` (≈ ${fmtSyp(roundSypByTier(Math.abs(lastPartyStmtSummary.endingBal) * rate, 'retail'), 0)})` : '');
+      rowsParts.push(`
+        <tr class="row-totals">
+          <td colspan="2" class="col-desc">المجموع وصافي الرصيد النهائي</td>
+          <td class="num">${escapeHtml(fmtSupplierPdfAmount(grandDebit, pCurr))}</td>
+          <td class="num">${escapeHtml(fmtSupplierPdfAmount(grandCredit, pCurr))}</td>
+          <td class="num">${escapeHtml(fmtCustomerPdfBalance(endingBal, pCurr))}</td>
+        </tr>
+      `);
 
-      openPdfPreviewSheet({
-        title: partyStmtDetailed ? 'كشف حساب تفصيلي بمواد الفواتير' : 'كشف حساب',
-        subtitle: `${lastStatementParty.name} (${typeTag} — ${pCurr})`,
-        periodTxt,
-        summaryBoxes: [
-          { label: 'الرصيد السابق', value: fmtCurrVal(lastPartyStmtSummary.openBal || 0, pCurr) },
-          { label: 'إجمالي عليه (مدين)', value: fmtCurrVal(lastPartyStmtSummary.totDebit, pCurr) },
-          { label: 'إجمالي له (دائن)', value: fmtCurrVal(lastPartyStmtSummary.totCredit, pCurr) },
-          { label: `الرصيد النهائي (${lastPartyStmtSummary.sideLabel || ''})`, value: endValTxt }
+      renderEditorialStatementPdf({
+        title: partyStmtDetailed ? 'كشف حساب زبون تفصيلي' : 'كشف حساب زبون',
+        metaLines: [periodLine],
+        subjectLabel: 'الزبون',
+        subjectValue: `${lastStatementParty.name} (${pCurr === 'USD' ? 'دولار $' : 'ليرة سورية'})`,
+        stripRight: `عدد الحركات: ${fmt(movementsAsc.length, 0)}`,
+        kpis: [
+          { label: 'رصيد مدوّر (سابق)', value: fmtCustomerPdfBalance(openBal, pCurr) },
+          { label: 'عليه خلال الفترة', value: fmtSupplierPdfAmount(periodDebit, pCurr) },
+          { label: 'له خلال الفترة', value: fmtSupplierPdfAmount(periodCredit, pCurr) },
+          { label: 'صافي الرصيد النهائي', value: fmtCustomerPdfBalance(endingBal, pCurr), isFinal: true }
         ],
-        headers: ['التاريخ', 'المرجع', 'البيان', 'مدين (عليه)', 'دائن (له)', 'الرصيد'],
-        rowsHtml: rowsParts.join('')
+        headers: ['التاريخ', 'البيان', 'عليه', 'له', 'الرصيد'],
+        descColIdx: 1,
+        rowsHtml: rowsParts.join(''),
+        footerNote: 'يرجى مراجعة هذا الكشف وإشعارنا بأي ملاحظة — شكراً لتعاملكم معنا.',
+        preferFooterNote: true
       });
     }
-
 
     // ---------------- AUDIT, OPENING BALANCES & RECONCILIATION (الرقابة والتسويات) ----------------
     function showAuditHub(pushHist = false) {
