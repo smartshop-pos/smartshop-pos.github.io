@@ -6222,3 +6222,106 @@
       border-color: #29405c;
       color: #64748b;
     }
+
+    /* =====================================================================
+       v71: COMPACT SQUARE POS + ODOO FINANCIAL OVERVIEW (SMART 2-COL GRID
+            WITH AUTO FULL-WIDTH FOR DUAL CURRENCIES & DRILL-DOWN INTERACTION)
+    ===================================================================== */
+    .ov-sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 4px 6px;
+    }
+    .ov-sec-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .ov-sec-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ov-smart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .ov-smart-grid .fc-card {
+      padding: 10px 11px;
+      border-radius: 14px;
+      gap: 7px;
+      min-width: 0;
+    }
+    .ov-smart-grid .fc-card.ov-span-full {
+      grid-column: 1 / -1;
+      padding: 11px 13px;
+    }
+    .ov-smart-grid .fc-card-top {
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ov-smart-grid .fc-card-title {
+      font-size: 13px;
+      gap: 4px;
+    }
+    .ov-smart-grid .fc-card.ov-span-full .fc-card-title {
+      font-size: 14.5px;
+    }
+    .ov-smart-grid .fc-pill {
+      padding: 2px 7px;
+      font-size: 10.5px;
+    }
+    .ov-smart-grid .fc-box {
+      padding: 7px 8px;
+      border-radius: 10px;
+    }
+    .ov-smart-grid .fc-box-lbl {
+      font-size: 10.5px;
+    }
+    .ov-smart-grid .fc-box-val {
+      font-size: clamp(13.5px, 3.6vw, 17px);
+    }
+    .ov-smart-grid .fc-card.ov-span-full .fc-box-val {
+      font-size: clamp(15px, 4.1vw, 19px);
+    }
+    .ov-smart-grid .ov-hero-val {
+      font-size: clamp(18px, 5vw, 23px) !important;
+    }
+    .ov-smart-grid .fc-foot {
+      font-size: 11px;
+      padding-top: 4px;
+    }
+    .ov-clickable {
+      cursor: pointer;
+      transition: transform 0.13s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .ov-clickable:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.13);
+    }
+    .ov-clickable:active {
+      transform: scale(0.985);
+    }
+    .ov-chevron {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    @media (min-width: 768px) {
+      .ov-smart-grid {
+        gap: 11px;
+      }
+      .ov-smart-grid .fc-card {
+        padding: 12px 14px;
+      }
+      .ov-smart-grid .fc-card-title {
+        font-size: 14.5px;
+      }
+    }

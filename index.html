@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v70 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v71 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=70" />
+  <link rel="stylesheet" href="styles.css?v=71" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v70):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v71):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v70]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v71]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v70 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v71 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v70</span>
+          <span class="login-ver-badge" dir="ltr">v71</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v70 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v71 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v70</span>
+                  <span class="ver-pill" dir="ltr">v71</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -825,70 +825,132 @@
               <button type="button" class="btn-primary btn-sm" onclick="jumpToFxRevaluationFromAlert()">معاينة الفروقات ←</button>
             </div>
 
-            <div class="card">
-              <div class="card-title" style="flex-wrap:nowrap;">
-                <span>📊 الموقف المالي</span>
-                <div class="flex items-center gap-1" style="flex-shrink:0;">
-                  <button type="button" class="btn-sm curr-toggle-btn" id="btn-ov-curr" onclick="toggleOverviewCurrency()">ل.س ⇄ $</button>
-                  <button type="button" class="btn-pdf btn-sm" onclick="exportOverviewPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
+            <!-- شريط الفلاتر والتحكم المضغوط في سطر واحد (Odoo Smart Filter Bar) -->
+            <div class="smart-flt-wrap mb-2">
+              <div class="smart-flt-bar" onclick="toggleSmartFilterBar('ov')">
+                <div class="smart-flt-pills">
+                  <span class="smart-flt-pill is-primary" id="flt-pill-ov-period">📅 اليوم</span>
+                  <button type="button" class="smart-flt-pill clickable-pill" id="btn-ov-curr" onclick="event.stopPropagation(); toggleOverviewCurrency()" title="تبديل عملة عرض المعادل">ل.س ⇄ $</button>
+                </div>
+                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                  <button type="button" class="btn-pdf btn-sm" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="exportOverviewPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
+                  <button type="button" id="flt-btn-ov" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('ov')">تصفية ▾</button>
                 </div>
               </div>
-              <div class="report-date-bar mb-2">
-                <div>
-                  <label>من تاريخ</label>
-                  <input type="date" id="ck-from" onchange="loadStoreCockpit()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+              <div id="flt-body-ov" class="smart-flt-body hidden">
+                <div class="report-date-bar mb-2">
+                  <div>
+                    <label>من تاريخ</label>
+                    <input type="date" id="ck-from" onchange="loadStoreCockpit()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
+                  <div>
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="ck-to" onchange="loadStoreCockpit()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
                 </div>
-                <div>
-                  <label>إلى تاريخ</label>
-                  <input type="date" id="ck-to" onchange="loadStoreCockpit()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                <div class="date-presets" style="margin-bottom:0;">
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','today',loadStoreCockpit)">اليوم</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','7d',loadStoreCockpit)">آخر 7 أيام</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','month',loadStoreCockpit)">هذا الشهر</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','year',loadStoreCockpit)">هذه السنة</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','all',loadStoreCockpit)">الكل</button>
                 </div>
-              </div>
-              <div class="date-presets" style="margin-bottom:0;">
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','today',loadStoreCockpit)">اليوم</button>
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','7d',loadStoreCockpit)">آخر 7 أيام</button>
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','month',loadStoreCockpit)">هذا الشهر</button>
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','year',loadStoreCockpit)">هذه السنة</button>
-                <button type="button" class="date-preset-btn" onclick="applyDatePreset('ck-from','ck-to','all',loadStoreCockpit)">الكل</button>
               </div>
             </div>
 
-            <!-- قسم 1: الأرصدة التراكمية الآن (5 بطاقات لا تتأثر بفلتر التاريخ) -->
-            <div class="fc-sec-banner">
-              <div class="fc-sec-title">🏛️ الأرصدة التراكمية الآن</div>
+            <!-- القسم 1 (الأولوية الأولى بأسلوب Square POS): أداء الفترة المختارة -->
+            <div class="ov-sec-hdr">
+              <span class="ov-sec-title">📅 أداء الفترة المختارة</span>
+              <span class="ov-sec-sub num" id="ck-period-sub">اليوم</span>
             </div>
 
-            <div class="fc-cards-grid">
-              <!-- 1) رأس المال -->
-              <div class="fc-card fc-capital">
+            <div class="ov-smart-grid mb-2">
+              <!-- بطاقة صافي الربح / الخسارة (البطل العلوي — قابلة للمس لفتح الأرباح والمصاريف) -->
+              <div class="fc-card fc-profit ov-span-full ov-clickable" id="ck-profit-card" onclick="drillDownFromOverview('income')" title="اضغط لعرض تقرير الأرباح والمصاريف">
                 <div class="fc-card-top">
-                  <div class="fc-card-title">🏛️ رأس المال</div>
-                  <span class="fc-pill" id="ck-cap-pill">رأس مال المحل</span>
+                  <div class="fc-card-title" id="ck-profit-title">📈 صافي الربح</div>
+                  <div class="flex items-center gap-1">
+                    <span class="fc-pill num" id="ck-net-margin-pill">هامش صافي: 0%</span>
+                    <span class="ov-chevron" aria-hidden="true">‹</span>
+                  </div>
                 </div>
                 <div class="fc-dual fc-single">
                   <div class="fc-box">
-                    <div class="fc-box-lbl" id="ck-cap-lbl">رأس المال المدفوع</div>
-                    <div class="fc-box-val num" id="ck-cap-val">0 ل.س</div>
+                    <div class="fc-box-lbl" id="ck-profit-lbl">صافي نتيجة الفترة</div>
+                    <div class="fc-box-val ov-hero-val num" id="ck-profit-val">0 ل.س</div>
                   </div>
                 </div>
                 <div class="fc-foot">
-                  <span>سعر الصرف المعتمد</span>
-                  <span class="num" id="ck-cap-rate-lbl">15,000 ل.س</span>
+                  <span>مجمل ربح البضاعة</span>
+                  <span class="num" id="ck-gross-foot">0 ل.س (0%)</span>
                 </div>
               </div>
 
-              <!-- 2) النقدية في الصندوق -->
-              <div class="fc-card fc-cash">
+              <!-- صافي المبيعات (تتمدّد تلقائياً عند وجود عملتين معاً، أو تجلس بجانب المشتريات عند عملة واحدة) -->
+              <div class="fc-card fc-sales ov-clickable" id="ck-sales-card" onclick="drillDownFromOverview('sales')" title="اضغط لعرض سجل المبيعات">
+                <div class="fc-card-top">
+                  <div class="fc-card-title">🛒 المبيعات</div>
+                  <span class="fc-pill num" id="ck-sales-pill">0 فاتورة</span>
+                </div>
+                <div class="fc-dual" id="ck-sales-dual">
+                  <div class="fc-box" id="ck-sales-syp-box">
+                    <div class="fc-box-lbl">ليرة (فعلي)</div>
+                    <div class="fc-box-val num" id="ck-sales-syp">0 ل.س</div>
+                  </div>
+                  <div class="fc-box" id="ck-sales-usd-box">
+                    <div class="fc-box-lbl">دولار (فعلي)</div>
+                    <div class="fc-box-val num" id="ck-sales-usd-orig">$0</div>
+                  </div>
+                </div>
+                <div class="fc-foot" id="ck-sales-foot">
+                  <span id="ck-sales-eq-lbl">المعادل</span>
+                  <span class="num" id="ck-sales-eq-val">0 ل.س</span>
+                </div>
+              </div>
+
+              <!-- صافي المشتريات -->
+              <div class="fc-card fc-purch ov-clickable" id="ck-purch-card" onclick="drillDownFromOverview('purchases')" title="اضغط لعرض سجل المشتريات">
+                <div class="fc-card-top">
+                  <div class="fc-card-title">📥 المشتريات</div>
+                  <span class="fc-pill num" id="ck-purch-pill">0 فاتورة</span>
+                </div>
+                <div class="fc-dual" id="ck-purch-dual">
+                  <div class="fc-box" id="ck-purch-syp-box">
+                    <div class="fc-box-lbl">ليرة (فعلي)</div>
+                    <div class="fc-box-val num" id="ck-purch-syp">0 ل.س</div>
+                  </div>
+                  <div class="fc-box" id="ck-purch-usd-box">
+                    <div class="fc-box-lbl">دولار (فعلي)</div>
+                    <div class="fc-box-val num" id="ck-purch-usd-orig">$0</div>
+                  </div>
+                </div>
+                <div class="fc-foot" id="ck-purch-foot">
+                  <span id="ck-purch-eq-lbl">المعادل</span>
+                  <span class="num" id="ck-purch-eq-val">0 ل.س</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- القسم 2: الأرصدة التراكمية الآن (شبكة 2×2 مدمجة + تمدّد ذكي عند وجود عملتين + لمس للتفاصيل) -->
+            <div class="ov-sec-hdr">
+              <span class="ov-sec-title">🏛️ الأرصدة التراكمية الآن</span>
+              <span class="ov-sec-sub">اضغط أي بطاقة للتفاصيل</span>
+            </div>
+
+            <div class="ov-smart-grid">
+              <!-- النقدية في الصندوق -->
+              <div class="fc-card fc-cash ov-clickable" id="ck-cash-card" onclick="drillDownFromOverview('cashbox')" title="اضغط لفتح كشف الصندوق">
                 <div class="fc-card-top">
                   <div class="fc-card-title">💵 النقدية في الصندوق</div>
                   <span class="fc-pill num" id="ck-cash-pill">2 صندوق</span>
                 </div>
                 <div class="fc-dual" id="ck-cash-dual">
                   <div class="fc-box" id="ck-cash-syp-box">
-                    <div class="fc-box-lbl">صندوق الليرة (فعلي)</div>
+                    <div class="fc-box-lbl">صندوق الليرة</div>
                     <div class="fc-box-val num" id="ck-cash-syp">0 ل.س</div>
                   </div>
                   <div class="fc-box" id="ck-cash-usd-box">
-                    <div class="fc-box-lbl">صندوق الدولار (فعلي)</div>
+                    <div class="fc-box-lbl">صندوق الدولار</div>
                     <div class="fc-box-val num" id="ck-cash-usd">$0</div>
                   </div>
                 </div>
@@ -898,30 +960,48 @@
                 </div>
               </div>
 
-              <!-- 3) لنا عند الزبائن -->
-              <div class="fc-card fc-cust">
+              <!-- لنا عند الزبائن -->
+              <div class="fc-card fc-cust ov-clickable" id="ck-cust-card" onclick="drillDownFromOverview('debts')" title="اضغط لفتح الذمم والسيولة">
                 <div class="fc-card-top">
                   <div class="fc-card-title">📈 لنا عند الزبائن</div>
                   <span class="fc-pill num" id="ck-cust-pill">0 زبون</span>
                 </div>
                 <div class="fc-dual" id="ck-cust-dual">
                   <div class="fc-box" id="ck-cust-syp-box">
-                    <div class="fc-box-lbl">ذمم بالليرة (فعلي)</div>
+                    <div class="fc-box-lbl">ليرة (فعلي)</div>
                     <div class="fc-box-val num" id="ck-cust-syp">0 ل.س</div>
                   </div>
                   <div class="fc-box" id="ck-cust-usd-box">
-                    <div class="fc-box-lbl">ذمم بالدولار (فعلي)</div>
+                    <div class="fc-box-lbl">دولار (فعلي)</div>
                     <div class="fc-box-val num" id="ck-cust-usd-orig">$0</div>
                   </div>
                 </div>
                 <div class="fc-foot" id="ck-cust-foot">
-                  <span id="ck-cust-eq-lbl">الإجمالي المعادل</span>
+                  <span id="ck-cust-eq-lbl">المعادل</span>
                   <span class="num" id="ck-cust-eq-val">0 ل.س</span>
                 </div>
               </div>
 
-              <!-- 4) علينا للموردين -->
-              <div class="fc-card fc-supp">
+              <!-- قيمة البضاعة في المخزن -->
+              <div class="fc-card fc-inv ov-clickable" id="ck-inv-card" onclick="drillDownFromOverview('stock')" title="اضغط لفتح موجودات المخزن">
+                <div class="fc-card-top">
+                  <div class="fc-card-title">📦 بضاعة المخزن</div>
+                  <span class="fc-pill num" id="ck-inv-pill">0 مادة</span>
+                </div>
+                <div class="fc-dual fc-single">
+                  <div class="fc-box">
+                    <div class="fc-box-lbl" id="ck-inv-lbl">بالتكلفة المرجّحة</div>
+                    <div class="fc-box-val num" id="ck-inv-val">0 ل.س</div>
+                  </div>
+                </div>
+                <div class="fc-foot">
+                  <span>تقييم المخزون</span>
+                  <span id="ck-inv-foot-note">كامل المخزن</span>
+                </div>
+              </div>
+
+              <!-- علينا للموردين -->
+              <div class="fc-card fc-supp ov-clickable" id="ck-supp-card" onclick="drillDownFromOverview('debts')" title="اضغط لفتح الذمم والسيولة">
                 <div class="fc-card-top">
                   <div class="fc-card-title">📉 علينا للموردين</div>
                   <span class="fc-pill num" id="ck-supp-pill">0 مورد</span>
@@ -942,91 +1022,24 @@
                 </div>
               </div>
 
-              <!-- 5) قيمة البضاعة في المخزن -->
-              <div class="fc-card fc-inv span-2-mob">
+              <!-- رأس المال -->
+              <div class="fc-card fc-capital ov-span-full ov-clickable" id="ck-cap-card" onclick="drillDownFromOverview('balance')" title="اضغط لفتح تقرير ثروة المحل">
                 <div class="fc-card-top">
-                  <div class="fc-card-title">📦 قيمة البضاعة في المخزن</div>
-                  <span class="fc-pill num" id="ck-inv-pill">0 مادة</span>
+                  <div class="fc-card-title">🏛️ رأس المال</div>
+                  <div class="flex items-center gap-1">
+                    <span class="fc-pill" id="ck-cap-pill">ثروة المحل</span>
+                    <span class="ov-chevron" aria-hidden="true">‹</span>
+                  </div>
                 </div>
                 <div class="fc-dual fc-single">
                   <div class="fc-box">
-                    <div class="fc-box-lbl" id="ck-inv-lbl">قيمة المخزن بالتكلفة</div>
-                    <div class="fc-box-val num" id="ck-inv-val">0 ل.س</div>
+                    <div class="fc-box-lbl" id="ck-cap-lbl">رأس المال المدفوع</div>
+                    <div class="fc-box-val num" id="ck-cap-val">0 ل.س</div>
                   </div>
                 </div>
                 <div class="fc-foot">
-                  <span>تقييم بالتكلفة المرجّحة</span>
-                  <span id="ck-inv-foot-note">كامل المخزن</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- قسم 2: حركة الفترة المختارة (3 بطاقات) -->
-            <div class="fc-sec-banner">
-              <div class="fc-sec-title">📅 حركة وأداء الفترة المختارة</div>
-              <div class="fc-sec-sub" id="ck-period-sub">الفترة المختارة</div>
-            </div>
-
-            <div class="fc-cards-grid">
-              <!-- 6) صافي المبيعات -->
-              <div class="fc-card fc-sales">
-                <div class="fc-card-top">
-                  <div class="fc-card-title">🛒 صافي المبيعات</div>
-                  <span class="fc-pill num" id="ck-sales-pill">0 فاتورة</span>
-                </div>
-                <div class="fc-dual" id="ck-sales-dual">
-                  <div class="fc-box" id="ck-sales-syp-box">
-                    <div class="fc-box-lbl">مبيعات بالليرة (فعلي)</div>
-                    <div class="fc-box-val num" id="ck-sales-syp">0 ل.س</div>
-                  </div>
-                  <div class="fc-box" id="ck-sales-usd-box">
-                    <div class="fc-box-lbl">مبيعات بالدولار (فعلي)</div>
-                    <div class="fc-box-val num" id="ck-sales-usd-orig">$0</div>
-                  </div>
-                </div>
-                <div class="fc-foot" id="ck-sales-foot">
-                  <span id="ck-sales-eq-lbl">الإجمالي المعادل</span>
-                  <span class="num" id="ck-sales-eq-val">0 ل.س</span>
-                </div>
-              </div>
-
-              <!-- 7) صافي المشتريات -->
-              <div class="fc-card fc-purch">
-                <div class="fc-card-top">
-                  <div class="fc-card-title">📥 صافي المشتريات</div>
-                  <span class="fc-pill num" id="ck-purch-pill">0 فاتورة</span>
-                </div>
-                <div class="fc-dual" id="ck-purch-dual">
-                  <div class="fc-box" id="ck-purch-syp-box">
-                    <div class="fc-box-lbl">مشتريات بالليرة (فعلي)</div>
-                    <div class="fc-box-val num" id="ck-purch-syp">0 ل.س</div>
-                  </div>
-                  <div class="fc-box" id="ck-purch-usd-box">
-                    <div class="fc-box-lbl">مشتريات بالدولار (فعلي)</div>
-                    <div class="fc-box-val num" id="ck-purch-usd-orig">$0</div>
-                  </div>
-                </div>
-                <div class="fc-foot" id="ck-purch-foot">
-                  <span id="ck-purch-eq-lbl">الإجمالي المعادل</span>
-                  <span class="num" id="ck-purch-eq-val">0 ل.س</span>
-                </div>
-              </div>
-
-              <!-- 8) صافي الربح / الخسارة -->
-              <div class="fc-card fc-profit span-2-mob" id="ck-profit-card">
-                <div class="fc-card-top">
-                  <div class="fc-card-title" id="ck-profit-title">📈 صافي الربح</div>
-                  <span class="fc-pill num" id="ck-net-margin-pill">هامش صافي: 0%</span>
-                </div>
-                <div class="fc-dual fc-single">
-                  <div class="fc-box">
-                    <div class="fc-box-lbl" id="ck-profit-lbl">صافي نتيجة الفترة</div>
-                    <div class="fc-box-val num" id="ck-profit-val">0 ل.س</div>
-                  </div>
-                </div>
-                <div class="fc-foot">
-                  <span>مجمل ربح البضاعة</span>
-                  <span class="num" id="ck-gross-foot">0 ل.س (0%)</span>
+                  <span>سعر الصرف المعتمد</span>
+                  <span class="num" id="ck-cap-rate-lbl">15,000 ل.س</span>
                 </div>
               </div>
             </div>
@@ -1785,12 +1798,7 @@
             <button type="button" class="sub-hub-tile" onclick="openCashboxSub('statement')">
               <div class="tile-icon sb-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7H30L37 14V40C37 40.6 36.6 41 36 41H12C11.4 41 11 40.6 11 40V8C11 7.4 11.4 7 12 7Z" fill="var(--ico-main)" fill-opacity="0.17" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M29 7V15H37" stroke="var(--ico-accent)" stroke-width="2.6"/><path d="M17 22H31M17 29H31M17 35H25" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
               <div class="tile-title">كشف الصندوق</div>
-              <div class="tile-sub">الوارد والصادر والرصيد اليومي</div>
-            </button>
-            <button type="button" class="sub-hub-tile span-2-mob" onclick="openCashboxSub('expenses')">
-              <div class="tile-icon sb-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7H37V39L32 36L27 39L22 36L17 39L11 36V7Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M17 15H31M17 22H27M17 29H24" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="31" cy="28" r="3" fill="var(--ico-accent)" fill-opacity="0.3" stroke="var(--ico-dark)" stroke-width="2"/></svg></div>
-              <div class="tile-title">كشف المصاريف</div>
-              <div class="tile-sub">مصاريف المحل اليومية حسب البند والعملة + PDF</div>
+              <div class="tile-sub">حركات الصندوق • تحليل المصاريف</div>
             </button>
           </div>
 
@@ -2176,8 +2184,14 @@
             </div>
           </div>
 
-          <!-- الفرع 4: كشف الصندوق -->
-          <div id="cashbox-sub-statement" class="hidden">
+          <!-- الفرع 4: كشف الصندوق وتحليل المصاريف (شاشة موحّدة بتبويبين) -->
+          <div id="cashbox-sub-reports" class="hidden">
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="تبويبات كشف الصندوق">
+              <button type="button" id="cb-rep-tab-stmt" class="cb-kind-btn active" onclick="setCashboxReportTab('statement')">📄 حركات الصندوق</button>
+              <button type="button" id="cb-rep-tab-exp" class="cb-kind-btn" onclick="setCashboxReportTab('expenses')">🧾 تحليل المصاريف</button>
+            </div>
+
+          <div id="cashbox-sub-statement">
             <div class="card">
               <div class="card-title">
                 <span>📄 كشف حركات الصندوق</span>
@@ -2376,6 +2390,7 @@
                 </table>
               </div>
             </div>
+          </div>
           </div>
         </div>
 
@@ -4362,7 +4377,7 @@
     </nav>
   </div>
 
-  <script src="app.js?v=70" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script src="app.js?v=71" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;
