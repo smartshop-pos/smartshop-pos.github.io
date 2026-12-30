@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 62;
+    const APP_VERSION_NUM = 63;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -7208,60 +7208,50 @@
       return { list, catFlt, sortMode };
     }
 
+    function getItemCategoryLabel(itemIdOrObj, fallbackName = '') {
+      const fb = String(fallbackName || '').trim();
+      if (fb && fb !== '—' && fb !== 'بدون صنف') return fb;
+      const it = (itemIdOrObj && typeof itemIdOrObj === 'object')
+        ? itemIdOrObj
+        : itemsList.find(x => Number(x.id) === Number(itemIdOrObj));
+      if (!it || !it.category_id) return '—';
+      const nm = getCategoryNameById(it.category_id);
+      return (nm && nm !== '—') ? nm : '—';
+    }
+
     function renderStoreItemsStock() {
       const tb = document.getElementById('store-items-tbody');
       if (!tb) return;
-      const { list, catFlt, sortMode } = getFilteredSortedStockItems();
+      const { list } = getFilteredSortedStockItems();
       if (!list.length) {
-        tb.innerHTML = '<tr><td colspan="9" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
+        tb.innerHTML = '<tr><td colspan="10" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
         return;
       }
 
-      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
-      const catCounts = {};
-      if (showCatHeaders) {
-        list.forEach(it => {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          catCounts[cKey] = (catCounts[cKey] || 0) + 1;
-        });
-      }
-
-      let lastCat = null;
-      const rows = [];
-      list.forEach(it => {
-        if (showCatHeaders) {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          if (cKey !== lastCat) {
-            lastCat = cKey;
-            rows.push(`
-              <tr class="stock-cat-row">
-                <td colspan="9" class="stock-cat-hdr">
-                  <span>🏷️ ${escapeHtml(cKey)}</span>
-                  <span class="badge badge-info num" style="margin-right:8px;">${fmt(catCounts[cKey], 0)} مادة</span>
-                </td>
-              </tr>
-            `);
-          }
-        }
+      tb.innerHTML = list.map(it => {
         const allowDec = itemAllowsDecimals(it);
-        const uName = getUnitNameById(it.unit_id);
-        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
-        rows.push(`
+        const catName = getItemCategoryLabel(it);
+        const uName = getUnitNameById(it.unit_id) || '—';
+        const ep = getItemEffectivePrices(it);
+        const sm = getItemSubUnitMeta(it);
+        const subPcsHtml = sm.enabled
+          ? ` <span class="sub-unit-pill">≈ ${fmt(Math.floor(Math.max(0, Number(it.stock_qty || 0)) * sm.factor), 0)} ${escapeHtml(sm.name)}</span>`
+          : '';
+        return `
           <tr>
             <td><span class="item-name-pill">${escapeHtml(it.name)}</span></td>
-            <td>${escapeHtml(catUnit)}</td>
+            <td>${escapeHtml(catName)}</td>
+            <td>${escapeHtml(uName)}</td>
             <td class="text-xs text-muted">${escapeHtml([it.barcode, it.specs].filter(Boolean).join(' • ') || '-')}</td>
             <td><span class="badge ${it.pricing_currency === 'USD' ? 'badge-warning' : 'badge-success'}">${it.pricing_currency === 'USD' ? 'جملة $ متغيّر' : 'ليرة ثابتة'}</span></td>
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
-            <td class="num">${(() => { const ep = getItemEffectivePrices(it); return ep.retailSyp > 0 ? fmtSyp(ep.retailSyp, 0) : '—'; })()}</td>
-            <td class="num">${(() => { const ep = getItemEffectivePrices(it); return ep.wholesaleSyp > 0 ? (ep.isWholesaleUsd ? `${fmtSyp(ep.wholesaleSyp, 0)} <span class="text-xs text-muted">($${fmt(ep.wholesaleUsd, 2)})</span>` : fmtSyp(ep.wholesaleSyp, 0)) : '—'; })()}</td>
-            <td class="num font-bold">${fmt(it.stock_qty, allowDec ? 2 : 0)}${uName ? ' ' + uName : ''}${(() => { const sm = getItemSubUnitMeta(it); if (!sm.enabled) return ''; const pcs = Math.floor(Math.max(0, Number(it.stock_qty || 0)) * sm.factor); return ` <span class="sub-unit-pill">≈ ${fmt(pcs, 0)} ${escapeHtml(sm.name)}</span>`; })()}</td>
+            <td class="num">${ep.retailSyp > 0 ? fmtSyp(ep.retailSyp, 0) : '—'}</td>
+            <td class="num">${ep.wholesaleSyp > 0 ? (ep.isWholesaleUsd ? `${fmtSyp(ep.wholesaleSyp, 0)} <span class="text-xs text-muted">($${fmt(ep.wholesaleUsd, 2)})</span>` : fmtSyp(ep.wholesaleSyp, 0)) : '—'}</td>
+            <td class="num font-bold">${fmt(it.stock_qty, allowDec ? 2 : 0)}${uName !== '—' ? ' ' + escapeHtml(uName) : ''}${subPcsHtml}</td>
             <td><button type="button" class="btn-outline btn-sm" onclick="openItemsSub('ledger', ${it.id})">📋 حركة</button></td>
           </tr>
-        `);
-      });
-
-      tb.innerHTML = rows.join('');
+        `;
+      }).join('');
     }
 
     function exportStoreStockPdf() {
@@ -7275,13 +7265,10 @@
       const smartCurr = getSmartReportCurrency();
       const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
       const currTag = smartCurr === 'SYP' ? 'ل.س' : '$';
-      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
-      const colSpan = isOwner ? 7 : 6;
 
       let availCnt = 0;
       let outCnt = 0;
       let totalValUsd = 0;
-      const catStats = {};
 
       list.forEach(it => {
         const qty = Number(it.stock_qty || 0);
@@ -7289,12 +7276,6 @@
         if (qty > 0.0001) availCnt++;
         else outCnt++;
         totalValUsd += valUsd;
-        if (showCatHeaders) {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          if (!catStats[cKey]) catStats[cKey] = { count: 0, valUsd: 0 };
-          catStats[cKey].count++;
-          catStats[cKey].valUsd += valUsd;
-        }
       });
 
       const sortLabels = {
@@ -7312,54 +7293,32 @@
       }
 
       const headers = isOwner
-        ? ['#', 'المادة', 'الصنف / الوحدة', 'مفرق', 'جملة', 'الرصيد', `القيمة (${currTag})`]
-        : ['#', 'المادة', 'الصنف / الوحدة', 'مفرق', 'جملة', 'الرصيد'];
+        ? ['#', 'المادة', 'الصنف', 'الوحدة', 'مفرق', 'جملة', 'الرصيد', `القيمة (${currTag})`]
+        : ['#', 'المادة', 'الصنف', 'الوحدة', 'مفرق', 'جملة', 'الرصيد'];
 
-      let lastCat = null;
-      let seq = 0;
-      const rows = [];
-      list.forEach(it => {
-        if (showCatHeaders) {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          if (cKey !== lastCat) {
-            lastCat = cKey;
-            const st = catStats[cKey];
-            const valPart = isOwner ? ` • القيمة: ${fmtReportMoney(st.valUsd, smartCurr, rate)}` : '';
-            rows.push(`
-              <tr class="pdf-cat-row">
-                <td colspan="${colSpan}">🏷️ ${escapeHtml(cKey)} (${fmt(st.count, 0)} مادة${escapeHtml(valPart)})</td>
-              </tr>
-            `);
-          }
-        }
-        seq++;
+      const rows = list.map((it, idx) => {
         const allowDec = itemAllowsDecimals(it);
-        const uName = getUnitNameById(it.unit_id);
-        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
-        const retStr = it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0);
-        const whStr = it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0);
-        const qtyStr = fmt(it.stock_qty, allowDec ? 2 : 0) + (uName ? ' ' + uName : '');
+        const catName = getItemCategoryLabel(it);
+        const uName = getUnitNameById(it.unit_id) || '—';
+        const ep = getItemEffectivePrices(it);
+        const retStr = ep.retailSyp > 0 ? fmtSyp(ep.retailSyp, 0) : '—';
+        const whStr = ep.wholesaleSyp > 0
+          ? (ep.isWholesaleUsd ? `${fmtSyp(ep.wholesaleSyp, 0)} ($${fmt(ep.wholesaleUsd, 2)})` : fmtSyp(ep.wholesaleSyp, 0))
+          : '—';
+        const qtyStr = fmt(it.stock_qty, allowDec ? 2 : 0) + (uName !== '—' ? ' ' + uName : '');
         const lineValUsd = Number(it.stock_qty || 0) * Number(it.avg_cost_usd || 0);
-        rows.push(isOwner ? `
+        return `
           <tr>
-            <td class="pdf-code">${seq}</td>
+            <td class="pdf-code">${idx + 1}</td>
             <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${it.barcode ? ` <span style="color:#64748b;font-size:11px;">[${escapeHtml(it.barcode)}]</span>` : ''}</td>
-            <td class="pdf-nowrap">${escapeHtml(catUnit)}</td>
+            <td class="pdf-nowrap">${escapeHtml(catName)}</td>
+            <td class="pdf-nowrap">${escapeHtml(uName)}</td>
             <td class="num">${escapeHtml(retStr)}</td>
             <td class="num">${escapeHtml(whStr)}</td>
             <td class="num"><strong>${escapeHtml(qtyStr)}</strong></td>
-            <td class="num">${escapeHtml(fmtReportMoney(lineValUsd, smartCurr, rate))}</td>
+            ${isOwner ? `<td class="num">${escapeHtml(fmtReportMoney(lineValUsd, smartCurr, rate))}</td>` : ''}
           </tr>
-        ` : `
-          <tr>
-            <td class="pdf-code">${seq}</td>
-            <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${it.barcode ? ` <span style="color:#64748b;font-size:11px;">[${escapeHtml(it.barcode)}]</span>` : ''}</td>
-            <td class="pdf-nowrap">${escapeHtml(catUnit)}</td>
-            <td class="num">${escapeHtml(retStr)}</td>
-            <td class="num">${escapeHtml(whStr)}</td>
-            <td class="num"><strong>${escapeHtml(qtyStr)}</strong></td>
-          </tr>
-        `);
+        `;
       });
 
       openPdfPreviewSheet({
@@ -7415,56 +7374,37 @@
       const tb = document.getElementById('item-cards-tbody');
       if (!tb) return;
       const isOwner = me?.role === 'owner';
-      const colSpan = isOwner ? 8 : 7;
-      const { list, catFlt, sortMode } = getFilteredSortedCatalogItems();
+      const colSpan = isOwner ? 9 : 8;
+      const { list } = getFilteredSortedCatalogItems();
       if (!list.length) {
         tb.innerHTML = `<tr><td colspan="${colSpan}" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>`;
         return;
       }
 
-      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
-      const catCounts = {};
-      if (showCatHeaders) {
-        list.forEach(it => {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          catCounts[cKey] = (catCounts[cKey] || 0) + 1;
-        });
-      }
-
-      let lastCat = null;
-      const rows = [];
-      list.forEach(it => {
-        if (showCatHeaders) {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          if (cKey !== lastCat) {
-            lastCat = cKey;
-            rows.push(`
-              <tr class="stock-cat-row">
-                <td colspan="${colSpan}" class="stock-cat-hdr">
-                  <span>🏷️ ${escapeHtml(cKey)}</span>
-                  <span class="badge badge-info num" style="margin-right:8px;">${fmt(catCounts[cKey], 0)} مادة</span>
-                </td>
-              </tr>
-            `);
-          }
-        }
+      tb.innerHTML = list.map(it => {
         const allowDec = itemAllowsDecimals(it);
-        const uName = getUnitNameById(it.unit_id);
-        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
-        rows.push(`
+        const catName = getItemCategoryLabel(it);
+        const uName = getUnitNameById(it.unit_id) || '—';
+        const ep = getItemEffectivePrices(it);
+        const sm = getItemSubUnitMeta(it);
+        const subPr = sm.enabled ? getItemSubUnitPriceForInvoice(it, 'retail', 'SYP') : 0;
+        const unitCell = escapeHtml(uName) + (sm.enabled ? ` <span class="sub-unit-pill">🧩 ${fmt(sm.factor, 0)} ${escapeHtml(sm.name)}</span>` : '');
+        const retCell = (ep.retailSyp > 0 ? fmtSyp(ep.retailSyp, 0) : '—') + (sm.enabled && subPr > 0 ? ` <span class="sub-unit-pill">${fmtSyp(subPr, 0)}/${escapeHtml(sm.name)}</span>` : '');
+        const whCell = ep.wholesaleSyp > 0 ? (ep.isWholesaleUsd ? `${fmtSyp(ep.wholesaleSyp, 0)} <span class="text-xs text-muted">($${fmt(ep.wholesaleUsd, 2)})</span>` : fmtSyp(ep.wholesaleSyp, 0)) : '—';
+        return `
           <tr>
             <td><span class="item-name-pill">${escapeHtml(it.name)}</span></td>
-            <td>${escapeHtml(catUnit)}${(() => { const sm = getItemSubUnitMeta(it); return sm.enabled ? ` <span class="sub-unit-pill">🧩 ${fmt(sm.factor, 0)} ${escapeHtml(sm.name)}</span>` : ''; })()}</td>
+            <td>${escapeHtml(catName)}</td>
+            <td>${unitCell}</td>
             <td class="text-xs text-muted">${escapeHtml([it.barcode, it.specs].filter(Boolean).join(' • ') || '-')}</td>
             <td><span class="badge ${it.pricing_currency === 'USD' ? 'badge-warning' : 'badge-success'}">${it.pricing_currency === 'USD' ? 'جملة $ متغيّر' : 'ليرة ثابتة'}</span></td>
             <td><span class="badge ${allowDec ? 'badge-info' : 'badge-warning'}">${allowDec ? 'تقبل الكسور' : 'صحيح فقط'}</span></td>
-            <td class="num">${(() => { const ep = getItemEffectivePrices(it); const sm = getItemSubUnitMeta(it); const subPr = sm.enabled ? getItemSubUnitPriceForInvoice(it, 'retail', 'SYP') : 0; return (ep.retailSyp > 0 ? fmtSyp(ep.retailSyp, 0) : '—') + (sm.enabled && subPr > 0 ? ` <span class="sub-unit-pill">${fmtSyp(subPr, 0)}/${escapeHtml(sm.name)}</span>` : ''); })()}</td>
-            <td class="num">${(() => { const ep = getItemEffectivePrices(it); return ep.wholesaleSyp > 0 ? (ep.isWholesaleUsd ? `${fmtSyp(ep.wholesaleSyp, 0)} <span class="text-xs text-muted">($${fmt(ep.wholesaleUsd, 2)})</span>` : fmtSyp(ep.wholesaleSyp, 0)) : '—'; })()}</td>
+            <td class="num">${retCell}</td>
+            <td class="num">${whCell}</td>
             ${isOwner ? `<td><button type="button" class="btn-outline btn-sm" onclick="startEditItemCard(${it.id})">${UI_OUTLINE_ICONS.edit}<span>تعديل</span></button></td>` : ''}
           </tr>
-        `);
-      });
-      tb.innerHTML = rows.join('');
+        `;
+      }).join('');
     }
 
     function exportItemCardsPdf() {
@@ -7473,14 +7413,6 @@
         toast('لا توجد مواد في الدليل لتصديرها', 'error');
         return;
       }
-      const showCatHeaders = (sortMode === 'cat_alpha' && !catFlt);
-      const catCounts = {};
-      if (showCatHeaders) {
-        list.forEach(it => {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          catCounts[cKey] = (catCounts[cKey] || 0) + 1;
-        });
-      }
       const sortLabels = {
         cat_alpha: 'حسب الصنف (أبجدياً ضمنه)',
         alpha: 'ترتيب أبجدي (أ - ي)',
@@ -7488,36 +7420,25 @@
       };
       const catTitle = catFlt ? `الصنف: ${getCategoryNameById(catFlt)}` : 'كامل الأصناف';
 
-      let lastCat = null;
-      let seq = 0;
-      const rows = [];
-      list.forEach(it => {
-        if (showCatHeaders) {
-          const cKey = (it.category_id && getCategoryNameById(it.category_id) !== '—') ? getCategoryNameById(it.category_id) : 'بدون صنف';
-          if (cKey !== lastCat) {
-            lastCat = cKey;
-            rows.push(`
-              <tr class="pdf-cat-row">
-                <td colspan="5">🏷️ ${escapeHtml(cKey)} (${fmt(catCounts[cKey], 0)} مادة)</td>
-              </tr>
-            `);
-          }
-        }
-        seq++;
-        const uName = getUnitNameById(it.unit_id);
-        const catUnit = [getCategoryNameById(it.category_id), uName].filter(x => x && x !== '—').join(' • ') || '—';
-        const retStr = it.pricing_currency === 'USD' ? '$' + fmt(it.sale_price_usd, 2) : fmtSyp(it.sale_price_syp, 0);
-        const whStr = it.pricing_currency === 'USD' ? '$' + fmt(it.wholesale_price_usd, 2) : fmtSyp(it.wholesale_price_syp, 0);
+      const rows = list.map((it, idx) => {
+        const catName = getItemCategoryLabel(it);
+        const uName = getUnitNameById(it.unit_id) || '—';
+        const ep = getItemEffectivePrices(it);
+        const retStr = ep.retailSyp > 0 ? fmtSyp(ep.retailSyp, 0) : '—';
+        const whStr = ep.wholesaleSyp > 0
+          ? (ep.isWholesaleUsd ? `${fmtSyp(ep.wholesaleSyp, 0)} ($${fmt(ep.wholesaleUsd, 2)})` : fmtSyp(ep.wholesaleSyp, 0))
+          : '—';
         const extraMeta = [it.specs, it.barcode ? `[${it.barcode}]` : ''].filter(Boolean).join(' • ');
-        rows.push(`
+        return `
           <tr>
-            <td class="pdf-code">${seq}</td>
+            <td class="pdf-code">${idx + 1}</td>
             <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${extraMeta ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(extraMeta)}</span>` : ''}</td>
-            <td class="pdf-nowrap">${escapeHtml(catUnit)}</td>
+            <td class="pdf-nowrap">${escapeHtml(catName)}</td>
+            <td class="pdf-nowrap">${escapeHtml(uName)}</td>
             <td class="num">${escapeHtml(retStr)}</td>
             <td class="num">${escapeHtml(whStr)}</td>
           </tr>
-        `);
+        `;
       });
 
       openPdfPreviewSheet({
@@ -7528,7 +7449,7 @@
           { label: 'عدد المواد', value: `${fmt(list.length, 0)} مادة` },
           { label: 'التصنيف', value: catTitle }
         ],
-        headers: ['#', 'المادة', 'الصنف / الوحدة', 'مفرق', 'جملة'],
+        headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'مفرق', 'جملة'],
         rowsHtml: rows.join('')
       });
     }
@@ -9172,11 +9093,12 @@
           { label: 'إجمالي الربح', value: fm(sum.total_profit_usd) },
           { label: 'هامش الربح', value: `${fmt(sum.overall_margin_pct, 1)}%` }
         ],
-        headers: ['#', 'المادة', 'صافي الكمية', `المبيعات (${currTag})`, `التكلفة (${currTag})`, `الربح (${currTag})`, 'الهامش %'],
+        headers: ['#', 'المادة', 'الصنف', 'صافي الكمية', `المبيعات (${currTag})`, `التكلفة (${currTag})`, `الربح (${currTag})`, 'الهامش %'],
         rowsHtml: d.rows.map((r, i) => `
           <tr>
             <td class="pdf-code">${i + 1}</td>
             <td class="pdf-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(getItemCategoryLabel(r.item_id, r.category_name))}</td>
             <td class="num">${escapeHtml(fmt(r.net_qty, r.allow_decimals ? 2 : 0) + (r.unit_name ? ' ' + r.unit_name : ''))}</td>
             <td class="num">${escapeHtml(fm(r.net_sales_usd))}</td>
             <td class="num">${escapeHtml(fm(r.cogs_usd))}</td>
@@ -11796,17 +11718,19 @@
       const rowsHtml = lines.map((ln, idx) => {
         const dirTxt = ln.dir === 'out' ? 'نقص / إخراج (-)' : 'زيادة / إدخال (+)';
         const valUsd = Number(ln.qty || 0) * Number(ln.cost_usd || 0);
+        const catName = getItemCategoryLabel(ln.item_id, ln.category_name);
         return `
           <tr>
             <td class="pdf-code">${idx + 1}</td>
             <td class="pdf-desc"><strong>${escapeHtml(ln.item_name || ('#' + ln.item_id))}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(catName)}</td>
             <td class="pdf-nowrap">${escapeHtml(dirTxt)}</td>
             <td class="num">${fmt(ln.qty, 2)}</td>
             <td class="num">${escapeHtml(fmtReportMoney(ln.cost_usd, audCurr, audRate))}</td>
             <td class="num"><strong>${escapeHtml(fmtReportMoney(valUsd, audCurr, audRate))}</strong></td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد بنود</td></tr>';
+      }).join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد بنود</td></tr>';
 
       openPdfPreviewSheet({
         title: `${typeLbl}${statusTag}`,
@@ -11817,7 +11741,7 @@
           { label: 'إجمالي القيمة بالتكلفة', value: fmtReportMoney(sa.total_usd, audCurr, audRate) },
           ...(isDraftSa ? [{ label: 'الحالة', value: 'مسودة (قبل الترحيل)' }] : (isRevSa ? [{ label: 'الحالة', value: 'ملغى عكسياً' }] : []))
         ],
-        headers: ['#', 'المادة', 'الحركة', 'الكمية', `التكلفة (${currTag})`, `القيمة (${currTag})`],
+        headers: ['#', 'المادة', 'الصنف', 'الحركة', 'الكمية', `التكلفة (${currTag})`, `القيمة (${currTag})`],
         rowsHtml
       });
     }
@@ -13123,6 +13047,7 @@
             <tr>
               <td class="pdf-code">${idx + 1}</td>
               <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
+              <td class="pdf-nowrap">${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
               <td class="pdf-nowrap">إدخال افتتاحي (+)</td>
               <td class="num">${fmt(ln.qty, ln.allow_decimals ? 2 : 0)}</td>
               <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
@@ -13145,6 +13070,7 @@
             <tr>
               <td class="pdf-code">${idx + 1}</td>
               <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong><div style="font-size:10.5px;color:#64748b;">دفتري: ${fmt(ln.expected_book_qty, dec)} ← فعلي: ${fmt(ln.actual_qty, dec)}</div></td>
+              <td class="pdf-nowrap">${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
               <td class="pdf-nowrap">${isOver ? 'زيادة جرد (+)' : 'عجز جرد (-)'}</td>
               <td class="num">${isOver ? '+' : '-'}${fmt(absDiff, dec)}</td>
               <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
@@ -13165,6 +13091,7 @@
             <tr>
               <td class="pdf-code">${idx + 1}</td>
               <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
+              <td class="pdf-nowrap">${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
               <td class="pdf-nowrap">إخراج تالف (-)</td>
               <td class="num">${fmt(ln.qty, ln.allow_decimals ? 2 : 0)}</td>
               <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
@@ -13188,7 +13115,7 @@
           { label: 'المعادل بالليرة', value: `${signPrefix}${fmtSyp(totSyp, 0)}` },
           { label: 'الحالة', value: 'مسودة (قبل الترحيل)' }
         ],
-        headers: ['#', 'المادة', 'الحركة', 'الكمية', 'تكلفة الوحدة', 'الإجمالي'],
+        headers: ['#', 'المادة', 'الصنف', 'الحركة', 'الكمية', 'تكلفة الوحدة', 'الإجمالي'],
         rowsHtml: rows.join('')
       });
     }
@@ -13989,41 +13916,31 @@
         return;
       }
 
-      const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
-      const colSpan = isWholesaleOnly ? 4 : 5;
-      const catCounts = {};
-      filteredList.forEach(r => { catCounts[r.cat_name] = (catCounts[r.cat_name] || 0) + 1; });
-
-      let lastCat = null;
-      let seq = 0;
-      const rows = [];
-      filteredList.forEach(r => {
-        if (r.cat_name !== lastCat) {
-          lastCat = r.cat_name;
-          rows.push(`<tr class="pdf-cat-row"><td colspan="${colSpan}">🏷️ ${escapeHtml(r.cat_name)} (${fmt(catCounts[r.cat_name], 0)} مادة)</td></tr>`);
-        }
-        seq++;
+      const rate = getPricingRate();
+      const rows = filteredList.map((r, idx) => {
+        const catTxt = (r.cat_name && r.cat_name !== 'بدون صنف') ? r.cat_name : '—';
         const whUsdEq = r.new_wh > 0 ? `<div style="font-size:10.5px;color:#64748b;">≈ $${fmt(r.new_wh / rate, 2)}</div>` : '';
         if (isWholesaleOnly) {
-          rows.push(`
+          return `
             <tr>
-              <td class="pdf-code">${seq}</td>
+              <td class="pdf-code">${idx + 1}</td>
               <td class="pdf-desc"><strong>${escapeHtml(r.name)}</strong></td>
+              <td class="pdf-nowrap">${escapeHtml(catTxt)}</td>
               <td class="pdf-nowrap">${escapeHtml(r.unit_name || '—')}</td>
               <td class="num"><strong>${fmtSyp(r.new_wh, 0)}</strong>${whUsdEq}</td>
             </tr>
-          `);
-        } else {
-          rows.push(`
-            <tr>
-              <td class="pdf-code">${seq}</td>
-              <td class="pdf-desc"><strong>${escapeHtml(r.name)}</strong></td>
-              <td class="pdf-nowrap">${escapeHtml(r.unit_name || '—')}</td>
-              <td class="num">${fmtSyp(r.old_ret, 0)} ← <strong>${fmtSyp(r.new_ret, 0)}</strong></td>
-              <td class="num">${r.new_wh > 0 || r.old_wh > 0 ? `${fmtSyp(r.old_wh, 0)} ← <strong>${fmtSyp(r.new_wh, 0)}</strong>${whUsdEq}` : '—'}</td>
-            </tr>
-          `);
+          `;
         }
+        return `
+          <tr>
+            <td class="pdf-code">${idx + 1}</td>
+            <td class="pdf-desc"><strong>${escapeHtml(r.name)}</strong></td>
+            <td class="pdf-nowrap">${escapeHtml(catTxt)}</td>
+            <td class="pdf-nowrap">${escapeHtml(r.unit_name || '—')}</td>
+            <td class="num">${fmtSyp(r.old_ret, 0)} ← <strong>${fmtSyp(r.new_ret, 0)}</strong></td>
+            <td class="num">${r.new_wh > 0 || r.old_wh > 0 ? `${fmtSyp(r.old_wh, 0)} ← <strong>${fmtSyp(r.new_wh, 0)}</strong>${whUsdEq}` : '—'}</td>
+          </tr>
+        `;
       });
 
       openPdfPreviewSheet({
@@ -14035,8 +13952,8 @@
           { label: 'عملة النشرة', value: 'ليرة سورية (ل.س)' }
         ],
         headers: isWholesaleOnly
-          ? ['#', 'المادة', 'الوحدة', 'سعر الجملة الجديد']
-          : ['#', 'المادة', 'الوحدة', 'المفرق (قديم ← جديد)', 'الجملة (قديم ← جديد)'],
+          ? ['#', 'المادة', 'الصنف', 'الوحدة', 'سعر الجملة الجديد']
+          : ['#', 'المادة', 'الصنف', 'الوحدة', 'المفرق (قديم ← جديد)', 'الجملة (قديم ← جديد)'],
         rowsHtml: rows.join('')
       });
     }
