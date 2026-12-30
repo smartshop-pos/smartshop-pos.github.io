@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 73;
+    const APP_VERSION_NUM = 74;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -9002,12 +9002,12 @@
         default: 'الترتيب الافتراضي'
       };
       const catTitle = catFlt ? `الصنف: ${getCategoryNameById(catFlt)}` : 'كامل الأصناف';
-      const summaryBoxes = [
+      const kpis = [
         { label: 'عدد المواد', value: `${fmt(list.length, 0)} مادة` },
         { label: 'متوفر / نافد', value: `متوفر: ${fmt(availCnt, 0)} • نافد: ${fmt(outCnt, 0)}` }
       ];
       if (isOwner) {
-        summaryBoxes.push({ label: 'قيمة المخزن بالتكلفة', value: fmtReportMoney(totalValUsd, smartCurr, rate) });
+        kpis.push({ label: 'قيمة المخزن بالتكلفة', value: fmtReportMoney(totalValUsd, smartCurr, rate), isFinal: true });
       }
 
       const headers = isOwner
@@ -9027,10 +9027,10 @@
         const lineValUsd = Number(it.stock_qty || 0) * Number(it.avg_cost_usd || 0);
         return `
           <tr>
-            <td class="pdf-code">${idx + 1}</td>
-            <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${it.barcode ? ` <span style="color:#64748b;font-size:11px;">[${escapeHtml(it.barcode)}]</span>` : ''}</td>
-            <td class="pdf-nowrap">${escapeHtml(catName)}</td>
-            <td class="pdf-nowrap">${escapeHtml(uName)}</td>
+            <td class="num" style="width:32px;">${idx + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(it.name)}</strong>${it.barcode ? ` <span style="color:#64748b;font-size:11px;">[${escapeHtml(it.barcode)}]</span>` : ''}</td>
+            <td>${escapeHtml(catName)}</td>
+            <td>${escapeHtml(uName)}</td>
             <td class="num">${escapeHtml(retStr)}</td>
             <td class="num">${escapeHtml(whStr)}</td>
             <td class="num"><strong>${escapeHtml(qtyStr)}</strong></td>
@@ -9038,13 +9038,24 @@
           </tr>
         `;
       });
+      if (isOwner) {
+        rows.push(`
+          <tr class="row-totals">
+            <td colspan="7" class="col-desc">إجمالي قيمة المخزن بالتكلفة (${fmt(list.length, 0)} مادة)</td>
+            <td class="num">${escapeHtml(fmtReportMoney(totalValUsd, smartCurr, rate))}</td>
+          </tr>
+        `);
+      }
 
-      openPdfPreviewSheet({
+      renderEditorialStatementPdf({
         title: 'كشف موجودات المخزن والأسعار',
-        subtitle: `${catTitle} • الترتيب: ${sortLabels[sortMode] || sortLabels.cat_alpha}`,
-        periodTxt: `التاريخ: ${serverTodayStr || todayIso()} • سعر الصرف: ${fmtSyp(rate, 0)}`,
-        summaryBoxes,
+        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`, `سعر الصرف: ${fmtSyp(rate, 0)}`],
+        subjectLabel: 'النطاق',
+        subjectValue: catTitle,
+        stripRight: `الترتيب: ${sortLabels[sortMode] || sortLabels.cat_alpha}`,
+        kpis,
         headers,
+        descColIdx: 1,
         rowsHtml: rows.join('')
       });
     }
@@ -9214,25 +9225,28 @@
         const extraMeta = [it.specs, it.barcode ? `[${it.barcode}]` : ''].filter(Boolean).join(' • ');
         return `
           <tr>
-            <td class="pdf-code">${idx + 1}</td>
-            <td class="pdf-desc"><strong>${escapeHtml(it.name)}</strong>${extraMeta ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(extraMeta)}</span>` : ''}</td>
-            <td class="pdf-nowrap">${escapeHtml(catName)}</td>
-            <td class="pdf-nowrap">${escapeHtml(uName)}</td>
+            <td class="num" style="width:32px;">${idx + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(it.name)}</strong>${extraMeta ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(extraMeta)}</span>` : ''}</td>
+            <td>${escapeHtml(catName)}</td>
+            <td>${escapeHtml(uName)}</td>
             <td class="num">${escapeHtml(retStr)}</td>
             <td class="num">${escapeHtml(whStr)}</td>
           </tr>
         `;
       });
 
-      openPdfPreviewSheet({
+      renderEditorialStatementPdf({
         title: 'دليل المواد ولائحة الأسعار',
-        subtitle: catTitle,
-        periodTxt: `الترتيب: ${sortLabels[sortMode] || 'افتراضي'} • التاريخ: ${serverTodayStr || todayIso()}`,
-        summaryBoxes: [
-          { label: 'عدد المواد', value: `${fmt(list.length, 0)} مادة` },
+        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`],
+        subjectLabel: 'النطاق',
+        subjectValue: catTitle,
+        stripRight: `الترتيب: ${sortLabels[sortMode] || 'افتراضي'} • ${fmt(list.length, 0)} مادة`,
+        kpis: [
+          { label: 'عدد المواد', value: `${fmt(list.length, 0)} مادة`, isFinal: true },
           { label: 'التصنيف', value: catTitle }
         ],
         headers: ['#', 'المادة', 'الصنف', 'الوحدة', 'مفرق', 'جملة'],
+        descColIdx: 1,
         rowsHtml: rows.join('')
       });
     }
@@ -9356,27 +9370,27 @@
       const d = lastLowStockData;
       const sum = d.summary || {};
       const isOwner = me?.role === 'owner';
-      const summaryBoxes = [
-        { label: 'إجمالي النواقص', value: `${fmt(sum.total_count || 0, 0)} مادة` },
-        { label: 'مواد نفدت تماماً', value: `${fmt(sum.out_of_stock_count || 0, 0)}` },
-        { label: 'مواد منخفضة', value: `${fmt(sum.low_stock_count || 0, 0)}` }
-      ];
       const lowCurr = getSmartReportCurrency();
       const lowRate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
+      const kpis = [
+        { label: 'إجمالي النواقص', value: `${fmt(sum.total_count || 0, 0)} مادة` },
+        { label: 'نفدت تماماً', value: `${fmt(sum.out_of_stock_count || 0, 0)}` },
+        { label: 'رصيد منخفض', value: `${fmt(sum.low_stock_count || 0, 0)}` }
+      ];
       if (isOwner) {
-        summaryBoxes.push({ label: 'تقدير كلفة الطلبية', value: fmtReportMoney(sum.estimated_restock_usd, lowCurr, lowRate) });
+        kpis.push({ label: 'تقدير كلفة الطلبية', value: fmtReportMoney(sum.estimated_restock_usd, lowCurr, lowRate), isFinal: true });
       }
       const headers = isOwner
-        ? ['#', 'المادة', 'الصنف', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب', `التكلفة التقديرية (${lowCurr === 'SYP' ? 'ل.س' : '$'})`]
+        ? ['#', 'المادة', 'الصنف', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب', `التكلفة (${lowCurr === 'SYP' ? 'ل.س' : '$'})`]
         : ['#', 'المادة', 'الصنف', 'الحالة', 'الرصيد', 'الحد الأدنى', 'المقترح للطلب'];
-      const rowsHtml = d.rows.map((r, i) => {
+      const rowsArr = d.rows.map((r, i) => {
         const dec = r.allow_decimals ? 2 : 0;
         const u = r.unit_name ? ` ${r.unit_name}` : '';
         return isOwner ? `
           <tr>
-            <td class="pdf-code">${i + 1}</td>
-            <td class="pdf-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
-            <td class="pdf-nowrap">${escapeHtml(r.category_name || '—')}</td>
+            <td class="num" style="width:32px;">${i + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
+            <td>${escapeHtml(r.category_name || '—')}</td>
             <td class="num">${escapeHtml(fmt(r.stock_qty, dec) + u)}</td>
             <td class="num">${escapeHtml(fmt(r.min_stock, dec) + u)}</td>
             <td class="num"><strong>${escapeHtml(fmt(r.suggested_order_qty, dec) + u)}</strong></td>
@@ -9384,24 +9398,35 @@
           </tr>
         ` : `
           <tr>
-            <td class="pdf-code">${i + 1}</td>
-            <td class="pdf-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
-            <td class="pdf-nowrap">${escapeHtml(r.category_name || '—')}</td>
-            <td class="pdf-nowrap">${r.alert_level === 'out' ? 'نفد' : 'منخفض'}</td>
+            <td class="num" style="width:32px;">${i + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(r.item_name)}</strong></td>
+            <td>${escapeHtml(r.category_name || '—')}</td>
+            <td>${r.alert_level === 'out' ? 'نفد' : 'منخفض'}</td>
             <td class="num">${escapeHtml(fmt(r.stock_qty, dec) + u)}</td>
             <td class="num">${escapeHtml(fmt(r.min_stock, dec) + u)}</td>
             <td class="num"><strong>${escapeHtml(fmt(r.suggested_order_qty, dec) + u)}</strong></td>
           </tr>
         `;
-      }).join('');
+      });
+      if (isOwner) {
+        rowsArr.push(`
+          <tr class="row-totals">
+            <td colspan="6" class="col-desc">التكلفة التقديرية الإجمالية للطلبية</td>
+            <td class="num">${escapeHtml(fmtReportMoney(sum.estimated_restock_usd, lowCurr, lowRate))}</td>
+          </tr>
+        `);
+      }
 
-      openPdfPreviewSheet({
+      renderEditorialStatementPdf({
         title: 'قائمة نواقص المخزن (طلبية بضاعة)',
-        subtitle: `عدد المواد المطلوبة: ${fmt(sum.total_count || 0, 0)}`,
-        periodTxt: `التاريخ: ${serverTodayStr || todayIso()}`,
-        summaryBoxes,
+        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`],
+        subjectLabel: 'حالة الطلبية',
+        subjectValue: `${fmt(sum.total_count || 0, 0)} مادة تحتاج توريداً`,
+        stripRight: `نفد: ${fmt(sum.out_of_stock_count || 0, 0)} • منخفض: ${fmt(sum.low_stock_count || 0, 0)}`,
+        kpis,
         headers,
-        rowsHtml
+        descColIdx: 1,
+        rowsHtml: rowsArr.join('')
       });
     }
 
@@ -15934,10 +15959,10 @@
           const lSyp = Math.round(Number(ln.line_usd || 0) * rate);
           return `
             <tr>
-              <td class="pdf-code">${idx + 1}</td>
-              <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
-              <td class="pdf-nowrap">${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
-              <td class="pdf-nowrap">إدخال افتتاحي (+)</td>
+              <td class="num" style="width:32px;">${idx + 1}</td>
+              <td class="col-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
+              <td>${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
+              <td>إدخال افتتاحي (+)</td>
               <td class="num">${fmt(ln.qty, ln.allow_decimals ? 2 : 0)}</td>
               <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
               <td class="num"><strong>$${fmt(ln.line_usd, 2)}</strong><div style="font-size:10.5px;color:#475569;">${fmtSyp(lSyp, 0)}</div></td>
@@ -15957,10 +15982,10 @@
           const dec = ln.allow_decimals ? 2 : 0;
           return `
             <tr>
-              <td class="pdf-code">${idx + 1}</td>
-              <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong><div style="font-size:10.5px;color:#64748b;">دفتري: ${fmt(ln.expected_book_qty, dec)} ← فعلي: ${fmt(ln.actual_qty, dec)}</div></td>
-              <td class="pdf-nowrap">${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
-              <td class="pdf-nowrap">${isOver ? 'زيادة جرد (+)' : 'عجز جرد (-)'}</td>
+              <td class="num" style="width:32px;">${idx + 1}</td>
+              <td class="col-desc"><strong>${escapeHtml(ln.name)}</strong><div style="font-size:10.5px;color:#64748b;">دفتري: ${fmt(ln.expected_book_qty, dec)} ← فعلي: ${fmt(ln.actual_qty, dec)}</div></td>
+              <td>${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
+              <td>${isOver ? 'زيادة جرد (+)' : 'عجز جرد (-)'}</td>
               <td class="num">${isOver ? '+' : '-'}${fmt(absDiff, dec)}</td>
               <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
               <td class="num"><strong>${isOver ? '+' : '-'}$${fmt(ln.line_usd, 2)}</strong><div style="font-size:10.5px;color:#475569;">${fmtSyp(lSyp, 0)}</div></td>
@@ -15978,10 +16003,10 @@
           const lSyp = Math.round(Number(ln.line_usd || 0) * rate);
           return `
             <tr>
-              <td class="pdf-code">${idx + 1}</td>
-              <td class="pdf-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
-              <td class="pdf-nowrap">${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
-              <td class="pdf-nowrap">إخراج تالف (-)</td>
+              <td class="num" style="width:32px;">${idx + 1}</td>
+              <td class="col-desc"><strong>${escapeHtml(ln.name)}</strong>${ln.unit_name ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(ln.unit_name)})</span>` : ''}</td>
+              <td>${escapeHtml(getItemCategoryLabel(ln.item_id))}</td>
+              <td>إخراج تالف (-)</td>
               <td class="num">${fmt(ln.qty, ln.allow_decimals ? 2 : 0)}</td>
               <td class="num">$${fmt(ln.cost_usd, 3)}<div style="font-size:10.5px;color:#475569;">${fmtSyp(uSyp, 0)}</div></td>
               <td class="num"><strong>$${fmt(ln.line_usd, 2)}</strong><div style="font-size:10.5px;color:#475569;">${fmtSyp(lSyp, 0)}</div></td>
@@ -16814,37 +16839,40 @@
         if (isWholesaleOnly) {
           return `
             <tr>
-              <td class="pdf-code">${idx + 1}</td>
-              <td class="pdf-desc"><strong>${escapeHtml(r.name)}</strong></td>
-              <td class="pdf-nowrap">${escapeHtml(catTxt)}</td>
-              <td class="pdf-nowrap">${escapeHtml(r.unit_name || '—')}</td>
+              <td class="num" style="width:32px;">${idx + 1}</td>
+              <td class="col-desc"><strong>${escapeHtml(r.name)}</strong></td>
+              <td>${escapeHtml(catTxt)}</td>
+              <td>${escapeHtml(r.unit_name || '—')}</td>
               <td class="num"><strong>${fmtSyp(r.new_wh, 0)}</strong>${whUsdEq}</td>
             </tr>
           `;
         }
         return `
           <tr>
-            <td class="pdf-code">${idx + 1}</td>
-            <td class="pdf-desc"><strong>${escapeHtml(r.name)}</strong></td>
-            <td class="pdf-nowrap">${escapeHtml(catTxt)}</td>
-            <td class="pdf-nowrap">${escapeHtml(r.unit_name || '—')}</td>
+            <td class="num" style="width:32px;">${idx + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${escapeHtml(catTxt)}</td>
+            <td>${escapeHtml(r.unit_name || '—')}</td>
             <td class="num">${fmtSyp(r.old_ret, 0)} ← <strong>${fmtSyp(r.new_ret, 0)}</strong></td>
             <td class="num">${r.new_wh > 0 || r.old_wh > 0 ? `${fmtSyp(r.old_wh, 0)} ← <strong>${fmtSyp(r.new_wh, 0)}</strong>${whUsdEq}` : '—'}</td>
           </tr>
         `;
       });
 
-      openPdfPreviewSheet({
+      renderEditorialStatementPdf({
         title: isWholesaleOnly ? 'نشرة تعديلات أسعار الجملة (ل.س)' : 'نشرة تعديلات الأسعار الداخلية (للكاشير)',
-        subtitle: isWholesaleOnly ? 'الأسعار الجديدة المعتمدة بالليرة السورية' : 'مقارنة السعر القديم ← السعر الجديد (ل.س)',
-        periodTxt: `التاريخ: ${serverTodayStr || todayIso()} • الصرف: ${fmtSyp(rate, 0)}`,
-        summaryBoxes: [
-          { label: 'عدد المواد المعدّلة', value: `${fmt(filteredList.length, 0)} مادة` },
+        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`, `سعر الصرف: ${fmtSyp(rate, 0)}`],
+        subjectLabel: 'النشرة',
+        subjectValue: isWholesaleOnly ? 'الأسعار الجديدة المعتمدة بالليرة السورية' : 'مقارنة السعر القديم ← السعر الجديد (ل.س)',
+        stripRight: `المواد المعدّلة: ${fmt(filteredList.length, 0)}`,
+        kpis: [
+          { label: 'عدد المواد المعدّلة', value: `${fmt(filteredList.length, 0)} مادة`, isFinal: true },
           { label: 'عملة النشرة', value: 'ليرة سورية (ل.س)' }
         ],
         headers: isWholesaleOnly
           ? ['#', 'المادة', 'الصنف', 'الوحدة', 'سعر الجملة الجديد']
           : ['#', 'المادة', 'الصنف', 'الوحدة', 'المفرق (قديم ← جديد)', 'الجملة (قديم ← جديد)'],
+        descColIdx: 1,
         rowsHtml: rows.join('')
       });
     }
@@ -17595,9 +17623,9 @@
 
       const htmlRows = rows.map((r, idx) => {
         const tds = [
-          `<td class="pdf-code">${idx + 1}</td>`,
-          `<td class="pdf-desc"><strong>${escapeHtml(r.it.name)}</strong></td>`,
-          `<td class="pdf-nowrap">${escapeHtml(r.unitName)}</td>`
+          `<td class="num" style="width:32px;">${idx + 1}</td>`,
+          `<td class="col-desc"><strong>${escapeHtml(r.it.name)}</strong></td>`,
+          `<td>${escapeHtml(r.unitName)}</td>`
         ];
         if (flt.tier === 'retail' || flt.tier === 'both') {
           tds.push(`<td class="num"><strong>${formatCustomPriceCell(r.retSyp, r.retUsd, flt.currency, r.retArrPdf.html, flt.show_arrows, true)}</strong></td>`);
@@ -17608,20 +17636,21 @@
         return `<tr>${tds.join('')}</tr>`;
       });
 
-      const summaryBoxes = [
-        { label: 'عدد المواد', value: `${fmt(rows.length, 0)} مادة` }
-      ];
-      if (flt.show_rate) {
-        summaryBoxes.push({ label: 'سعر الصرف', value: fmtSyp(rate, 0) });
-      }
-      const periodTxt = `التاريخ: ${serverTodayStr || todayIso()}${flt.show_rate ? ' • سعر الصرف: ' + fmtSyp(rate, 0) : ''}`;
+      const metaLines = [`التاريخ: ${serverTodayStr || todayIso()}`];
+      if (flt.show_rate) metaLines.push(`سعر الصرف: ${fmtSyp(rate, 0)}`);
 
-      openPdfPreviewSheet({
+      renderEditorialStatementPdf({
         title: meta.title,
-        subtitle: meta.subtitle,
-        periodTxt,
-        summaryBoxes,
+        metaLines,
+        subjectLabel: 'النشرة',
+        subjectValue: meta.subtitle,
+        stripRight: `عدد المواد: ${fmt(rows.length, 0)}`,
+        kpis: flt.show_rate ? [
+          { label: 'عدد المواد', value: `${fmt(rows.length, 0)} مادة` },
+          { label: 'سعر الصرف المعتمد', value: fmtSyp(rate, 0), isFinal: true }
+        ] : [],
         headers,
+        descColIdx: 1,
         rowsHtml: htmlRows.join('')
       });
     }
@@ -18263,36 +18292,39 @@
               : (bal > 0 ? 'علينا له' : 'سلفة لدى المورد'));
         return `
           <tr>
-            <td class="pdf-code">${idx + 1}</td>
-            <td class="pdf-desc"><strong>${escapeHtml(p.name)}</strong></td>
-            <td class="pdf-nowrap">${typeLbl}</td>
-            <td class="pdf-code">${escapeHtml(p.phone || '—')}</td>
-            <td class="pdf-code">${escapeHtml(p.currency)}</td>
+            <td class="num" style="width:32px;">${idx + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(p.name)}</strong></td>
+            <td>${typeLbl}</td>
+            <td class="num">${escapeHtml(p.phone || '—')}</td>
+            <td>${escapeHtml(p.currency)}</td>
             <td class="num"><strong>${escapeHtml(fmtCurrVal(Math.abs(bal), p.currency))}</strong> (${sideTxt})</td>
-            <td class="pdf-code">${escapeHtml(getPartyLastInvoiceBadge(p, true).pdfText)}</td>
+            <td class="num">${escapeHtml(getPartyLastInvoiceBadge(p, true).pdfText)}</td>
           </tr>
         `;
       }).join('');
 
       const filterLbl = partyDirFilter === 'customer' ? 'الزبائن' : (partyDirFilter === 'supplier' ? 'الموردون' : 'الزبائن والموردون');
-      const summaryBoxes = [
-        { label: 'عدد الحسابات', value: `${fmt(list.length, 0)} حساب` }
+      const kpis = [
+        { label: 'عدد الحسابات', value: `${fmt(list.length, 0)} حساب`, isFinal: true }
       ];
       if (partyDirFilter !== 'supplier') {
-        summaryBoxes.push({ label: 'إجمالي الزبائن (ل.س)', value: fmtSyp(custSyp, 0) });
-        if (Math.abs(custUsd) > 0.005) summaryBoxes.push({ label: 'إجمالي الزبائن ($)', value: `$${fmt(custUsd, 2)}` });
+        kpis.push({ label: 'إجمالي الزبائن (ل.س)', value: fmtSyp(custSyp, 0) });
+        if (Math.abs(custUsd) > 0.005) kpis.push({ label: 'إجمالي الزبائن ($)', value: `$${fmt(custUsd, 2)}` });
       }
       if (partyDirFilter !== 'customer' && me?.role === 'owner') {
-        summaryBoxes.push({ label: 'إجمالي الموردين (ل.س)', value: fmtSyp(suppSyp, 0) });
-        if (Math.abs(suppUsd) > 0.005) summaryBoxes.push({ label: 'إجمالي الموردين ($)', value: `$${fmt(suppUsd, 2)}` });
+        kpis.push({ label: 'إجمالي الموردين (ل.س)', value: fmtSyp(suppSyp, 0) });
+        if (Math.abs(suppUsd) > 0.005) kpis.push({ label: 'إجمالي الموردين ($)', value: `$${fmt(suppUsd, 2)}` });
       }
 
-      openPdfPreviewSheet({
+      renderEditorialStatementPdf({
         title: `دليل ${filterLbl} والأرصدة`,
-        subtitle: `سعر الصرف المعتمد: ${fmtSyp(rate, 0)}`,
-        periodTxt: `التاريخ: ${serverTodayStr || todayIso()}`,
-        summaryBoxes,
+        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`, `سعر الصرف: ${fmtSyp(rate, 0)}`],
+        subjectLabel: 'التصنيف',
+        subjectValue: filterLbl + (partyDirStaleOnly ? ' (المتأخرون عن السداد فقط)' : ''),
+        stripRight: `الحسابات: ${fmt(list.length, 0)}`,
+        kpis,
         headers: ['#', 'الاسم', 'النوع', 'الهاتف', 'العملة', 'الرصيد الحالي', 'آخر فاتورة'],
+        descColIdx: 1,
         rowsHtml
       });
     }
