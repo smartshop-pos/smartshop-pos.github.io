@@ -6553,3 +6553,61 @@
     body.theme-dark .vel-advice-pill.is-slow { background: #332611; color: #fcd34d; }
     body.theme-dark .vel-advice-pill.is-fast { background: #0e3028; color: #6ee7b7; }
     body.theme-dark .vel-advice-pill.is-normal { background: #153150; color: #7dd3fc; }
+
+    /* === v77: Accounting Reversal Date Guard Dialog + Owner Invoice Date Chip === */
+    .sky-dialog-date-wrap {
+      width: 100%;
+      margin-top: 10px;
+      text-align: right;
+    }
+    .sky-dialog-date-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-bottom: 4px;
+    }
+    .sky-dialog-date-inp {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .sky-dialog-date-warn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: right;
+    }
+    .sky-dialog-date-warn.is-locked {
+      background: #fff1f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .inv-hdr-chip.chip-date {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    body.theme-dark .sky-dialog-date-warn {
+      background: #332611;
+      border-color: #7c581c;
+      color: #fcd34d;
+    }
+    body.theme-dark .sky-dialog-date-warn.is-locked {
+      background: #3b1822;
+      border-color: #7f2b3c;
+      color: #fca5a5;
+    }
+    body.theme-dark .inv-hdr-chip.chip-date {
+      background: #332611;
+      color: #fcd34d;
+      border-color: #7c581c;
+    }

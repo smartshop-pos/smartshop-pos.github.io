@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 76;
+    const APP_VERSION_NUM = 77;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -627,13 +627,22 @@
       box.appendChild(el);
     }
 
-    function openSkyDialog({ mode = 'confirm', title = 'تأكيد الإجراء', message = '', defaultValue = '', placeholder = 'اكتب السبب هنا...', okText = 'حسناً', cancelText = 'إلغاء', tone = 'info' }) {
+    function openSkyDialog({
+      mode = 'confirm', title = 'تأكيد الإجراء', message = '', defaultValue = '', placeholder = 'اكتب السبب هنا...',
+      okText = 'حسناً', cancelText = 'إلغاء', tone = 'info',
+      showDate = false, defaultDate = '', minDate = '', maxDate = '', origDate = '', origLocked = false, lockDate = '',
+      dateLabel = '📅 تاريخ القيد العكسي', requireNonEmpty = false
+    }) {
       return new Promise((resolve) => {
         const modal = document.getElementById('sky-dialog-modal');
         const icoEl = document.getElementById('sky-dialog-ico');
         const titleEl = document.getElementById('sky-dialog-title');
         const msgEl = document.getElementById('sky-dialog-msg');
         const inpEl = document.getElementById('sky-dialog-input');
+        const dateWrap = document.getElementById('sky-dialog-date-wrap');
+        const dateLbl = document.getElementById('sky-dialog-date-lbl');
+        const dateEl = document.getElementById('sky-dialog-date');
+        const dateWarn = document.getElementById('sky-dialog-date-warn');
         const okBtn = document.getElementById('sky-dialog-ok');
         const cancelBtn = document.getElementById('sky-dialog-cancel');
         if (!modal || !okBtn || !cancelBtn) {
@@ -648,6 +657,7 @@
         okBtn.textContent = okText;
         cancelBtn.textContent = cancelText;
         okBtn.className = tone === 'danger' ? 'btn-danger' : 'btn-primary';
+        okBtn.disabled = false;
 
         if (mode === 'prompt') {
           inpEl.classList.remove('hidden');
@@ -658,27 +668,113 @@
           inpEl.value = '';
         }
 
+        const updateDateWarn = () => {
+          if (!dateWarn) return;
+          dateWarn.classList.remove('is-locked');
+          if (!showDate || !origDate) {
+            dateWarn.innerHTML = '';
+            dateWarn.classList.add('hidden');
+            return;
+          }
+          if (origLocked && lockDate) {
+            dateWarn.classList.add('is-locked');
+            dateWarn.innerHTML = `<div>🔒 تاريخ المستند الأصلي (<span class="num font-bold">${escapeHtml(origDate)}</span>) ضمن فترة مالية مقفلة حتى <span class="num font-bold">${escapeHtml(lockDate)}</span> — لا يمكن إلغاؤه قبل إعادة فتح الفترة من «الإدارة ← الإقفال».</div>`;
+            dateWarn.classList.remove('hidden');
+            okBtn.disabled = true;
+            return;
+          }
+          const picked = String(dateEl?.value || '').slice(0, 10);
+          if (picked && picked.slice(0, 7) !== origDate.slice(0, 7)) {
+            dateWarn.innerHTML = `
+              <div>⚠️ <strong>تنبيه أرباح الفترة:</strong> تاريخ المستند الأصلي (<span class="num font-bold">${escapeHtml(origDate)}</span>) في شهر مختلف عن (<span class="num font-bold">${escapeHtml(picked)}</span>) — الإلغاء في شهر آخر سيؤثّر على صافي ربح الشهرين.</div>
+              <div style="margin-top:6px;">
+                <button type="button" id="sky-dlg-snap-orig" class="btn-outline btn-sm" style="min-height:28px;padding:2px 10px;font-size:11.5px;border-radius:8px;">↺ إعادة لتاريخ المستند الأصلي (${escapeHtml(origDate)})</button>
+              </div>`;
+            dateWarn.classList.remove('hidden');
+            const snapBtn = document.getElementById('sky-dlg-snap-orig');
+            if (snapBtn) {
+              snapBtn.onclick = () => {
+                if (dateEl) dateEl.value = origDate;
+                updateDateWarn();
+              };
+            }
+          } else {
+            dateWarn.innerHTML = '';
+            dateWarn.classList.add('hidden');
+          }
+        };
+
+        if (dateWrap && dateEl) {
+          dateWrap.classList.toggle('hidden', !showDate);
+          if (dateLbl) dateLbl.textContent = dateLabel;
+          if (showDate) {
+            dateEl.value = defaultDate || serverTodayStr || todayIso();
+            if (minDate) dateEl.min = minDate; else dateEl.removeAttribute('min');
+            if (maxDate) dateEl.max = maxDate; else dateEl.removeAttribute('max');
+            dateEl.disabled = Boolean(origLocked);
+            updateDateWarn();
+          } else if (dateWarn) {
+            dateWarn.innerHTML = '';
+            dateWarn.classList.add('hidden');
+          }
+        }
+
         const cleanup = (val) => {
           modal.classList.add('hidden');
+          okBtn.disabled = false;
           okBtn.onclick = null;
           cancelBtn.onclick = null;
           modal.onclick = null;
           inpEl.onkeydown = null;
+          if (dateEl) { dateEl.onchange = null; dateEl.oninput = null; dateEl.disabled = false; }
+          if (dateWarn) { dateWarn.innerHTML = ''; dateWarn.classList.add('hidden'); dateWarn.classList.remove('is-locked'); }
           document.removeEventListener('keydown', onKey);
           resolve(val);
         };
 
-        const onKey = (ev) => {
-          if (ev.key === 'Escape') cleanup(mode === 'prompt' ? null : false);
-          else if (ev.key === 'Enter' && mode !== 'prompt') { ev.preventDefault(); cleanup(true); }
+        const submitDialog = () => {
+          if (okBtn.disabled) return;
+          if (showDate && dateEl) {
+            const dv = String(dateEl.value || '').slice(0, 10);
+            if (minDate && dv && dv < minDate) {
+              toast(`تاريخ الإلغاء لا يمكن أن يسبق تاريخ المستند الأصلي (${minDate})`, 'error');
+              dateEl.focus();
+              return;
+            }
+            if (maxDate && dv && dv > maxDate) {
+              toast(`لا يمكن الإلغاء بتاريخ مستقبلي بعد اليوم (${maxDate})`, 'error');
+              dateEl.focus();
+              return;
+            }
+          }
+          if (mode === 'prompt') {
+            const v = inpEl.value;
+            if (requireNonEmpty && !v.trim()) {
+              toast('يرجى كتابة سبب الإلغاء أولاً', 'error');
+              inpEl.focus();
+              return;
+            }
+            cleanup(showDate ? { reason: v.trim(), date: (dateEl?.value || '').slice(0, 10) || null } : v);
+          } else {
+            cleanup(true);
+          }
         };
 
-        okBtn.onclick = () => cleanup(mode === 'prompt' ? inpEl.value : true);
+        const onKey = (ev) => {
+          if (ev.key === 'Escape') cleanup(mode === 'prompt' ? null : false);
+          else if (ev.key === 'Enter' && mode !== 'prompt') { ev.preventDefault(); submitDialog(); }
+        };
+
+        okBtn.onclick = submitDialog;
         cancelBtn.onclick = () => cleanup(mode === 'prompt' ? null : false);
         modal.onclick = () => cleanup(mode === 'prompt' ? null : false);
         inpEl.onkeydown = (ev) => {
-          if (ev.key === 'Enter') { ev.preventDefault(); cleanup(inpEl.value); }
+          if (ev.key === 'Enter') { ev.preventDefault(); submitDialog(); }
         };
+        if (showDate && dateEl) {
+          dateEl.onchange = updateDateWarn;
+          dateEl.oninput = updateDateWarn;
+        }
         document.addEventListener('keydown', onKey);
 
         modal.classList.remove('hidden');
@@ -708,6 +804,48 @@
         okText: opts.okText || 'تأكيد',
         cancelText: opts.cancelText || 'إلغاء',
         tone: opts.tone || 'warn'
+      });
+    }
+
+    // v77: حارس تاريخ الإلغاء العكسي (منقول من v200 — الافتراضي تاريخ المستند الأصلي + تنبيه اختلاف الشهر)
+    function skyPromptReversal(message, { title = 'تأكيد الإلغاء العكسي', origDate = '', okText = 'تنفيذ الإلغاء العكسي', tone = 'danger' } = {}) {
+      const isOwner = me?.role === 'owner';
+      const today = serverTodayStr || todayIso();
+      const rawOrig = String(origDate || '').trim().slice(0, 10);
+      const cleanOrig = /^\d{4}-\d{2}-\d{2}$/.test(rawOrig) ? rawOrig : '';
+      const rawLock = String(storeCfg?.lock_date || '').trim().slice(0, 10);
+      const lockDate = /^\d{4}-\d{2}-\d{2}$/.test(rawLock) ? rawLock : '';
+      const origLocked = Boolean(cleanOrig && lockDate && cleanOrig <= lockDate);
+      const defaultDate = cleanOrig || today;
+      const dateLabel = cleanOrig
+        ? `📅 تاريخ الإلغاء العكسي (افتراضياً تاريخ المستند: ${cleanOrig})`
+        : '📅 تاريخ الإلغاء العكسي (افتراضياً اليوم)';
+
+      return openSkyDialog({
+        mode: 'prompt',
+        title: isOwner ? title : 'تأكيد الإلغاء',
+        message,
+        defaultValue: '',
+        placeholder: 'اكتب سبب الإلغاء (إلزامي)...',
+        okText: isOwner ? okText : 'تأكيد الإلغاء',
+        cancelText: 'إلغاء',
+        tone,
+        showDate: isOwner,
+        defaultDate,
+        minDate: cleanOrig || '',
+        maxDate: today,
+        origDate: cleanOrig,
+        origLocked,
+        lockDate,
+        dateLabel,
+        requireNonEmpty: true
+      }).then(res => {
+        if (!res) return null;
+        if (typeof res === 'string') {
+          const r = res.trim();
+          return r ? { reason: r, date: null } : null;
+        }
+        return res.reason ? res : null;
       });
     }
 
@@ -2056,6 +2194,32 @@
       }
     }
 
+    function getSelectedOwnerInvoiceDate() {
+      if (me?.role !== 'owner') return null;
+      const v = String(document.getElementById('inv-date')?.value || '').trim().slice(0, 10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+    }
+
+    function onInvDateChange() {
+      const td = serverTodayStr || todayIso();
+      const el = document.getElementById('inv-date');
+      if (el && el.value && el.value > td) {
+        toast(`لا يمكن اختيار تاريخ مستقبلي بعد اليوم (${td})`, 'error');
+        el.value = td;
+      }
+      pendingInvReqId = null;
+      updateInvHeaderSummary();
+      saveInvoiceDraft();
+    }
+
+    function resetInvDateToToday() {
+      const el = document.getElementById('inv-date');
+      if (el) el.value = serverTodayStr || todayIso();
+      pendingInvReqId = null;
+      updateInvHeaderSummary();
+      saveInvoiceDraft();
+    }
+
     function updateInvHeaderSummary() {
       const t = document.getElementById('inv-type')?.value || 'sale';
       const isDraw = (invPayMode === 'owner_draw' && canUseOwnerDrawMode());
@@ -2101,6 +2265,20 @@
           balChip.classList.add('hidden');
         }
       }
+      const dateChip = document.getElementById('inv-hdr-chip-date');
+      const todayBtn = document.getElementById('btn-inv-date-today');
+      const td = serverTodayStr || todayIso();
+      const invDt = (me?.role === 'owner') ? String(document.getElementById('inv-date')?.value || '').slice(0, 10) : '';
+      const isCustomDt = Boolean(invDt && invDt !== td);
+      if (dateChip) {
+        if (isCustomDt) {
+          dateChip.textContent = `📅 ${invDt}`;
+          dateChip.classList.remove('hidden');
+        } else {
+          dateChip.classList.add('hidden');
+        }
+      }
+      if (todayBtn) todayBtn.classList.toggle('hidden', !isCustomDt);
       if (currChip) {
         currChip.textContent = curr === 'USD' ? '💲 دولار' : '💵 ل.س';
       }
@@ -4595,7 +4773,8 @@
           pExpSyp: document.getElementById('inv-pexp-syp')?.value || '',
           pExpUsd: document.getElementById('inv-pexp-usd')?.value || '',
           pExpMethod: document.getElementById('inv-pexp-method')?.value || 'value',
-          retReason: document.getElementById('inv-ret-reason')?.value || ''
+          retReason: document.getElementById('inv-ret-reason')?.value || '',
+          invDate: (me?.role === 'owner') ? (document.getElementById('inv-date')?.value || '') : ''
         };
         const hasAny = Boolean(invCart.length || draft.payMode === 'owner_draw' || draft.qty || draft.total || draft.discount || draft.paidSyp || draft.paidUsd || draft.pExpSyp || draft.pExpUsd || draft.partyId || draft.retReason || draft.notes);
         if (hasAny) localStorage.setItem(key, JSON.stringify(draft));
@@ -4665,6 +4844,8 @@
         if (d.pExpMethod && document.getElementById('inv-pexp-method')) document.getElementById('inv-pexp-method').value = d.pExpMethod;
         if (d.pExpSyp || d.pExpUsd) toggleInvPurchExpPanel(true);
         if (d.retReason) document.getElementById('inv-ret-reason').value = d.retReason;
+        const dtEl = document.getElementById('inv-date');
+        if (dtEl) { const td = serverTodayStr || todayIso(); dtEl.max = td; dtEl.value = (me?.role === 'owner' && d.invDate && d.invDate <= td) ? d.invDate : td; }
         invSettleMode = ['cash', 'credit', 'mixed'].includes(d.settleMode) ? d.settleMode : '';
         invOptOpen = {
           disc: Boolean(d.discount && parseNum(d.discount) > 0),
@@ -4708,6 +4889,8 @@
       if (tierSel) tierSel.value = 'retail';
       const pexpM = document.getElementById('inv-pexp-method');
       if (pexpM) pexpM.value = 'value';
+      const invDtEl = document.getElementById('inv-date');
+      if (invDtEl) { const td = serverTodayStr || todayIso(); invDtEl.max = td; invDtEl.value = td; }
       ['inv-qty', 'inv-price', 'inv-total', 'inv-discount', 'inv-paid-syp', 'inv-paid-usd', 'inv-paid-usd-rate', 'inv-change-syp', 'inv-change-usd', 'inv-pexp-syp', 'inv-pexp-usd', 'inv-ret-reason', 'inv-notes', 'inv-orig-inv-sel'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -4900,7 +5083,8 @@
         p_items: linesToPost.map(ln => ({ item_id: ln.item_id, qty: ln.qty, unit_price: ln.unit_price })),
         p_original_invoice_id: (calc.invType === 'sale_return' || calc.invType === 'purchase_return')
           ? (Number(document.getElementById('inv-orig-inv-sel')?.value || 0) || null)
-          : null
+          : null,
+        p_invoice_date: getSelectedOwnerInvoiceDate()
       };
       const btn = document.getElementById('btn-post-inv');
       const mobBtn = document.getElementById('btn-mob-post-inv');
@@ -4986,7 +5170,7 @@
       renderInvoicePdfSheet({
         doc_no: 'مسودة (قبل الترحيل)',
         invoice_type: calc.invType,
-        invoice_date: serverTodayStr || todayIso(),
+        invoice_date: getSelectedOwnerInvoiceDate() || serverTodayStr || todayIso(),
         party_id: p ? p.id : null,
         party_currency: p ? p.currency : '',
         party_balance: p ? getPartyBalanceVal(p) : null,
@@ -5408,9 +5592,11 @@
         toast('لا تملك صلاحية إلغاء هذه الفاتورة (للموظف: فواتير البيع لليوم الحالي فقط).', 'error');
         return;
       }
-      const reason = await skyPrompt('أدخل سبب إلغاء الفاتورة (إلزامي):', '');
-      if (reason === null) return;
-      if (!reason.trim()) { toast('يرجى كتابة سبب الإلغاء أولاً', 'error'); return; }
+      const revInput = await skyPromptReversal(
+        `إلغاء عكسي للفاتورة (${inv?.doc_no || invId}) — أدخل السبب (إلزامي):`,
+        { title: '↩️ إلغاء فاتورة', origDate: inv?.invoice_date || '', okText: 'تنفيذ الإلغاء', tone: 'danger' }
+      );
+      if (!revInput || !revInput.reason) return;
 
       // قراءة بنود الفاتورة مرتّبة بتسلسل الإدخال الأصلي قبل الإلغاء لاستعادتها حرفياً كمسودة
       let draftLines = [];
@@ -5422,8 +5608,10 @@
       } catch {}
 
       try {
+        const revParams = { p_invoice_id: invId, p_reason: revInput.reason };
+        if (me?.role === 'owner' && revInput.date) revParams.p_reversal_date = revInput.date;
         const revRes = await guardAccountingPost('rev_inv_' + invId, 'إلغاء الفاتورة ' + (inv?.doc_no || invId), () =>
-          sb.rpc('rpc_reverse_invoice', { p_invoice_id: invId, p_reason: reason.trim() })
+          sb.rpc('rpc_reverse_invoice', revParams)
         );
         if (revRes.locked || revRes.aborted) return;
         if (!revRes.ok) { toast(revRes.error?.message || 'تعذّر إلغاء الفاتورة', 'error'); return; }
@@ -14042,10 +14230,16 @@
     }
 
     async function reverseAuditVoucher(vchId, docNo) {
-      const reason = await skyPrompt(`إلغاء عكسي للمستند (${docNo}) — اكتب سبب الإلغاء:`);
-      if (!reason || !reason.trim()) return;
+      const vObj = (lastAuditVouchers || []).find(x => Number(x.id) === Number(vchId));
+      const revInput = await skyPromptReversal(
+        `إلغاء عكسي للمستند (${docNo}) — اكتب سبب الإلغاء:`,
+        { title: '↩️ إلغاء عكسي لمستند', origDate: vObj?.voucher_date || '', okText: 'تنفيذ الإلغاء العكسي', tone: 'danger' }
+      );
+      if (!revInput || !revInput.reason) return;
+      const revParams = { p_voucher_id: vchId, p_reason: revInput.reason };
+      if (revInput.date) revParams.p_reversal_date = revInput.date;
       const revRes = await guardAccountingPost('rev_vch_' + vchId, 'إلغاء السند ' + (docNo || vchId), () =>
-        sb.rpc('rpc_reverse_voucher', { p_voucher_id: vchId, p_reason: reason.trim() })
+        sb.rpc('rpc_reverse_voucher', revParams)
       );
       if (revRes.locked || revRes.aborted) return;
       if (!revRes.ok) { toast(revRes.error?.message || 'تعذّر إلغاء السند', 'error'); return; }
@@ -14055,10 +14249,16 @@
     }
 
     async function reverseAuditStockAdj(adjId, docNo) {
-      const reason = await skyPrompt(`إلغاء عكسي لتسوية المخزون (${docNo}) — اكتب سبب الإلغاء:`);
-      if (!reason || !reason.trim()) return;
+      const saObj = (lastAuditStockAdjs || []).find(x => Number(x.id) === Number(adjId));
+      const revInput = await skyPromptReversal(
+        `إلغاء عكسي لتسوية المخزون (${docNo}) — اكتب سبب الإلغاء:`,
+        { title: '↩️ إلغاء عكسي لتسوية مخزون', origDate: saObj?.adj_date || '', okText: 'تنفيذ الإلغاء العكسي', tone: 'danger' }
+      );
+      if (!revInput || !revInput.reason) return;
+      const revParams = { p_adjustment_id: adjId, p_reason: revInput.reason };
+      if (revInput.date) revParams.p_reversal_date = revInput.date;
       const revRes = await guardAccountingPost('rev_stk_' + adjId, 'إلغاء التسوية ' + (docNo || adjId), () =>
-        sb.rpc('rpc_reverse_stock_adjustment', { p_adjustment_id: adjId, p_reason: reason.trim() })
+        sb.rpc('rpc_reverse_stock_adjustment', revParams)
       );
       if (revRes.locked || revRes.aborted) return;
       if (!revRes.ok) { toast(revRes.error?.message || 'تعذّر إلغاء التسوية', 'error'); return; }

@@ -1,7 +1,7 @@
-// SMART SHOP POS — Owner Financial & Inventory Reports Lazy Bundle (v76)
+// SMART SHOP POS — Owner Financial & Inventory Reports Lazy Bundle (v77)
 // Loaded lazily & non-blockingly for owners only (zero download for cashiers/employees)
 // Uses `var` for all top-level bindings so re-evaluation is 100% safe.
-window.__appReportsVersion = 76;
+window.__appReportsVersion = 77;
 
     var COCKPIT_ALL_SUBS = ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow', 'sales_summary', 'stock_velocity', 'low_stock'];
     var COCKPIT_INV_SUBS = ['sales_summary', 'top_items', 'stock_velocity', 'low_stock'];
