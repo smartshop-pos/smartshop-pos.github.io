@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v75 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v76 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=75" />
+  <link rel="stylesheet" href="styles.css?v=76" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v75):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v76):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v75]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v76]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v75 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v76 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v75</span>
+          <span class="login-ver-badge" dir="ltr">v76</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v75 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v76 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v75</span>
+                  <span class="ver-pill" dir="ltr">v76</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -783,43 +783,74 @@
 
         <!-- Owner Financial Reports Suite (6 Icons Hub 2x3 + 6 Dedicated Screens) -->
         <div id="store-sec-cockpit" class="store-panel hidden owner-only">
-          <!-- بوابة التقارير المالية (6 أيقونات 2×3 على الهاتف) -->
-          <div id="ck-hub" class="rep-hub-grid">
-            <button type="button" class="rep-hub-tile" onclick="openCockpitSub('overview')">
-              <div class="tile-icon sb-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="9" width="34" height="30" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M15 31V24M24 31V17M33 31V21" stroke="var(--ico-main)" stroke-width="3.2"/><path d="M13 15H20" stroke="var(--ico-accent)" stroke-width="2.6"/></svg></div>
-              <div class="tile-title">الموقف المالي</div>
-              <div class="tile-sub">الأرصدة اللحظية وحركة الفترة</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openCockpitSub('performance')">
-              <div class="tile-icon sb-emerald"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 38H40" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 38V28L19 22L28 26L38 12V38H10Z" fill="var(--ico-main)" fill-opacity="0.18"/><path d="M10 28L19 22L28 26L38 12" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M31 12H38V19" stroke="var(--ico-accent)" stroke-width="2.8"/></svg></div>
-              <div class="tile-title">مقارنة أداء المحل</div>
-              <div class="tile-sub">مخطط بياني شهري وسنوي</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openCockpitSub('top_items')">
-              <div class="tile-icon sb-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9H33V20C33 25 29 29 24 29C19 29 15 25 15 20V9Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><path d="M15 13H9C9 19 11.5 22 15 22M33 13H39C39 19 36.5 22 33 22" stroke="var(--ico-amber)" stroke-width="2.6"/><path d="M24 29V37M17 39H31" stroke="var(--ico-dark)" stroke-width="2.8"/></svg></div>
-              <div class="tile-title">المواد الأكثر ربحية</div>
-              <div class="tile-sub">الأعلى ربحاً ومبيعاً وكمية</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openCockpitSub('income')">
-              <div class="tile-icon sb-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M17 15H25M21 11V19" stroke="var(--ico-accent)" stroke-width="2.8"/><path d="M17 26H31M17 33H27" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
-              <div class="tile-title">الأرباح والمصاريف</div>
-              <div class="tile-sub">المبيعات والتكلفة والمصاريف</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openCockpitSub('balance')">
-              <div class="tile-icon sb-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18L24 8L41 18H7Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.6"/><path d="M12 22V35M20 22V35M28 22V35M36 22V35" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M7 39H41" stroke="var(--ico-amber-dark)" stroke-width="3"/></svg></div>
-              <div class="tile-title">ثروة المحل</div>
-              <div class="tile-sub">ما يملكه المحل وما عليه</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openCockpitSub('debts')">
-              <div class="tile-icon sb-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="17" r="6" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M8 38C8 32 12.5 28 18 28C21 28 23.8 29.2 25.5 31" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="34" cy="32" r="8.5" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M34 27.5V36.5M36.5 29.5C36.5 28.5 35.4 28 34 28C32.5 28 31.5 28.7 31.5 29.8C31.5 31 32.5 31.4 34 31.8C35.5 32.2 36.5 32.7 36.5 34C36.5 35.2 35.4 36 34 36C32.5 36 31.5 35.3 31.5 34.4" stroke="var(--ico-dark)" stroke-width="2.2"/></svg></div>
-              <div class="tile-title">الذمم والسيولة</div>
-              <div class="tile-sub">أعلى الزبائن والموردين</div>
-            </button>
-            <button type="button" class="rep-hub-tile span-2-mob" onclick="openCockpitSub('cashflow')">
-              <div class="tile-icon sb-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7C24 7 12 20.5 12 29A12 12 0 0 0 36 29C36 20.5 24 7 24 7Z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M18.5 30C18.8 33.2 21.4 35.2 24.5 35" stroke="var(--ico-accent)" stroke-width="2.6"/></svg></div>
-              <div class="tile-title">حركة الكاش والسيولة</div>
-              <div class="tile-sub">ملخص دخول وخروج النقد بالليرة والدولار</div>
-            </button>
+          <!-- بوابة التقارير الموحّدة (تبويبان: 💰 مالية 2×3 | 📦 مخزنية ومبيعات 2×2) -->
+          <div id="ck-hub">
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="تصنيف التقارير">
+              <button type="button" id="ck-hub-tab-financial" class="cb-kind-btn active" onclick="setCockpitHubTab('financial')">💰 تقارير مالية</button>
+              <button type="button" id="ck-hub-tab-inventory" class="cb-kind-btn" onclick="setCockpitHubTab('inventory')" style="position:relative;">
+                <span>📦 مخزنية ومبيعات</span>
+                <span class="ck-tab-badge num hidden" id="ck-tab-low-badge">0</span>
+              </button>
+            </div>
+
+            <!-- تبويب 1: التقارير المالية (6 بطاقات متوازنة 2×3) -->
+            <div id="ck-hub-financial" class="rep-hub-grid">
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('overview')">
+                <div class="tile-icon sb-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="9" width="34" height="30" rx="5" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M15 31V24M24 31V17M33 31V21" stroke="var(--ico-main)" stroke-width="3.2"/><path d="M13 15H20" stroke="var(--ico-accent)" stroke-width="2.6"/></svg></div>
+                <div class="tile-title">الموقف المالي</div>
+                <div class="tile-sub">الأرصدة اللحظية وحركة الفترة</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('income')">
+                <div class="tile-icon sb-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M17 15H25M21 11V19" stroke="var(--ico-accent)" stroke-width="2.8"/><path d="M17 26H31M17 33H27" stroke="var(--ico-main)" stroke-width="2.6"/></svg></div>
+                <div class="tile-title">الأرباح والمصاريف</div>
+                <div class="tile-sub">المبيعات والتكلفة والمصاريف</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('cashflow')">
+                <div class="tile-icon sb-emerald"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7C24 7 12 20.5 12 29A12 12 0 0 0 36 29C36 20.5 24 7 24 7Z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M18.5 30C18.8 33.2 21.4 35.2 24.5 35" stroke="var(--ico-accent)" stroke-width="2.6"/></svg></div>
+                <div class="tile-title">حركة الكاش والسيولة</div>
+                <div class="tile-sub">دخول وخروج النقد بالليرة والدولار</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('balance')">
+                <div class="tile-icon sb-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18L24 8L41 18H7Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.6"/><path d="M12 22V35M20 22V35M28 22V35M36 22V35" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M7 39H41" stroke="var(--ico-amber-dark)" stroke-width="3"/></svg></div>
+                <div class="tile-title">ثروة المحل</div>
+                <div class="tile-sub">ما يملكه المحل وما عليه</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('debts')">
+                <div class="tile-icon sb-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="17" r="6" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M8 38C8 32 12.5 28 18 28C21 28 23.8 29.2 25.5 31" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="34" cy="32" r="8.5" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.6"/><path d="M34 27.5V36.5M36.5 29.5C36.5 28.5 35.4 28 34 28C32.5 28 31.5 28.7 31.5 29.8C31.5 31 32.5 31.4 34 31.8C35.5 32.2 36.5 32.7 36.5 34C36.5 35.2 35.4 36 34 36C32.5 36 31.5 35.3 31.5 34.4" stroke="var(--ico-dark)" stroke-width="2.2"/></svg></div>
+                <div class="tile-title">الذمم والسيولة</div>
+                <div class="tile-sub">أعلى الزبائن والموردين</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('performance')">
+                <div class="tile-icon sb-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 38H40" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 38V28L19 22L28 26L38 12V38H10Z" fill="var(--ico-main)" fill-opacity="0.18"/><path d="M10 28L19 22L28 26L38 12" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M31 12H38V19" stroke="var(--ico-accent)" stroke-width="2.8"/></svg></div>
+                <div class="tile-title">مقارنة أداء المحل</div>
+                <div class="tile-sub">تطوّر المبيعات والأرباح شهرياً وسنوياً</div>
+              </button>
+            </div>
+
+            <!-- تبويب 2: التقارير المخزنية والمبيعات (4 بطاقات متوازنة 2×2 لاتخاذ قرارات الشراء والتصريف) -->
+            <div id="ck-hub-inventory" class="rep-hub-grid hidden">
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('sales_summary')">
+                <div class="tile-icon sb-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11H12L16 29H35L39 16H14" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="18" cy="36" r="2.8" fill="var(--ico-main)"/><circle cx="33" cy="36" r="2.8" fill="var(--ico-accent)"/></svg></div>
+                <div class="tile-title">ملخص المبيعات والأصناف</div>
+                <div class="tile-sub">نقدي مقابل آجل • متوسط الفاتورة • حصة الأصناف</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('top_items')">
+                <div class="tile-icon sb-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9H33V20C33 25 29 29 24 29C19 29 15 25 15 20V9Z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><path d="M15 13H9C9 19 11.5 22 15 22M33 13H39C39 19 36.5 22 33 22" stroke="var(--ico-amber)" stroke-width="2.6"/><path d="M24 29V37M17 39H31" stroke="var(--ico-dark)" stroke-width="2.8"/></svg></div>
+                <div class="tile-title">الأكثر مبيعاً وربحية</div>
+                <div class="tile-sub">ترتيب المواد الأعلى ربحاً ومبيعاً وكمية</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('stock_velocity')">
+                <div class="tile-icon sb-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 14V24L31 28" stroke="var(--ico-main)" stroke-width="3"/><circle cx="24" cy="24" r="2.2" fill="var(--ico-accent)"/></svg></div>
+                <div class="tile-title">حركة المواد والراكد</div>
+                <div class="tile-sub">السريعة • المكدّسة • الراكدة والمال المجمّد</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openCockpitSub('low_stock')">
+                <div class="tile-icon sb-rose"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7L42 39H6L24 7Z" fill="var(--ico-danger)" fill-opacity="0.2" stroke="var(--ico-danger-dark)" stroke-width="2.8"/><path d="M24 19V28" stroke="var(--ico-danger)" stroke-width="3.2"/><circle cx="24" cy="33.5" r="1.9" fill="var(--ico-danger-dark)"/></svg></div>
+                <div class="tile-title">نواقص المخزن</div>
+                <div class="tile-sub">مواد وصلت للحد الأدنى وطلبية الشراء</div>
+                <span class="tile-alert-badge num hidden" id="items-hub-low-badge">0</span>
+              </button>
+            </div>
           </div>
           <div id="ck-reports-gate" class="hidden"></div>
 
@@ -1379,6 +1410,208 @@
               <div id="cf-report-body" class="inc-tree"></div>
             </div>
           </div>
+
+          <!-- 8) 🛒 ملخص المبيعات والأصناف (Square Sales Summary — بلغة التاجر) -->
+          <div id="ck-sub-sales_summary" class="hidden">
+            <div class="smart-flt-wrap mb-2">
+              <div class="smart-flt-bar" onclick="toggleSmartFilterBar('ssum')">
+                <div class="smart-flt-pills">
+                  <span class="smart-flt-pill is-primary" id="flt-pill-ssum-period">📅 هذا الشهر</span>
+                  <button type="button" class="smart-flt-pill clickable-pill" id="btn-ssum-curr" onclick="event.stopPropagation(); toggleSalesSummaryCurrency()" title="تبديل عملة العرض">ل.س ⇄ $</button>
+                </div>
+                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                  <button type="button" class="btn-pdf btn-sm" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="exportSalesSummaryPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
+                  <button type="button" id="flt-btn-ssum" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('ssum')">تصفية ▾</button>
+                </div>
+              </div>
+              <div id="flt-body-ssum" class="smart-flt-body hidden">
+                <div class="report-date-bar mb-2">
+                  <div>
+                    <label>من تاريخ</label>
+                    <input type="date" id="ssum-from" onchange="loadSalesSummaryReport()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
+                  <div>
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="ssum-to" onchange="loadSalesSummaryReport()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
+                </div>
+                <div class="date-presets" style="margin-bottom:0;">
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ssum-from','ssum-to','today',loadSalesSummaryReport)">اليوم</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ssum-from','ssum-to','7d',loadSalesSummaryReport)">آخر 7 أيام</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ssum-from','ssum-to','month',loadSalesSummaryReport)">هذا الشهر</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ssum-from','ssum-to','year',loadSalesSummaryReport)">هذه السنة</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('ssum-from','ssum-to','all',loadSalesSummaryReport)">الكل</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="report-stat-grid mb-2">
+                <div class="stat-box" style="background:var(--tone-blue-bg2);border-color:var(--tone-blue-bd);">
+                  <div class="stat-label" style="color:var(--primary-dark);">🛒 صافي المبيعات</div>
+                  <div class="stat-val num" style="color:var(--primary-dark);" id="ssum-kpi-sales">0 ل.س</div>
+                </div>
+                <div class="stat-box" style="background:var(--tone-green-bg);border-color:var(--tone-green-bd);">
+                  <div class="stat-label" style="color:var(--tone-green-ink);">💰 مجمل الربح <span class="badge badge-success num" id="ssum-kpi-margin">0%</span></div>
+                  <div class="stat-val num" style="color:var(--tone-green-ink);" id="ssum-kpi-profit">0 ل.س</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">🧾 عدد الفواتير</div>
+                  <div class="stat-val num" id="ssum-kpi-cnt">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">🛍️ متوسط الفاتورة</div>
+                  <div class="stat-val num" id="ssum-kpi-avg">0 ل.س</div>
+                </div>
+              </div>
+
+              <!-- شريط المبيعات النقدية مقابل الآجلة -->
+              <div class="wealth-bar-wrap mb-2">
+                <div class="text-sm font-bold" style="color:var(--secondary);">توزيع المبيعات (نقدي مقابل آجل)</div>
+                <div class="wealth-bar" id="ssum-pay-bar"></div>
+                <div class="wealth-legend" id="ssum-pay-legend"></div>
+              </div>
+
+              <!-- ترتيب الأصناف حسب المبيعات وحصتها -->
+              <div class="card-title" style="margin-top:8px;flex-wrap:nowrap;">
+                <span>🏷️ أداء الأصناف خلال الفترة</span>
+                <span class="badge badge-info num" id="ssum-cats-cnt">0 صنف</span>
+              </div>
+              <div id="ssum-cats-list" class="simple-list">
+                <div class="text-muted text-sm" style="text-align:center;padding:16px;">جاري التحميل...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9) 🐢 حركة المواد والراكد (السريعة • المكدّسة • الراكدة والمال المجمّد — افتراضي 30 يوماً مع تبديل 60 / 90) -->
+          <div id="ck-sub-stock_velocity" class="hidden">
+            <div class="smart-flt-wrap mb-2">
+              <div class="smart-flt-bar" onclick="toggleSmartFilterBar('vel')">
+                <div class="smart-flt-pills">
+                  <span class="smart-flt-pill is-primary" id="flt-pill-vel-days">📅 آخر 30 يوماً</span>
+                  <button type="button" class="smart-flt-pill clickable-pill" id="btn-vel-curr" onclick="event.stopPropagation(); toggleStockVelocityCurrency()" title="تبديل عملة العرض">ل.س ⇄ $</button>
+                </div>
+                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                  <button type="button" class="btn-pdf btn-sm" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="exportStockVelocityPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
+                  <button type="button" id="flt-btn-vel" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('vel')">تصفية ▾</button>
+                </div>
+              </div>
+              <div id="flt-body-vel" class="smart-flt-body hidden">
+                <div class="mb-2">
+                  <label>فترة فحص الحركة والركود</label>
+                  <div class="cb-kind-tabs" role="group" aria-label="فترة الفحص">
+                    <button type="button" id="vel-days-30" class="cb-kind-btn active" onclick="setStockVelocityDays(30)">30 يوماً</button>
+                    <button type="button" id="vel-days-60" class="cb-kind-btn" onclick="setStockVelocityDays(60)">60 يوماً</button>
+                    <button type="button" id="vel-days-90" class="cb-kind-btn" onclick="setStockVelocityDays(90)">90 يوماً</button>
+                  </div>
+                </div>
+                <div class="grid grid-2">
+                  <div>
+                    <label>بحث بالمادة</label>
+                    <input type="text" id="vel-search" class="itm-search-inp" placeholder="🔍 اسم المادة..." oninput="renderStockVelocityReport()" />
+                  </div>
+                  <div>
+                    <label>تصفية بالصنف</label>
+                    <select id="vel-cat-filter" onchange="renderStockVelocityReport()">
+                      <option value="">-- كل الأصناف --</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <!-- شريط المؤشرات الحاسمة لاتخاذ قرار الشراء والتصريف -->
+              <div class="report-stat-grid mb-2">
+                <div class="stat-box" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);">
+                  <div class="stat-label" style="color:var(--tone-red-ink);">🧊 مال مجمّد (راكد ومكدّس)</div>
+                  <div class="stat-val num" style="color:var(--tone-red-ink);" id="vel-kpi-frozen">0 ل.س</div>
+                </div>
+                <div class="stat-box" style="background:var(--tone-amber-bg);border-color:var(--tone-amber-bd);">
+                  <div class="stat-label" style="color:var(--tone-amber-ink);">🔴 راكدة / 🟠 مكدّسة</div>
+                  <div class="stat-val num" style="color:var(--tone-amber-ink);" id="vel-kpi-slow">0 / 0</div>
+                </div>
+                <div class="stat-box" style="background:var(--tone-green-bg);border-color:var(--tone-green-bd);">
+                  <div class="stat-label" style="color:var(--tone-green-ink);">🟢 سريعة الدورة ⚡</div>
+                  <div class="stat-val num" style="color:var(--tone-green-ink);" id="vel-kpi-fast">0 مادة</div>
+                </div>
+              </div>
+
+              <!-- شرائح التصنيف السريع بلمسة واحدة -->
+              <div id="vel-filter-chips" class="mov-chips-row mb-2">
+                <button type="button" id="vel-flt-all" class="mov-chip active" onclick="setStockVelocityFilter('all')">الكل</button>
+                <button type="button" id="vel-flt-dead" class="mov-chip" onclick="setStockVelocityFilter('dead')">🔴 راكدة (0)</button>
+                <button type="button" id="vel-flt-slow" class="mov-chip" onclick="setStockVelocityFilter('slow')">🟠 مكدّسة / بطيئة (0)</button>
+                <button type="button" id="vel-flt-fast" class="mov-chip" onclick="setStockVelocityFilter('fast')">🟢 سريعة الدورة (0)</button>
+                <button type="button" id="vel-flt-normal" class="mov-chip" onclick="setStockVelocityFilter('normal')">🔵 متوازنة (0)</button>
+              </div>
+
+              <!-- بطاقات مضغوطة من سطرين للموبايل (مع توسيع باللمس) + جدول Odoo للابتوب -->
+              <div id="vel-feed" class="stmt-feed-wrap">
+                <div class="text-muted text-sm" style="text-align:center;padding:16px;">جاري تحليل حركة المواد...</div>
+              </div>
+              <div class="table-wrap stmt-desktop-table">
+                <table>
+                  <thead>
+                    <tr><th>المادة</th><th>الحالة</th><th>الرصيد</th><th id="vel-sold-th">مباع (30ي)</th><th>يكفي لـ</th><th>القيمة بالتكلفة</th><th>القرار المقترح</th><th>الحركة</th></tr>
+                  </thead>
+                  <tbody id="vel-tbody">
+                    <tr><td colspan="8" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10) ⚠️ نواقص المخزن (منقولة من المخزن إلى التقارير المخزنية) -->
+          <div id="ck-sub-low_stock" class="hidden">
+            <div class="card">
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>⚠️ نواقص المخزن</span>
+                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportLowStockPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF طلبية</span></button>
+              </div>
+              <div class="mb-2">
+                <input type="text" id="low-search" class="itm-search-inp" placeholder="🔍 ابحث في النواقص باسم المادة أو الباركود..." oninput="loadLowStockItems()" />
+              </div>
+              <select id="low-cat-filter" class="hidden" data-native-select="true" onchange="loadLowStockItems()">
+                <option value="">-- كل الأصناف --</option>
+              </select>
+              <div id="low-cat-chips" class="mov-chips-row mb-2"></div>
+
+              <div class="report-stat-grid mb-2">
+                <div class="stat-box">
+                  <div class="stat-label">⚠️ إجمالي النواقص</div>
+                  <div class="stat-val num" id="low-sum-total">0</div>
+                </div>
+                <div class="stat-box" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);">
+                  <div class="stat-label" style="color:var(--tone-red-ink);">🔴 نفد تماماً</div>
+                  <div class="stat-val num" style="color:var(--tone-red-ink);" id="low-sum-out">0</div>
+                </div>
+                <div class="stat-box" style="background:var(--tone-amber-bg);border-color:var(--tone-amber-bd);">
+                  <div class="stat-label" style="color:var(--tone-amber-ink);">🟠 رصيد منخفض</div>
+                  <div class="stat-val num" style="color:var(--tone-amber-ink);" id="low-sum-low">0</div>
+                </div>
+                <div class="stat-box owner-only" style="background:var(--tone-blue-bg2);border-color:var(--tone-blue-bd);">
+                  <div class="stat-label" style="color:var(--primary-dark);">💰 تقدير كلفة الطلبية</div>
+                  <div class="stat-val num" style="color:var(--primary-dark);" id="low-sum-cost">$0</div>
+                </div>
+              </div>
+
+              <!-- بطاقات مضغوطة من سطرين للموبايل + جدول Odoo للابتوب -->
+              <div id="low-stock-feed" class="stmt-feed-wrap"></div>
+              <div class="table-wrap stmt-desktop-table">
+                <table>
+                  <thead>
+                    <tr><th>المادة</th><th>الصنف</th><th>الحالة</th><th>الرصيد</th><th>الحد الأدنى</th><th>المقترح للطلب</th><th>الحركة</th></tr>
+                  </thead>
+                  <tbody id="low-stock-tbody">
+                    <tr><td colspan="7" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
         </div>
 
         <!-- Invoices Section (Level 1: Sales / Purchases -> Level 2: New Invoice / Log) -->
@@ -2506,12 +2739,6 @@
               <div class="tile-title">موجودات المخزن</div>
               <div class="tile-sub">الكميات المتوفرة والأسعار والبحث</div>
             </button>
-            <button type="button" class="sub-hub-tile" onclick="openItemsSub('low_stock')">
-              <div class="tile-icon sb-rose"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7L42 39H6L24 7Z" fill="var(--ico-danger)" fill-opacity="0.2" stroke="var(--ico-danger-dark)" stroke-width="2.8"/><path d="M24 19V28" stroke="var(--ico-danger)" stroke-width="3.2"/><circle cx="24" cy="33.5" r="1.9" fill="var(--ico-danger-dark)"/></svg></div>
-              <div class="tile-title">نواقص المخزن</div>
-              <div class="tile-sub">مواد وصلت للحد الأدنى وطلبية المورد</div>
-              <span class="tile-alert-badge num hidden" id="items-hub-low-badge">0</span>
-            </button>
             <button type="button" class="sub-hub-tile owner-only" onclick="openItemsSub('pricing_hub')">
               <div class="tile-icon sb-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25.5 8H12C9.8 8 8 9.8 8 12V25.5L23.5 41C25 42.5 27.5 42.5 29 41L41 29C42.5 27.5 42.5 25 41 23.5L25.5 8Z" fill="var(--ico-amber)" fill-opacity="0.2" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><circle cx="16.5" cy="16.5" r="2.6" fill="var(--ico-amber-dark)"/><path d="M21 30L30 21" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="22" cy="22.5" r="1.8" fill="var(--ico-dark)"/><circle cx="29" cy="29.5" r="1.8" fill="var(--ico-dark)"/></svg></div>
               <div class="tile-title">التسعير والنشرات</div>
@@ -2567,55 +2794,6 @@
                     <tr><th>المادة</th><th>الصنف</th><th>الوحدة</th><th>الباركود / المواصفة</th><th>التسعير</th><th>الكسور</th><th>مفرق</th><th>جملة</th><th>الرصيد</th><th>الحركة</th></tr>
                   </thead>
                   <tbody id="store-items-tbody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- الفرع 2: نواقص المخزن (قائمة الطلبية) -->
-          <div id="items-sub-low_stock" class="hidden">
-            <div class="card">
-              <div class="card-title" style="flex-wrap:nowrap;">
-                <span>⚠️ نواقص المخزن</span>
-                <button type="button" class="btn-pdf btn-sm" style="flex-shrink:0;" onclick="exportLowStockPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF طلبية</span></button>
-              </div>
-              <div class="mb-2">
-                <input type="text" id="low-search" class="itm-search-inp" placeholder="🔍 ابحث في النواقص باسم المادة أو الباركود..." oninput="loadLowStockItems()" />
-              </div>
-              <select id="low-cat-filter" class="hidden" data-native-select="true" onchange="loadLowStockItems()">
-                <option value="">-- كل الأصناف --</option>
-              </select>
-              <div id="low-cat-chips" class="mov-chips-row mb-2"></div>
-
-              <div class="report-stat-grid mb-2">
-                <div class="stat-box">
-                  <div class="stat-label">⚠️ إجمالي النواقص</div>
-                  <div class="stat-val num" id="low-sum-total">0</div>
-                </div>
-                <div class="stat-box" style="background:var(--tone-red-bg);border-color:var(--tone-red-bd);">
-                  <div class="stat-label" style="color:var(--tone-red-ink);">🔴 نفد تماماً</div>
-                  <div class="stat-val num" style="color:var(--tone-red-ink);" id="low-sum-out">0</div>
-                </div>
-                <div class="stat-box" style="background:var(--tone-amber-bg);border-color:var(--tone-amber-bd);">
-                  <div class="stat-label" style="color:var(--tone-amber-ink);">🟠 رصيد منخفض</div>
-                  <div class="stat-val num" style="color:var(--tone-amber-ink);" id="low-sum-low">0</div>
-                </div>
-                <div class="stat-box owner-only" style="background:var(--tone-blue-bg2);border-color:var(--tone-blue-bd);">
-                  <div class="stat-label" style="color:var(--primary-dark);">💰 تقدير كلفة الطلبية</div>
-                  <div class="stat-val num" style="color:var(--primary-dark);" id="low-sum-cost">$0</div>
-                </div>
-              </div>
-
-              <!-- بطاقات مضغوطة من سطرين للموبايل + جدول Odoo للابتوب -->
-              <div id="low-stock-feed" class="stmt-feed-wrap"></div>
-              <div class="table-wrap stmt-desktop-table">
-                <table>
-                  <thead>
-                    <tr><th>المادة</th><th>الصنف</th><th>الحالة</th><th>الرصيد</th><th>الحد الأدنى</th><th>المقترح للطلب</th><th>الحركة</th></tr>
-                  </thead>
-                  <tbody id="low-stock-tbody">
-                    <tr><td colspan="7" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>
-                  </tbody>
                 </table>
               </div>
             </div>
@@ -3740,7 +3918,7 @@
             <div class="mng-account-banner mb-2">
               <div class="mng-acc-info">
                 <div class="mng-acc-name" id="mng-acc-name">حساب المالك</div>
-                <div class="mng-acc-sub"><span id="mng-acc-shop">المحل</span> • <span class="num" dir="ltr">v75</span></div>
+                <div class="mng-acc-sub"><span id="mng-acc-shop">المحل</span> • <span class="num" dir="ltr">v76</span></div>
               </div>
               <div class="mng-acc-acts">
                 <button type="button" id="btn-mng-theme" class="mng-acc-btn" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري">🌙 ليلي</button>
@@ -4745,8 +4923,8 @@
     </nav>
   </div>
 
-  <script>window.__appHtmlVersion = 75;</script>
-  <script src="app.js?v=75" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script>window.__appHtmlVersion = 76;</script>
+  <script src="app.js?v=76" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;

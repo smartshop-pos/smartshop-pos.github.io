@@ -6513,3 +6513,43 @@
       border-color: #2b6ea3;
       color: #7dd3fc;
     }
+
+    /* === v76: Reports 2-Tab Badge & Stock Velocity Advice Pills === */
+    .ck-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 5px;
+      line-height: 1;
+    }
+    .cb-kind-btn.active .ck-tab-badge {
+      background: #ffffff;
+      color: #dc2626;
+    }
+    .vel-advice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .vel-advice-pill.is-dead { background: #fee2e2; color: #991b1b; }
+    .vel-advice-pill.is-slow { background: #fef3c7; color: #92400e; }
+    .vel-advice-pill.is-fast { background: #dcfce7; color: #166534; }
+    .vel-advice-pill.is-normal { background: #e0f2fe; color: #0369a1; }
+
+    body.theme-dark .vel-advice-pill.is-dead { background: #3b1822; color: #fca5a5; }
+    body.theme-dark .vel-advice-pill.is-slow { background: #332611; color: #fcd34d; }
+    body.theme-dark .vel-advice-pill.is-fast { background: #0e3028; color: #6ee7b7; }
+    body.theme-dark .vel-advice-pill.is-normal { background: #153150; color: #7dd3fc; }

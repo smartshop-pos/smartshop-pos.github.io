@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 75;
+    const APP_VERSION_NUM = 76;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -50,6 +50,9 @@
     let bsDisplayCurr = 'SYP';
     let lastDebtsData = null;
     let dbtDisplayCurr = 'SYP';
+    let ssumDisplayCurr = 'SYP';
+    let velDisplayCurr = 'SYP';
+    let activeCockpitHubTab = 'financial'; // 'financial' | 'inventory'
     let lastAppliedPricingModeForCurr = null;
     let pendingFxRevalReqId = null;
     let pendingClosePeriodReqId = null;
@@ -1915,10 +1918,10 @@
       const ownerTiles = [
         ['invoices', UI_DUO_ICONS.invoices, 'sb-sky', 'الفواتير', 'المبيعات • المشتريات • مسحوبات شخصية'],
         ['cashbox', UI_DUO_ICONS.cashbox, 'sb-emerald', 'الصندوق', 'قبض • دفع • تصريف عملة • كشف'],
-        ['items', UI_DUO_ICONS.items, 'sb-teal', 'المخزن والمواد', 'الموجودات • النواقص • حركة مادة'],
+        ['items', UI_DUO_ICONS.items, 'sb-teal', 'المخزن والمواد', 'الموجودات • حركة مادة • البطاقات • التسعير'],
         ['parties', UI_DUO_ICONS.parties, 'sb-indigo', 'الزبائن والموردون', 'إضافة حساب • دليل • كشف حساب'],
         ['audit', UI_DUO_ICONS.audit, 'sb-violet', 'الرقابة والتسويات', 'الأرصدة الافتتاحية • الجرد • التدقيق'],
-        ['cockpit', UI_DUO_ICONS.cockpit, 'sb-amber', 'التقارير المالية', 'الموقف • الأداء • الأرباح • الثروة']
+        ['cockpit', UI_DUO_ICONS.cockpit, 'sb-amber', 'التقارير', 'مالية • مخزنية • المبيعات والراكد']
       ];
       const empTiles = [
         ['invoices', UI_DUO_ICONS.invoices, 'sb-sky', 'المبيعات', 'فاتورة بيع جديدة • سجل المبيعات'],
@@ -1932,7 +1935,7 @@
           <div class="tile-icon ${toneCls}">${ico}</div>
           <div class="tile-title">${title}</div>
           <div class="tile-sub">${sub}</div>
-          ${sec === 'items' ? '<span class="tile-alert-badge num hidden" id="home-items-low-badge">0</span>' : ''}
+          ${sec === 'cockpit' ? '<span class="tile-alert-badge num hidden" id="home-items-low-badge">0</span>' : ''}
         </button>
       `).join('');
     }
@@ -5451,7 +5454,7 @@
     let cbStmtTypeFilter = 'all';   // 'all' | 'sales' | 'receipts' | 'expenses' | 'suppliers' | 'exchange'
     let ptStmtTypeFilter = 'all';   // 'all' | 'invoices' | 'vouchers' | 'returns'
     let ldgTypeFilter = 'all';      // 'all' | 'in' | 'out' | 'adj'
-    const smartFilterOpenState = { invlog: false, cbstmt: false, cbexp: false, ldg: false, ptstmt: false, ov: false, audlog: false, perf: false, top: false, inc: false, bs: false, cf: false };
+    const smartFilterOpenState = { invlog: false, cbstmt: false, cbexp: false, ldg: false, ptstmt: false, ov: false, audlog: false, perf: false, top: false, inc: false, bs: false, cf: false, ssum: false, vel: false };
 
     function toggleSmartFilterBar(key, forceOpen = null) {
       if (!(key in smartFilterOpenState)) return;
@@ -5527,6 +5530,13 @@
       } else if (key === 'cf') {
         const pEl = document.getElementById('flt-pill-cf-period');
         if (pEl) pEl.textContent = formatCompactPeriodLabel('cf-from', 'cf-to');
+      } else if (key === 'ssum') {
+        const pEl = document.getElementById('flt-pill-ssum-period');
+        if (pEl) pEl.textContent = formatCompactPeriodLabel('ssum-from', 'ssum-to');
+      } else if (key === 'vel') {
+        const pEl = document.getElementById('flt-pill-vel-days');
+        const days = (typeof window.stockVelocityDays === 'number' && window.stockVelocityDays) ? window.stockVelocityDays : 30;
+        if (pEl) pEl.textContent = `📅 آخر ${fmt(days, 0)} يوماً`;
       }
     }
 
@@ -8368,7 +8378,7 @@
         catSel.innerHTML = '<option value="">-- بدون صنف --</option>' + categoriesList.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
         if (prev && categoriesList.some(c => String(c.id) === prev)) catSel.value = prev;
       }
-      ['stock-cat-filter', 'low-cat-filter', 'cards-dir-cat-filter', 'prb-cat-filter'].forEach(selId => {
+      ['stock-cat-filter', 'low-cat-filter', 'cards-dir-cat-filter', 'prb-cat-filter', 'vel-cat-filter'].forEach(selId => {
         const fltSel = document.getElementById(selId);
         if (fltSel) {
           const prev = fltSel.value;
@@ -9618,12 +9628,17 @@
     // ---------------- LOW STOCK ALERTS & ITEM LEDGER (نواقص المخزن وحركة مادة) ----------------
     function updateLowStockAlertBadges() {
       const cnt = itemsList.filter(it => Number(it.min_stock || 0) > 0.0001 && Number(it.stock_qty || 0) <= Number(it.min_stock || 0) + 0.0001).length;
-      ['home-items-low-badge', 'items-hub-low-badge'].forEach(id => {
+      ['home-items-low-badge', 'items-hub-low-badge', 'ck-tab-low-badge'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.textContent = fmt(cnt, 0);
         el.classList.toggle('hidden', cnt <= 0);
       });
+    }
+
+    function jumpToItemLedgerFromReport(itemId) {
+      applyStoreRoute({ sec: 'items', sub: 'ledger', itemId, title: 'حركة مادة' });
+      pushAppHistoryState({ sec: 'items', sub: 'ledger', itemId, title: 'حركة مادة' });
     }
 
     async function loadLowStockItems() {
@@ -9682,7 +9697,7 @@
               <td class="num font-bold" style="color:${r.alert_level === 'out' ? 'var(--danger)' : 'var(--warning)'};">${fmt(r.stock_qty, dec)}${escapeHtml(u)}</td>
               <td class="num">${fmt(r.min_stock, dec)}${escapeHtml(u)}</td>
               <td class="num font-bold" style="color:var(--primary-dark);">${fmt(r.suggested_order_qty, dec)}${escapeHtml(u)}${orderSub}</td>
-              <td><button type="button" class="btn-outline btn-sm" onclick="openItemsSub('ledger', ${r.item_id})">📋 حركة</button></td>
+              <td><button type="button" class="btn-outline btn-sm" onclick="jumpToItemLedgerFromReport(${r.item_id})">📋 حركة</button></td>
             </tr>
           `;
         }).join('');
@@ -9716,7 +9731,7 @@
                   <span class="itm-price-pill"><span class="pl-k">الحد</span><span class="num">${fmt(r.min_stock, dec)}${escapeHtml(u)}</span></span>
                   <span class="itm-price-pill is-order"><span class="pl-k">الطلب</span><span class="num">${fmt(r.suggested_order_qty, dec)}${escapeHtml(u)}</span></span>
                 </div>
-                <button type="button" class="itm-act-mini" onclick="event.stopPropagation(); openItemsSub('ledger', ${r.item_id})">📋 حركة</button>
+                <button type="button" class="itm-act-mini" onclick="event.stopPropagation(); jumpToItemLedgerFromReport(${r.item_id})">📋 حركة</button>
               </div>
               ${hasDet ? `<div class="itm-row-details">${detTags.join('')}</div>` : ''}
             </div>
@@ -11061,6 +11076,8 @@
       syncCurrencyToggleBtn('btn-inc-curr', incDisplayCurr);
       syncCurrencyToggleBtn('btn-bs-curr', bsDisplayCurr);
       syncCurrencyToggleBtn('btn-dbt-curr', dbtDisplayCurr);
+      syncCurrencyToggleBtn('btn-ssum-curr', ssumDisplayCurr);
+      syncCurrencyToggleBtn('btn-vel-curr', velDisplayCurr);
     }
 
     function syncSmartCurrenciesFromStorePolicy(force = false) {
@@ -11077,6 +11094,8 @@
       incDisplayCurr = smart;
       bsDisplayCurr = smart;
       dbtDisplayCurr = smart;
+      ssumDisplayCurr = smart;
+      velDisplayCurr = smart;
       syncAllReportCurrButtons();
     }
 
@@ -11123,7 +11142,7 @@
         return;
       }
       hub?.classList.add('hidden');
-      ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow'].forEach(k => {
+      ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow', 'sales_summary', 'stock_velocity', 'low_stock'].forEach(k => {
         document.getElementById('ck-sub-' + k)?.classList.add('hidden');
       });
       gate.classList.remove('hidden');
@@ -11235,6 +11254,14 @@
       } else {
         showReportsGateUI(reportsBundleState === 'version_mismatch' ? 'version_mismatch' : 'error', subKey);
       }
+    }
+
+    function setCockpitHubTab(tab) {
+      activeCockpitHubTab = (tab === 'inventory') ? 'inventory' : 'financial';
+      document.getElementById('ck-hub-tab-financial')?.classList.toggle('active', activeCockpitHubTab === 'financial');
+      document.getElementById('ck-hub-tab-inventory')?.classList.toggle('active', activeCockpitHubTab === 'inventory');
+      document.getElementById('ck-hub-financial')?.classList.toggle('hidden', activeCockpitHubTab !== 'financial');
+      document.getElementById('ck-hub-inventory')?.classList.toggle('hidden', activeCockpitHubTab !== 'inventory');
     }
 
     function showCockpitHub(pushHist = false) {
@@ -11638,7 +11665,7 @@
       renderPartiesDirectory();
       populateStatementPartySelect();
       if (me?.role === 'owner') { populateDiscountPartySelect(); populateBadDebtSelectors(); }
-      if (activeStoreSec === 'items' && activeItemsSub === 'low_stock') loadLowStockItems();
+      if (activeStoreSec === 'cockpit' && activeCockpitSub === 'low_stock') loadLowStockItems();
       if (activeStoreSec === 'items' && activeItemsSub === 'ledger') loadItemLedger();
 
       if (activeStoreSec === 'cashbox' && activeCashboxSub === 'statement') {
@@ -11745,7 +11772,7 @@
         renderItemCardsTable();
         updateLowStockAlertBadges();
         filterLedgerItemSelect();
-        if (activeStoreSec === 'items' && activeItemsSub === 'low_stock') loadLowStockItems();
+        if (activeStoreSec === 'cockpit' && activeCockpitSub === 'low_stock') loadLowStockItems();
         if (activeStoreSec === 'items' && activeItemsSub === 'ledger') loadItemLedger();
       }
       if (invRes?.data) {
@@ -14673,8 +14700,11 @@
       if (subKey === 'stock') {
         renderStoreItemsStock();
       } else if (subKey === 'low_stock') {
-        renderCategoriesUI();
-        loadLowStockItems();
+        if (me?.role === 'owner') {
+          applyStoreRoute({ sec: 'cockpit', sub: 'low_stock', title: '⚠️ نواقص المخزن' });
+          if (!fromPop) pushAppHistoryState({ sec: 'cockpit', sub: 'low_stock', title: '⚠️ نواقص المخزن' });
+          return;
+        }
       } else if (subKey === 'ledger') {
         filterLedgerItemSelect(preselectItemId);
         loadItemLedger();
@@ -14817,7 +14847,7 @@
 
       const secKey = st.sec;
       const defaultTitles = {
-        cockpit: 'التقارير المالية',
+        cockpit: 'التقارير',
         invoices: 'الفواتير',
         cashbox: 'الصندوق',
         items: 'المخزن والمواد',

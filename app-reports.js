@@ -1,36 +1,46 @@
-// SMART SHOP POS — Owner Financial Reports Lazy Bundle (v75)
+// SMART SHOP POS — Owner Financial & Inventory Reports Lazy Bundle (v76)
 // Loaded lazily & non-blockingly for owners only (zero download for cashiers/employees)
 // Uses `var` for all top-level bindings so re-evaluation is 100% safe.
-window.__appReportsVersion = 75;
+window.__appReportsVersion = 76;
+
+    var COCKPIT_ALL_SUBS = ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow', 'sales_summary', 'stock_velocity', 'low_stock'];
+    var COCKPIT_INV_SUBS = ['sales_summary', 'top_items', 'stock_velocity', 'low_stock'];
 
     function __skyRealShowCockpitHub(pushHist = false) {
       activeCockpitSub = 'hub';
       document.getElementById('ck-hub')?.classList.remove('hidden');
-      ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow'].forEach(k => {
+      COCKPIT_ALL_SUBS.forEach(k => {
         document.getElementById('ck-sub-' + k)?.classList.add('hidden');
       });
-      document.getElementById('sub-screen-title').textContent = '📊 التقارير المالية';
-      if (pushHist) pushAppHistoryState({ sec: 'cockpit', sub: 'hub', title: 'التقارير المالية' });
+      if (typeof setCockpitHubTab === 'function') setCockpitHubTab(activeCockpitHubTab || 'financial');
+      if (typeof updateLowStockAlertBadges === 'function') updateLowStockAlertBadges();
+      document.getElementById('sub-screen-title').textContent = '📊 التقارير';
+      if (pushHist) pushAppHistoryState({ sec: 'cockpit', sub: 'hub', title: 'التقارير' });
     }
 
     function __skyRealOpenCockpitSub(subKey, fromPop = false) {
       if (me?.role !== 'owner') return;
+      if (!COCKPIT_ALL_SUBS.includes(subKey)) { __skyRealShowCockpitHub(!fromPop); return; }
       activeCockpitSub = subKey;
+      activeCockpitHubTab = COCKPIT_INV_SUBS.includes(subKey) ? 'inventory' : 'financial';
       syncAllReportCurrButtons();
       document.getElementById('ck-hub')?.classList.add('hidden');
-      ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow'].forEach(k => {
+      COCKPIT_ALL_SUBS.forEach(k => {
         document.getElementById('ck-sub-' + k)?.classList.toggle('hidden', k !== subKey);
       });
       const titles = {
         overview: '📊 الموقف المالي',
         performance: '📈 مقارنة أداء المحل',
-        top_items: '🏆 المواد الأكثر ربحية',
+        top_items: '🏆 الأكثر مبيعاً وربحية',
         income: '📑 الأرباح والمصاريف',
         balance: '🏛️ ثروة المحل',
         debts: '👥 الذمم والسيولة',
-        cashflow: '💧 حركة الكاش والسيولة'
+        cashflow: '💧 حركة الكاش والسيولة',
+        sales_summary: '🛒 ملخص المبيعات والأصناف',
+        stock_velocity: '🐢 حركة المواد والراكد',
+        low_stock: '⚠️ نواقص المخزن'
       };
-      const titleTxt = titles[subKey] || 'التقارير المالية';
+      const titleTxt = titles[subKey] || 'التقارير';
       document.getElementById('sub-screen-title').textContent = titleTxt;
       if (subKey === 'overview') { toggleSmartFilterBar('ov', false); loadStoreCockpit(); }
       else if (subKey === 'performance') { toggleSmartFilterBar('perf', false); loadPerformanceReport(); }
@@ -39,6 +49,9 @@ window.__appReportsVersion = 75;
       else if (subKey === 'balance') { toggleSmartFilterBar('bs', false); loadBalanceSheet(); }
       else if (subKey === 'debts') loadDebtsAndLiquidity();
       else if (subKey === 'cashflow') { toggleSmartFilterBar('cf', false); loadCashFlowReport(); }
+      else if (subKey === 'sales_summary') { toggleSmartFilterBar('ssum', false); loadSalesSummaryReport(); }
+      else if (subKey === 'stock_velocity') { toggleSmartFilterBar('vel', false); renderCategoriesUI(); loadStockVelocityReport(); }
+      else if (subKey === 'low_stock') { renderCategoriesUI(); loadLowStockItems(); }
       if (!fromPop) pushAppHistoryState({ sec: 'cockpit', sub: subKey, title: titleTxt });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1258,5 +1271,621 @@ window.__appReportsVersion = 75;
       });
     }
 
+
+
+    // =========================================================================
+    // --- 8) 🛒 ملخص المبيعات والأصناف (Square Sales Summary — بلغة التاجر) ---
+    // =========================================================================
+    var lastSalesSummaryData = null;
+
+    function toggleSalesSummaryCurrency() {
+      ssumDisplayCurr = (ssumDisplayCurr === 'SYP') ? 'USD' : 'SYP';
+      syncCurrencyToggleBtn('btn-ssum-curr', ssumDisplayCurr);
+      renderSalesSummaryReport();
+    }
+
+    async function fetchSaleInvoicesForSummary(dFrom, dTo) {
+      var all = [];
+      var pageSize = 500;
+      for (var page = 0; page < 4; page++) {
+        var q = sb.from('invoices')
+          .select('id, invoice_type, currency, net_total, credit_amount, exchange_rate, status')
+          .eq('store_id', me.store_id)
+          .eq('status', 'posted')
+          .in('invoice_type', ['sale', 'sale_return']);
+        if (dFrom) q = q.gte('invoice_date', dFrom);
+        if (dTo) q = q.lte('invoice_date', dTo);
+        var res = await q.order('id', { ascending: false }).range(page * pageSize, (page + 1) * pageSize - 1);
+        if (res.error || !Array.isArray(res.data)) break;
+        all = all.concat(res.data);
+        if (res.data.length < pageSize) break;
+      }
+      return all;
+    }
+
+    async function loadSalesSummaryReport() {
+      if (me?.role !== 'owner') return;
+      var fEl = document.getElementById('ssum-from');
+      var tEl = document.getElementById('ssum-to');
+      var td = serverTodayStr || todayIso();
+      if (fEl && !fEl.value) fEl.value = `${td.slice(0, 7)}-01`;
+      if (tEl && !tEl.value) tEl.value = td;
+      syncSmartFilterPills('ssum');
+
+      var listEl = document.getElementById('ssum-cats-list');
+      if (listEl) listEl.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">جاري تحليل المبيعات والأصناف...</div>';
+
+      var dFrom = fEl?.value || null;
+      var dTo = tEl?.value || null;
+      try {
+        var [topRes, invRows] = await Promise.all([
+          sb.rpc('rpc_get_top_items_profitability', { p_date_from: dFrom, p_date_to: dTo, p_sort_by: 'sales', p_limit: 500 }),
+          fetchSaleInvoicesForSummary(dFrom, dTo).catch(() => [])
+        ]);
+        if (topRes.error || !topRes.data) {
+          toast('تعذّر تحميل ملخص المبيعات: ' + (topRes.error?.message || ''), 'error');
+          if (listEl) listEl.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">تعذّر تحميل البيانات</div>';
+          return;
+        }
+        var d = topRes.data;
+        var rate = Math.max(1, Number(d.exchange_rate || storeCfg.exchange_rate || 15000));
+        var saleCnt = 0, retCnt = 0, cashUsd = 0, creditUsd = 0;
+
+        (invRows || []).forEach(inv => {
+          var isRet = (inv.invoice_type === 'sale_return');
+          if (isRet) retCnt++; else saleCnt++;
+          var sign = isRet ? -1 : 1;
+          var r = Math.max(1, Number(inv.exchange_rate || rate));
+          var net = Number(inv.net_total || 0);
+          var cred = Math.min(net, Math.max(0, Number(inv.credit_amount || 0)));
+          var cash = Math.max(0, net - cred);
+          var toUsd = (v) => inv.currency === 'USD' ? v : (v / r);
+          cashUsd += sign * toUsd(cash);
+          creditUsd += sign * toUsd(cred);
+        });
+
+        var sum = d.summary || {};
+        var totalSalesUsd = Number(sum.total_net_sales_usd || 0);
+        var totalProfitUsd = Number(sum.total_profit_usd || 0);
+        var overallMargin = Number(sum.overall_margin_pct || 0);
+        var avgBasketUsd = saleCnt > 0 ? (totalSalesUsd / saleCnt) : 0;
+
+        // تجميع المبيعات والأرباح حسب الصنف
+        var catMap = new Map();
+        (Array.isArray(d.rows) ? d.rows : []).forEach(r => {
+          var cName = getItemCategoryLabel(r.item_id, r.category_name);
+          if (!cName || cName === '—') cName = 'بدون صنف';
+          var cur = catMap.get(cName) || { name: cName, salesUsd: 0, profitUsd: 0, cogsUsd: 0, itemsCnt: 0 };
+          cur.salesUsd += Number(r.net_sales_usd || 0);
+          cur.profitUsd += Number(r.profit_usd || 0);
+          cur.cogsUsd += Number(r.cogs_usd || 0);
+          cur.itemsCnt += 1;
+          catMap.set(cName, cur);
+        });
+        var categories = Array.from(catMap.values()).sort((a, b) => b.salesUsd - a.salesUsd);
+
+        lastSalesSummaryData = {
+          from: dFrom || '',
+          to: dTo || '',
+          rate,
+          totalSalesUsd,
+          totalProfitUsd,
+          overallMargin,
+          saleCnt,
+          retCnt,
+          avgBasketUsd,
+          cashUsd: Math.max(0, cashUsd),
+          creditUsd: Math.max(0, creditUsd),
+          categories
+        };
+        renderSalesSummaryReport();
+      } catch (err) {
+        toast('تعذّر تحميل ملخص المبيعات: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function renderSalesSummaryReport() {
+      if (!lastSalesSummaryData) return;
+      var d = lastSalesSummaryData;
+      var dispCurr = ssumDisplayCurr;
+      var fm = v => fmtReportMoney(v, dispCurr, d.rate);
+      syncCurrencyToggleBtn('btn-ssum-curr', dispCurr);
+      syncSmartFilterPills('ssum');
+
+      document.getElementById('ssum-kpi-sales').innerHTML = fmtReportMoneyHtml(d.totalSalesUsd, dispCurr, d.rate);
+      document.getElementById('ssum-kpi-profit').innerHTML = fmtReportMoneyHtml(d.totalProfitUsd, dispCurr, d.rate);
+      document.getElementById('ssum-kpi-margin').textContent = `${fmt(d.overallMargin, 1)}%`;
+      document.getElementById('ssum-kpi-cnt').textContent = d.retCnt > 0 ? `${fmt(d.saleCnt, 0)} (مرتجع ${fmt(d.retCnt, 0)})` : `${fmt(d.saleCnt, 0)} فاتورة`;
+      document.getElementById('ssum-kpi-avg').innerHTML = fmtReportMoneyHtml(d.avgBasketUsd, dispCurr, d.rate);
+
+      var totPay = Math.max(0, d.cashUsd) + Math.max(0, d.creditUsd);
+      var cashPct = totPay > 0.005 ? Math.round((d.cashUsd / totPay) * 1000) / 10 : 0;
+      var credPct = totPay > 0.005 ? Math.max(0, Math.round((100 - cashPct) * 10) / 10) : 0;
+
+      var payBar = document.getElementById('ssum-pay-bar');
+      var payLeg = document.getElementById('ssum-pay-legend');
+      if (payBar) {
+        payBar.innerHTML = totPay > 0.005
+          ? `<div class="wealth-seg" style="width:${cashPct}%;background:#0d9488;" title="نقدي ${cashPct}%"></div><div class="wealth-seg" style="width:${credPct}%;background:#f59e0b;" title="آجل ${credPct}%"></div>`
+          : '<div class="wealth-seg" style="width:100%;background:#cbd5e1;"></div>';
+      }
+      if (payLeg) {
+        payLeg.innerHTML = totPay > 0.005
+          ? `<span><span class="chart-dot" style="background:#0d9488;"></span>نقدي: <strong class="num">${escapeHtml(fm(d.cashUsd))}</strong> (${fmt(cashPct, 1)}%)</span><span><span class="chart-dot" style="background:#f59e0b;"></span>آجل (ذمة): <strong class="num">${escapeHtml(fm(d.creditUsd))}</strong> (${fmt(credPct, 1)}%)</span>`
+          : '<span class="text-muted">لا توجد مبيعات خلال الفترة المختارة</span>';
+      }
+
+      var cntBadge = document.getElementById('ssum-cats-cnt');
+      if (cntBadge) cntBadge.textContent = `${fmt(d.categories.length, 0)} صنف`;
+
+      var listEl = document.getElementById('ssum-cats-list');
+      if (!listEl) return;
+      if (!d.categories.length) {
+        listEl.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد مبيعات مسجّلة خلال الفترة المحددة</div>';
+        return;
+      }
+
+      var totalPosSales = Math.max(d.categories.reduce((a, c) => a + Math.max(0, c.salesUsd), 0), 0.01);
+      var peakCat = Math.max(...d.categories.map(c => Math.max(0, c.salesUsd)), 0.01);
+
+      listEl.innerHTML = d.categories.map((c, idx) => {
+        var sharePct = Math.max(0, (Math.max(0, c.salesUsd) / totalPosSales) * 100);
+        var barPct = Math.min(100, Math.max(6, Math.round((Math.max(0, c.salesUsd) / peakCat) * 100)));
+        var marginPct = c.salesUsd > 0.005 ? (c.profitUsd / c.salesUsd) * 100 : 0;
+        var rankCls = idx === 0 ? 'gold' : (idx === 1 ? 'silver' : (idx === 2 ? 'bronze' : ''));
+        var rankLbl = idx === 0 ? '🥇 1' : (idx === 1 ? '🥈 2' : (idx === 2 ? '🥉 3' : `${idx + 1}`));
+        var barCol = idx === 0 ? '#0d9488' : '#0284c7';
+        return `
+          <div class="top-item-card">
+            <div class="top-item-top">
+              <div class="top-item-title">
+                <span class="rank-pill ${rankCls}">${rankLbl}</span>
+                <span>${escapeHtml(c.name)}</span>
+              </div>
+              <div class="top-item-val num" style="color:var(--primary-dark);">${escapeHtml(fm(c.salesUsd))}</div>
+            </div>
+            <div class="viz-bar-track">
+              <div class="viz-bar-fill" style="width:${barPct}%;background:${barCol};"></div>
+            </div>
+            <div class="top-item-meta">
+              <span>📊 الحصة: <strong class="num" style="color:var(--secondary);">${fmt(sharePct, 1)}%</strong></span>
+              <span>💰 الربح: <strong class="num" style="color:${c.profitUsd < -0.005 ? 'var(--danger)' : 'var(--pos)'};">${escapeHtml(fm(c.profitUsd))}</strong></span>
+              <span class="badge ${marginPct >= 15 ? 'badge-success' : 'badge-info'} num">هامش ${fmt(marginPct, 1)}%</span>
+              <span class="text-xs text-muted">${fmt(c.itemsCnt, 0)} مادة</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportSalesSummaryPdf() {
+      if (!lastSalesSummaryData) { toast('لا توجد بيانات للتصدير', 'error'); return; }
+      var d = lastSalesSummaryData;
+      var dispCurr = ssumDisplayCurr;
+      var fm = v => fmtReportMoney(v, dispCurr, d.rate);
+      var currTag = dispCurr === 'SYP' ? 'ل.س' : '$';
+      var periodLine = (d.from || d.to) ? `الفترة: ${d.from || 'البداية'} إلى ${d.to || 'اليوم'}` : 'الفترة: كامل السجل';
+      var totPay = Math.max(0, d.cashUsd) + Math.max(0, d.creditUsd);
+      var cashPct = totPay > 0.005 ? ((d.cashUsd / totPay) * 100) : 0;
+      var credPct = totPay > 0.005 ? Math.max(0, 100 - cashPct) : 0;
+      var totalPosSales = Math.max(d.categories.reduce((a, c) => a + Math.max(0, c.salesUsd), 0), 0.01);
+
+      var rows = d.categories.map((c, idx) => {
+        var sharePct = Math.max(0, (Math.max(0, c.salesUsd) / totalPosSales) * 100);
+        var marginPct = c.salesUsd > 0.005 ? (c.profitUsd / c.salesUsd) * 100 : 0;
+        return `
+          <tr>
+            <td class="num" style="width:32px;">${idx + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(c.name)}</strong></td>
+            <td class="num">${fmt(c.itemsCnt, 0)}</td>
+            <td class="num"><strong>${escapeHtml(fm(c.salesUsd))}</strong></td>
+            <td class="num">${fmt(sharePct, 1)}%</td>
+            <td class="num">${escapeHtml(fm(c.profitUsd))}</td>
+            <td class="num">${fmt(marginPct, 1)}%</td>
+          </tr>
+        `;
+      });
+      rows.push(`
+        <tr class="row-totals">
+          <td colspan="3" class="col-desc">الإجمالي العام للفترة (${fmt(d.saleCnt, 0)} فاتورة بيع)</td>
+          <td class="num">${escapeHtml(fm(d.totalSalesUsd))}</td>
+          <td class="num">100%</td>
+          <td class="num">${escapeHtml(fm(d.totalProfitUsd))}</td>
+          <td class="num">${fmt(d.overallMargin, 1)}%</td>
+        </tr>
+      `);
+
+      renderEditorialStatementPdf({
+        title: 'ملخص المبيعات والأصناف',
+        metaLines: [periodLine, `سعر الصرف: ${fmtSyp(d.rate, 0)}`],
+        subjectLabel: 'توزيع التحصيل',
+        subjectValue: `نقدي: ${fm(d.cashUsd)} (${fmt(cashPct, 1)}%) • آجل: ${fm(d.creditUsd)} (${fmt(credPct, 1)}%)`,
+        stripRight: `متوسط الفاتورة: ${fm(d.avgBasketUsd)}`,
+        kpis: [
+          { label: 'صافي المبيعات', value: fm(d.totalSalesUsd), isFinal: true },
+          { label: 'مجمل الربح', value: `${fm(d.totalProfitUsd)} (${fmt(d.overallMargin, 1)}%)` },
+          { label: 'عدد الفواتير', value: `${fmt(d.saleCnt, 0)} فاتورة` },
+          { label: 'متوسط الفاتورة', value: fm(d.avgBasketUsd) }
+        ],
+        headers: ['#', 'الصنف', 'المواد', `المبيعات (${currTag})`, 'الحصة %', `الربح (${currTag})`, 'الهامش %'],
+        descColIdx: 1,
+        rowsHtml: rows.join('')
+      });
+    }
+
+    // =========================================================================
+    // --- 9) 🐢 حركة المواد والراكد (30 / 60 / 90 يوماً — بدون مصطلحات محاسبية) ---
+    // =========================================================================
+    var stockVelocityDays = 30;
+    var stockVelocityFilter = 'all'; // 'all' | 'dead' | 'slow' | 'fast' | 'normal'
+    var lastStockVelocityData = null;
+    window.stockVelocityDays = 30;
+
+    function toggleStockVelocityCurrency() {
+      velDisplayCurr = (velDisplayCurr === 'SYP') ? 'USD' : 'SYP';
+      syncCurrencyToggleBtn('btn-vel-curr', velDisplayCurr);
+      renderStockVelocityReport();
+    }
+
+    function setStockVelocityDays(days) {
+      var d = [30, 60, 90].includes(Number(days)) ? Number(days) : 30;
+      stockVelocityDays = d;
+      window.stockVelocityDays = d;
+      [30, 60, 90].forEach(k => {
+        document.getElementById('vel-days-' + k)?.classList.toggle('active', k === d);
+      });
+      syncSmartFilterPills('vel');
+      loadStockVelocityReport();
+    }
+
+    function setStockVelocityFilter(flt) {
+      stockVelocityFilter = ['all', 'dead', 'slow', 'fast', 'normal'].includes(flt) ? flt : 'all';
+      ['all', 'dead', 'slow', 'fast', 'normal'].forEach(k => {
+        document.getElementById('vel-flt-' + k)?.classList.toggle('active', k === stockVelocityFilter);
+      });
+      renderStockVelocityReport();
+    }
+
+    function shiftIsoDaysBack(isoStr, daysBack) {
+      var base = String(isoStr || todayIso()).slice(0, 10);
+      var parts = base.split('-').map(Number);
+      var dt = new Date(Date.UTC(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1));
+      dt.setUTCDate(dt.getUTCDate() - Math.max(1, Number(daysBack || 30)));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    async function fetchLastSaleDateByItemMap() {
+      var map = new Map();
+      try {
+        var invRes = await sb.from('invoices')
+          .select('id, invoice_date')
+          .eq('store_id', me.store_id)
+          .eq('invoice_type', 'sale')
+          .eq('status', 'posted')
+          .order('invoice_date', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(250);
+        if (invRes.error || !Array.isArray(invRes.data) || !invRes.data.length) return map;
+        var invDateMap = new Map();
+        var ids = [];
+        invRes.data.forEach(r => {
+          invDateMap.set(Number(r.id), String(r.invoice_date || '').slice(0, 10));
+          ids.push(r.id);
+        });
+        var lineRes = await sb.from('invoice_items')
+          .select('invoice_id, item_id')
+          .in('invoice_id', ids)
+          .limit(2000);
+        if (lineRes.error || !Array.isArray(lineRes.data)) return map;
+        lineRes.data.forEach(ln => {
+          var iid = Number(ln.item_id || 0);
+          var dt = invDateMap.get(Number(ln.invoice_id || 0)) || '';
+          if (!iid || !dt) return;
+          var prev = map.get(iid);
+          if (!prev || dt > prev) map.set(iid, dt);
+        });
+      } catch {}
+      return map;
+    }
+
+    async function loadStockVelocityReport() {
+      if (me?.role !== 'owner') return;
+      var days = stockVelocityDays || 30;
+      var td = serverTodayStr || todayIso();
+      var dFrom = shiftIsoDaysBack(td, days);
+      [30, 60, 90].forEach(k => {
+        document.getElementById('vel-days-' + k)?.classList.toggle('active', k === days);
+      });
+      syncSmartFilterPills('vel');
+
+      var feed = document.getElementById('vel-feed');
+      var tb = document.getElementById('vel-tbody');
+      if (feed) feed.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">جاري تحليل حركة المواد والراكد...</div>';
+      if (tb) tb.innerHTML = '<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري التحليل...</td></tr>';
+
+      try {
+        var [salesRes, lastSaleMap] = await Promise.all([
+          sb.rpc('rpc_get_top_items_profitability', { p_date_from: dFrom, p_date_to: td, p_sort_by: 'qty', p_limit: 500 }),
+          fetchLastSaleDateByItemMap()
+        ]);
+        if (salesRes.error) {
+          toast('تعذّر تحميل بيانات حركة المواد: ' + (salesRes.error.message || ''), 'error');
+          return;
+        }
+        var rate = Math.max(1, Number(salesRes.data?.exchange_rate || storeCfg.exchange_rate || 15000));
+        var soldMap = new Map();
+        (Array.isArray(salesRes.data?.rows) ? salesRes.data.rows : []).forEach(r => {
+          soldMap.set(Number(r.item_id), {
+            soldQty: Math.max(0, Number(r.net_qty || 0)),
+            salesUsd: Math.max(0, Number(r.net_sales_usd || 0)),
+            profitUsd: Number(r.profit_usd || 0)
+          });
+        });
+
+        var analyzed = [];
+        (itemsList || []).forEach(it => {
+          if (it.is_active === false) return;
+          var qty = Math.max(0, Number(it.stock_qty || 0));
+          var sInfo = soldMap.get(Number(it.id)) || { soldQty: 0, salesUsd: 0, profitUsd: 0 };
+          if (qty <= 0.0001 && sInfo.soldQty <= 0.0001) return;
+
+          var avgDaily = sInfo.soldQty / days;
+          var daysSupply = avgDaily > 0.00001 ? (qty / avgDaily) : null;
+          var costUsd = Math.max(0, Number(it.avg_cost_usd || 0));
+          var stockValUsd = qty * costUsd;
+          var lastDt = lastSaleMap.get(Number(it.id)) || '';
+          var idleDays = lastDt ? calcDaysSinceIsoDate(lastDt) : null;
+
+          var status = 'normal';
+          var statusLbl = 'متوازنة';
+          var pillTxt = '';
+          var advice = 'حركة طبيعية متوازنة';
+          var sevRank = 3;
+
+          if (qty > 0.0001 && sInfo.soldQty <= 0.0001) {
+            status = 'dead';
+            statusLbl = 'راكدة';
+            pillTxt = (idleDays !== null && idleDays >= days) ? `لم تُبع منذ ${fmt(idleDays, 0)} يوماً` : `لم تُبع خلال ${fmt(days, 0)} يوماً`;
+            advice = 'أوقف الشراء وصرّفها بعرض';
+            sevRank = 0;
+          } else if (qty > 0.0001 && daysSupply !== null && daysSupply > 60) {
+            status = 'slow';
+            statusLbl = 'مكدّسة / بطيئة';
+            pillTxt = daysSupply > 365 ? 'يكفي +سنة' : `يكفي ${fmt(Math.round(daysSupply), 0)} يوماً`;
+            advice = 'خفّف كمية الطلبية القادمة';
+            sevRank = 1;
+          } else if (sInfo.soldQty > 0.0001 && (qty <= 0.0001 || (daysSupply !== null && daysSupply <= 14))) {
+            status = 'fast';
+            statusLbl = 'سريعة الدورة';
+            pillTxt = qty <= 0.0001 ? 'نفدت من شدة البيع ⚡' : `يكفي ${fmt(Math.max(1, Math.round(daysSupply)), 0)} أيام ⚡`;
+            advice = 'بضاعة سريعة — حافظ على توفرها';
+            sevRank = 2;
+          } else {
+            status = 'normal';
+            statusLbl = 'متوازنة';
+            pillTxt = daysSupply !== null ? `يكفي ${fmt(Math.round(daysSupply), 0)} يوماً` : 'متوازنة';
+            advice = 'حركة طبيعية متوازنة';
+            sevRank = 3;
+          }
+
+          analyzed.push({
+            id: it.id,
+            name: it.name,
+            categoryId: it.category_id ? String(it.category_id) : '',
+            categoryName: getItemCategoryLabel(it),
+            unitName: getUnitNameById(it.unit_id) || '',
+            allowDec: itemAllowsDecimals(it),
+            stockQty: qty,
+            soldQty: sInfo.soldQty,
+            avgDaily,
+            daysSupply,
+            stockValUsd,
+            salesUsd: sInfo.salesUsd,
+            lastSaleDate: lastDt,
+            status,
+            statusLbl,
+            pillTxt,
+            advice,
+            sevRank
+          });
+        });
+
+        // ترتيب ذكي: الراكدة (الأكثر تجميداً للمال أولاً) ثم المكدّسة ثم السريعة (الأعلى مبيعاً أولاً) ثم المتوازنة
+        analyzed.sort((a, b) => {
+          if (a.sevRank !== b.sevRank) return a.sevRank - b.sevRank;
+          if (a.status === 'dead' || a.status === 'slow') return b.stockValUsd - a.stockValUsd;
+          if (a.status === 'fast') return b.salesUsd - a.salesUsd;
+          return b.stockValUsd - a.stockValUsd;
+        });
+
+        lastStockVelocityData = { days, from: dFrom, to: td, rate, rows: analyzed };
+        renderStockVelocityReport();
+      } catch (err) {
+        toast('تعذّر تحليل حركة المواد: ' + (err?.message || err), 'error');
+      }
+    }
+
+    function renderStockVelocityReport() {
+      if (!lastStockVelocityData) return;
+      var d = lastStockVelocityData;
+      var dispCurr = velDisplayCurr;
+      var fm = v => fmtReportMoney(v, dispCurr, d.rate);
+      syncCurrencyToggleBtn('btn-vel-curr', dispCurr);
+      syncSmartFilterPills('vel');
+
+      var soldTh = document.getElementById('vel-sold-th');
+      if (soldTh) soldTh.textContent = `مباع (${d.days}ي)`;
+
+      var q = normalizeSearchArabic(document.getElementById('vel-search')?.value || '');
+      var catFlt = document.getElementById('vel-cat-filter')?.value || '';
+
+      var baseRows = d.rows.filter(r => {
+        if (catFlt && r.categoryId !== catFlt) return false;
+        if (q && !normalizeSearchArabic(`${r.name} ${r.categoryName}`).includes(q)) return false;
+        return true;
+      });
+
+      var counts = { all: baseRows.length, dead: 0, slow: 0, fast: 0, normal: 0 };
+      var frozenUsd = 0;
+      baseRows.forEach(r => {
+        counts[r.status] = (counts[r.status] || 0) + 1;
+        if (r.status === 'dead' || r.status === 'slow') frozenUsd += r.stockValUsd;
+      });
+
+      document.getElementById('vel-kpi-frozen').innerHTML = fmtReportMoneyHtml(frozenUsd, dispCurr, d.rate);
+      document.getElementById('vel-kpi-slow').textContent = `${fmt(counts.dead, 0)} / ${fmt(counts.slow, 0)}`;
+      document.getElementById('vel-kpi-fast').textContent = `${fmt(counts.fast, 0)} مادة`;
+
+      var chipLabels = {
+        all: `الكل (${fmt(counts.all, 0)})`,
+        dead: `🔴 راكدة (${fmt(counts.dead, 0)})`,
+        slow: `🟠 مكدّسة (${fmt(counts.slow, 0)})`,
+        fast: `🟢 سريعة (${fmt(counts.fast, 0)})`,
+        normal: `🔵 متوازنة (${fmt(counts.normal, 0)})`
+      };
+      Object.keys(chipLabels).forEach(k => {
+        var el = document.getElementById('vel-flt-' + k);
+        if (el) {
+          el.textContent = chipLabels[k];
+          el.classList.toggle('active', stockVelocityFilter === k);
+        }
+      });
+
+      var shown = stockVelocityFilter === 'all' ? baseRows : baseRows.filter(r => r.status === stockVelocityFilter);
+      var feed = document.getElementById('vel-feed');
+      var tb = document.getElementById('vel-tbody');
+
+      if (!shown.length) {
+        if (feed) feed.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد مواد في هذا التصنيف حالياً ✓</div>';
+        if (tb) tb.innerHTML = '<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة في هذا التصنيف</td></tr>';
+        return;
+      }
+
+      var toneMap = { dead: 'tone-out', slow: 'tone-low', fast: 'tone-ok', normal: '' };
+      var pillMap = { dead: 'is-out', slow: 'is-low', fast: 'is-ok', normal: 'is-sky' };
+
+      if (feed) {
+        feed.innerHTML = shown.map(r => {
+          var dec = r.allowDec ? 2 : 0;
+          var u = r.unitName ? ` ${r.unitName}` : '';
+          var qtyTxt = `${fmt(r.stockQty, dec)}${u}`;
+          var soldTxt = `${fmt(r.soldQty, dec)}${u}`;
+          var valTxt = fm(r.stockValUsd);
+          var valLabel = (r.status === 'dead' || r.status === 'slow') ? 'مجمّد' : 'التكلفة';
+          return `
+            <div class="itm-row-card ${toneMap[r.status] || ''}" onclick="toggleItmRowExpand(this)">
+              <div class="itm-row-l1">
+                <div class="itm-row-title-wrap">
+                  <div class="itm-row-name">${escapeHtml(r.name)}</div>
+                  ${r.categoryName && r.categoryName !== '—' ? `<div class="itm-row-sub">${escapeHtml(r.categoryName)}</div>` : ''}
+                </div>
+                <span class="itm-stock-pill ${pillMap[r.status] || 'is-sky'} num">${escapeHtml(r.pillTxt)}</span>
+              </div>
+              <div class="itm-row-l2">
+                <div class="itm-pills-grp">
+                  <span class="itm-price-pill"><span class="pl-k">رصيد</span><span class="num">${escapeHtml(qtyTxt)}</span></span>
+                  <span class="itm-price-pill is-wh"><span class="pl-k">${valLabel}</span><span class="num">${escapeHtml(valTxt)}</span></span>
+                  <span class="vel-advice-pill is-${r.status}">${escapeHtml(r.advice)}</span>
+                </div>
+                <button type="button" class="itm-act-mini" onclick="event.stopPropagation(); jumpToItemLedgerFromReport(${r.id})">📋 حركة</button>
+              </div>
+              <div class="itm-row-details">
+                <span class="itm-det-tag num">🛒 مباع آخر ${d.days} يوماً: ${escapeHtml(soldTxt)}</span>
+                <span class="itm-det-tag num">⚡ متوسط يومي: ${fmt(r.avgDaily, 2)}${escapeHtml(u)}</span>
+                ${r.salesUsd > 0.005 ? `<span class="itm-det-tag num">💵 مبيعات الفترة: ${escapeHtml(fm(r.salesUsd))}</span>` : ''}
+                ${r.lastSaleDate ? `<span class="itm-det-tag num">📅 آخر بيع: ${escapeHtml(r.lastSaleDate)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (tb) {
+        tb.innerHTML = shown.map(r => {
+          var dec = r.allowDec ? 2 : 0;
+          var u = r.unitName ? ` ${r.unitName}` : '';
+          return `
+            <tr>
+              <td><span class="item-name-pill">${escapeHtml(r.name)}</span><div class="text-xs text-muted">${escapeHtml(r.categoryName || '—')}</div></td>
+              <td><span class="vel-advice-pill is-${r.status}">${escapeHtml(r.statusLbl)}</span></td>
+              <td class="num font-bold">${escapeHtml(fmt(r.stockQty, dec) + u)}</td>
+              <td class="num">${escapeHtml(fmt(r.soldQty, dec) + u)}</td>
+              <td class="num">${escapeHtml(r.pillTxt)}</td>
+              <td class="num font-bold">${escapeHtml(fm(r.stockValUsd))}</td>
+              <td class="text-xs font-bold">${escapeHtml(r.advice)}</td>
+              <td><button type="button" class="btn-outline btn-sm" onclick="jumpToItemLedgerFromReport(${r.id})">📋 حركة</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function exportStockVelocityPdf() {
+      if (!lastStockVelocityData) { toast('لا توجد بيانات للتصدير', 'error'); return; }
+      var d = lastStockVelocityData;
+      var dispCurr = velDisplayCurr;
+      var fm = v => fmtReportMoney(v, dispCurr, d.rate);
+      var currTag = dispCurr === 'SYP' ? 'ل.س' : '$';
+      var q = normalizeSearchArabic(document.getElementById('vel-search')?.value || '');
+      var catFlt = document.getElementById('vel-cat-filter')?.value || '';
+
+      var list = d.rows.filter(r => {
+        if (catFlt && r.categoryId !== catFlt) return false;
+        if (q && !normalizeSearchArabic(`${r.name} ${r.categoryName}`).includes(q)) return false;
+        if (stockVelocityFilter !== 'all' && r.status !== stockVelocityFilter) return false;
+        return true;
+      });
+      if (!list.length) { toast('لا توجد مواد في التصفية الحالية لتصديرها', 'error'); return; }
+
+      var frozenUsd = 0, deadCnt = 0, slowCnt = 0, fastCnt = 0;
+      list.forEach(r => {
+        if (r.status === 'dead') { deadCnt++; frozenUsd += r.stockValUsd; }
+        else if (r.status === 'slow') { slowCnt++; frozenUsd += r.stockValUsd; }
+        else if (r.status === 'fast') fastCnt++;
+      });
+
+      var fltNames = { all: 'كامل المواد النشطة', dead: 'المواد الراكدة فقط', slow: 'المواد المكدّسة / البطيئة فقط', fast: 'المواد سريعة الدورة فقط', normal: 'المواد المتوازنة فقط' };
+      var rowsArr = list.map((r, idx) => {
+        var dec = r.allowDec ? 2 : 0;
+        var u = r.unitName ? ` ${r.unitName}` : '';
+        return `
+          <tr>
+            <td class="num" style="width:30px;">${idx + 1}</td>
+            <td class="col-desc"><strong>${escapeHtml(r.name)}</strong>${r.categoryName && r.categoryName !== '—' ? ` <span style="color:#64748b;font-size:10.5px;">(${escapeHtml(r.categoryName)})</span>` : ''}</td>
+            <td>${escapeHtml(r.pillTxt)}</td>
+            <td class="num">${escapeHtml(fmt(r.stockQty, dec) + u)}</td>
+            <td class="num">${escapeHtml(fmt(r.soldQty, dec) + u)}</td>
+            <td class="num"><strong>${escapeHtml(fm(r.stockValUsd))}</strong></td>
+            <td class="col-desc">${escapeHtml(r.advice)}</td>
+          </tr>
+        `;
+      });
+      if (frozenUsd > 0.005) {
+        rowsArr.push(`
+          <tr class="row-totals">
+            <td colspan="5" class="col-desc">إجمالي رأس المال المجمّد في المواد الراكدة والمكدّسة</td>
+            <td class="num">${escapeHtml(fm(frozenUsd))}</td>
+            <td class="col-desc">مقترح: تخفيف الشراء أو عمل عروض تصريف</td>
+          </tr>
+        `);
+      }
+
+      renderEditorialStatementPdf({
+        title: 'تقرير حركة المواد والراكد',
+        metaLines: [`فترة القياس: آخر ${fmt(d.days, 0)} يوماً (${d.from} ← ${d.to})`, `سعر الصرف: ${fmtSyp(d.rate, 0)}`],
+        subjectLabel: 'التصفية',
+        subjectValue: fltNames[stockVelocityFilter] || fltNames.all,
+        stripRight: `عدد المواد: ${fmt(list.length, 0)}`,
+        kpis: [
+          { label: 'مال مجمّد (راكد ومكدّس)', value: fm(frozenUsd), isFinal: true },
+          { label: 'مواد راكدة', value: `${fmt(deadCnt, 0)} مادة` },
+          { label: 'مواد مكدّسة / بطيئة', value: `${fmt(slowCnt, 0)} مادة` },
+          { label: 'مواد سريعة الدورة', value: `${fmt(fastCnt, 0)} مادة` }
+        ],
+        headers: ['#', 'المادة', 'الحالة / التغطية', 'الرصيد', `مباع (${d.days}ي)`, `التكلفة (${currTag})`, 'التوصية'],
+        descColIdx: 1,
+        rowsHtml: rowsArr.join('')
+      });
+    }
 
 window.__skyReportsBundleReady = true;
