@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 77;
+    const APP_VERSION_NUM = 78;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -498,13 +498,31 @@
       if (typeof onDone === 'function') onDone();
     }
 
-    const fmt = (n, dec = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
-    // عرض الليرة السورية بـ "ل.س" بعد الرقم دائماً وفق القراءة العربية (مع منع الانقسام على سطرين)
-    const fmtSyp = (n, dec = 0) => `\u2067\u2066${fmt(n, dec)}\u2069\u00A0ل.س\u2069`;
+    // تنسيق رقمي حتمي بفاصل الآلاف دائماً (مستقل عن لغة المتصفح أو إعدادات WebView)
+    const fmt = (n, dec = 2) => {
+      const num = Number(n || 0);
+      if (!Number.isFinite(num)) return '0';
+      const maxD = Math.max(0, Math.min(8, Number(dec || 0)));
+      const fixed = Math.abs(num).toFixed(maxD);
+      const dotIdx = fixed.indexOf('.');
+      const iRaw = dotIdx >= 0 ? fixed.slice(0, dotIdx) : fixed;
+      const dRaw = dotIdx >= 0 ? fixed.slice(dotIdx + 1).replace(/0+$/, '') : '';
+      const iFmt = iRaw.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      const isNeg = num < 0 && (iRaw !== '0' || dRaw.length > 0);
+      return (isNeg ? '-' : '') + iFmt + (dRaw ? '.' + dRaw : '');
+    };
+    function fmtNumWithSmallDecHtml(n, dec = 2) {
+      const s = fmt(n, dec);
+      const dotIdx = s.indexOf('.');
+      if (dotIdx < 0) return s;
+      return `${s.slice(0, dotIdx)}<span class="num-dec-sm">${s.slice(dotIdx)}</span>`;
+    }
+    // عرض الليرة السورية بـ "ل.س" مع فاصل غير قابل للالتفاف (Word Joiner) لمنع انقسام "ل." عن "س"
+    const fmtSyp = (n, dec = 0) => `\u2067\u2066${fmt(n, dec)}\u2069\u00A0ل.\u2060س\u2069`;
     function fmtSypHtml(n, dec = 0) {
       const val = Number(n || 0);
       const sign = val < -0.0005 ? '-' : '';
-      return `<span class="amt-nowrap is-syp" dir="rtl"><span class="amt-num">${sign}${fmt(Math.abs(val), dec)}</span><span class="curr-u">ل.س</span></span>`;
+      return `<span class="amt-nowrap is-syp" dir="rtl"><span class="amt-num">${sign}${fmtNumWithSmallDecHtml(Math.abs(val), dec)}</span><span class="curr-u">ل.\u2060س</span></span>`;
     }
     function fmtUsdHtml(n, dec = 2) {
       const val = Number(n || 0);
@@ -512,7 +530,7 @@
         return '<span class="amt-nowrap is-usd" dir="ltr"><span class="curr-u-usd">$</span><span class="amt-num">0</span></span>';
       }
       const sign = val < 0 ? '-' : '';
-      return `<span class="amt-nowrap is-usd" dir="ltr"><span class="curr-u-usd">${sign}$</span><span class="amt-num">${fmt(Math.abs(val), dec)}</span></span>`;
+      return `<span class="amt-nowrap is-usd" dir="ltr"><span class="curr-u-usd">${sign}$</span><span class="amt-num">${fmtNumWithSmallDecHtml(Math.abs(val), dec)}</span></span>`;
     }
     function fmtAmtHtml(n, curr, dec = null) {
       if (curr === 'USD') return fmtUsdHtml(n, dec != null ? dec : 2);
@@ -2960,7 +2978,7 @@
         `;
       }).join('');
       const moreHtml = list.length > cap.length
-        ? `<div class="ipk-empty" style="padding:8px;font-size:11.5px;">عرض أول ${cap.length} من ${list.length} مادة — استخدم شرائح الأصناف أو البحث للتصفية</div>`
+        ? `<div class="ipk-empty" style="padding:8px;font-size:11.5px;">عرض أول ${fmt(cap.length, 0)} من ${fmt(list.length, 0)} مادة — استخدم شرائح الأصناف أو البحث للتصفية</div>`
         : '';
       return `${rows}${moreHtml}`;
     }
@@ -4409,7 +4427,7 @@
         const eqTxt = calc.curr === 'SYP'
           ? `صافي الدولار بالصندوق: ${netUsd < 0 ? '-' : ''}$${fmt(Math.abs(netUsd), 2)} = ${netUsd < 0 ? '-' : ''}${fmtSyp(Math.round(Math.abs(netUsd) * calc.payRate), 0)}`
           : `صافي الليرة بالصندوق: ${netSyp < 0 ? '-' : ''}${fmtSyp(Math.abs(netSyp), 0)} = ${netSyp < 0 ? '-' : ''}$${fmt(Math.abs(netSyp) / calc.payRate, 2)}`;
-        const warnTxt = isHighDev ? ` • ⚠️ يختلف بنسبة ${(devPct * 100).toFixed(1)}% عن الرسمي` : '';
+        const warnTxt = isHighDev ? ` • ⚠️ يختلف بنسبة ${fmt(devPct * 100, 1)}% عن الرسمي` : '';
         hint.textContent = `${eqTxt} (الرسمي: ${fmtSyp(calc.rate, 0)})${warnTxt}`;
       }
     }
@@ -5045,7 +5063,7 @@
         }
         const devPct = Math.abs(calc.payRate - calc.rate) / calc.rate;
         if (devPct > 0.05) {
-          const pctStr = (devPct * 100).toFixed(1);
+          const pctStr = fmt(devPct * 100, 1);
           const ok = await skyConfirm(
             `تنبيه فرق سعر صرف الدفع (${pctStr}%):\nالسعر الرسمي المعتمد: ${fmtSyp(calc.rate, 0)}\nسعر الدفع المدخل: ${fmtSyp(calc.payRate, 0)}\nسيُرحّل الفارق تلقائياً إلى حساب فروقات الصرف. هل تريد المتابعة؟`
           );
@@ -6891,10 +6909,14 @@
         if (tr.classList.contains('row-totals') || tr.classList.contains('row-opening') || tr.classList.contains('ed-sub-detail')) return;
         tr.querySelectorAll('td').forEach(td => {
           if (td.hasAttribute('colspan') || td.querySelector('.badge')) return;
-          const txt = (td.textContent || '').replace(/[\u200e\u200f\u2066-\u2069\s]+/g, ' ').trim();
+          const txt = (td.textContent || '').replace(/[\u200e\u200f\u2060\u2066-\u2069\s]+/g, ' ').trim();
           if (zeroRx.test(txt)) td.classList.add('ed-zero-val');
         });
       });
+      if (typeof applyGlobalNumberPolishToRoot === 'function') {
+        isGlobalNumPolishing = true;
+        try { applyGlobalNumberPolishToRoot(sheetEl); } finally { isGlobalNumPolishing = false; }
+      }
     }
 
     function onCashboxPartyHint(selId, hintId) {
@@ -7231,7 +7253,7 @@
         const sanity = checkDealRateSanity(effRate, off);
         if (!sanity.ok) { toast(sanity.hardMsg, 'error'); return; }
         if (sanity.highDev && syp > 0) {
-          const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+          const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${fmt(sanity.devPct * 100, 1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
           if (!ok) return;
         }
         const econUsd = roundClean(usd + (syp / effRate), 6);
@@ -7309,7 +7331,7 @@
 
       const hasCross = (p.currency === 'SYP' && usd > 0) || (p.currency === 'USD' && syp > 0);
       if (hasCross && sanity.highDev) {
-        const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+        const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${fmt(sanity.devPct * 100, 1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
         if (!ok) return;
       }
 
@@ -7522,7 +7544,7 @@
         const p = partiesList.find(x => x.id === pid);
         const hasCross = p && ((p.currency === 'SYP' && usd > 0) || (p.currency === 'USD' && syp > 0));
         if (hasCross && sanity.highDev) {
-          const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+          const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(dealRate, 0)}) يختلف بنسبة ${fmt(sanity.devPct * 100, 1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
           if (!ok) return;
         }
         const runRes = await runIdempotentRpc('pay_supp', 'rpc_post_party_voucher', {
@@ -7580,7 +7602,7 @@
       const sanity = checkDealRateSanity(effRate, off);
       if (!sanity.ok) { toast(sanity.hardMsg, 'error'); return; }
       if (sanity.highDev && syp > 0) {
-        const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${(sanity.devPct * 100).toFixed(1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
+        const ok = await skyConfirm(`سعر الصرف الفعلي (${fmtSyp(effRate, 0)}) يختلف بنسبة ${fmt(sanity.devPct * 100, 1)}% عن الرسمي (${fmtSyp(off, 0)}). هل تريد المتابعة؟`);
         if (!ok) return;
       }
 
@@ -7766,7 +7788,7 @@
       if (!sanity.ok) { toast(sanity.hardMsg, 'error'); return; }
 
       if (sanity.highDev) {
-        const pctStr = (sanity.devPct * 100).toFixed(1);
+        const pctStr = fmt(sanity.devPct * 100, 1);
         const ok = await skyConfirm(
           `تنبيه فرق سعر الصرف (${pctStr}%):\nالسعر الرسمي المعتمد: ${fmtSyp(officialRate, 0)}\nسعر التصريف الفعلي: ${fmtSyp(impliedRate, 0)}\nهل أنت متأكد من ترحيل السند بهذا السعر؟`
         );
@@ -9436,7 +9458,7 @@
       const kVal = document.getElementById('stock-kpi-val');
       if (kCnt) kCnt.textContent = `${fmt(list.length, 0)} مادة`;
       if (kAv) kAv.textContent = `${fmt(availCnt, 0)} / ${fmt(outCnt, 0)}`;
-      if (kVal) kVal.textContent = fmtReportMoney(totalValUsd, smartCurr, rate);
+      if (kVal) kVal.innerHTML = fmtReportMoneyHtml(totalValUsd, smartCurr, rate);
 
       if (!list.length) {
         tb.innerHTML = '<tr><td colspan="10" class="text-muted" style="text-align:center;">لا توجد مواد مطابقة</td></tr>';
@@ -9858,7 +9880,7 @@
       const lowCurr = getSmartReportCurrency();
       const lowRate = Math.max(1, Number(data.exchange_rate || storeCfg.exchange_rate || 15000));
       const costEl = document.getElementById('low-sum-cost');
-      if (costEl) costEl.textContent = fmtReportMoney(sum.estimated_restock_usd, lowCurr, lowRate);
+      if (costEl) costEl.innerHTML = fmtReportMoneyHtml(sum.estimated_restock_usd, lowCurr, lowRate);
 
       const rows = Array.isArray(data.rows) ? data.rows : [];
       if (!rows.length) {
@@ -13273,12 +13295,12 @@
       const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
       const smartCurr = getSmartReportCurrency();
       const totUsd = opnStockCart.reduce((acc, ln) => acc + Number(ln.line_usd || 0), 0);
-      const totTxt = fmtReportMoney(totUsd, smartCurr, rate);
+      const totHtml = fmtReportMoneyHtml(totUsd, smartCurr, rate);
       const hasLines = opnStockCart.length > 0;
 
       if (cntEl) cntEl.textContent = `${fmt(opnStockCart.length, 0)} مادة`;
-      if (totEl) totEl.textContent = totTxt;
-      if (mobVal) mobVal.textContent = totTxt;
+      if (totEl) totEl.innerHTML = totHtml;
+      if (mobVal) mobVal.innerHTML = totHtml;
       if (heroSub) heroSub.textContent = hasLines ? `${fmt(opnStockCart.length, 0)} مادة جاهزة للاعتماد في رأس المال` : 'أضف مواد بضاعة أول المدة';
       if (mobSub) mobSub.textContent = `${fmt(opnStockCart.length, 0)} مادة • بضاعة أول المدة`;
       if (prevBtn) prevBtn.disabled = !hasLines;
@@ -13958,7 +13980,7 @@
       const rate = Math.max(1, Number(storeCfg.exchange_rate || 15000));
       const smartCurr = getSmartReportCurrency();
       const totUsd = dmgStockCart.reduce((acc, ln) => acc + ln.line_usd, 0);
-      const totTxt = fmtReportMoney(totUsd, smartCurr, rate);
+      const totHtml = fmtReportMoneyHtml(totUsd, smartCurr, rate);
       const hasLines = dmgStockCart.length > 0;
 
       const totEl = document.getElementById('dmg-tot-lbl');
@@ -13970,8 +13992,8 @@
       const prevBtn = document.getElementById('btn-prev-dmg');
       const mobPrev = document.getElementById('btn-mob-prev-dmg');
 
-      if (totEl) totEl.textContent = totTxt;
-      if (mVal) mVal.textContent = totTxt;
+      if (totEl) totEl.innerHTML = totHtml;
+      if (mVal) mVal.innerHTML = totHtml;
       if (hSub) hSub.textContent = hasLines ? `${fmt(dmgStockCart.length, 0)} مادة تالفة سيتم إخراجها كمصروف` : 'أضف المواد التالفة لإخراجها';
       if (mSub) mSub.textContent = `${fmt(dmgStockCart.length, 0)} مادة تالفة`;
       if (prevBtn) prevBtn.disabled = !hasLines;
@@ -14185,7 +14207,7 @@
           <tr class="stmt-doc-row" onclick="previewStockAdjustmentPdf(${sa.id})" title="انقر لمعاينة المستند PDF">
             <td class="num font-bold">${escapeHtml(sa.doc_no)}</td>
             <td>${makeSaBadge(sa)}</td>
-            <td>${escapeHtml(sa.reason || '—')} <span class="text-xs text-muted">(${itemsCnt} مادة)</span></td>
+            <td>${escapeHtml(sa.reason || '—')} <span class="text-xs text-muted">(${fmt(itemsCnt, 0)} مادة)</span></td>
             <td class="num font-bold">${escapeHtml(fmtReportMoney(sa.total_usd, audCurr, audRate))}</td>
             <td class="num text-xs">${formatDateTime24Html(sa.adj_date, sa.created_at)}</td>
             <td class="flex gap-1" onclick="event.stopPropagation()">
@@ -15689,7 +15711,186 @@
     }
 
     initFormattedNumberInputs();
+    // ---------------- v78: GLOBAL NUMBER POLISH OBSERVER (SMALLER DECIMALS + THOUSAND COMMAS + NO-WRAP ل.س) ----------------
+    const NUM_POLISH_SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'SVG', 'CODE', 'PRE', 'NOSCRIPT']);
+    const NUM_SYP_NOWRAP_RE = /(?:[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,6})?\s*ل\.[\u2060]?س)/g;
+    const NUM_DEC_POLISH_RE = /(^|[^\w.])((?:[+-]?\$|\$?[+-]?)(?:\d{1,3}(?:,\d{3})+|\d+))(\.\d{1,6})(?![\w.])/g;
+    const NUM_GROUP_ONLY_RE = /(^|[^\d.,\-\/\w:])([+-]?\$?)([1-9]\d{3,})(?![\d,\-\/\w:])/g;
+    let isGlobalNumPolishing = false;
+
+    function formatUngroupedNumTextInNumEl(str) {
+      if (!str || !/[1-9]\d{3}/.test(str)) return str;
+      // تجنّب لمس التواريخ أو أرقام الهواتف أو أكواد الفواتير (مثل SL-1002 أو 2026-12-30 أو 0954...)
+      if (/\d{4}[-\/]\d{2}[-\/]\d{2}/.test(str) || /\d{2}[-\/]\d{2}[-\/]\d{4}/.test(str)) return str;
+      return str.replace(NUM_GROUP_ONLY_RE, (m, pre, signCur, digits) => {
+        // تجنّب السنوات الصريحة بدون عملة إذا سبقتها كلمة سنة أو شهر
+        if (digits.length === 4 && Number(digits) >= 1900 && Number(digits) <= 2100 && !signCur && /سنة|تاريخ|عام|كانون|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين/.test(str)) {
+          return m;
+        }
+        return pre + signCur + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      });
+    }
+
+    function applyGlobalNumberPolishToRoot(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const v = node.nodeValue;
+          if (!v || !/\d/.test(v)) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p || NUM_POLISH_SKIP_TAGS.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+          if (p.classList.contains('num-dec') || p.classList.contains('num-dec-sm') || p.classList.contains('num-bidi-iso')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (p.closest && p.closest('svg, .num-dec, .num-dec-sm, .num-bidi-iso')) return NodeFilter.FILTER_REJECT;
+          const hasDec = v.indexOf('.') !== -1;
+          const hasSyp = v.indexOf('ل.') !== -1 && !(p.closest && p.closest('.amt-nowrap, .amt-nowrap-auto'));
+          const inNumBox = Boolean(p.closest && p.closest('.num, .amt-num'));
+          const hasBigUngrouped = inNumBox && /[1-9]\d{3}/.test(v);
+          return (hasDec || hasSyp || hasBigUngrouped) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const targets = [];
+      let n;
+      while ((n = walker.nextNode())) targets.push(n);
+      if (!targets.length) return;
+
+      for (const textNode of targets) {
+        if (!textNode.parentNode) continue;
+        const p = textNode.parentElement;
+        let str = textNode.nodeValue || '';
+        const inLtrNum = Boolean(p && p.closest && p.closest('.num, .amt-num'));
+
+        // 1) ضمان فاصل الآلاف داخل عناصر الأرقام الصريحة (.num / .amt-num)
+        if (inLtrNum && /[1-9]\d{3}/.test(str)) {
+          const grouped = formatUngroupedNumTextInNumEl(str);
+          if (grouped !== str) {
+            str = grouped;
+            textNode.nodeValue = str;
+          }
+        }
+
+        // 2) حماية "ل.س" من الانقسام بين سطرين في أي نص حر داخل الواجهة
+        const alreadyNoWrap = Boolean(p && p.closest && p.closest('.amt-nowrap, .amt-nowrap-auto'));
+        if (!alreadyNoWrap && str.indexOf('ل.') !== -1) {
+          NUM_SYP_NOWRAP_RE.lastIndex = 0;
+          let mSyp, lastSyp = 0, sypFrag = null;
+          while ((mSyp = NUM_SYP_NOWRAP_RE.exec(str)) !== null) {
+            if (!sypFrag) sypFrag = document.createDocumentFragment();
+            if (mSyp.index > lastSyp) sypFrag.appendChild(document.createTextNode(str.slice(lastSyp, mSyp.index)));
+            const nw = document.createElement('span');
+            nw.className = 'amt-nowrap-auto';
+            nw.textContent = mSyp[0].replace(/ل\.(?!\u2060)س/g, 'ل.\u2060س');
+            sypFrag.appendChild(nw);
+            lastSyp = mSyp.index + mSyp[0].length;
+          }
+          if (sypFrag && textNode.parentNode) {
+            if (lastSyp < str.length) sypFrag.appendChild(document.createTextNode(str.slice(lastSyp)));
+            const parentEl = textNode.parentElement;
+            textNode.parentNode.replaceChild(sypFrag, textNode);
+            // مرّر التصغير العشري على العناصر المُنشأة حديثاً إن احتوت على فاصلة عشرية
+            if (str.indexOf('.') !== -1 && parentEl) {
+              parentEl.querySelectorAll('.amt-nowrap-auto').forEach(el => applyGlobalNumberPolishToRoot(el));
+            }
+            continue;
+          }
+        }
+
+        // 3) تصغير الأرقام بعد الفاصلة العشرية في جميع أنحاء البرنامج
+        if (str.indexOf('.') === -1) continue;
+        NUM_DEC_POLISH_RE.lastIndex = 0;
+        let match, lastIdx = 0, frag = null;
+        while ((match = NUM_DEC_POLISH_RE.exec(str)) !== null) {
+          if (!frag) frag = document.createDocumentFragment();
+          const prefix = match[1] || '';
+          const intWithSign = match[2];
+          const decWithDot = match[3];
+          const beforeText = str.slice(lastIdx, match.index) + prefix;
+          const decSpan = document.createElement('span');
+          decSpan.className = 'num-dec';
+          decSpan.textContent = decWithDot;
+
+          if (inLtrNum) {
+            if (beforeText + intWithSign) frag.appendChild(document.createTextNode(beforeText + intWithSign));
+            frag.appendChild(decSpan);
+          } else {
+            if (beforeText) frag.appendChild(document.createTextNode(beforeText));
+            const wrap = document.createElement('span');
+            wrap.className = 'num-bidi-iso';
+            wrap.appendChild(document.createTextNode(intWithSign));
+            wrap.appendChild(decSpan);
+            frag.appendChild(wrap);
+          }
+          lastIdx = match.index + match[0].length;
+        }
+        if (frag && textNode.parentNode) {
+          if (lastIdx < str.length) frag.appendChild(document.createTextNode(str.slice(lastIdx)));
+          textNode.parentNode.replaceChild(frag, textNode);
+        }
+      }
+    }
+
+    function initGlobalNumberPolishObserver() {
+      if (typeof MutationObserver === 'undefined') return;
+      const pendingRoots = new Set();
+      let rafScheduled = false;
+      const flush = () => {
+        rafScheduled = false;
+        if (!pendingRoots.size) return;
+        const roots = Array.from(pendingRoots).filter(r => r && r.isConnected);
+        const topRoots = roots.filter(r => {
+          let cur = r.parentElement;
+          while (cur) {
+            if (pendingRoots.has(cur)) return false;
+            cur = cur.parentElement;
+          }
+          return true;
+        });
+        pendingRoots.clear();
+        isGlobalNumPolishing = true;
+        try {
+          for (const r of topRoots) applyGlobalNumberPolishToRoot(r);
+        } finally {
+          isGlobalNumPolishing = false;
+        }
+      };
+      const schedule = (el) => {
+        if (!el || el.nodeType !== 1 || NUM_POLISH_SKIP_TAGS.has(el.tagName)) return;
+        if (el.classList?.contains('num-dec') || el.classList?.contains('num-dec-sm') || el.classList?.contains('num-bidi-iso')) return;
+        pendingRoots.add(el);
+        if (!rafScheduled) {
+          rafScheduled = true;
+          requestAnimationFrame(flush);
+        }
+      };
+
+      isGlobalNumPolishing = true;
+      try { applyGlobalNumberPolishToRoot(document.body); } finally { isGlobalNumPolishing = false; }
+
+      new MutationObserver((muts) => {
+        if (isGlobalNumPolishing) return;
+        for (const m of muts) {
+          if (m.type === 'characterData') {
+            const v = m.target?.nodeValue || '';
+            if (v.indexOf('.') !== -1 || /[1-9]\d{3}/.test(v)) schedule(m.target.parentElement);
+          } else if (m.addedNodes && m.addedNodes.length) {
+            for (const node of m.addedNodes) {
+              if (node.nodeType === 1) {
+                if (!node.classList?.contains('num-dec') && !node.classList?.contains('num-dec-sm') && !node.classList?.contains('num-bidi-iso')) {
+                  schedule(node);
+                }
+              } else if (node.nodeType === 3) {
+                const v = node.nodeValue || '';
+                if (v.indexOf('.') !== -1 || /[1-9]\d{3}/.test(v)) schedule(m.target);
+              }
+            }
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+
     initMobileTableObserver();
+    initGlobalNumberPolishObserver();
     initDraftAndIdempotencyWatchers();
     initThemePreference();
     initSeasonThemePreference();
@@ -16481,7 +16682,7 @@
       } finally {
         if (btn) btn.disabled = false;
       }
-      if (errMsg) toast(`تم حفظ ${okCnt} مادة، وتعذّر بعضها: ${errMsg}`, 'error');
+      if (errMsg) toast(`تم حفظ ${fmt(okCnt, 0)} مادة، وتعذّر بعضها: ${errMsg}`, 'error');
       else toast(`تم حفظ أسعار ${fmt(okCnt, 0)} مادة بنجاح ✓`, 'success');
       renderPricingWorkbench();
       renderItemCardsTable();

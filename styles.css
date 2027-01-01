@@ -3812,7 +3812,7 @@
       font-weight: 800;
       margin-right: 4px;
     }
-    .num-dec-sm { font-size: 0.78em; opacity: 0.82; }
+    .num-dec, .num-dec-sm { font-size: 0.74em; font-weight: 700; opacity: 0.84; }
 
     /* Desktop Odoo Table (Hidden on Mobile, Shown on >= 960px) */
     .inv-odoo-table-wrap { display: none; }
@@ -5812,7 +5812,8 @@
       background: #f4fafe;
       border: 1.5px solid #cbe6f7;
       border-radius: 11px;
-      padding: 7px 9px;
+      padding: 7px 6px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -5833,11 +5834,12 @@
       color: var(--muted);
     }
     .itm-kpi-val {
-      font-size: 13px;
+      font-size: clamp(11px, 3.05vw, 13.5px);
       font-weight: 800;
       color: var(--secondary);
       line-height: 1.25;
-      word-break: break-word;
+      white-space: nowrap;
+      max-width: 100%;
     }
     .itm-kpi-box.tone-avail .itm-kpi-val { color: #047857; }
     .itm-kpi-box.tone-val .itm-kpi-val { color: #0369a1; }
@@ -6610,4 +6612,29 @@
       background: #332611;
       color: #fcd34d;
       border-color: #7c581c;
+    }
+
+    /* === v78: Global No-Wrap SYP Currency + Smaller Decimals + Bidi Isolation === */
+    .num-bidi-iso {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline;
+      white-space: nowrap;
+    }
+    .amt-nowrap-auto {
+      white-space: nowrap;
+      display: inline;
+    }
+    .fc-box-val,
+    .bank-card-amt,
+    .itm-price-pill,
+    .itm-stock-pill,
+    .ed-inv-table td.num {
+      white-space: nowrap;
+    }
+    #pdf-print-sheet .num-dec,
+    #pdf-print-sheet .num-dec-sm {
+      font-size: 0.76em;
+      font-weight: 600;
+      opacity: 0.85;
     }

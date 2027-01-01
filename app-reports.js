@@ -1,7 +1,7 @@
-// SMART SHOP POS — Owner Financial & Inventory Reports Lazy Bundle (v77)
+// SMART SHOP POS — Owner Financial & Inventory Reports Lazy Bundle (v78)
 // Loaded lazily & non-blockingly for owners only (zero download for cashiers/employees)
 // Uses `var` for all top-level bindings so re-evaluation is 100% safe.
-window.__appReportsVersion = 77;
+window.__appReportsVersion = 78;
 
     var COCKPIT_ALL_SUBS = ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow', 'sales_summary', 'stock_velocity', 'low_stock'];
     var COCKPIT_INV_SUBS = ['sales_summary', 'top_items', 'stock_velocity', 'low_stock'];
@@ -264,14 +264,14 @@ window.__appReportsVersion = 77;
       };
 
       const rows = [
-        ['صافي المبيعات (للفترة)', fm(d.sales_eq_usd), `الفعلي: ${actualMix(d.sales_syp, d.sales_usd)} (${d.sales_cnt} فاتورة)`, ''],
-        ['صافي المشتريات (للفترة)', fm(d.purch_eq_usd), `الفعلي: ${actualMix(d.purch_syp, d.purch_usd)} (${d.purch_cnt} فاتورة)`, ''],
+        ['صافي المبيعات (للفترة)', fm(d.sales_eq_usd), `الفعلي: ${actualMix(d.sales_syp, d.sales_usd)} (${fmt(d.sales_cnt || 0, 0)} فاتورة)`, ''],
+        ['صافي المشتريات (للفترة)', fm(d.purch_eq_usd), `الفعلي: ${actualMix(d.purch_syp, d.purch_usd)} (${fmt(d.purch_cnt || 0, 0)} فاتورة)`, ''],
         ['مجمل ربح البضاعة', fm(d.gross_profit_usd), `هامش مجمل: ${fmt(d.gross_margin_pct, 1)}%`, ''],
         ['صافي الربح / الخسارة', fm(d.net_profit_usd), `هامش صافي: ${fmt(d.net_margin_pct, 1)}%`, 'row-totals'],
         ['النقدية في الصندوق', fm(d.cash_eq_usd), `الفعلي: ${actualMix(d.cash_syp, d.cash_usd)}`, ''],
-        ['لنا عند الزبائن', fm(d.cust_eq_usd), `الفعلي: ${actualMix(d.cust_syp, d.cust_usd)} (${d.cust_cnt} زبون)`, ''],
-        ['علينا للموردين', fm(d.supp_eq_usd), `الفعلي: ${actualMix(d.supp_syp, d.supp_usd)} (${d.supp_cnt} مورد)`, ''],
-        ['قيمة البضاعة في المخزن', fm(d.inv_usd), `${d.inv_cnt} مادة متوفرة (بالتكلفة المرجّحة)`, ''],
+        ['لنا عند الزبائن', fm(d.cust_eq_usd), `الفعلي: ${actualMix(d.cust_syp, d.cust_usd)} (${fmt(d.cust_cnt || 0, 0)} زبون)`, ''],
+        ['علينا للموردين', fm(d.supp_eq_usd), `الفعلي: ${actualMix(d.supp_syp, d.supp_usd)} (${fmt(d.supp_cnt || 0, 0)} مورد)`, ''],
+        ['قيمة البضاعة في المخزن', fm(d.inv_usd), `${fmt(d.inv_cnt || 0, 0)} مادة متوفرة (بالتكلفة المرجّحة)`, ''],
         ['رأس المال', fm(d.capital_usd), 'رصيد تراكمي', 'row-opening']
       ];
 
@@ -878,7 +878,7 @@ window.__appReportsVersion = 77;
         aHtml += `<div class="bs-line"><span>• ${escapeHtml(r.name)}</span><span class="num">${escapeHtml(fm(r.amount_usd))}</span></div>`;
       });
       document.getElementById('bs-assets-lines').innerHTML = aHtml;
-      document.getElementById('bs-assets-total').textContent = fm(a.total_assets_usd);
+      document.getElementById('bs-assets-total').innerHTML = fmtReportMoneyHtml(a.total_assets_usd, bsDisplayCurr, rate);
 
       let leHtml = '';
       leHtml += `<div class="bs-line"><span>📉 علينا للموردين</span><span class="num" style="color:var(--warn-ink);">${escapeHtml(fm(le.suppliers_usd))}</span></div>`;
@@ -897,7 +897,7 @@ window.__appReportsVersion = 77;
         leHtml += `<div class="bs-line"><span>− مسحوبات المالك الشخصية</span><span class="num" style="color:var(--purple-ink-2);">-${escapeHtml(fm(le.owner_draw_usd))}</span></div>`;
       }
       document.getElementById('bs-liab-eq-lines').innerHTML = leHtml;
-      document.getElementById('bs-liab-eq-total').textContent = fm(le.total_liabilities_and_equity_usd);
+      document.getElementById('bs-liab-eq-total').innerHTML = fmtReportMoneyHtml(le.total_liabilities_and_equity_usd, bsDisplayCurr, rate);
     }
 
     function exportBalanceSheetPdf() {
@@ -1790,7 +1790,7 @@ window.__appReportsVersion = 77;
                 <button type="button" class="itm-act-mini" onclick="event.stopPropagation(); jumpToItemLedgerFromReport(${r.id})">📋 حركة</button>
               </div>
               <div class="itm-row-details">
-                <span class="itm-det-tag num">🛒 مباع آخر ${d.days} يوماً: ${escapeHtml(soldTxt)}</span>
+                <span class="itm-det-tag num">🛒 مباع آخر ${fmt(d.days, 0)} يوماً: ${escapeHtml(soldTxt)}</span>
                 <span class="itm-det-tag num">⚡ متوسط يومي: ${fmt(r.avgDaily, 2)}${escapeHtml(u)}</span>
                 ${r.salesUsd > 0.005 ? `<span class="itm-det-tag num">💵 مبيعات الفترة: ${escapeHtml(fm(r.salesUsd))}</span>` : ''}
                 ${r.lastSaleDate ? `<span class="itm-det-tag num">📅 آخر بيع: ${escapeHtml(r.lastSaleDate)}</span>` : ''}
