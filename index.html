@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SMART SHOP POS Multi-Tenant PWA v74 -->
+<!-- SMART SHOP POS Multi-Tenant PWA v75 -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -18,14 +18,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';s.crossOrigin='anonymous';document.head.appendChild(s);})()"></script>
-  <link rel="stylesheet" href="styles.css?v=74" />
+  <link rel="stylesheet" href="styles.css?v=75" />
 </head>
 <body>
   <script>(function(){try{if(localStorage.getItem('sky_pos_theme')==='dark'){document.body.classList.add('theme-dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#071324');}var sn=localStorage.getItem('sky_pos_season');if(sn==='newyear'||sn==='ramadan'||sn==='eid'){document.body.setAttribute('data-season',sn);}}catch{}try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches' in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch{}})();</script>
 
   <div id="sky-err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;font-size:12.5px;line-height:1.5;direction:ltr;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.45);max-height:42vh;overflow:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;direction:rtl;flex-wrap:wrap;">
-      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v74):</strong>
+      <strong style="font-size:13px;">⚠️ تنبيه تشخيصي (v75):</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" id="sky-err-copy-btn" onclick="window.__skyCopyErrLog()" style="background:#fef3c7;color:#78350f;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">📋 نسخ</button>
         <button type="button" onclick="document.getElementById('sky-err-banner').style.display='none'" style="background:#fff;color:#7f1d1d;border:none;border-radius:6px;padding:2px 9px;min-height:28px;font-size:12px;font-weight:800;">إغلاق</button>
@@ -64,7 +64,7 @@
         try {
           var log = document.getElementById('sky-err-log');
           var btn = document.getElementById('sky-err-copy-btn');
-          var payload = '[SMART SHOP POS v74]\n' + (log ? log.textContent : '');
+          var payload = '[SMART SHOP POS v75]\n' + (log ? log.textContent : '');
           function markCopied() {
             if (!btn) return;
             btn.textContent = 'تم النسخ ✓';
@@ -221,7 +221,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v74 — نمط النعناعي بهوية السماوي) -->
+  <!-- CUSTOM PRICE LIST BROWSE, PICK & REORDER MODAL (v75 — نمط النعناعي بهوية السماوي) -->
   <div id="cpl-browse-modal" class="sky-ipk-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cpl-browse-title" onclick="closeCustomPriceBrowseModal()">
     <div class="sky-ipk-panel" onclick="event.stopPropagation()">
       <div class="sky-sel-handle" aria-hidden="true"></div>
@@ -272,7 +272,7 @@
         <div class="login-icon-frame"><svg class="login-brand-svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="6" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2.6"/><rect x="14" y="11.5" width="20" height="8" rx="2.5" fill="#7dd3fc" fill-opacity="0.34" stroke="#7dd3fc" stroke-width="2.2"/><circle cx="16.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="26.5" r="2.1" fill="#ffffff"/><circle cx="16.5" cy="34.5" r="2.1" fill="#ffffff"/><circle cx="23.5" cy="34.5" r="2.1" fill="#ffffff"/><rect x="29.5" y="24.4" width="4.5" height="12.2" rx="2.1" fill="#7dd3fc"/></svg></div>
         <div class="login-title-row">
           <h2 class="login-brand-name" dir="ltr">SMART SHOP POS</h2>
-          <span class="login-ver-badge" dir="ltr">v74</span>
+          <span class="login-ver-badge" dir="ltr">v75</span>
         </div>
         <p class="login-brand-sub">نظام المحاسبة وإدارة المحلات ونقاط البيع</p>
       </div>
@@ -292,7 +292,7 @@
           <input type="checkbox" id="remember-creds" checked style="width:18px;height:18px;min-height:auto;" />
           <span>تذكّر اسم المستخدم على هذا الجهاز</span>
         </label>
-        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v74 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
+        <button type="button" id="login-btn" class="btn-primary" style="width:100%;" onclick="(function(ev){var b=document.getElementById('login-status-msg');if(typeof handleLoginSubmit==='function'){handleLoginSubmit(ev);}else if(b){b.classList.remove('hidden');b.style.background='#fee2e2';b.style.color='#991b1b';b.style.border='1px solid #fca5a5';b.textContent='⚠️ ملف app.js قديم أو لم يُحمّل بالكامل — أعد رفع app.js من v75 وحدّث الصفحة.';}})(event)">تسجيل الدخول</button>
         <div id="login-status-msg" class="text-xs font-bold hidden" style="margin-top:8px;padding:8px 10px;border-radius:10px;text-align:center;line-height:1.5;"></div>
         <div style="text-align:center;margin-top:12px;">
           <button type="button" class="btn-sm" style="background:transparent;color:var(--primary-dark);min-height:auto;padding:4px 8px;font-size:12.5px;" onclick="showForgotPasswordHelp()">🔑 نسيت كلمة المرور؟</button>
@@ -359,7 +359,7 @@
               <div id="hdr-menu-dropdown" class="hdr-menu-pop hidden" role="menu" onclick="event.stopPropagation()">
                 <div class="hdr-menu-ver">
                   <span dir="ltr">SMART SHOP POS</span>
-                  <span class="ver-pill" dir="ltr">v74</span>
+                  <span class="ver-pill" dir="ltr">v75</span>
                 </div>
                 <button type="button" id="btn-theme-toggle" class="hdr-menu-item" role="menuitem" onclick="toggleDarkMode(); closeHdrMenu();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>الوضع الليلي</span></button>
                 <button type="button" id="btn-self-pw-open" class="hdr-menu-item" role="menuitem" onclick="closeHdrMenu(); openSelfPasswordModal();"><svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>تغيير كلمة المرور</span></button>
@@ -815,7 +815,13 @@
               <div class="tile-title">الذمم والسيولة</div>
               <div class="tile-sub">أعلى الزبائن والموردين</div>
             </button>
+            <button type="button" class="rep-hub-tile span-2-mob" onclick="openCockpitSub('cashflow')">
+              <div class="tile-icon sb-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7C24 7 12 20.5 12 29A12 12 0 0 0 36 29C36 20.5 24 7 24 7Z" fill="var(--ico-main)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M18.5 30C18.8 33.2 21.4 35.2 24.5 35" stroke="var(--ico-accent)" stroke-width="2.6"/></svg></div>
+              <div class="tile-title">حركة الكاش والسيولة</div>
+              <div class="tile-sub">ملخص دخول وخروج النقد بالليرة والدولار</div>
+            </button>
           </div>
+          <div id="ck-reports-gate" class="hidden"></div>
 
           <!-- 1) 📊 الموقف المالي (عرض ذكي موحّد حسب سياسة المحل مع زر تبديل العملة) -->
           <div id="ck-sub-overview" class="hidden">
@@ -1324,6 +1330,55 @@
               </div>
             </div>
           </div>
+          <!-- 7) 💧 حركة الكاش والسيولة (بلا مصطلحات محاسبية — بالعملتين فعلياً) -->
+          <div id="ck-sub-cashflow" class="hidden">
+            <div class="smart-flt-wrap mb-2">
+              <div class="smart-flt-bar" onclick="toggleSmartFilterBar('cf')">
+                <div class="smart-flt-pills">
+                  <span class="smart-flt-pill is-primary" id="flt-pill-cf-period">📅 هذا الشهر</span>
+                </div>
+                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                  <button type="button" class="btn-pdf btn-sm" style="min-height:30px;padding:3px 9px;font-size:11.5px;" onclick="exportCashFlowPdf()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>PDF</span></button>
+                  <button type="button" id="flt-btn-cf" class="btn-outline btn-sm smart-flt-toggle" onclick="toggleSmartFilterBar('cf')">تصفية ▾</button>
+                </div>
+              </div>
+              <div id="flt-body-cf" class="smart-flt-body hidden">
+                <div class="report-date-bar mb-2">
+                  <div>
+                    <label>من تاريخ</label>
+                    <input type="date" id="cf-from" onchange="loadCashFlowReport()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
+                  <div>
+                    <label>إلى تاريخ</label>
+                    <input type="date" id="cf-to" onchange="loadCashFlowReport()" style="min-height:38px;padding:5px 8px;font-size:13px;" />
+                  </div>
+                </div>
+                <div class="date-presets" style="margin-bottom:0;">
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cf-from','cf-to','today',loadCashFlowReport)">اليوم</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cf-from','cf-to','7d',loadCashFlowReport)">آخر 7 أيام</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cf-from','cf-to','month',loadCashFlowReport)">هذا الشهر</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cf-from','cf-to','year',loadCashFlowReport)">هذه السنة</button>
+                  <button type="button" class="date-preset-btn" onclick="applyDatePreset('cf-from','cf-to','all',loadCashFlowReport)">الكل</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="report-stat-grid mb-2">
+                <div class="stat-box" style="background:var(--tone-green-bg);border-color:var(--tone-green-bd);">
+                  <div class="stat-label" style="color:var(--tone-green-ink);">💵 الليرة آخر الفترة</div>
+                  <div class="stat-val num" style="color:var(--tone-green-ink);" id="cf-kpi-syp-end">0 ل.س</div>
+                  <div class="text-xs font-bold num mt-1" id="cf-kpi-syp-chg"></div>
+                </div>
+                <div class="stat-box" style="background:var(--tone-blue-bg);border-color:var(--tone-blue-bd);">
+                  <div class="stat-label" style="color:var(--tone-blue-ink);">💲 الدولار آخر الفترة</div>
+                  <div class="stat-val num" style="color:var(--tone-blue-ink);" id="cf-kpi-usd-end">$0.00</div>
+                  <div class="text-xs font-bold num mt-1" id="cf-kpi-usd-chg"></div>
+                </div>
+              </div>
+              <div id="cf-report-body" class="inc-tree"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Invoices Section (Level 1: Sales / Purchases -> Level 2: New Invoice / Log) -->
@@ -1391,8 +1446,8 @@
                   <div>
                     <label>العملة</label>
                     <select id="inv-curr" onchange="onInvCurrencySwitch()">
-                      <option value="SYP">ليرة سورية (SYP)</option>
-                      <option value="USD">دولار أمريكي (USD)</option>
+                      <option value="SYP">ليرة سورية (ل.س)</option>
+                      <option value="USD">دولار أمريكي ($)</option>
                     </select>
                   </div>
                   <div class="span-2-mob">
@@ -1438,10 +1493,14 @@
                   <div class="card-title inv-card-slim-title">
                     <span>📦 المواد والبنود</span>
                     <div class="flex items-center gap-1 flex-wrap">
+                      <button type="button" id="btn-inv-jump-settle" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 9px;font-size:11.5px;color:var(--primary-dark);border-color:#7dd3fc;" onclick="scrollToInvCheckout()">↓ للتسديد</button>
                       <span id="inv-cart-count-badge" class="badge badge-info num">0 مادة</span>
                       <button type="button" id="btn-clear-inv-cart" class="btn-outline btn-sm hidden" style="min-height:30px;padding:3px 8px;font-size:11.5px;color:var(--danger);" onclick="clearInvCart()"><svg class="act-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>إفراغ</span></button>
                     </div>
                   </div>
+
+                  <!-- شريط «★ الأكثر مبيعاً» (يظهر عند عدم اختيار مادة حالياً بلمسة واحدة) -->
+                  <div id="inv-top-items-strip" class="inv-top-strip hidden mb-2"></div>
 
                   <div class="mb-2">
                     <input type="hidden" id="inv-item-sel" value="" />
@@ -1466,17 +1525,17 @@
                       <label id="inv-qty-lbl">الكمية</label>
                       <div class="inv-qty-stepper">
                         <button type="button" class="inv-step-btn" onclick="stepInvEntryQty(-1)" aria-label="إنقاص الكمية">−</button>
-                        <input type="text" id="inv-qty" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="1" oninput="onInvTriFieldInput('qty')" onkeydown="onInvEntryKeydown(event)" />
+                        <input type="text" id="inv-qty" inputmode="decimal" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('qty')" onkeydown="onInvEntryKeydown(event)" />
                         <button type="button" class="inv-step-btn plus" onclick="stepInvEntryQty(1)" aria-label="زيادة الكمية">+</button>
                       </div>
                     </div>
                     <div class="inv-entry-price-cell">
                       <label id="inv-price-lbl">سعر الوحدة</label>
-                      <input type="text" id="inv-price" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('price')" onkeydown="onInvEntryKeydown(event)" />
+                      <input type="text" id="inv-price" inputmode="decimal" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('price')" onkeydown="onInvEntryKeydown(event)" />
                     </div>
                     <div class="inv-entry-tot-cell">
                       <label id="inv-total-lbl">الإجمالي</label>
-                      <input type="text" id="inv-total" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('total')" onkeydown="onInvEntryKeydown(event)" />
+                      <input type="text" id="inv-total" inputmode="decimal" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvTriFieldInput('total')" onkeydown="onInvEntryKeydown(event)" />
                     </div>
                     <div class="inv-entry-act-cell">
                       <label class="inv-entry-act-spacer">&nbsp;</label>
@@ -1517,14 +1576,14 @@
                   <!-- درج الحسم الاختياري (مطوي افتراضياً) -->
                   <div id="inv-drawer-disc" class="inv-opt-drawer hidden">
                     <div class="inv-opt-drawer-hdr">
-                      <span id="inv-disc-plain-lbl" class="font-bold text-sm" style="color:var(--secondary);">🏷️ الحسم (SYP)</span>
+                      <span id="inv-disc-plain-lbl" class="font-bold text-sm" style="color:var(--secondary);">🏷️ الحسم (ل.س)</span>
                       <button type="button" class="inv-drawer-close" onclick="clearAndCloseInvDisc()" title="مسح الحسم وإغلاق">✕ مسح</button>
                     </div>
                     <div id="inv-disc-toggle-wrap" class="inv-disc-toggle hidden">
                       <button type="button" id="btn-disc-mode-amt" class="inv-disc-btn active-amt" onclick="setInvDiscountMode('amount')">حسم مبلغ</button>
                       <button type="button" id="btn-disc-mode-pct" class="inv-disc-btn" onclick="setInvDiscountMode('pct')">حسم نسبة %</button>
                     </div>
-                    <input type="text" id="inv-discount" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvDiscountInput()" disabled />
+                    <input type="text" id="inv-discount" inputmode="decimal" enterkeyhint="done" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvDiscountInput()" onkeydown="onInvDiscountKeydown(event)" disabled />
                     <div id="inv-disc-pct-hint" class="inv-disc-pct-hint hidden"></div>
                     <div id="inv-disc-err" class="text-xs font-bold mt-1 hidden" style="color:var(--danger);">🚫 قيمة الحسم لا يمكن أن تتجاوز المجموع الفرعي للفاتورة</div>
                   </div>
@@ -1541,12 +1600,12 @@
                     <div id="inv-pexp-body" class="inv-pexp-body">
                       <div class="grid grid-2 mb-2">
                         <div>
-                          <label>مصاريف بالليرة (SYP)</label>
-                          <input type="text" id="inv-pexp-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
+                          <label>مصاريف بالليرة (ل.س)</label>
+                          <input type="text" id="inv-pexp-syp" inputmode="decimal" enterkeyhint="done" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
                         </div>
                         <div>
-                          <label>مصاريف بالدولار (USD)</label>
-                          <input type="text" id="inv-pexp-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
+                          <label>مصاريف بالدولار ($)</label>
+                          <input type="text" id="inv-pexp-usd" inputmode="decimal" enterkeyhint="done" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvPurchExpInput()" />
                         </div>
                       </div>
                       <div>
@@ -1610,12 +1669,13 @@
                       </div>
                     </div>
 
-                    <!-- أزرار التسديد الفوري بلمسة واحدة (Square Signature 3 Tabs) -->
-                    <div class="inv-quick-settle-tabs" role="group" aria-label="طريقة التسديد">
-                      <button type="button" id="btn-settle-cash" class="inv-settle-btn active" onclick="setInvSettleMode('cash')">💵 نقدي كامل</button>
+                    <!-- أزرار التسديد الفوري بلمسة واحدة (اختيار واعٍ إلزامي — خيار 2-ب) -->
+                    <div id="inv-quick-settle-tabs" class="inv-quick-settle-tabs" role="group" aria-label="طريقة التسديد">
+                      <button type="button" id="btn-settle-cash" class="inv-settle-btn" onclick="setInvSettleMode('cash')">💵 نقدي كامل</button>
                       <button type="button" id="btn-settle-credit" class="inv-settle-btn" onclick="setInvSettleMode('credit')">📋 آجل</button>
                       <button type="button" id="btn-settle-mixed" class="inv-settle-btn" onclick="setInvSettleMode('mixed')">💱 دفع مختلط</button>
                     </div>
+                    <div id="inv-settle-prompt" class="inv-settle-prompt hidden">👆 اختر طريقة التسديد للمتابعة</div>
 
                     <!-- شريط الحالة المختصر لوضع «نقدي كامل» -->
                     <div id="inv-cash-full-pill" class="inv-cash-full-pill hidden">
@@ -1627,12 +1687,12 @@
                     <div id="inv-mixed-pay-wrap" class="hidden">
                       <div class="grid grid-2 mb-2">
                         <div>
-                          <label id="inv-paid-syp-lbl">المقبوض بالليرة (SYP)</label>
-                          <input type="text" id="inv-paid-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
+                          <label id="inv-paid-syp-lbl">المقبوض بالليرة (ل.س)</label>
+                          <input type="text" id="inv-paid-syp" inputmode="decimal" enterkeyhint="done" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
                         </div>
                         <div>
-                          <label id="inv-paid-usd-lbl">المقبوض بالدولار (USD)</label>
-                          <input type="text" id="inv-paid-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
+                          <label id="inv-paid-usd-lbl">المقبوض بالدولار ($)</label>
+                          <input type="text" id="inv-paid-usd" inputmode="decimal" enterkeyhint="done" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvPaidInput()" disabled />
                         </div>
                       </div>
 
@@ -1671,11 +1731,11 @@
                       <div class="inv-change-inputs">
                         <div>
                           <label>مرجع بالدولار ($)</label>
-                          <input type="text" id="inv-change-usd" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="onInvChangeInput('usd')" />
+                          <input type="text" id="inv-change-usd" inputmode="decimal" enterkeyhint="done" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvChangeInput('usd')" />
                         </div>
                         <div>
                           <label>مرجع بالليرة (ل.س)</label>
-                          <input type="text" id="inv-change-syp" inputmode="decimal" dir="ltr" class="num-fmt" autocomplete="off" placeholder="0" oninput="onInvChangeInput('syp')" />
+                          <input type="text" id="inv-change-syp" inputmode="decimal" enterkeyhint="done" dir="ltr" class="num-fmt inv-clean-num" autocomplete="off" placeholder="" oninput="onInvChangeInput('syp')" />
                         </div>
                       </div>
                       <div id="inv-change-err" class="inv-change-err hidden"></div>
@@ -3675,39 +3735,42 @@
 
         <!-- Dedicated Store Management & Staff Settings Section (6 Icons Hub + 6 Dedicated Screens, Owner Only) -->
         <div id="store-sec-manage" class="store-panel hidden owner-only">
-          <!-- بوابة الإدارة والإعدادات (6 أيقونات 2×3) -->
-          <div id="manage-hub" class="rep-hub-grid">
-            <button type="button" class="rep-hub-tile" onclick="openManageSub('branding')">
-              <div class="tile-icon sb-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 16V8H34V16" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.6"/><rect x="7" y="16" width="34" height="16" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><rect x="14" y="26" width="20" height="14" rx="2" fill="var(--card)" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="21.5" r="1.8" fill="var(--ico-accent)"/></svg></div>
-              <div class="tile-title">ترويسة الكشوفات والفواتير</div>
-              <div class="tile-sub">اسم المحل والهاتف والعنوان في PDF</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openManageSub('staff')">
-              <div class="tile-icon sb-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="15" r="6.5" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><path d="M10 39C10 31.8 16.2 27 24 27C31.8 27 38 31.8 38 39" fill="var(--ico-amber)" fill-opacity="0.15" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 27L21.5 33L24 38L26.5 33L24 27Z" fill="var(--ico-amber)" fill-opacity="0.3" stroke="var(--ico-amber-dark)" stroke-width="2.2"/></svg></div>
-              <div class="tile-title">إدارة الموظفين</div>
-              <div class="tile-sub">إضافة موظف • إيقاف • كلمة المرور</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openManageSub('rate')">
-              <div class="tile-icon sb-emerald"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 14V34M28.5 18.5C28.5 16.5 26.5 15.5 24 15.5C21.2 15.5 19.5 17 19.5 19C19.5 21.2 21.4 22.1 24 22.8C26.8 23.6 28.5 24.6 28.5 27C28.5 29.2 26.5 30.8 24 30.8C21.2 30.8 19.5 29.5 19.5 27.6" stroke="var(--ico-main)" stroke-width="2.8"/></svg></div>
-              <div class="tile-title">سعر الصرف</div>
-              <div class="tile-sub">السعر المعتمد وسياسة تسعير المواد</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openManageSub('fx')">
-              <div class="tile-icon sb-teal"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 9V38M15 39H33" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M10 16H38" stroke="var(--ico-main)" stroke-width="2.8"/><path d="M14 16L9 27H19L14 16Z" fill="var(--ico-main)" fill-opacity="0.22" stroke="var(--ico-main)" stroke-width="2.4"/><path d="M34 16L29 27H39L34 16Z" fill="var(--ico-accent)" fill-opacity="0.22" stroke="var(--ico-accent)" stroke-width="2.4"/></svg></div>
-              <div class="tile-title">إعادة التقييم</div>
-              <div class="tile-sub">معاينة وتسوية فروقات أرصدة الليرة</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openManageSub('closing')">
-              <div class="tile-icon sb-amber"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21V15C15 10 19 6.5 24 6.5C29 6.5 33 10 33 15V21" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><rect x="10" y="21" width="28" height="20" rx="5" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-dark)" stroke-width="2.8"/><circle cx="24" cy="30" r="2.6" fill="var(--ico-amber-dark)"/><path d="M24 32.5V36" stroke="var(--ico-amber-dark)" stroke-width="2.8"/></svg></div>
-              <div class="tile-title">الإقفال</div>
-              <div class="tile-sub">إقفال الأرباح وقفل الفترة المالية</div>
-            </button>
-            <button type="button" class="rep-hub-tile" onclick="openManageSub('backup')">
-              <div class="tile-icon sb-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 34H35C39.2 34 42 31 42 27.2C42 23.8 39.6 21 36.2 20.5C35.2 14.5 30.1 10 24 10C17.4 10 12 15.2 11.8 21.8C8.4 22.5 6 25.4 6 28.8C6 31.8 9.2 34 14 34Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 20V35M18.5 29.5L24 35L29.5 29.5" stroke="var(--ico-main)" stroke-width="2.8"/></svg></div>
-              <div class="tile-title">النسخ الاحتياطي والاستعادة</div>
-              <div class="tile-sub">تحميل نسخة احتياطية واستعادتها</div>
-            </button>
+          <!-- شريط الحساب والمظهر العلوي داخل الإدارة والإعدادات (Odoo v186) -->
+          <div id="manage-hub-wrap">
+            <div class="mng-account-banner mb-2">
+              <div class="mng-acc-info">
+                <div class="mng-acc-name" id="mng-acc-name">حساب المالك</div>
+                <div class="mng-acc-sub"><span id="mng-acc-shop">المحل</span> • <span class="num" dir="ltr">v75</span></div>
+              </div>
+              <div class="mng-acc-acts">
+                <button type="button" id="btn-mng-theme" class="mng-acc-btn" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري">🌙 ليلي</button>
+                <button type="button" class="mng-acc-btn is-danger" onclick="logoutUser()" title="تسجيل الخروج">🚪 خروج</button>
+              </div>
+            </div>
 
+            <!-- بوابة الإدارة والإعدادات المنظّمة (4 بوابات متوازنة 2×2 بتبويبات داخلية) -->
+            <div id="manage-hub" class="rep-hub-grid">
+              <button type="button" class="rep-hub-tile" onclick="openManageSub('finance')">
+                <div class="tile-icon sb-emerald"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="var(--ico-main)" fill-opacity="0.16" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 14V34M28.5 18.5C28.5 16.5 26.5 15.5 24 15.5C21.2 15.5 19.5 17 19.5 19C19.5 21.2 21.4 22.1 24 22.8C26.8 23.6 28.5 24.6 28.5 27C28.5 29.2 26.5 30.8 24 30.8C21.2 30.8 19.5 29.5 19.5 27.6" stroke="var(--ico-main)" stroke-width="2.8"/></svg></div>
+                <div class="tile-title">الإعدادات المالية</div>
+                <div class="tile-sub">سعر الصرف • إعادة التقييم • الإقفال</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openManageSub('staff')">
+                <div class="tile-icon sb-indigo"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="15" r="6.5" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber-dark)" stroke-width="2.8"/><path d="M10 39C10 31.8 16.2 27 24 27C31.8 27 38 31.8 38 39" fill="var(--ico-amber)" fill-opacity="0.15" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 27L21.5 33L24 38L26.5 33L24 27Z" fill="var(--ico-amber)" fill-opacity="0.3" stroke="var(--ico-amber-dark)" stroke-width="2.2"/></svg></div>
+                <div class="tile-title">إدارة الموظفين</div>
+                <div class="tile-sub">الحسابات • التفعيل • كلمات المرور</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openManageSub('branding')">
+                <div class="tile-icon sb-sky"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 16V8H34V16" fill="var(--ico-accent)" fill-opacity="0.2" stroke="var(--ico-dark)" stroke-width="2.6"/><rect x="7" y="16" width="34" height="16" rx="4" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><rect x="14" y="26" width="20" height="14" rx="2" fill="var(--card)" stroke="var(--ico-main)" stroke-width="2.6"/><circle cx="34" cy="21.5" r="1.8" fill="var(--ico-accent)"/></svg></div>
+                <div class="tile-title">هوية المحل والطباعة</div>
+                <div class="tile-sub">اسم المحل والعنوان وترويسة PDF</div>
+              </button>
+              <button type="button" class="rep-hub-tile" onclick="openManageSub('data')">
+                <div class="tile-icon sb-violet"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 34H35C39.2 34 42 31 42 27.2C42 23.8 39.6 21 36.2 20.5C35.2 14.5 30.1 10 24 10C17.4 10 12 15.2 11.8 21.8C8.4 22.5 6 25.4 6 28.8C6 31.8 9.2 34 14 34Z" fill="var(--ico-main)" fill-opacity="0.18" stroke="var(--ico-dark)" stroke-width="2.8"/><path d="M24 20V35M18.5 29.5L24 35L29.5 29.5" stroke="var(--ico-main)" stroke-width="2.8"/></svg></div>
+                <div class="tile-title">البيانات والأمان</div>
+                <div class="tile-sub">النسخ الاحتياطي • كلمة المرور</div>
+              </button>
+            </div>
           </div>
 
           <!-- 1) 🖨️ ترويسة الكشوفات والفواتير (PDF) -->
@@ -3741,9 +3804,15 @@
           <!-- 2) 👔 إدارة الموظفين -->
           <div id="manage-sub-staff" class="hidden">
             <div class="card">
-              <div class="card-title"><span>👔 إدارة موظفي المحل وكلمات المرور</span></div>
-              <div class="mb-2">
-                <label>إضافة موظف جديد (رقم الموبايل 10 خانات)</label>
+              <div class="card-title" style="flex-wrap:nowrap;">
+                <span>👔 موظفو المحل</span>
+                <button type="button" id="btn-toggle-add-emp" class="btn-primary btn-sm" style="flex-shrink:0;" onclick="toggleAddEmployeeDrawer()">➕ موظف جديد</button>
+              </div>
+              <div id="emp-add-drawer" class="inv-opt-drawer hidden mb-2">
+                <div class="inv-opt-drawer-hdr">
+                  <span class="font-bold text-sm" style="color:var(--secondary);">➕ إضافة موظف جديد (رقم الموبايل 10 خانات)</span>
+                  <button type="button" class="inv-drawer-close" onclick="toggleAddEmployeeDrawer(false)">طيّ ▴</button>
+                </div>
                 <div class="flex gap-1 flex-wrap">
                   <input type="text" id="emp-full-name" placeholder="اسم الموظف" style="flex:1;min-width:120px;" oninput="updateEmpUsernamePreview()" />
                   <input type="text" id="emp-username" dir="ltr" inputmode="numeric" maxlength="10" placeholder="رقم الموبايل (0912345678)" style="flex:1;min-width:130px;" oninput="sanitizeMobileInput(this); updateEmpUsernamePreview();" />
@@ -3771,7 +3840,8 @@
                 </div>
               </div>
 
-              <div class="table-wrap mt-2">
+              <div id="st-emp-feed" class="stmt-feed-wrap"></div>
+              <div class="table-wrap stmt-desktop-table mt-2">
                 <table>
                   <thead><tr><th>الموظف</th><th>اسم المستخدم</th><th>الحالة</th><th>إدارة الحساب وكلمة السر</th></tr></thead>
                   <tbody id="st-emp-tbody"></tbody>
@@ -3780,8 +3850,14 @@
             </div>
           </div>
 
-          <!-- 3) 💱 سعر الصرف وسياسة التسعير -->
-          <div id="manage-sub-rate" class="hidden">
+          <!-- 3) 💰 الإعدادات المالية الموحّدة (سعر الصرف • إعادة التقييم • الإقفال) -->
+          <div id="manage-sub-finance" class="hidden">
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="الإعدادات المالية">
+              <button type="button" id="mng-fin-tab-rate" class="cb-kind-btn active" onclick="setManageFinanceTab('rate')">💱 سعر الصرف</button>
+              <button type="button" id="mng-fin-tab-fx" class="cb-kind-btn" onclick="setManageFinanceTab('fx')">⚖️ إعادة التقييم</button>
+              <button type="button" id="mng-fin-tab-closing" class="cb-kind-btn" onclick="setManageFinanceTab('closing')">🔒 الإقفال</button>
+            </div>
+          <div id="manage-sub-rate">
             <div class="card">
               <div class="card-title"><span>💱 سعر الصرف وسياسة تسعير المحل</span></div>
               <div class="grid grid-3 grid-1-mob mb-2">
@@ -3929,8 +4005,15 @@
             </div>
           </div>
 
-          <!-- 6) 📦 النسخ الاحتياطي والاستعادة -->
-          <div id="manage-sub-backup" class="hidden">
+          </div>
+
+          <!-- 4) 🛡️ البيانات والأمان (النسخ الاحتياطي والاستعادة • كلمة المرور) -->
+          <div id="manage-sub-data" class="hidden">
+            <div class="cb-kind-tabs mb-2" role="group" aria-label="البيانات والأمان">
+              <button type="button" id="mng-data-tab-backup" class="cb-kind-btn active" onclick="setManageDataTab('backup')">📦 النسخ الاحتياطي</button>
+              <button type="button" id="mng-data-tab-security" class="cb-kind-btn" onclick="setManageDataTab('security')">🔑 الأمان وكلمة المرور</button>
+            </div>
+          <div id="manage-sub-backup">
             <div class="card" id="manage-backup-card">
               <div class="card-title"><span>📦 النسخ الاحتياطي واستعادة البيانات</span></div>
               <input type="file" id="inp-restore-backup-file" accept=".json,application/json" class="hidden" onchange="onRestoreBackupFileChosen(event)" />
@@ -3948,6 +4031,15 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <div id="manage-sub-security" class="hidden">
+            <div class="card">
+              <div class="card-title"><span>🔑 أمان الحساب وكلمة المرور</span></div>
+              <div class="text-sm text-muted mb-2">يمكنك تحديث كلمة مرور حسابك الشخصي في أي وقت لحماية بيانات المحل.</div>
+              <button type="button" class="btn-primary" style="width:100%;" onclick="openSelfPasswordModal()">🔑 تغيير كلمة مرور حسابي الآن</button>
+            </div>
+          </div>
           </div>
         </div>
         <!-- Dedicated Audit, Opening Balances & Reconciliation Section (Owner Only) -->
@@ -4653,7 +4745,8 @@
     </nav>
   </div>
 
-  <script src="app.js?v=74" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
+  <script>window.__appHtmlVersion = 75;</script>
+  <script src="app.js?v=75" onerror="window.__skyBootFailed && window.__skyBootFailed('network')"></script>
   <script>
     (function () {
       var shown = false;
