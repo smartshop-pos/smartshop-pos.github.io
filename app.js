@@ -4,7 +4,8 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 79;
+    const APP_VERSION_NUM = 80;
+    const APP_GUARD_VERSION = 2;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -649,7 +650,7 @@
       mode = 'confirm', title = 'تأكيد الإجراء', message = '', defaultValue = '', placeholder = 'اكتب السبب هنا...',
       okText = 'حسناً', cancelText = 'إلغاء', tone = 'info',
       showDate = false, defaultDate = '', minDate = '', maxDate = '', origDate = '', origLocked = false, lockDate = '',
-      dateLabel = '📅 تاريخ القيد العكسي', requireNonEmpty = false
+      dateLabel = '📅 تاريخ القيد العكسي', requireNonEmpty = false, hideCancel = false
     }) {
       return new Promise((resolve) => {
         const modal = document.getElementById('sky-dialog-modal');
@@ -674,6 +675,7 @@
         msgEl.textContent = message;
         okBtn.textContent = okText;
         cancelBtn.textContent = cancelText;
+        cancelBtn.classList.toggle('hidden', Boolean(hideCancel));
         okBtn.className = tone === 'danger' ? 'btn-danger' : 'btn-primary';
         okBtn.disabled = false;
 
@@ -739,6 +741,7 @@
 
         const cleanup = (val) => {
           modal.classList.add('hidden');
+          cancelBtn.classList.remove('hidden');
           okBtn.disabled = false;
           okBtn.onclick = null;
           cancelBtn.onclick = null;
@@ -825,8 +828,8 @@
       });
     }
 
-    // v77: حارس تاريخ الإلغاء العكسي (منقول من v200 — الافتراضي تاريخ المستند الأصلي + تنبيه اختلاف الشهر)
-    function skyPromptReversal(message, { title = 'تأكيد الإلغاء العكسي', origDate = '', okText = 'تنفيذ الإلغاء العكسي', tone = 'danger' } = {}) {
+    // v80: حارس تاريخ الإلغاء العكسي + مواءمة سياسة الفترة المقفلة (lock_date) برسالة واضحة بزر «فهمت»
+    async function skyPromptReversal(message, { title = 'تأكيد الإلغاء العكسي', origDate = '', okText = 'تنفيذ الإلغاء العكسي', tone = 'danger' } = {}) {
       const isOwner = me?.role === 'owner';
       const today = serverTodayStr || todayIso();
       const rawOrig = String(origDate || '').trim().slice(0, 10);
@@ -834,6 +837,21 @@
       const rawLock = String(storeCfg?.lock_date || '').trim().slice(0, 10);
       const lockDate = /^\d{4}-\d{2}-\d{2}$/.test(rawLock) ? rawLock : '';
       const origLocked = Boolean(cleanOrig && lockDate && cleanOrig <= lockDate);
+
+      if (origLocked && lockDate) {
+        await openSkyDialog({
+          mode: 'confirm',
+          title: '🔒 مستند ضمن فترة مالية مقفلة',
+          message: `تاريخ هذا المستند (${cleanOrig}) يقع ضمن فترة مالية مقفلة حتى (${lockDate})، ولا يمكن إلغاؤه عكسياً مباشرةً حفاظاً على تطابق أرباح الفترة المقفلة.
+
+للتصحيح: أدرج قيد تسوية أو مرتجع في الفترة المفتوحة، أو افتح قفل الفترة مؤقتاً من «الإدارة ← الإعدادات المالية ← الإقفال».`,
+          okText: 'فهمت',
+          tone: 'warn',
+          hideCancel: true
+        });
+        return null;
+      }
+
       const defaultDate = cleanOrig || today;
       const dateLabel = cleanOrig
         ? `📅 تاريخ الإلغاء العكسي (افتراضياً تاريخ المستند: ${cleanOrig})`
@@ -973,6 +991,66 @@
         else origSignal.addEventListener('abort', () => ctrl.abort(), { once: true });
       }
       return fetch(input, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    }
+
+    // تحميل احتياطي لمكتبة Supabase (المحلي أولاً ثم jsdelivr ثم unpkg) مع تسجيل المصدر في window.__sbSource
+    let __sbSdkLoadPromise = null;
+    function ensureSupabaseSdkLoaded() {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        if (!window.__sbSource) window.__sbSource = 'local';
+        return Promise.resolve(true);
+      }
+      if (__sbSdkLoadPromise) return __sbSdkLoadPromise;
+
+      const sources = [
+        { url: 'supabase.js?v=2.49.1', name: 'local' },
+        { url: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js', name: 'jsdelivr' },
+        { url: 'https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.js', name: 'unpkg' }
+      ];
+
+      __sbSdkLoadPromise = new Promise((resolve) => {
+        let idx = 0;
+        const tryNext = () => {
+          if (window.supabase && typeof window.supabase.createClient === 'function') {
+            resolve(true);
+            return;
+          }
+          if (idx >= sources.length) {
+            __sbSdkLoadPromise = null;
+            resolve(false);
+            return;
+          }
+          const srcObj = sources[idx++];
+          const sc = document.createElement('script');
+          sc.src = srcObj.url;
+          if (/^https:\/\//i.test(srcObj.url)) sc.crossOrigin = 'anonymous';
+          sc.async = true;
+          const timer = setTimeout(() => {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+              if (!window.__sbSource) window.__sbSource = srcObj.name;
+              resolve(true);
+            } else {
+              tryNext();
+            }
+          }, 9000);
+          sc.onload = () => {
+            clearTimeout(timer);
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+              window.__sbSource = srcObj.name;
+              resolve(true);
+            } else {
+              tryNext();
+            }
+          };
+          sc.onerror = () => {
+            clearTimeout(timer);
+            tryNext();
+          };
+          document.head.appendChild(sc);
+        };
+        tryNext();
+      });
+      return __sbSdkLoadPromise;
     }
 
     function initClient() {
@@ -1186,6 +1264,9 @@
         return false;
       }
       if (!initClient()) {
+        await ensureSupabaseSdkLoaded();
+      }
+      if (!initClient()) {
         const m = 'تعذّر تحميل مكتبة الاتصال بالخادم (Supabase) — تحقّق من الإنترنت ثم أعد تحميل الصفحة.';
         setLoginStatusMsg(m, 'error');
         toast(m, 'error');
@@ -1252,24 +1333,69 @@
     }
 
     async function enterApp(user) {
-      const profRes = await sb.from('user_profiles').select('*').eq('id', user.id).maybeSingle();
+      // فحص صارم لتطابق إصدار HTML مع app.js قبل إظهار أي شاشة
+      if (typeof checkStrictHtmlVersionAlignment === 'function' && !checkStrictHtmlVersionAlignment()) {
+        return;
+      }
+
+      let profRes = { data: null, error: null };
+      try {
+        profRes = await sb.from('user_profiles').select('*').eq('id', user.id).maybeSingle();
+      } catch (err) {
+        profRes = { data: null, error: err };
+      }
+
       if (profRes.error) {
-        const pm = 'تعذّر قراءة ملف المستخدم: ' + translateSystemErrorToArabic(profRes.error.message);
+        const isNet = isTransientNetworkError(profRes.error);
+        const pm = isNet
+          ? 'تعذّر الاتصال بالخادم حالياً — تم الحفاظ على جلستك، تحقّق من الإنترنت ثم أعد المحاولة.'
+          : ('تعذّر قراءة ملف المستخدم: ' + translateSystemErrorToArabic(profRes.error.message));
         setLoginStatusMsg(pm, 'error');
         toast(pm, 'error');
         if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
         return;
       }
+
       let prof = profRes.data;
       if (!prof) {
         // First-ever user becomes super_admin automatically
-        const { data: bootRes, error: bootErr } = await sb.rpc('rpc_bootstrap_super_admin', { p_full_name: 'مدير النظام' });
+        let bootRes = null, bootErr = null;
+        try {
+          const br = await sb.rpc('rpc_bootstrap_super_admin', { p_full_name: 'مدير النظام' });
+          bootRes = br?.data;
+          bootErr = br?.error;
+        } catch (err) {
+          bootErr = err;
+        }
+        if (bootErr && isTransientNetworkError(bootErr)) {
+          const nm = 'تعذّر إكمال التحقق من الحساب بسبب بطء أو انقطاع الاتصال — أعد المحاولة دون فقدان الجلسة.';
+          setLoginStatusMsg(nm, 'error');
+          toast(nm, 'error');
+          if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+          return;
+        }
         if (!bootErr && bootRes?.ok) {
-          const r2 = await sb.from('user_profiles').select('*').eq('id', user.id).maybeSingle();
+          let r2 = { data: null, error: null };
+          try {
+            r2 = await sb.from('user_profiles').select('*').eq('id', user.id).maybeSingle();
+          } catch (err) {
+            r2 = { data: null, error: err };
+          }
+          if (r2.error) {
+            const nm = isTransientNetworkError(r2.error)
+              ? 'تعذّر الاتصال بالخادم حالياً — تم الحفاظ على جلستك، أعد المحاولة بعد قليل.'
+              : ('تعذّر قراءة ملف المستخدم: ' + translateSystemErrorToArabic(r2.error.message));
+            setLoginStatusMsg(nm, 'error');
+            toast(nm, 'error');
+            if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+            return;
+          }
           prof = r2.data;
         }
       }
-      if (!prof || !prof.is_active) {
+
+      // لا نسجّل خروج المستخدم أبداً إلا إذا أكّد السيرفر صراحةً أن الحساب غير موجود أو is_active === false
+      if (!prof || prof.is_active === false) {
         const im = 'هذا الحساب غير مفعّل أو موقوف حالياً';
         setLoginStatusMsg(im, 'error');
         toast(im, 'error');
@@ -6337,9 +6463,24 @@
       });
     }
 
+    function isPartyStmtReversalRow(r) {
+      if (!r || r.isOpening) return false;
+      const st = String(r.source_type || '').toLowerCase();
+      const sub = String(r.sub_type || '').toLowerCase();
+      const ref = String(r.ref || '').trim();
+      const desc = String(r.desc || '').trim();
+      return Boolean(
+        r.is_reversal
+        || st === 'reversal'
+        || sub === 'reversal'
+        || /^(?:عكس|إلغاء)/.test(ref)
+        || /إلغاء عكسي|قيد عكسي/.test(desc)
+      );
+    }
+
     function openPtStmtRowDoc(idx) {
       const r = window.__ptStmtVisibleRows?.[idx];
-      if (!r || r.isOpening) return;
+      if (!r || r.isOpening || isPartyStmtReversalRow(r)) return;
       const pCurr = lastPartyStmtSummary?.pCurr || 'SYP';
       const amtTxt = r.is_cash_invoice ? fmtCurrVal(r.cash_total, r.invoice_currency || pCurr) : (r.debit > 0.0005 ? fmtCurrVal(r.debit, pCurr) : fmtCurrVal(r.credit, pCurr));
       openStatementSourceDocument(r.ref, r.source_type, r.sub_type, r.invoice_id || null, {
@@ -12919,6 +13060,7 @@
           inv_credit_amount: r.inv_credit_amount ?? null,
           is_cash_invoice: Boolean(r.is_cash_invoice),
           cash_total: Number(r.cash_total ?? 0),
+          is_reversal: Boolean(r.is_reversal || String(r.source_type || '').toLowerCase() === 'reversal' || String(r.sub_type || '').toLowerCase() === 'reversal'),
           invoice_currency: r.invoice_currency || pCurr,
           invoice_details: r.invoice_details || null
         });
@@ -13007,10 +13149,12 @@
 
       const desktopParts = [];
       ordered.forEach((r, idx) => {
+        const isRevRow = isPartyStmtReversalRow(r);
+        const revBadge = isRevRow ? ' <span class="badge-rev-stmt">↩️ إلغاء عكسي</span>' : '';
         const cashTag = r.is_cash_invoice ? ` <span class="badge badge-info">💵 نقدية مسدّدة (${fmtCurrVal(r.cash_total, r.invoice_currency || pCurr)})</span>` : '';
-        const isLazyOpen = Boolean(!partyStmtDetailed && r.invoice_id && expandedStmtInvoiceIds.has(r.invoice_id));
-        const canOpen = !r.isOpening && (Boolean(r.invoice_id) || (r.ref && r.ref !== '—'));
-        const lazyBtn = (!partyStmtDetailed && r.invoice_id)
+        const isLazyOpen = Boolean(!partyStmtDetailed && !isRevRow && r.invoice_id && expandedStmtInvoiceIds.has(r.invoice_id));
+        const canOpen = !r.isOpening && !isRevRow && (Boolean(r.invoice_id) || (r.ref && r.ref !== '—'));
+        const lazyBtn = (!partyStmtDetailed && !isRevRow && r.invoice_id)
           ? `<button type="button" class="stmt-lazy-btn ${isLazyOpen ? 'is-open' : ''}" onclick="event.stopPropagation(); toggleLazyStmtInvoice(${r.invoice_id})">${isLazyOpen ? '▾ إخفاء البنود' : '▸ عرض البنود'}</button>`
           : '';
         const openDocBtn = canOpen
@@ -13021,7 +13165,7 @@
           <tr class="${canOpen ? 'stmt-doc-row' : ''}" ${canOpen ? `onclick="openPtStmtRowDoc(${idx})"` : ''}>
             <td class="num text-xs">${formatDateTime24Html(r.date, r.created_at)}</td>
             <td class="num font-bold">${escapeHtml(r.ref)}</td>
-            <td>${escapeHtml(r.desc)}${cashTag}${r.note ? `<div class="text-xs text-muted">${escapeHtml(r.note)}</div>` : ''}${inlineActs}</td>
+            <td>${escapeHtml(r.desc)}${revBadge}${cashTag}${r.note ? `<div class="text-xs text-muted">${escapeHtml(r.note)}</div>` : ''}${inlineActs}</td>
             <td class="num" style="color:var(--danger);">${r.debit > 0.0005 ? fmtCurrVal(r.debit, pCurr) : '—'}</td>
             <td class="num" style="color:var(--pos-strong);">${r.credit > 0.0005 ? fmtCurrVal(r.credit, pCurr) : '—'}</td>
             <td class="num font-bold">${fmtCurrVal(r.balance, pCurr)}</td>
@@ -13036,8 +13180,10 @@
 
       if (feed) {
         feed.innerHTML = ordered.map((r, idx) => {
+          const isRevRow = isPartyStmtReversalRow(r);
+          const revBadge = isRevRow ? ' <span class="badge-rev-stmt">↩️ إلغاء عكسي</span>' : '';
           const isAmber = !r.isOpening && !r.is_cash_invoice && (
-            r.source_type === 'reversal' ||
+            isRevRow ||
             ['payment_discount', 'sale_return', 'purchase_return', 'bad_debt'].includes(r.sub_type)
           );
           const tone = (r.isOpening || r.is_cash_invoice) ? 'tone-sky' : (isAmber ? 'tone-amber' : (r.debit > 0.0005 ? 'tone-red' : 'tone-green'));
@@ -13047,19 +13193,19 @@
           else if (r.is_cash_invoice) amtTxt = `💵 ${fmtCurrVal(r.cash_total, r.invoice_currency || pCurr)}`;
           else if (r.debit > 0.0005) amtTxt = `عليه ${fmtCurrVal(r.debit, pCurr)}`;
           else amtTxt = `له ${fmtCurrVal(r.credit, pCurr)}`;
-          const canOpen = !r.isOpening && (Boolean(r.invoice_id) || (r.ref && r.ref !== '—'));
-          const isLazyOpen = Boolean(!partyStmtDetailed && r.invoice_id && expandedStmtInvoiceIds.has(r.invoice_id));
-          const lazyBtn = (!partyStmtDetailed && r.invoice_id)
+          const canOpen = !r.isOpening && !isRevRow && (Boolean(r.invoice_id) || (r.ref && r.ref !== '—'));
+          const isLazyOpen = Boolean(!partyStmtDetailed && !isRevRow && r.invoice_id && expandedStmtInvoiceIds.has(r.invoice_id));
+          const lazyBtn = (!partyStmtDetailed && !isRevRow && r.invoice_id)
             ? `<button type="button" class="stmt-lazy-btn ${isLazyOpen ? 'is-open' : ''}" onclick="event.stopPropagation(); toggleLazyStmtInvoice(${r.invoice_id})">${isLazyOpen ? '▾ إخفاء البنود' : '▸ عرض البنود'}</button>`
             : '';
           const openDocBtn = canOpen
             ? `<button type="button" class="doc-open-chip" onclick="event.stopPropagation(); openPtStmtRowDoc(${idx})">📄 المستند</button>`
             : '';
-          const miniHtml = getExpandedReceiptHtml(r);
+          const miniHtml = isRevRow ? '' : getExpandedReceiptHtml(r);
           return `
             <div class="bank-card ${tone} ${canOpen ? 'is-clickable' : ''}" ${canOpen ? `onclick="openPtStmtRowDoc(${idx})"` : ''}>
               <div class="bank-card-top">
-                <div class="bank-card-desc">${escapeHtml(r.desc)}${r.is_cash_invoice ? ' <span class="badge badge-info">نقدية مسدّدة</span>' : ''}${r.note ? `<div class="text-xs text-muted" style="font-weight:600;margin-top:2px;">${escapeHtml(r.note)}</div>` : ''}</div>
+                <div class="bank-card-desc">${escapeHtml(r.desc)}${revBadge}${r.is_cash_invoice ? ' <span class="badge badge-info">نقدية مسدّدة</span>' : ''}${r.note ? `<div class="text-xs text-muted" style="font-weight:600;margin-top:2px;">${escapeHtml(r.note)}</div>` : ''}</div>
                 <div class="bank-card-amt num ${amtCls}">${amtTxt}</div>
               </div>
               <div class="bank-card-mid">
@@ -13153,12 +13299,13 @@
 
         movementsAsc.forEach(r => {
           const dateOnly = String(r.date || '').slice(0, 10) || '—';
+          const revPdfTag = isPartyStmtReversalRow(r) ? ' <span style="font-size:10.5px;color:#92400e;font-weight:800;">[إلغاء عكسي]</span>' : '';
           const cashTag = r.is_cash_invoice ? ` <span style="font-size:10.5px;color:#0369a1;font-weight:700;">[نقدية مسدّدة: ${escapeHtml(fmtSupplierPdfAmount(r.cash_total, r.invoice_currency || pCurr))}]</span>` : '';
           const noteHtml = r.note ? `<div class="ps-pdf-note">${escapeHtml(r.note)}</div>` : '';
           rowsParts.push(`
             <tr>
               <td class="num">${escapeHtml(dateOnly)}</td>
-              <td class="col-desc"><div>${escapeHtml(r.desc)}${cashTag}</div>${noteHtml}</td>
+              <td class="col-desc"><div>${escapeHtml(r.desc)}${revPdfTag}${cashTag}</div>${noteHtml}</td>
               <td class="num">${r.debit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.debit, pCurr)) : '—'}</td>
               <td class="num">${r.credit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.credit, pCurr)) : '—'}</td>
               <td class="num"><strong>${escapeHtml(fmtSupplierPdfBalance(r.balance, pCurr))}</strong></td>
@@ -13232,12 +13379,13 @@
 
       movementsAsc.forEach(r => {
         const dateOnly = String(r.date || '').slice(0, 10) || '—';
+        const revPdfTag = isPartyStmtReversalRow(r) ? ' <span style="font-size:10.5px;color:#92400e;font-weight:800;">[إلغاء عكسي]</span>' : '';
         const cashTag = r.is_cash_invoice ? ` <span style="font-size:10.5px;color:#0369a1;font-weight:700;">[نقدية مسدّدة: ${escapeHtml(fmtSupplierPdfAmount(r.cash_total, r.invoice_currency || pCurr))}]</span>` : '';
         const noteHtml = r.note ? `<div class="ps-pdf-note">${escapeHtml(r.note)}</div>` : '';
         rowsParts.push(`
           <tr>
             <td class="num">${escapeHtml(dateOnly)}</td>
-            <td class="col-desc"><div>${escapeHtml(r.desc)}${cashTag}</div>${noteHtml}</td>
+            <td class="col-desc"><div>${escapeHtml(r.desc)}${revPdfTag}${cashTag}</div>${noteHtml}</td>
             <td class="num">${r.debit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.debit, pCurr)) : '—'}</td>
             <td class="num">${r.credit > 0.0005 ? escapeHtml(fmtSupplierPdfAmount(r.credit, pCurr)) : '—'}</td>
             <td class="num"><strong>${escapeHtml(fmtCustomerPdfBalance(r.balance, pCurr))}</strong></td>
@@ -19182,23 +19330,39 @@
       }
     } catch {}
 
-    const __htmlVerMismatch = (typeof window.__appHtmlVersion === 'number' && window.__appHtmlVersion !== APP_VERSION_NUM);
-    if (__htmlVerMismatch) {
-      if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
-      showVersionMismatchLockModal(`إصدار الصفحة (v${window.__appHtmlVersion}) لا يطابق الكود البرمجي (v${APP_VERSION_NUM}).`);
+    // v80: حارس صارم لتطابق إصدار الصفحة المخزّنة مع app.js (يكتشف حتى صفحات HTML القديمة بلا وسم إصدار)
+    function checkStrictHtmlVersionAlignment() {
+      const htmlVer = Number(window.__appHtmlVersion || 0);
+      const guardVer = Number(window.__appGuardVersion || 0);
+      if (htmlVer !== APP_VERSION_NUM || guardVer < APP_GUARD_VERSION) {
+        if (typeof window.__hideBootSplash === 'function') window.__hideBootSplash();
+        const detail = htmlVer > 0
+          ? `إصدار الصفحة المخزّنة (v${htmlVer}) لا يطابق الكود البرمجي (v${APP_VERSION_NUM}).`
+          : `الصفحة المفتوحة من نسخة قديمة مخزّنة في المتصفح ولا تطابق الإصدار الحالي (v${APP_VERSION_NUM}).`;
+        showVersionMismatchLockModal(detail);
+        return false;
+      }
+      return true;
     }
 
-    if (typeof initSessionKeepAlive === 'function') initSessionKeepAlive();
-    if (typeof syncAppVersionUi === 'function') syncAppVersionUi();
-    if (typeof scheduleHtml2CanvasBackgroundPreload === 'function') scheduleHtml2CanvasBackgroundPreload();
+    const __htmlVerAligned = checkStrictHtmlVersionAlignment();
+
+    if (__htmlVerAligned) {
+      if (typeof initSessionKeepAlive === 'function') initSessionKeepAlive();
+      if (typeof syncAppVersionUi === 'function') syncAppVersionUi();
+      if (typeof scheduleHtml2CanvasBackgroundPreload === 'function') scheduleHtml2CanvasBackgroundPreload();
+    }
 
     // Auto-login if saved
     (async function autoBoot() {
-      if (__htmlVerMismatch) return;
+      if (!checkStrictHtmlVersionAlignment()) return;
       try {
         localStorage.removeItem('sky_pos_pass');
         const su = localStorage.getItem('sky_pos_user');
         if (su) document.getElementById('login-email').value = su;
+        if (!initClient()) {
+          await ensureSupabaseSdkLoaded();
+        }
         if (initClient()) {
           const { data: { session } } = await sb.auth.getSession();
           if (session?.user) {

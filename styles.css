@@ -6768,3 +6768,24 @@
       border-color: #7f2b3c;
       color: #fca5a5;
     }
+
+    /* === v80: Reversal Badge in Party Statement (UI & Editorial A4 PDF) === */
+    .badge-rev-stmt {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    body.theme-dark .badge-rev-stmt {
+      background: #332611;
+      color: #fcd34d;
+      border-color: #7c581c;
+    }
