@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 78;
+    const APP_VERSION_NUM = 79;
 
     let sb = null;
     let me = null; // user_profiles row
@@ -1332,7 +1332,9 @@
         document.getElementById('super-admin-view').classList.remove('hidden');
         document.getElementById('store-workspace-view').classList.add('hidden');
         document.getElementById('store-bottom-nav')?.classList.add('hidden');
-        document.getElementById('hdr-title').textContent = 'SMART SHOP POS — إدارة المحلات';
+        document.getElementById('sup-bottom-nav')?.classList.remove('hidden');
+        document.getElementById('hdr-title').textContent = 'إدارة النظام';
+        syncSupAdminAccountBanner();
         document.getElementById('hdr-lbl-1').textContent = '🏪 إجمالي المحلات';
         document.getElementById('hdr-lbl-2').textContent = '✅ المحلات الفعّالة';
         document.getElementById('hdr-lbl-3').textContent = '🌐 وضع النظام';
@@ -1342,6 +1344,7 @@
       } else {
         document.getElementById('super-admin-view').classList.add('hidden');
         document.getElementById('store-workspace-view').classList.remove('hidden');
+        document.getElementById('sup-bottom-nav')?.classList.add('hidden');
         document.getElementById('store-bottom-nav')?.classList.remove('hidden');
         const isOwner = me.role === 'owner';
         document.body.classList.toggle('role-employee', !isOwner);
@@ -1516,19 +1519,58 @@
       else pSel.value = 'hybrid';
     }
 
+    let lastCreatedStorePhone = '';
+    let activeSupManageTab = 'renew';
+    let activeSupSettingsTab = 'core';
+
     function setCreateExpiryDays(days) {
+      const el = document.getElementById('sup-store-expiry');
+      const planSel = document.getElementById('sup-store-plan');
+      if (Number(days) <= 0) {
+        if (el) el.value = '';
+        if (planSel) planSel.value = 'lifetime';
+        return;
+      }
       const base = (serverTodayStr || todayIso()).split('-').map(Number);
       const d = new Date(base[0], (base[1] || 1) - 1, base[2] || 1);
       d.setDate(d.getDate() + Number(days || 30));
       const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const el = document.getElementById('sup-store-expiry');
       if (el) el.value = iso;
-      const planSel = document.getElementById('sup-store-plan');
       if (planSel) {
         if (days <= 14) planSel.value = 'trial';
         else if (days >= 360) planSel.value = 'yearly';
+        else if (days >= 85) planSel.value = 'quarterly';
         else planSel.value = 'monthly';
       }
+    }
+
+    function onSupCreatePlanChange() {
+      const plan = document.getElementById('sup-store-plan')?.value || 'monthly';
+      if (plan === 'lifetime') {
+        const el = document.getElementById('sup-store-expiry');
+        if (el) el.value = '';
+      } else if (plan === 'trial') {
+        setCreateExpiryDays(7);
+      } else if (plan === 'quarterly') {
+        setCreateExpiryDays(90);
+      } else if (plan === 'yearly') {
+        setCreateExpiryDays(365);
+      } else if (plan === 'monthly' && !document.getElementById('sup-store-expiry')?.value) {
+        setCreateExpiryDays(30);
+      }
+    }
+
+    function generateSupOwnerPassword(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let pw = '';
+      for (let i = 0; i < 8; i++) {
+        pw += chars[Math.floor(Math.random() * chars.length)];
+      }
+      inp.value = pw;
+      inp.type = 'text';
+      toast(`تم توليد كلمة مرور: ${pw} ✓`, 'info');
     }
 
     function showForgotPasswordHelp() {
@@ -1637,6 +1679,37 @@
       }
     }
 
+    function syncSupAdminAccountBanner() {
+      const nEl = document.getElementById('sup-acc-name');
+      if (nEl) nEl.textContent = me?.full_name || 'مدير النظام';
+      const isDark = document.body.classList.contains('theme-dark');
+      const tBtn = document.getElementById('btn-sup-theme');
+      if (tBtn) tBtn.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+    }
+
+    function syncSupBottomNavActive(sec) {
+      const key = ['hub', 'list', 'payments', 'settings'].includes(sec) ? sec : (sec === 'create' ? 'list' : 'hub');
+      ['hub', 'list', 'payments', 'settings'].forEach(k => {
+        document.getElementById('sup-bnav-' + k)?.classList.toggle('active', k === key);
+      });
+    }
+
+    function setSupManageTab(tab) {
+      activeSupManageTab = (tab === 'edit') ? 'edit' : 'renew';
+      document.getElementById('sup-mng-tab-renew')?.classList.toggle('active', activeSupManageTab === 'renew');
+      document.getElementById('sup-mng-tab-edit')?.classList.toggle('active', activeSupManageTab === 'edit');
+      document.getElementById('sup-mng-pane-renew')?.classList.toggle('hidden', activeSupManageTab !== 'renew');
+      document.getElementById('sup-mng-pane-edit')?.classList.toggle('hidden', activeSupManageTab !== 'edit');
+    }
+
+    function setSupSettingsTab(tab) {
+      activeSupSettingsTab = (tab === 'theme') ? 'theme' : 'core';
+      document.getElementById('sup-set-tab-core')?.classList.toggle('active', activeSupSettingsTab === 'core');
+      document.getElementById('sup-set-tab-theme')?.classList.toggle('active', activeSupSettingsTab === 'theme');
+      document.getElementById('sup-set-pane-core')?.classList.toggle('hidden', activeSupSettingsTab !== 'core');
+      document.getElementById('sup-set-pane-theme')?.classList.toggle('hidden', activeSupSettingsTab !== 'theme');
+    }
+
     function applySuperRoute(st) {
       const sec = st?.sec || 'hub';
       activeSupSec = sec;
@@ -1644,27 +1717,32 @@
       const barEl = document.getElementById('sup-sub-bar');
       const titleEl = document.getElementById('sup-sub-title');
       document.querySelectorAll('.sup-panel').forEach(p => p.classList.add('hidden'));
+      syncSupBottomNavActive(sec);
 
       if (sec === 'hub') {
         hubEl?.classList.remove('hidden');
         barEl?.classList.add('hidden');
-        if (titleEl) titleEl.textContent = 'إدارة المحلات';
+        if (titleEl) titleEl.textContent = 'إدارة النظام';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
       hubEl?.classList.add('hidden');
       barEl?.classList.remove('hidden');
       const titles = {
-        create: '➕ إضافة محل جديد وحساب مالكه',
+        create: '➕ إضافة محل جديد ومالكه',
         list: '🏪 سجل المحلات وإدارتها',
-        settings: '⚙️ إعدادات النظام العامة'
+        payments: '💳 الاشتراكات والتحصيلات',
+        settings: '⚙️ إعدادات النظام'
       };
-      if (titleEl) titleEl.textContent = st?.title || titles[sec] || 'إدارة المحلات';
+      if (titleEl) titleEl.textContent = st?.title || titles[sec] || 'إدارة النظام';
       document.getElementById('sup-sec-' + sec)?.classList.remove('hidden');
       if (sec === 'list') {
         renderSuperStoresTable();
+      } else if (sec === 'payments') {
         renderSuperPaymentsTable();
       } else if (sec === 'settings') {
+        syncSupAdminAccountBanner();
         syncAppVersionUi();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1675,6 +1753,8 @@
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      const pwEl = document.getElementById('sup-owner-pass');
+      if (pwEl) pwEl.type = 'password';
       const biz = document.getElementById('sup-store-biz');
       if (biz) biz.value = 'grocery';
       onSupCreateBizChange();
@@ -1684,9 +1764,23 @@
     }
 
     function openSupSub(sec, fromPop = false) {
-      if (sec === 'create') resetSuperCreateStoreForm();
-      applySuperRoute({ sec });
-      if (!fromPop) pushAppHistoryState({ sec: 'sup_' + sec, supSec: sec });
+      const next = ['hub', 'create', 'list', 'payments', 'settings'].includes(sec) ? sec : 'hub';
+      if (next === 'create') resetSuperCreateStoreForm();
+      applySuperRoute({ sec: next });
+      if (!fromPop && next !== 'hub') pushAppHistoryState({ sec: 'sup_' + next, supSec: next });
+    }
+
+    function openSupStoresWithFilter(fltKey) {
+      const sel = document.getElementById('sup-list-filter');
+      if (sel) sel.value = fltKey || 'all';
+      openSupSub('list');
+      renderSuperStoresTable();
+    }
+
+    function setSupStoresFilter(fltKey) {
+      const sel = document.getElementById('sup-list-filter');
+      if (sel) sel.value = fltKey || 'all';
+      renderSuperStoresTable();
     }
 
     function supGoBack() {
@@ -1708,10 +1802,57 @@
       }
     }
 
+    function sendLastCreatedStoreWhatsApp() {
+      if (!lastCreatedStoreCreds) return;
+      const waDigits = formatWhatsAppDigits(lastCreatedStorePhone);
+      const appUrl = (window.location.origin && window.location.origin.startsWith('http'))
+        ? (window.location.origin + window.location.pathname)
+        : 'https://smartshop-pos.github.io/';
+      const msg = `مرحباً بك في نظام إدارة المحلات ✅\n${lastCreatedStoreCreds}\nرابط الدخول: ${appUrl}`;
+      const url = waDigits
+        ? `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function openStoreOwnerWhatsApp(storeId) {
+      const s = storesList.find(x => Number(x.id) === Number(storeId));
+      if (!s) return;
+      const rawPhone = (s.owner_username && s.owner_username !== '—') ? s.owner_username : (s.phone || '');
+      const waDigits = formatWhatsAppDigits(rawPhone);
+      if (!waDigits) { toast('لا يوجد رقم هاتف مسجّل لهذا المالك', 'error'); return; }
+      const subSt = getStoreSubState(s);
+      const expStr = s.expires_at ? String(s.expires_at).slice(0, 10) : '';
+      let msg = `مرحباً أستاذ ${s.owner_name || ''} (محل ${s.name})، `;
+      if (subSt === 'expired') {
+        msg += `نود تذكيركم بأن اشتراك المحل قد انتهى بتاريخ ${expStr}. يرجى التواصل للتجديد ومتابعة العمل.`;
+      } else if (subSt === 'grace' || (subSt === 'active' && s.days_remaining != null && Number(s.days_remaining) <= 5)) {
+        msg += `نود تذكيركم بقرب انتهاء اشتراك المحل بتاريخ ${expStr}.`;
+      } else {
+        msg += `نتمنى لكم عملاً موفقاً، نحن جاهزون لأي مساعدة فنية.`;
+      }
+      window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function getStoreSubState(s) {
+      const todayStr = serverTodayStr || todayIso();
+      return s.subscription_state || (!s.is_active ? 'inactive' : (s.expires_at && String(s.expires_at).slice(0, 10) < todayStr ? 'expired' : 'active'));
+    }
+
+    function populateSuperPayStoreFilter() {
+      const sel = document.getElementById('sup-pay-store-filter');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- كل المحلات --</option>' + storesList.map(s =>
+        `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.code)})</option>`
+      ).join('');
+      if (prev && storesList.some(s => String(s.id) === String(prev))) sel.value = prev;
+    }
+
     async function loadSuperAdmin() {
       const [listRes, payRes, snRes] = await Promise.all([
         sb.rpc('rpc_super_list_stores'),
-        sb.rpc('rpc_super_list_subscription_payments', { p_store_id: null, p_limit: 50 }).then(r => r).catch(() => ({ data: { rows: [] }, error: null })),
+        sb.rpc('rpc_super_list_subscription_payments', { p_store_id: null, p_limit: 120 }).then(r => r).catch(() => ({ data: { rows: [] }, error: null })),
         sb.rpc('rpc_get_season_theme').then(r => r).catch(() => ({ data: null, error: null }))
       ]);
       if (!snRes?.error && snRes?.data?.season_theme != null && typeof applySeasonTheme === 'function') {
@@ -1732,9 +1873,22 @@
       setFormattedNumInput('sup-min-ver', gc.min_app_version || 1);
       const spInp = document.getElementById('sup-support-phone');
       if (spInp) spInp.value = gc.support_phone || '';
-      document.getElementById('btn-sup-toggle-maint').textContent = globalMaintEnabled ? '✅ إيقاف وضع الصيانة العام' : '🔒 تفعيل وضع الصيانة العام';
+      document.getElementById('btn-sup-toggle-maint').textContent = globalMaintEnabled ? '✅ إيقاف وضع الصيانة' : '🔒 تفعيل وضع الصيانة';
 
-      const activeCnt = storesList.filter(s => (s.subscription_state || (s.is_active ? 'active' : 'inactive')) === 'active').length;
+      let activeCnt = 0, attentionCnt = 0, mrrUsd = 0;
+      storesList.forEach(s => {
+        const st = getStoreSubState(s);
+        const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
+        if (st === 'active') {
+          activeCnt++;
+          mrrUsd += Math.max(0, Number(s.monthly_fee_usd || 0));
+          if (daysRem != null && daysRem >= 0 && daysRem <= 5) attentionCnt++;
+        } else if (st === 'grace' || st === 'expired') {
+          attentionCnt++;
+        }
+      });
+      const totPayUsd = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+
       document.getElementById('super-stores-count').textContent = `${fmt(storesList.length, 0)} محل`;
       const hubBadge = document.getElementById('sup-hub-badge');
       if (hubBadge) hubBadge.textContent = fmt(storesList.length, 0);
@@ -1742,105 +1896,319 @@
       document.getElementById('hdr-val-2').textContent = fmt(activeCnt, 0);
       document.getElementById('hdr-val-3').textContent = globalMaintEnabled ? 'صيانة' : 'نشط';
 
+      const kAct = document.getElementById('sup-kpi-active');
+      const kAtt = document.getElementById('sup-kpi-attention');
+      const kMrr = document.getElementById('sup-kpi-mrr');
+      const kCol = document.getElementById('sup-kpi-collected');
+      if (kAct) kAct.textContent = fmt(activeCnt, 0);
+      if (kAtt) kAtt.textContent = fmt(attentionCnt, 0);
+      if (kMrr) kMrr.innerHTML = fmtUsdHtml(mrrUsd, 0);
+      if (kCol) kCol.innerHTML = fmtUsdHtml(totPayUsd, 2);
+
+      populateSuperPayStoreFilter();
+      syncSupAdminAccountBanner();
       renderSuperStoresTable();
       renderSuperPaymentsTable();
     }
 
     function renderSuperStoresTable() {
       const tb = document.getElementById('sup-stores-tbody');
+      const feed = document.getElementById('sup-stores-feed');
       if (!tb) return;
-      const q = (document.getElementById('sup-list-search')?.value || '').trim().toLowerCase();
+      const q = normalizeSearchArabic(document.getElementById('sup-list-search')?.value || '');
       const flt = document.getElementById('sup-list-filter')?.value || 'all';
-      const todayStr = serverTodayStr || todayIso();
 
-      const filtered = storesList.filter(s => {
-        const subSt = s.subscription_state || (!s.is_active ? 'inactive' : (s.expires_at && String(s.expires_at).slice(0, 10) < todayStr ? 'expired' : 'active'));
-        const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
-        if (flt === 'active' && subSt !== 'active') return false;
-        if (flt === 'grace' && subSt !== 'grace') return false;
-        if (flt === 'soon' && !(subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5)) return false;
-        if (flt === 'expired' && subSt !== 'expired') return false;
-        if (flt === 'inactive' && subSt !== 'inactive') return false;
+      const counts = { all: 0, active: 0, soon: 0, grace: 0, expired: 0, inactive: 0 };
+      const matchedQuery = storesList.filter(s => {
         if (q) {
-          const hay = `${s.code || ''} ${s.name || ''} ${s.owner_name || ''} ${s.owner_username || ''}`.toLowerCase();
+          const hay = normalizeSearchArabic(`${s.code || ''} ${s.name || ''} ${s.owner_name || ''} ${s.owner_username || ''}`);
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
+      matchedQuery.forEach(s => {
+        const st = getStoreSubState(s);
+        const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
+        counts.all++;
+        if (st === 'active') {
+          counts.active++;
+          if (daysRem != null && daysRem >= 0 && daysRem <= 5) counts.soon++;
+        } else if (st === 'grace') counts.grace++;
+        else if (st === 'expired') counts.expired++;
+        else if (st === 'inactive') counts.inactive++;
+      });
+
+      const chipMap = {
+        all: `الكل (${fmt(counts.all, 0)})`,
+        active: `✅ فعّال (${fmt(counts.active, 0)})`,
+        soon: `⏳ قارب الانتهاء (${fmt(counts.soon, 0)})`,
+        grace: `🟡 سماح (${fmt(counts.grace, 0)})`,
+        expired: `🔴 منتهي (${fmt(counts.expired, 0)})`,
+        inactive: `⏸ موقوف (${fmt(counts.inactive, 0)})`
+      };
+      Object.keys(chipMap).forEach(k => {
+        const el = document.getElementById('sup-chip-' + k);
+        if (el) {
+          el.textContent = chipMap[k];
+          el.classList.toggle('active', flt === k);
+        }
+      });
+
+      const filtered = matchedQuery.filter(s => {
+        const subSt = getStoreSubState(s);
+        const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
+        if (flt === 'active') return subSt === 'active';
+        if (flt === 'grace') return subSt === 'grace';
+        if (flt === 'soon') return subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5;
+        if (flt === 'expired') return subSt === 'expired';
+        if (flt === 'inactive') return subSt === 'inactive';
+        if (flt === 'attention') return subSt === 'grace' || subSt === 'expired' || (subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5);
+        return true;
+      });
+
+      const cntBdg = document.getElementById('super-stores-count');
+      if (cntBdg) cntBdg.textContent = `${fmt(filtered.length, 0)} محل`;
+
       if (!filtered.length) {
         tb.innerHTML = '<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد محلات مطابقة للبحث أو التصفية</td></tr>';
+        if (feed) feed.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد محلات مطابقة للبحث أو التصفية</div>';
         return;
       }
 
-      tb.innerHTML = filtered.map(s => {
-        const subSt = s.subscription_state || (!s.is_active ? 'inactive' : (s.expires_at && String(s.expires_at).slice(0, 10) < todayStr ? 'expired' : 'active'));
+      const cardsHtml = [];
+      const rowsHtml = [];
+
+      filtered.forEach(s => {
+        const subSt = getStoreSubState(s);
         const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
+        const isSoon = (subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5);
         let expLabel = s.expires_at ? String(s.expires_at).slice(0, 10) : 'مفتوح';
         if (s.expires_at && daysRem != null) {
-          expLabel += daysRem >= 0 ? ` (${daysRem} ي)` : ` (متأخر ${Math.abs(daysRem)} ي)`;
+          expLabel += daysRem >= 0 ? ` (${fmt(daysRem, 0)} ي)` : ` (متأخر ${fmt(Math.abs(daysRem), 0)} ي)`;
         }
         if (Number(s.monthly_fee_usd || 0) > 0) expLabel += ` • $${fmt(s.monthly_fee_usd, 0)}`;
 
-        const stBadge = subSt === 'inactive'
-          ? '<span class="badge badge-danger">موقوف</span>'
-          : subSt === 'expired'
-            ? '<span class="badge badge-danger">منتهي</span>'
-            : subSt === 'grace'
-              ? '<span class="badge badge-warning">فترة سماح</span>'
-              : '<span class="badge badge-info">فعّال</span>';
+        const stTxt = subSt === 'inactive' ? 'موقوف'
+          : subSt === 'expired' ? 'منتهي'
+          : subSt === 'grace' ? 'فترة سماح'
+          : isSoon ? 'قارب الانتهاء' : 'فعّال';
+        const stBadgeCls = (subSt === 'inactive' || subSt === 'expired') ? 'badge-danger'
+          : (subSt === 'grace' || isSoon) ? 'badge-warning' : 'badge-info';
+        const toneCls = (subSt === 'inactive' || subSt === 'expired') ? 'tone-out'
+          : (subSt === 'grace' || isSoon) ? 'tone-low' : 'tone-ok';
+        const pillCls = (subSt === 'inactive' || subSt === 'expired') ? 'is-out'
+          : (subSt === 'grace' || isSoon) ? 'is-low' : 'is-ok';
 
         const bizTxt = BIZ_LABELS[s.business_type] || '🛒 بقالية';
-        return `
+        const rawPhone = (s.owner_username && s.owner_username !== '—') ? s.owner_username : (s.phone || '');
+        const cleanTel = normalizeDigits(rawPhone).replace(/[^0-9+]/g, '');
+
+        cardsHtml.push(`
+          <div class="itm-row-card ${toneCls}">
+            <div class="itm-row-l1">
+              <div class="itm-row-title-wrap">
+                <div class="itm-row-name">${escapeHtml(s.name)} <span class="badge badge-gray num" style="font-size:10.5px;">${escapeHtml(s.code)}</span></div>
+                <div class="itm-row-sub">${escapeHtml(bizTxt)} • 👤 ${escapeHtml(s.owner_name || '—')}${rawPhone ? ` <span class="num" dir="ltr">(${escapeHtml(rawPhone)})</span>` : ''}</div>
+              </div>
+              <span class="itm-stock-pill ${pillCls}">${stTxt}</span>
+            </div>
+            <div class="itm-row-l2">
+              <div class="itm-pills-grp">
+                <span class="itm-price-pill"><span class="pl-k">الاشتراك</span><span class="num">${escapeHtml(expLabel)}</span></span>
+                <span class="itm-price-pill is-wh"><span class="pl-k">المواد/الفواتير</span><span class="num">${fmt(s.items_count, 0)} / ${fmt(s.invoices_count, 0)}</span></span>
+              </div>
+            </div>
+            <div class="sup-store-acts">
+              <button type="button" class="sup-act-btn is-primary" style="flex:1;" onclick="openSupManageStore(${s.id})">⚙️ إدارة وتجديد</button>
+              ${cleanTel ? `<button type="button" class="sup-act-btn is-wa" onclick="openStoreOwnerWhatsApp(${s.id})" title="مراسلة المالك واتساب">💬 واتساب</button>` : ''}
+              ${cleanTel ? `<a href="tel:${escapeHtml(cleanTel)}" class="sup-act-btn" title="اتصال هاتفي">📞</a>` : ''}
+              <button type="button" class="sup-act-btn ${s.is_active ? 'is-danger' : 'is-ok'}" onclick="superToggleStore(${s.id}, ${(!s.is_active).toString()})">${s.is_active ? '⏸ إيقاف' : '▶ تفعيل'}</button>
+            </div>
+          </div>
+        `);
+
+        rowsHtml.push(`
           <tr>
             <td class="num font-bold">${escapeHtml(s.code)}</td>
             <td class="font-bold">${escapeHtml(s.name)}</td>
             <td class="text-xs">${escapeHtml(bizTxt)}</td>
-            <td>${escapeHtml(s.owner_name)} <span class="text-xs text-muted" dir="ltr">(${escapeHtml(s.owner_username)})</span></td>
-            <td class="num text-xs">${expLabel}</td>
+            <td>${escapeHtml(s.owner_name)} <span class="text-xs text-muted num" dir="ltr">(${escapeHtml(s.owner_username)})</span></td>
+            <td class="num text-xs">${escapeHtml(expLabel)}</td>
             <td class="num text-xs">${fmt(s.items_count, 0)} / ${fmt(s.invoices_count, 0)}</td>
-            <td>${stBadge}</td>
-            <td class="flex gap-1">
-              <button type="button" class="btn-primary btn-sm" onclick="openSupManageStore(${s.id})">⚙️ إدارة وتجديد</button>
-              <button type="button" class="btn-outline btn-sm" onclick="superToggleStore(${s.id}, ${( !s.is_active ).toString()})">${s.is_active ? 'إيقاف' : 'تفعيل'}</button>
+            <td><span class="badge ${stBadgeCls}">${stTxt}</span></td>
+            <td>
+              <div class="flex gap-1">
+                <button type="button" class="btn-primary btn-sm" onclick="openSupManageStore(${s.id})">⚙️ إدارة وتجديد</button>
+                ${cleanTel ? `<button type="button" class="btn-outline btn-sm" onclick="openStoreOwnerWhatsApp(${s.id})" title="واتساب">💬</button>` : ''}
+                <button type="button" class="btn-outline btn-sm" onclick="superToggleStore(${s.id}, ${(!s.is_active).toString()})">${s.is_active ? 'إيقاف' : 'تفعيل'}</button>
+              </div>
             </td>
           </tr>
-        `;
-      }).join('');
+        `);
+      });
+
+      tb.innerHTML = rowsHtml.join('');
+      if (feed) feed.innerHTML = cardsHtml.join('');
     }
 
     function renderSuperPaymentsTable() {
       const tb = document.getElementById('sup-payments-tbody');
+      const feed = document.getElementById('sup-payments-feed');
       if (!tb) return;
-      const totUsd = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+      const storeFlt = document.getElementById('sup-pay-store-filter')?.value || '';
+      const list = storeFlt
+        ? subPaymentsList.filter(p => String(p.store_id) === String(storeFlt))
+        : subPaymentsList;
+
+      const totUsd = list.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+      const totSyp = list.reduce((acc, r) => acc + Number(r.amount_syp || 0), 0);
+
       const badge = document.getElementById('sup-pay-total-badge');
       if (badge) badge.textContent = `$${fmt(totUsd, 2)}`;
-      if (!subPaymentsList.length) {
+      const sumUsd = document.getElementById('sup-pay-sum-usd');
+      const sumSyp = document.getElementById('sup-pay-sum-syp');
+      const sumCnt = document.getElementById('sup-pay-sum-cnt');
+      if (sumUsd) sumUsd.innerHTML = fmtUsdHtml(totUsd, 2);
+      if (sumSyp) sumSyp.innerHTML = fmtSypHtml(totSyp, 0);
+      if (sumCnt) sumCnt.textContent = fmt(list.length, 0);
+
+      if (!list.length) {
         tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد دفعات تجديد مسجّلة بعد</td></tr>';
+        if (feed) feed.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد دفعات تجديد مسجّلة بعد</div>';
         return;
       }
-      tb.innerHTML = subPaymentsList.map(p => {
+
+      const cardsHtml = [];
+      const rowsHtml = [];
+      list.forEach(p => {
+        const amtParts = [];
+        if (Number(p.amount_usd || 0) > 0) amtParts.push(`$${fmt(p.amount_usd, 2)}`);
+        if (Number(p.amount_syp || 0) > 0) amtParts.push(fmtSyp(p.amount_syp, 0));
+        const amtStr = amtParts.join(' + ') || '—';
+        const paidDt = String(p.paid_date || '').slice(0, 10);
+        const expDt = String(p.new_expires_at || '').slice(0, 10);
+        const noteTxt = p.notes || PLAN_LABELS[p.plan] || '—';
+
+        cardsHtml.push(`
+          <div class="itm-row-card tone-ok">
+            <div class="itm-row-l1">
+              <div class="itm-row-title-wrap">
+                <div class="itm-row-name">${escapeHtml(p.store_name)} <span class="badge badge-gray num" style="font-size:10.5px;">${escapeHtml(p.store_code)}</span></div>
+                <div class="itm-row-sub num">📅 ${escapeHtml(paidDt)} • ينتهي: ${escapeHtml(expDt)}</div>
+              </div>
+              <span class="itm-stock-pill is-ok num">${escapeHtml(amtStr)}</span>
+            </div>
+            <div class="itm-row-l2">
+              <span class="badge badge-info num">+${fmt(p.days_added, 0)} يوم</span>
+              <span class="text-xs text-muted">${escapeHtml(noteTxt)}</span>
+            </div>
+          </div>
+        `);
+
+        rowsHtml.push(`
+          <tr>
+            <td class="num text-xs">${escapeHtml(paidDt)}</td>
+            <td class="font-bold">${escapeHtml(p.store_name)} <span class="text-xs text-muted">(${escapeHtml(p.store_code)})</span></td>
+            <td class="num">+${fmt(p.days_added, 0)} يوم</td>
+            <td class="num font-bold">${escapeHtml(amtStr)}</td>
+            <td class="num text-xs">${escapeHtml(expDt)}</td>
+            <td class="text-xs text-muted">${escapeHtml(noteTxt)}</td>
+          </tr>
+        `);
+      });
+
+      tb.innerHTML = rowsHtml.join('');
+      if (feed) feed.innerHTML = cardsHtml.join('');
+    }
+
+    function exportSuperStoresPdf() {
+      if (!storesList.length) { toast('لا توجد محلات للتصدير', 'error'); return; }
+      let actCnt = 0, mrr = 0;
+      const rowsHtml = storesList.map((s, idx) => {
+        const subSt = getStoreSubState(s);
+        if (subSt === 'active') { actCnt++; mrr += Math.max(0, Number(s.monthly_fee_usd || 0)); }
+        const stTxt = subSt === 'inactive' ? 'موقوف' : subSt === 'expired' ? 'منتهي' : subSt === 'grace' ? 'فترة سماح' : 'فعّال';
+        const expStr = s.expires_at ? String(s.expires_at).slice(0, 10) : 'مفتوح';
+        return `
+          <tr>
+            <td class="num" style="width:30px;">${idx + 1}</td>
+            <td class="num">${escapeHtml(s.code)}</td>
+            <td class="col-desc"><strong>${escapeHtml(s.name)}</strong></td>
+            <td>${escapeHtml(s.owner_name || '—')}</td>
+            <td class="num">${escapeHtml(s.owner_username || '—')}</td>
+            <td class="num">${escapeHtml(expStr)}</td>
+            <td class="num">${Number(s.monthly_fee_usd || 0) > 0 ? '$' + fmt(s.monthly_fee_usd, 0) : '—'}</td>
+            <td class="num">${fmt(s.items_count, 0)} / ${fmt(s.invoices_count, 0)}</td>
+            <td>${stTxt}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderEditorialStatementPdf({
+        title: 'دليل المحلات وحالة الاشتراكات',
+        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`, `إصدار النظام: v${APP_VERSION_NUM}`],
+        subjectLabel: 'النطاق',
+        subjectValue: `كامل المحلات المسجّلة (${fmt(storesList.length, 0)} محل)`,
+        stripRight: `الفعّالة: ${fmt(actCnt, 0)}`,
+        kpis: [
+          { label: 'إجمالي المحلات', value: `${fmt(storesList.length, 0)} محل` },
+          { label: 'المحلات الفعّالة', value: `${fmt(actCnt, 0)} محل`, isFinal: true },
+          { label: 'الدخل الشهري المتوقّع', value: `$${fmt(mrr, 0)}` }
+        ],
+        headers: ['#', 'الرمز', 'المحل', 'المالك', 'الموبايل', 'الانتهاء', 'الاشتراك', 'مواد/فواتير', 'الحالة'],
+        descColIdx: 2,
+        rowsHtml
+      });
+    }
+
+    function exportSuperPaymentsPdf() {
+      const storeFlt = document.getElementById('sup-pay-store-filter')?.value || '';
+      const list = storeFlt ? subPaymentsList.filter(p => String(p.store_id) === String(storeFlt)) : subPaymentsList;
+      if (!list.length) { toast('لا توجد دفعات للتصدير', 'error'); return; }
+      const totUsd = list.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+      const totSyp = list.reduce((acc, r) => acc + Number(r.amount_syp || 0), 0);
+      const stObj = storeFlt ? storesList.find(s => String(s.id) === String(storeFlt)) : null;
+
+      const rowsHtml = list.map((p, idx) => {
         const amtParts = [];
         if (Number(p.amount_usd || 0) > 0) amtParts.push(`$${fmt(p.amount_usd, 2)}`);
         if (Number(p.amount_syp || 0) > 0) amtParts.push(fmtSyp(p.amount_syp, 0));
         return `
           <tr>
-            <td class="num text-xs">${String(p.paid_date || '').slice(0, 10)}</td>
-            <td class="font-bold">${escapeHtml(p.store_name)} <span class="text-xs text-muted">(${escapeHtml(p.store_code)})</span></td>
+            <td class="num" style="width:30px;">${idx + 1}</td>
+            <td class="num">${escapeHtml(String(p.paid_date || '').slice(0, 10))}</td>
+            <td class="col-desc"><strong>${escapeHtml(p.store_name)}</strong> (${escapeHtml(p.store_code)})</td>
             <td class="num">+${fmt(p.days_added, 0)} يوم</td>
-            <td class="num font-bold">${amtParts.join(' + ') || '—'}</td>
-            <td class="num text-xs">${String(p.new_expires_at || '').slice(0, 10)}</td>
-            <td class="text-xs text-muted">${escapeHtml(p.notes || PLAN_LABELS[p.plan] || '—')}</td>
+            <td class="num"><strong>${escapeHtml(amtParts.join(' + ') || '—')}</strong></td>
+            <td class="num">${escapeHtml(String(p.new_expires_at || '').slice(0, 10))}</td>
+            <td class="col-desc">${escapeHtml(p.notes || PLAN_LABELS[p.plan] || '—')}</td>
           </tr>
         `;
       }).join('');
+
+      renderEditorialStatementPdf({
+        title: 'سجل دفعات وتجديدات الاشتراكات',
+        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`],
+        subjectLabel: 'النطاق',
+        subjectValue: stObj ? `${stObj.name} (${stObj.code})` : 'كامل المحلات',
+        stripRight: `الدفعات: ${fmt(list.length, 0)}`,
+        kpis: [
+          { label: 'إجمالي الدولار', value: `$${fmt(totUsd, 2)}`, isFinal: true },
+          { label: 'إجمالي الليرة', value: fmtSyp(totSyp, 0) },
+          { label: 'عدد الدفعات', value: `${fmt(list.length, 0)} دفعة` }
+        ],
+        headers: ['#', 'التاريخ', 'المحل', 'المدة', 'المبلغ', 'الانتهاء الجديد', 'ملاحظات'],
+        descColIdx: 2,
+        rowsHtml
+      });
     }
 
     function openSupManageStore(storeId) {
       const s = storesList.find(x => Number(x.id) === Number(storeId));
       if (!s) return;
       document.getElementById('sup-edit-store-id').value = String(s.id);
-      document.getElementById('sup-edit-store-title').textContent = `⚙️ إدارة المحل: ${s.name} (${s.code})`;
+      document.getElementById('sup-edit-store-title').textContent = `⚙️ ${s.name} (${s.code})`;
       document.getElementById('sup-edit-store-name').value = s.name || '';
       document.getElementById('sup-edit-store-biz').value = s.business_type || 'grocery';
       document.getElementById('sup-edit-store-pmode').value = s.pricing_mode || 'fixed_syp';
@@ -1854,11 +2222,21 @@
       document.getElementById('sup-renew-notes').value = '';
       document.getElementById('sup-edit-owner-name').value = s.owner_name === '—' ? '' : (s.owner_name || '');
       document.getElementById('sup-edit-owner-user').value = s.owner_username === '—' ? '' : (s.owner_username || '');
-      document.getElementById('sup-edit-owner-pass').value = '';
+      const pwEl = document.getElementById('sup-edit-owner-pass');
+      if (pwEl) { pwEl.value = ''; pwEl.type = 'password'; }
       document.getElementById('sup-edit-store-notes').value = s.notes || '';
       document.getElementById('sup-edit-store-active').value = s.is_active ? 'true' : 'false';
+
+      const strip = document.getElementById('sup-renew-status-strip');
+      if (strip) {
+        const expStr = s.expires_at ? String(s.expires_at).slice(0, 10) : 'مفتوح';
+        const feeStr = Number(s.monthly_fee_usd || 0) > 0 ? ` • الشهري: $${fmt(s.monthly_fee_usd, 0)}` : '';
+        strip.innerHTML = `👤 المالك: <strong>${escapeHtml(s.owner_name || '—')}</strong> • الانتهاء الحالي: <strong class="num">${escapeHtml(expStr)}</strong>${feeStr}`;
+      }
+
+      setSupManageTab('renew');
       document.getElementById('sup-manage-store-card')?.classList.remove('hidden');
-      document.getElementById('sup-manage-store-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('sup-manage-store-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function closeSupManageStore() {
@@ -1882,7 +2260,7 @@
         p_notes: notes
       });
       if (error) { toast(error.message, 'error'); return; }
-      toast(`تم تجديد الاشتراك +${days} يوم حتى ${data.new_expires_at} ✓`, 'success');
+      toast(`تم تجديد الاشتراك +${fmt(days, 0)} يوم حتى ${data.new_expires_at} ✓`, 'success');
       document.getElementById('sup-edit-store-expiry').value = String(data.new_expires_at || '').slice(0, 10);
       document.getElementById('sup-edit-store-active').value = 'true';
       document.getElementById('sup-renew-syp').value = '';
@@ -1927,7 +2305,7 @@
           p_grace_days: Math.max(0, Math.round(parseNum(document.getElementById('sup-edit-store-grace').value))),
           p_monthly_fee_usd: Math.max(0, parseNum(document.getElementById('sup-edit-store-fee').value))
         });
-          error = __res.error;
+        error = __res.error;
       } catch (err) {
         error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
       } finally {
@@ -1966,7 +2344,7 @@
           p_business_type: biz, p_pricing_mode: pmode, p_subscription_plan: plan,
           p_grace_days: grace, p_monthly_fee_usd: fee
         });
-          data = __res.data; error = __res.error;
+        data = __res.data; error = __res.error;
       } catch (err) {
         error = { message: err?.message || 'تعذّر الاتصال بالسيرفر' };
       } finally {
@@ -1974,6 +2352,7 @@
       }
       if (error) { toast(error.message, 'error'); return; }
       toast(`تم إنشاء المحل "${data.store_name}" مع افتراضيات (${BIZ_LABELS[biz] || biz}) ✓`, 'success');
+      lastCreatedStorePhone = data.owner_username || ownerUser;
       lastCreatedStoreCreds = `المحل: ${data.store_name} (${data.store_code})
 اسم المستخدم: ${data.owner_username}
 كلمة المرور: ${ownerPass}`;
@@ -1988,24 +2367,33 @@
     }
 
     async function superToggleStore(storeId, nextActive) {
+      const s = storesList.find(x => Number(x.id) === Number(storeId));
+      if (!nextActive && s) {
+        const ok = await skyConfirm(`هل أنت متأكد من إيقاف المحل «${s.name}» مؤقتاً؟`, { title: 'تأكيد الإيقاف', okText: 'إيقاف المحل', cancelText: 'تراجع', tone: 'danger' });
+        if (!ok) return;
+      }
       const { error } = await sb.rpc('rpc_super_update_store', { p_store_id: storeId, p_is_active: nextActive });
       if (error) { toast(error.message, 'error'); return; }
-      toast(nextActive ? 'تم تفعيل المحل' : 'تم إيقاف المحل', 'success');
+      toast(nextActive ? 'تم تفعيل المحل ✓' : 'تم إيقاف المحل', 'success');
       await loadSuperAdmin();
     }
 
     async function superToggleMaintenance() {
+      if (!globalMaintEnabled) {
+        const ok = await skyConfirm('سيتم تفعيل وضع الصيانة العام ومنع دخول المحلات مؤقتاً حتى إيقافه. هل تريد المتابعة؟', { title: 'تأكيد تفعيل الصيانة', okText: 'تفعيل الآن', cancelText: 'إلغاء', tone: 'warn' });
+        if (!ok) return;
+      }
       const { error } = await sb.rpc('rpc_super_set_global_status', { p_maintenance_mode: !globalMaintEnabled });
       if (error) { toast(error.message, 'error'); return; }
-      toast('تم تحديث وضع الصيانة العام', 'success');
+      toast(globalMaintEnabled ? 'تم إيقاف وضع الصيانة العام ✓' : 'تم تفعيل وضع الصيانة العام', 'success');
       await loadSuperAdmin();
     }
 
     function syncAppVersionUi() {
       const lbl = document.getElementById('sup-min-ver-lbl');
-      if (lbl) lbl.textContent = `أدنى إصدار مسموح للواجهة (v${APP_VERSION_NUM})`;
+      if (lbl) lbl.textContent = `أدنى إصدار مسموح (v${APP_VERSION_NUM})`;
       const btn = document.getElementById('btn-sup-set-cur-ver');
-      if (btn) btn.textContent = `⬆️ ضبط على v${APP_VERSION_NUM}`;
+      if (btn) btn.textContent = `⬆️ v${APP_VERSION_NUM}`;
     }
 
     async function superSetCurrentAppVersion() {
@@ -2034,15 +2422,7 @@
       if (error) { toast(error.message, 'error'); return; }
       globalSupportPhone = phone;
       try { localStorage.setItem('sky_pos_support_phone', phone); } catch {}
-      const snSel = document.getElementById('sup-season-sel');
-      if (snSel) {
-        const snVal = normalizeSeasonThemeKey(snSel.value);
-        try {
-          const snRes = await sb.rpc('rpc_super_set_season_theme', { p_season_theme: snVal });
-          if (!snRes.error) applySeasonTheme(snVal, { persist: true, notify: false });
-        } catch {}
-      }
-      toast('تم حفظ الإعدادات العامة', 'success');
+      toast('تم حفظ الإعدادات العامة ✓', 'success');
       await loadSuperAdmin();
     }
 
@@ -6834,11 +7214,12 @@
       const stage = document.getElementById('pdf-stage');
       if (!sheet || !modal) return;
 
-      const rawShop = String(storeCfg.shop_name || 'المتجر').trim();
+      const isSupRole = (me?.role === 'super_admin');
+      const rawShop = isSupRole ? 'إدارة النظام — الاشتراكات' : String(storeCfg.shop_name || 'المتجر').trim();
       const shopName = escapeHtml(rawShop.replace(/السماوي/g, '').trim() || 'المتجر');
-      const shopPhone = escapeHtml(storeCfg.shop_phone || '');
-      const shopAddress = escapeHtml(storeCfg.shop_address || '');
-      const shopFooter = escapeHtml((preferFooterNote && footerNote) ? footerNote : (storeCfg.shop_footer || footerNote || 'شكراً لتعاملكم معنا'));
+      const shopPhone = escapeHtml(isSupRole ? (globalSupportPhone || '') : (storeCfg.shop_phone || ''));
+      const shopAddress = escapeHtml(isSupRole ? '' : (storeCfg.shop_address || ''));
+      const shopFooter = escapeHtml((preferFooterNote && footerNote) ? footerNote : (isSupRole ? 'تقرير صادر من لوحة إدارة النظام' : (storeCfg.shop_footer || footerNote || 'شكراً لتعاملكم معنا')));
       const shopMeta = [shopAddress, shopPhone ? `هاتف: ${shopPhone}` : ''].filter(Boolean).join(' • ');
 
       const nowDt = new Date();
@@ -15319,6 +15700,8 @@
       }
       const mngBtn = document.getElementById('btn-mng-theme');
       if (mngBtn) mngBtn.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+      const supBtn = document.getElementById('btn-sup-theme');
+      if (supBtn) supBtn.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
     }
 
     function toggleDarkMode() {
