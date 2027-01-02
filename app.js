@@ -892,6 +892,7 @@
     let skySyncDebounceTimer = null;
     let skySyncPendingDomains = new Set();
     let skySyncHeartbeatTimer = null;
+    let skySyncWakeTimer = null;
     let skySyncLastStamps = null;
     let skySyncInFlight = false;
     let skySyncHooksBound = false;
@@ -929,8 +930,8 @@
         setConnIndicatorState('offline');
       } else {
         setConnIndicatorState(skyRealtimeConnected ? 'live' : 'online');
-        if (typeof checkSyncStampsNow === 'function' && me && me.role !== 'super_admin') {
-          checkSyncStampsNow('online');
+        if (typeof scheduleWakeSyncCheck === 'function' && me && me.role !== 'super_admin') {
+          scheduleWakeSyncCheck('online');
         }
       }
     }
@@ -19560,10 +19561,23 @@
       }, nextMs);
     }
 
+    // Jitter قصير (1 إلى 4 ثوانٍ عشوائياً) عند عودة الإنترنت أو الواجهة لمنع تدافع الثانية الأولى
+    function scheduleWakeSyncCheck(reason = 'online') {
+      if (!me || me.role === 'super_admin' || !me.store_id) return;
+      if (skySyncWakeTimer) { clearTimeout(skySyncWakeTimer); skySyncWakeTimer = null; }
+      const delayMs = 1000 + Math.floor(Math.random() * 3001);
+      skySyncWakeTimer = setTimeout(() => {
+        skySyncWakeTimer = null;
+        if (!me || me.role === 'super_admin' || !me.store_id) return;
+        checkSyncStampsNow(reason);
+      }, delayMs);
+    }
+
     function stopHybridRealtimeSync() {
       skyRealtimeConnected = false;
       if (skySyncDebounceTimer) { clearTimeout(skySyncDebounceTimer); skySyncDebounceTimer = null; }
       if (skySyncHeartbeatTimer) { clearTimeout(skySyncHeartbeatTimer); skySyncHeartbeatTimer = null; }
+      if (skySyncWakeTimer) { clearTimeout(skySyncWakeTimer); skySyncWakeTimer = null; }
       skySyncPendingDomains.clear();
       skySyncLastStamps = null;
       if (skyRealtimeChannel && sb) {
@@ -19611,7 +19625,7 @@
         skySyncHooksBound = true;
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible' && me && me.role !== 'super_admin') {
-            checkSyncStampsNow('visibility');
+            scheduleWakeSyncCheck('visibility');
           }
         });
       }
