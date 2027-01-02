@@ -4,7 +4,7 @@
     const DEFAULT_BRIDGE_URL = 'https://samawi-bridge.ayhamshaban434.workers.dev';
     const DEFAULT_SB_URL = (DEFAULT_BRIDGE_URL || RAW_SB_ENDPOINT).replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     const DEFAULT_SB_KEY = 'sb_publishable_wsAtslaDmTF5ij8QlHqMaA_yjFN3Wv5';
-    const APP_VERSION_NUM = 80;
+    const APP_VERSION_NUM = 81;
     const APP_GUARD_VERSION = 2;
 
     let sb = null;
@@ -1866,7 +1866,7 @@
       if (sec === 'list') {
         renderSuperStoresTable();
       } else if (sec === 'payments') {
-        renderSuperPaymentsTable();
+        loadSuperPayments(false);
       } else if (sec === 'settings') {
         syncSupAdminAccountBanner();
         syncAppVersionUi();
@@ -1975,10 +1975,34 @@
       if (prev && storesList.some(s => String(s.id) === String(prev))) sel.value = prev;
     }
 
+    let subPaymentsMeta = { totalCount: 0, totalUsd: 0, totalSyp: 0, hasMore: false, errorMsg: '', loading: false };
+    let supPayDatePreset = 'all';
+    let supRenewInFlight = false;
+    let pendingSupRenewKey = '';
+    let pendingSupRenewReqId = '';
+
+    async function fetchSuperPaymentsRpc({ storeId = null, dateFrom = null, dateTo = null, limit = 200, offset = 0 } = {}) {
+      let res = await sb.rpc('rpc_super_list_subscription_payments', {
+        p_store_id: storeId,
+        p_limit: limit,
+        p_date_from: dateFrom,
+        p_date_to: dateTo,
+        p_offset: offset
+      });
+      if (res.error && /rpc_super_list_subscription_payments|function|schema cache|p_date|p_offset/i.test(res.error.message || '')) {
+        res = await sb.rpc('rpc_super_list_subscription_payments', {
+          p_store_id: storeId,
+          p_limit: Math.min(limit, 200)
+        });
+      }
+      return res;
+    }
+
     async function loadSuperAdmin() {
       const [listRes, payRes, snRes] = await Promise.all([
         sb.rpc('rpc_super_list_stores'),
-        sb.rpc('rpc_super_list_subscription_payments', { p_store_id: null, p_limit: 120 }).then(r => r).catch(() => ({ data: { rows: [] }, error: null })),
+        fetchSuperPaymentsRpc({ storeId: null, dateFrom: null, dateTo: null, limit: 200, offset: 0 })
+          .catch(err => ({ data: null, error: err || { message: 'تعذّر الاتصال بالخادم' } })),
         sb.rpc('rpc_get_season_theme').then(r => r).catch(() => ({ data: null, error: null }))
       ]);
       if (!snRes?.error && snRes?.data?.season_theme != null && typeof applySeasonTheme === 'function') {
@@ -1987,8 +2011,30 @@
       if (listRes.error) { toast(listRes.error.message, 'error'); return; }
       const data = listRes.data || {};
       storesList = data.stores || [];
-      subPaymentsList = (!payRes?.error && Array.isArray(payRes?.data?.rows)) ? payRes.data.rows : [];
       if (data.server_today) serverTodayStr = String(data.server_today).slice(0, 10);
+
+      const payOk = Boolean(!payRes?.error && payRes?.data && Array.isArray(payRes.data.rows));
+      if (payOk) {
+        const pd = payRes.data;
+        subPaymentsList = pd.rows;
+        const fallbackUsd = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+        const fallbackSyp = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_syp || 0), 0);
+        subPaymentsMeta = {
+          totalCount: pd.total_count != null ? Number(pd.total_count) : subPaymentsList.length,
+          totalUsd: pd.total_usd != null ? Number(pd.total_usd) : fallbackUsd,
+          totalSyp: pd.total_syp != null ? Number(pd.total_syp) : fallbackSyp,
+          hasMore: Boolean(pd.has_more),
+          errorMsg: '',
+          loading: false
+        };
+      } else {
+        subPaymentsList = [];
+        subPaymentsMeta = {
+          totalCount: 0, totalUsd: 0, totalSyp: 0, hasMore: false,
+          errorMsg: translateSystemErrorToArabic(payRes?.error?.message || 'تعذّر تحميل سجل الدفعات من الخادم'),
+          loading: false
+        };
+      }
 
       const gc = data.global_config || {};
       globalMaintEnabled = Boolean(gc.maintenance_mode);
@@ -2005,15 +2051,18 @@
       storesList.forEach(s => {
         const st = getStoreSubState(s);
         const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
+        const plan = String(s.subscription_plan || 'monthly').toLowerCase();
         if (st === 'active') {
           activeCnt++;
-          mrrUsd += Math.max(0, Number(s.monthly_fee_usd || 0));
-          if (daysRem != null && daysRem >= 0 && daysRem <= 5) attentionCnt++;
+          // استبعاد التجريبي والمفتوح من الإيراد الشهري المتكرر
+          if (plan !== 'trial' && plan !== 'lifetime') {
+            mrrUsd += Math.max(0, Number(s.monthly_fee_usd || 0));
+          }
+          if (daysRem != null && daysRem >= 0 && daysRem <= 7) attentionCnt++;
         } else if (st === 'grace' || st === 'expired') {
           attentionCnt++;
         }
       });
-      const totPayUsd = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
 
       document.getElementById('super-stores-count').textContent = `${fmt(storesList.length, 0)} محل`;
       const hubBadge = document.getElementById('sup-hub-badge');
@@ -2029,12 +2078,16 @@
       if (kAct) kAct.textContent = fmt(activeCnt, 0);
       if (kAtt) kAtt.textContent = fmt(attentionCnt, 0);
       if (kMrr) kMrr.innerHTML = fmtUsdHtml(mrrUsd, 0);
-      if (kCol) kCol.innerHTML = fmtUsdHtml(totPayUsd, 2);
+      if (kCol) kCol.innerHTML = payOk ? fmtUsdHtml(subPaymentsMeta.totalUsd, 2) : '—';
 
       populateSuperPayStoreFilter();
       syncSupAdminAccountBanner();
       renderSuperStoresTable();
-      renderSuperPaymentsTable();
+      if (activeSupSec === 'payments') {
+        await loadSuperPayments(false);
+      } else {
+        renderSuperPaymentsTable();
+      }
     }
 
     function renderSuperStoresTable() {
@@ -2059,7 +2112,7 @@
         counts.all++;
         if (st === 'active') {
           counts.active++;
-          if (daysRem != null && daysRem >= 0 && daysRem <= 5) counts.soon++;
+          if (daysRem != null && daysRem >= 0 && daysRem <= 7) counts.soon++;
         } else if (st === 'grace') counts.grace++;
         else if (st === 'expired') counts.expired++;
         else if (st === 'inactive') counts.inactive++;
@@ -2086,10 +2139,10 @@
         const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
         if (flt === 'active') return subSt === 'active';
         if (flt === 'grace') return subSt === 'grace';
-        if (flt === 'soon') return subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5;
+        if (flt === 'soon') return subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 7;
         if (flt === 'expired') return subSt === 'expired';
         if (flt === 'inactive') return subSt === 'inactive';
-        if (flt === 'attention') return subSt === 'grace' || subSt === 'expired' || (subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5);
+        if (flt === 'attention') return subSt === 'grace' || subSt === 'expired' || (subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 7);
         return true;
       });
 
@@ -2108,7 +2161,7 @@
       filtered.forEach(s => {
         const subSt = getStoreSubState(s);
         const daysRem = s.days_remaining != null ? Number(s.days_remaining) : null;
-        const isSoon = (subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 5);
+        const isSoon = (subSt === 'active' && daysRem != null && daysRem >= 0 && daysRem <= 7);
         let expLabel = s.expires_at ? String(s.expires_at).slice(0, 10) : 'مفتوح';
         if (s.expires_at && daysRem != null) {
           expLabel += daysRem >= 0 ? ` (${fmt(daysRem, 0)} ي)` : ` (متأخر ${fmt(Math.abs(daysRem), 0)} ي)`;
@@ -2178,30 +2231,159 @@
       if (feed) feed.innerHTML = cardsHtml.join('');
     }
 
+    function setSupPayDatePreset(preset) {
+      supPayDatePreset = preset || 'all';
+      ['all', 'month', '90d', 'year'].forEach(k => {
+        document.getElementById('sup-pay-pre-' + k)?.classList.toggle('active', k === supPayDatePreset);
+      });
+      const fEl = document.getElementById('sup-pay-from');
+      const tEl = document.getElementById('sup-pay-to');
+      const td = serverTodayStr || todayIso();
+      if (fEl && tEl) {
+        if (supPayDatePreset === 'all') {
+          fEl.value = '';
+          tEl.value = '';
+        } else if (supPayDatePreset === 'month') {
+          fEl.value = td.slice(0, 7) + '-01';
+          tEl.value = td;
+        } else if (supPayDatePreset === 'year') {
+          fEl.value = td.slice(0, 4) + '-01-01';
+          tEl.value = td;
+        } else if (supPayDatePreset === '90d') {
+          const p = td.split('-').map(Number);
+          const dt = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+          dt.setDate(dt.getDate() - 89);
+          fEl.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+          tEl.value = td;
+        }
+      }
+      loadSuperPayments(false);
+    }
+
+    async function loadSuperPayments(append = false) {
+      const storeVal = document.getElementById('sup-pay-store-filter')?.value || '';
+      const dFrom = document.getElementById('sup-pay-from')?.value || null;
+      const dTo = document.getElementById('sup-pay-to')?.value || null;
+      if (dFrom && dTo && dFrom > dTo) {
+        toast('تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية', 'error');
+        return;
+      }
+      const offset = append ? subPaymentsList.length : 0;
+      const moreBtn = document.getElementById('btn-sup-pay-more');
+      subPaymentsMeta.loading = true;
+      if (moreBtn) { moreBtn.disabled = true; moreBtn.textContent = '⏳ جاري التحميل...'; }
+      if (!append) {
+        const feed = document.getElementById('sup-payments-feed');
+        if (feed) feed.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:16px;">⏳ جاري تحميل سجل الدفعات...</div>';
+      }
+
+      try {
+        const res = await fetchSuperPaymentsRpc({
+          storeId: storeVal ? Number(storeVal) : null,
+          dateFrom: dFrom,
+          dateTo: dTo,
+          limit: 200,
+          offset
+        });
+        if (res.error || !res.data || !Array.isArray(res.data.rows)) {
+          throw new Error(res.error?.message || 'تعذّر تحميل سجل الدفعات من الخادم');
+        }
+        const pd = res.data;
+        let rows = pd.rows;
+        // توافق احتياطي لو لم يُنفّذ SQL v81 بعد (فلترة محلية للتاريخ فقط)
+        if (pd.total_count == null) {
+          rows = rows.filter(r => {
+            const dt = String(r.paid_date || '').slice(0, 10);
+            if (dFrom && dt < dFrom) return false;
+            if (dTo && dt > dTo) return false;
+            return true;
+          });
+        }
+        subPaymentsList = append ? subPaymentsList.concat(rows) : rows;
+        const fallbackUsd = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
+        const fallbackSyp = subPaymentsList.reduce((acc, r) => acc + Number(r.amount_syp || 0), 0);
+        subPaymentsMeta = {
+          totalCount: pd.total_count != null ? Number(pd.total_count) : subPaymentsList.length,
+          totalUsd: pd.total_usd != null ? Number(pd.total_usd) : fallbackUsd,
+          totalSyp: pd.total_syp != null ? Number(pd.total_syp) : fallbackSyp,
+          hasMore: Boolean(pd.has_more),
+          errorMsg: '',
+          loading: false
+        };
+      } catch (err) {
+        if (!append) subPaymentsList = [];
+        subPaymentsMeta = {
+          totalCount: 0, totalUsd: 0, totalSyp: 0, hasMore: false,
+          errorMsg: translateSystemErrorToArabic(err?.message || 'تعذّر تحميل الدفعات'),
+          loading: false
+        };
+      } finally {
+        if (moreBtn) { moreBtn.disabled = false; moreBtn.textContent = '⬇️ عرض المزيد من الدفعات'; }
+      }
+      renderSuperPaymentsTable();
+    }
+
     function renderSuperPaymentsTable() {
       const tb = document.getElementById('sup-payments-tbody');
       const feed = document.getElementById('sup-payments-feed');
+      const errBox = document.getElementById('sup-pay-error-banner');
+      const errTxt = document.getElementById('sup-pay-error-txt');
+      const pdfBtn = document.getElementById('btn-sup-pay-pdf');
+      const moreWrap = document.getElementById('sup-pay-more-wrap');
+      const moreLbl = document.getElementById('sup-pay-more-lbl');
       if (!tb) return;
-      const storeFlt = document.getElementById('sup-pay-store-filter')?.value || '';
-      const list = storeFlt
-        ? subPaymentsList.filter(p => String(p.store_id) === String(storeFlt))
-        : subPaymentsList;
 
-      const totUsd = list.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
-      const totSyp = list.reduce((acc, r) => acc + Number(r.amount_syp || 0), 0);
+      const hasErr = Boolean(subPaymentsMeta.errorMsg);
+      if (errBox) errBox.classList.toggle('hidden', !hasErr);
+      if (errTxt && hasErr) errTxt.textContent = `⚠️ تعذّر تحميل الدفعات: ${subPaymentsMeta.errorMsg}`;
+      if (pdfBtn) pdfBtn.disabled = hasErr;
 
       const badge = document.getElementById('sup-pay-total-badge');
-      if (badge) badge.textContent = `$${fmt(totUsd, 2)}`;
+      const sypBadge = document.getElementById('sup-pay-syp-badge');
       const sumUsd = document.getElementById('sup-pay-sum-usd');
       const sumSyp = document.getElementById('sup-pay-sum-syp');
       const sumCnt = document.getElementById('sup-pay-sum-cnt');
+
+      if (hasErr) {
+        if (badge) badge.textContent = '—';
+        if (sypBadge) sypBadge.classList.add('hidden');
+        if (sumUsd) sumUsd.textContent = '—';
+        if (sumSyp) sumSyp.textContent = '—';
+        if (sumCnt) sumCnt.textContent = '—';
+        if (moreWrap) moreWrap.classList.add('hidden');
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger);font-weight:700;">تعذّر تحميل سجل الدفعات — أعد المحاولة</td></tr>';
+        if (feed) feed.innerHTML = '<div class="text-sm" style="text-align:center;padding:18px;color:var(--danger);font-weight:700;">تعذّر تحميل سجل الدفعات — اضغط إعادة المحاولة أعلاه</div>';
+        return;
+      }
+
+      const list = subPaymentsList;
+      const totUsd = Number(subPaymentsMeta.totalUsd || 0);
+      const totSyp = Number(subPaymentsMeta.totalSyp || 0);
+      const totCnt = Number(subPaymentsMeta.totalCount || list.length);
+
+      if (badge) badge.textContent = `$${fmt(totUsd, 2)}`;
+      if (sypBadge) {
+        if (totSyp > 0.5) {
+          sypBadge.textContent = fmtSyp(totSyp, 0);
+          sypBadge.classList.remove('hidden');
+        } else {
+          sypBadge.classList.add('hidden');
+        }
+      }
       if (sumUsd) sumUsd.innerHTML = fmtUsdHtml(totUsd, 2);
       if (sumSyp) sumSyp.innerHTML = fmtSypHtml(totSyp, 0);
-      if (sumCnt) sumCnt.textContent = fmt(list.length, 0);
+      if (sumCnt) sumCnt.textContent = fmt(totCnt, 0);
+
+      if (moreWrap) {
+        moreWrap.classList.toggle('hidden', !subPaymentsMeta.hasMore);
+        if (moreLbl && subPaymentsMeta.hasMore) {
+          moreLbl.textContent = `معروض ${fmt(list.length, 0)} من أصل ${fmt(totCnt, 0)} دفعة (الإجماليات أعلاه تشمل كامل الفترة)`;
+        }
+      }
 
       if (!list.length) {
-        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد دفعات تجديد مسجّلة بعد</td></tr>';
-        if (feed) feed.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد دفعات تجديد مسجّلة بعد</div>';
+        tb.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد دفعات تجديد ضمن هذا النطاق</td></tr>';
+        if (feed) feed.innerHTML = '<div class="text-muted text-sm" style="text-align:center;padding:18px;">لا توجد دفعات تجديد ضمن هذا النطاق</div>';
         return;
       }
 
@@ -2211,19 +2393,19 @@
         const amtParts = [];
         if (Number(p.amount_usd || 0) > 0) amtParts.push(`$${fmt(p.amount_usd, 2)}`);
         if (Number(p.amount_syp || 0) > 0) amtParts.push(fmtSyp(p.amount_syp, 0));
-        const amtStr = amtParts.join(' + ') || '—';
+        const amtStr = amtParts.join(' + ') || 'تمديد مجاني';
         const paidDt = String(p.paid_date || '').slice(0, 10);
         const expDt = String(p.new_expires_at || '').slice(0, 10);
         const noteTxt = p.notes || PLAN_LABELS[p.plan] || '—';
 
         cardsHtml.push(`
-          <div class="itm-row-card tone-ok">
+          <div class="itm-row-card ${amtParts.length ? 'tone-ok' : 'tone-low'}">
             <div class="itm-row-l1">
               <div class="itm-row-title-wrap">
                 <div class="itm-row-name">${escapeHtml(p.store_name)} <span class="badge badge-gray num" style="font-size:10.5px;">${escapeHtml(p.store_code)}</span></div>
                 <div class="itm-row-sub num">📅 ${escapeHtml(paidDt)} • ينتهي: ${escapeHtml(expDt)}</div>
               </div>
-              <span class="itm-stock-pill is-ok num">${escapeHtml(amtStr)}</span>
+              <span class="itm-stock-pill ${amtParts.length ? 'is-ok' : 'is-low'} num">${escapeHtml(amtStr)}</span>
             </div>
             <div class="itm-row-l2">
               <span class="badge badge-info num">+${fmt(p.days_added, 0)} يوم</span>
@@ -2253,7 +2435,7 @@
       let actCnt = 0, mrr = 0;
       const rowsHtml = storesList.map((s, idx) => {
         const subSt = getStoreSubState(s);
-        if (subSt === 'active') { actCnt++; mrr += Math.max(0, Number(s.monthly_fee_usd || 0)); }
+        if (subSt === 'active') { actCnt++; const pl = String(s.subscription_plan || 'monthly').toLowerCase(); if (pl !== 'trial' && pl !== 'lifetime') mrr += Math.max(0, Number(s.monthly_fee_usd || 0)); }
         const stTxt = subSt === 'inactive' ? 'موقوف' : subSt === 'expired' ? 'منتهي' : subSt === 'grace' ? 'فترة سماح' : 'فعّال';
         const expStr = s.expires_at ? String(s.expires_at).slice(0, 10) : 'مفتوح';
         return `
@@ -2288,13 +2470,48 @@
       });
     }
 
-    function exportSuperPaymentsPdf() {
+    async function exportSuperPaymentsPdf() {
+      if (subPaymentsMeta.errorMsg) {
+        toast('تعذّر التصدير قبل نجاح تحميل سجل الدفعات', 'error');
+        return;
+      }
       const storeFlt = document.getElementById('sup-pay-store-filter')?.value || '';
-      const list = storeFlt ? subPaymentsList.filter(p => String(p.store_id) === String(storeFlt)) : subPaymentsList;
-      if (!list.length) { toast('لا توجد دفعات للتصدير', 'error'); return; }
-      const totUsd = list.reduce((acc, r) => acc + Number(r.amount_usd || 0), 0);
-      const totSyp = list.reduce((acc, r) => acc + Number(r.amount_syp || 0), 0);
+      const dFrom = document.getElementById('sup-pay-from')?.value || null;
+      const dTo = document.getElementById('sup-pay-to')?.value || null;
+      let list = subPaymentsList;
+      let totUsd = Number(subPaymentsMeta.totalUsd || 0);
+      let totSyp = Number(subPaymentsMeta.totalSyp || 0);
+      let totCnt = Number(subPaymentsMeta.totalCount || list.length);
+
+      if (subPaymentsMeta.hasMore) {
+        const pdfBtn = document.getElementById('btn-sup-pay-pdf');
+        if (pdfBtn) pdfBtn.disabled = true;
+        try {
+          const fullRes = await fetchSuperPaymentsRpc({
+            storeId: storeFlt ? Number(storeFlt) : null,
+            dateFrom: dFrom,
+            dateTo: dTo,
+            limit: 5000,
+            offset: 0
+          });
+          if (fullRes.error || !fullRes.data || !Array.isArray(fullRes.data.rows)) {
+            toast('تعذّر جلب كامل دفعات الفترة للتصدير', 'error');
+            return;
+          }
+          list = fullRes.data.rows;
+          totCnt = fullRes.data.total_count != null ? Number(fullRes.data.total_count) : list.length;
+          totUsd = fullRes.data.total_usd != null ? Number(fullRes.data.total_usd) : list.reduce((a, r) => a + Number(r.amount_usd || 0), 0);
+          totSyp = fullRes.data.total_syp != null ? Number(fullRes.data.total_syp) : list.reduce((a, r) => a + Number(r.amount_syp || 0), 0);
+        } finally {
+          if (pdfBtn) pdfBtn.disabled = false;
+        }
+      }
+
+      if (!list.length) { toast('لا توجد دفعات للتصدير ضمن هذه الفترة', 'error'); return; }
       const stObj = storeFlt ? storesList.find(s => String(s.id) === String(storeFlt)) : null;
+      const periodLbl = (dFrom || dTo)
+        ? `الفترة: ${dFrom || 'البداية'} إلى ${dTo || 'اليوم'}`
+        : 'الفترة: كامل السجل';
 
       const rowsHtml = list.map((p, idx) => {
         const amtParts = [];
@@ -2306,7 +2523,7 @@
             <td class="num">${escapeHtml(String(p.paid_date || '').slice(0, 10))}</td>
             <td class="col-desc"><strong>${escapeHtml(p.store_name)}</strong> (${escapeHtml(p.store_code)})</td>
             <td class="num">+${fmt(p.days_added, 0)} يوم</td>
-            <td class="num"><strong>${escapeHtml(amtParts.join(' + ') || '—')}</strong></td>
+            <td class="num"><strong>${escapeHtml(amtParts.join(' + ') || 'تمديد مجاني')}</strong></td>
             <td class="num">${escapeHtml(String(p.new_expires_at || '').slice(0, 10))}</td>
             <td class="col-desc">${escapeHtml(p.notes || PLAN_LABELS[p.plan] || '—')}</td>
           </tr>
@@ -2315,14 +2532,14 @@
 
       renderEditorialStatementPdf({
         title: 'سجل دفعات وتجديدات الاشتراكات',
-        metaLines: [`التاريخ: ${serverTodayStr || todayIso()}`],
+        metaLines: [periodLbl, `تاريخ التصدير: ${serverTodayStr || todayIso()}`, `السجلات: ${fmt(list.length, 0)} من ${fmt(totCnt, 0)}`],
         subjectLabel: 'النطاق',
         subjectValue: stObj ? `${stObj.name} (${stObj.code})` : 'كامل المحلات',
-        stripRight: `الدفعات: ${fmt(list.length, 0)}`,
+        stripRight: `الدفعات: ${fmt(totCnt, 0)}`,
         kpis: [
           { label: 'إجمالي الدولار', value: `$${fmt(totUsd, 2)}`, isFinal: true },
           { label: 'إجمالي الليرة', value: fmtSyp(totSyp, 0) },
-          { label: 'عدد الدفعات', value: `${fmt(list.length, 0)} دفعة` }
+          { label: 'عدد الدفعات', value: `${fmt(totCnt, 0)} دفعة` }
         ],
         headers: ['#', 'التاريخ', 'المحل', 'المدة', 'المبلغ', 'الانتهاء الجديد', 'ملاحظات'],
         descColIdx: 2,
@@ -2371,22 +2588,106 @@
       document.getElementById('sup-edit-owner-pass').value = '';
     }
 
+    function calcRenewPreviewIso(prevExpStr, days) {
+      const td = serverTodayStr || todayIso();
+      const baseIso = (prevExpStr && prevExpStr > td) ? prevExpStr : td;
+      const p = baseIso.split('-').map(Number);
+      const d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+      d.setDate(d.getDate() + Number(days || 30));
+      const newIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return { baseIso, newIso };
+    }
+
     async function superQuickRenewStore(days, plan) {
+      if (supRenewInFlight) return;
       const storeId = Number(document.getElementById('sup-edit-store-id')?.value || 0);
       if (!storeId) return;
-      const usd = parseNum(document.getElementById('sup-renew-usd')?.value);
-      const syp = parseNum(document.getElementById('sup-renew-syp')?.value);
+      const s = storesList.find(x => Number(x.id) === Number(storeId));
+      const usd = Math.max(0, parseNum(document.getElementById('sup-renew-usd')?.value));
+      const syp = Math.max(0, parseNum(document.getElementById('sup-renew-syp')?.value));
       const notes = (document.getElementById('sup-renew-notes')?.value || '').trim();
-      const { data, error } = await sb.rpc('rpc_super_renew_store_subscription', {
-        p_store_id: storeId,
-        p_days: days,
-        p_amount_usd: usd,
-        p_amount_syp: syp,
-        p_plan: plan,
-        p_notes: notes
+
+      if (usd <= 0 && syp <= 0 && !notes) {
+        toast('عند التمديد المجاني (المبلغ 0) يرجى كتابة السبب في خانة الملاحظة أولاً', 'error');
+        document.getElementById('sup-renew-notes')?.focus();
+        return;
+      }
+
+      const prevExp = s?.expires_at ? String(s.expires_at).slice(0, 10) : '';
+      const { baseIso, newIso } = calcRenewPreviewIso(prevExp, days);
+      const amtParts = [];
+      if (usd > 0) amtParts.push(`$${fmt(usd, 2)}`);
+      if (syp > 0) amtParts.push(fmtSyp(syp, 0));
+      const amtSummary = amtParts.length ? amtParts.join(' + ') : `تمديد مجاني (${notes})`;
+
+      const confirmMsg =
+        `المحل: ${s?.name || '#' + storeId} (${s?.code || ''})\n` +
+        `المبلغ المقبوض: ${amtSummary}\n` +
+        `الانتهاء السابق: ${prevExp || 'مفتوح'}\n` +
+        `الانتهاء الجديد (+${fmt(days, 0)} يوم): حتى نهاية ${newIso} (بدءاً من ${baseIso})`;
+
+      const ok = await skyConfirm(confirmMsg, {
+        title: 'تأكيد تجديد الاشتراك',
+        okText: 'اعتماد التجديد',
+        cancelText: 'تراجع',
+        tone: amtParts.length ? 'info' : 'warn'
       });
-      if (error) { toast(error.message, 'error'); return; }
-      toast(`تم تجديد الاشتراك +${fmt(days, 0)} يوم حتى ${data.new_expires_at} ✓`, 'success');
+      if (!ok) return;
+
+      // تثبيت معرّف العملية لنفس المحاولة لإعادة استعماله عند ضياع الرد ومنع التمديد المزدوج
+      const attemptKey = `${storeId}|${days}|${plan}|${usd}|${syp}|${notes}|${prevExp}`;
+      if (pendingSupRenewKey !== attemptKey || !pendingSupRenewReqId) {
+        pendingSupRenewKey = attemptKey;
+        pendingSupRenewReqId = genUuid();
+      }
+      const reqId = pendingSupRenewReqId;
+
+      const btnIds = ['btn-sup-renew-30', 'btn-sup-renew-90', 'btn-sup-renew-365'];
+      supRenewInFlight = true;
+      btnIds.forEach(id => { const b = document.getElementById(id); if (b) b.disabled = true; });
+
+      let data = null, error = null;
+      try {
+        let res = await sb.rpc('rpc_super_renew_store_subscription', {
+          p_store_id: storeId,
+          p_days: days,
+          p_amount_usd: usd,
+          p_amount_syp: syp,
+          p_plan: plan,
+          p_notes: notes,
+          p_client_request_id: reqId
+        });
+        if (res.error && /rpc_super_renew_store_subscription|p_client_request_id|function|schema cache/i.test(res.error.message || '')) {
+          res = await sb.rpc('rpc_super_renew_store_subscription', {
+            p_store_id: storeId,
+            p_days: days,
+            p_amount_usd: usd,
+            p_amount_syp: syp,
+            p_plan: plan,
+            p_notes: notes
+          });
+        }
+        data = res.data;
+        error = res.error;
+      } catch (err) {
+        error = { message: err?.message || 'تعذّر الاتصال بالسيرفر — أعد المحاولة بأمان دون تكرار' };
+      } finally {
+        supRenewInFlight = false;
+        btnIds.forEach(id => { const b = document.getElementById(id); if (b) b.disabled = false; });
+      }
+
+      if (error) {
+        toast(translateSystemErrorToArabic(error.message), 'error');
+        return;
+      }
+
+      // نجاح مؤكّد: تصفير معرّف المحاولة للسماح بأي تجديد إضافي مقصود لاحقاً
+      pendingSupRenewKey = '';
+      pendingSupRenewReqId = '';
+      const msg = data?.idempotent_replay
+        ? `تم تأكيد التجديد مسبقاً (إيصال #${data.payment_id || ''}) حتى ${data.new_expires_at} — لم يُكرّر التمديد ✓`
+        : `تم تجديد الاشتراك +${fmt(days, 0)} يوم حتى ${data.new_expires_at} ✓`;
+      toast(msg, 'success');
       document.getElementById('sup-edit-store-expiry').value = String(data.new_expires_at || '').slice(0, 10);
       document.getElementById('sup-edit-store-active').value = 'true';
       document.getElementById('sup-renew-syp').value = '';
@@ -2408,6 +2709,13 @@
       const newPass = document.getElementById('sup-edit-owner-pass').value.trim();
       if (newPass && newPass.length < 6) {
         toast('كلمة مرور المالك الجديدة يجب أن تكون 6 أحرف على الأقل', 'error');
+        return;
+      }
+      const oldExpVal = curStoreObj?.expires_at ? String(curStoreObj.expires_at).slice(0, 10) : null;
+      const editNotesVal = document.getElementById('sup-edit-store-notes').value.trim();
+      if (expVal !== oldExpVal && !editNotesVal) {
+        toast('عند تعديل أو إلغاء تاريخ الانتهاء يدوياً يرجى كتابة السبب في خانة الملاحظات', 'error');
+        document.getElementById('sup-edit-store-notes')?.focus();
         return;
       }
       const btn = document.getElementById('btn-sup-save-store');
@@ -19169,17 +19477,25 @@
     }
 
     function scheduleAdaptiveSyncHeartbeat() {
-      if (skySyncHeartbeatTimer) clearInterval(skySyncHeartbeatTimer);
-      const intervalMs = skyRealtimeConnected ? 60000 : 25000;
-      skySyncHeartbeatTimer = setInterval(() => {
-        checkSyncStampsNow('heartbeat');
-      }, intervalMs);
+      if (skySyncHeartbeatTimer) { clearTimeout(skySyncHeartbeatTimer); skySyncHeartbeatTimer = null; }
+      const baseMs = skyRealtimeConnected ? 60000 : 25000;
+      const spreadMs = skyRealtimeConnected ? 8000 : 4000;
+      const jitterMs = Math.round((Math.random() * 2 - 1) * spreadMs);
+      const nextMs = Math.max(12000, baseMs + jitterMs);
+      skySyncHeartbeatTimer = setTimeout(async () => {
+        skySyncHeartbeatTimer = null;
+        if (!me || me.role === 'super_admin' || !me.store_id) return;
+        await checkSyncStampsNow('heartbeat');
+        if (me && me.role !== 'super_admin' && me.store_id) {
+          scheduleAdaptiveSyncHeartbeat();
+        }
+      }, nextMs);
     }
 
     function stopHybridRealtimeSync() {
       skyRealtimeConnected = false;
       if (skySyncDebounceTimer) { clearTimeout(skySyncDebounceTimer); skySyncDebounceTimer = null; }
-      if (skySyncHeartbeatTimer) { clearInterval(skySyncHeartbeatTimer); skySyncHeartbeatTimer = null; }
+      if (skySyncHeartbeatTimer) { clearTimeout(skySyncHeartbeatTimer); skySyncHeartbeatTimer = null; }
       skySyncPendingDomains.clear();
       skySyncLastStamps = null;
       if (skyRealtimeChannel && sb) {

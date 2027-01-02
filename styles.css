@@ -6789,3 +6789,24 @@
       color: #fcd34d;
       border-color: #7c581c;
     }
+
+    /* === v81: Super Admin Payments Error Banner === */
+    .sup-pay-err-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #fff1f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    body.theme-dark .sup-pay-err-box {
+      background: #3b1822;
+      border-color: #7f2b3c;
+      color: #fca5a5;
+    }

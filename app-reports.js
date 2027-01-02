@@ -1,7 +1,7 @@
-// SMART SHOP POS — Owner Financial & Inventory Reports Lazy Bundle (v80)
+// SMART SHOP POS — Owner Financial & Inventory Reports Lazy Bundle (v81)
 // Loaded lazily & non-blockingly for owners only (zero download for cashiers/employees)
 // Uses `var` for all top-level bindings so re-evaluation is 100% safe.
-window.__appReportsVersion = 80;
+window.__appReportsVersion = 81;
 
     var COCKPIT_ALL_SUBS = ['overview', 'performance', 'top_items', 'income', 'balance', 'debts', 'cashflow', 'sales_summary', 'stock_velocity', 'low_stock'];
     var COCKPIT_INV_SUBS = ['sales_summary', 'top_items', 'stock_velocity', 'low_stock'];
@@ -1556,6 +1556,20 @@ window.__appReportsVersion = 80;
 
     async function fetchLastSaleDateByItemMap() {
       var map = new Map();
+      // v81: استعلام مباشر من قاعدة البيانات يحسب MAX(invoice_date) لكل مادة بدون سقف 250 فاتورة
+      try {
+        var rpcRes = await sb.rpc('rpc_get_items_last_sale_dates');
+        if (!rpcRes.error && rpcRes.data && Array.isArray(rpcRes.data.rows)) {
+          rpcRes.data.rows.forEach(r => {
+            var iid = Number(r.item_id || 0);
+            var dt = String(r.last_sale_date || '').slice(0, 10);
+            if (iid && dt) map.set(iid, dt);
+          });
+          return { map: map, exact: true };
+        }
+      } catch {}
+
+      // مسار احتياطي فقط إذا لم يُنفّذ ملف SQL v81 بعد
       try {
         var invRes = await sb.from('invoices')
           .select('id, invoice_date')
@@ -1565,7 +1579,7 @@ window.__appReportsVersion = 80;
           .order('invoice_date', { ascending: false })
           .order('id', { ascending: false })
           .limit(250);
-        if (invRes.error || !Array.isArray(invRes.data) || !invRes.data.length) return map;
+        if (invRes.error || !Array.isArray(invRes.data) || !invRes.data.length) return { map: map, exact: false };
         var invDateMap = new Map();
         var ids = [];
         invRes.data.forEach(r => {
@@ -1576,7 +1590,7 @@ window.__appReportsVersion = 80;
           .select('invoice_id, item_id')
           .in('invoice_id', ids)
           .limit(2000);
-        if (lineRes.error || !Array.isArray(lineRes.data)) return map;
+        if (lineRes.error || !Array.isArray(lineRes.data)) return { map: map, exact: false };
         lineRes.data.forEach(ln => {
           var iid = Number(ln.item_id || 0);
           var dt = invDateMap.get(Number(ln.invoice_id || 0)) || '';
@@ -1585,7 +1599,7 @@ window.__appReportsVersion = 80;
           if (!prev || dt > prev) map.set(iid, dt);
         });
       } catch {}
-      return map;
+      return { map: map, exact: false };
     }
 
     async function loadStockVelocityReport() {
@@ -1604,10 +1618,12 @@ window.__appReportsVersion = 80;
       if (tb) tb.innerHTML = '<tr><td colspan="8" class="text-muted" style="text-align:center;">جاري التحليل...</td></tr>';
 
       try {
-        var [salesRes, lastSaleMap] = await Promise.all([
+        var [salesRes, lastSaleRes] = await Promise.all([
           sb.rpc('rpc_get_top_items_profitability', { p_date_from: dFrom, p_date_to: td, p_sort_by: 'qty', p_limit: 500 }),
           fetchLastSaleDateByItemMap()
         ]);
+        var lastSaleMap = lastSaleRes?.map || new Map();
+        var lastSaleExact = Boolean(lastSaleRes?.exact);
         if (salesRes.error) {
           toast('تعذّر تحميل بيانات حركة المواد: ' + (salesRes.error.message || ''), 'error');
           return;
@@ -1645,7 +1661,7 @@ window.__appReportsVersion = 80;
           if (qty > 0.0001 && sInfo.soldQty <= 0.0001) {
             status = 'dead';
             statusLbl = 'راكدة';
-            pillTxt = (idleDays !== null && idleDays >= days) ? `لم تُبع منذ ${fmt(idleDays, 0)} يوماً` : `لم تُبع خلال ${fmt(days, 0)} يوماً`;
+            pillTxt = (idleDays !== null && idleDays >= days) ? `لم تُبع منذ ${fmt(idleDays, 0)} يوماً` : (lastSaleExact && !lastDt ? 'لم تُبع قط' : `لم تُبع خلال ${fmt(days, 0)} يوماً`);
             advice = 'أوقف الشراء وصرّفها بعرض';
             sevRank = 0;
           } else if (qty > 0.0001 && daysSupply !== null && daysSupply > 60) {
