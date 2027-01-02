@@ -556,9 +556,9 @@
             </div>
             <div class="mov-chips-row mb-2">
               <button type="button" class="mov-chip" onclick="setCreateExpiryDays(7)">+7 أيام</button>
-              <button type="button" class="mov-chip" onclick="setCreateExpiryDays(30)">+30 يوم</button>
-              <button type="button" class="mov-chip" onclick="setCreateExpiryDays(90)">+90 يوم</button>
-              <button type="button" class="mov-chip" onclick="setCreateExpiryDays(365)">+سنة</button>
+              <button type="button" class="mov-chip" onclick="setCreateExpiryMonths(1)">+شهر</button>
+              <button type="button" class="mov-chip" onclick="setCreateExpiryMonths(3)">+3 أشهر</button>
+              <button type="button" class="mov-chip" onclick="setCreateExpiryMonths(12)">+سنة</button>
               <button type="button" class="mov-chip" onclick="setCreateExpiryDays(0)">مفتوح</button>
             </div>
             <div class="grid grid-2 mb-2">
@@ -623,9 +623,9 @@
                   <input type="text" id="sup-renew-notes" placeholder="مثال: تجديد شهر 1..." />
                 </div>
                 <div class="flex gap-1 flex-wrap">
-                  <button type="button" id="btn-sup-renew-30" class="btn-primary btn-sm" style="flex:1;min-width:105px;" onclick="superQuickRenewStore(30, 'monthly')">✅ +30 يوم</button>
-                  <button type="button" id="btn-sup-renew-90" class="btn-secondary btn-sm" style="flex:1;min-width:105px;" onclick="superQuickRenewStore(90, 'quarterly')">✅ +90 يوم</button>
-                  <button type="button" id="btn-sup-renew-365" class="btn-outline btn-sm" style="flex:1;min-width:105px;" onclick="superQuickRenewStore(365, 'yearly')">✅ +365 يوم</button>
+                  <button type="button" id="btn-sup-renew-30" class="btn-primary btn-sm" style="flex:1;min-width:105px;" onclick="superQuickRenewStore(1, 'monthly')">✅ +شهر</button>
+                  <button type="button" id="btn-sup-renew-90" class="btn-secondary btn-sm" style="flex:1;min-width:105px;" onclick="superQuickRenewStore(3, 'quarterly')">✅ +3 أشهر</button>
+                  <button type="button" id="btn-sup-renew-365" class="btn-outline btn-sm" style="flex:1;min-width:105px;" onclick="superQuickRenewStore(12, 'yearly')">✅ +سنة</button>
                 </div>
               </div>
             </div>

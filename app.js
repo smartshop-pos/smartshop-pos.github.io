@@ -1649,6 +1649,56 @@
     let activeSupManageTab = 'renew';
     let activeSupSettingsTab = 'core';
 
+    function addCalendarMonthsIso(baseIso, months, anchorDay = null) {
+      const parts = String(baseIso || '').slice(0, 10).split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return '';
+      const anc = Math.max(1, Math.min(31, Number(anchorDay || parts[2])));
+      const totalM = (parts[0] * 12 + (parts[1] - 1)) + Number(months || 0);
+      const y = Math.floor(totalM / 12);
+      const m = (totalM % 12) + 1;
+      const lastDay = new Date(y, m, 0).getDate();
+      const d = Math.min(anc, lastDay);
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function diffIsoDays(startIso, endIso) {
+      const a = String(startIso || '').slice(0, 10).split('-').map(Number);
+      const b = String(endIso || '').slice(0, 10).split('-').map(Number);
+      if (a.length !== 3 || b.length !== 3) return 0;
+      const d1 = Date.UTC(a[0], a[1] - 1, a[2]);
+      const d2 = Date.UTC(b[0], b[1] - 1, b[2]);
+      return Math.round((d2 - d1) / 86400000);
+    }
+
+    function formatSubDurationLabel(monthsAdded, daysAdded) {
+      const m = Number(monthsAdded || 0);
+      const d = Number(daysAdded || 0);
+      if (m === 1) return '+1 شهر';
+      if (m === 2) return '+شهران';
+      if (m >= 3 && m <= 10) return `+${fmt(m, 0)} أشهر`;
+      if (m === 12) return '+سنة';
+      if (m > 0) return `+${fmt(m, 0)} شهراً`;
+      return `+${fmt(d, 0)} يوم`;
+    }
+
+    function setCreateExpiryMonths(months) {
+      const el = document.getElementById('sup-store-expiry');
+      const planSel = document.getElementById('sup-store-plan');
+      const m = Number(months || 0);
+      if (m <= 0) {
+        if (el) el.value = '';
+        if (planSel) planSel.value = 'lifetime';
+        return;
+      }
+      const td = serverTodayStr || todayIso();
+      if (el) el.value = addCalendarMonthsIso(td, m);
+      if (planSel) {
+        if (m >= 12) planSel.value = 'yearly';
+        else if (m >= 3) planSel.value = 'quarterly';
+        else planSel.value = 'monthly';
+      }
+    }
+
     function setCreateExpiryDays(days) {
       const el = document.getElementById('sup-store-expiry');
       const planSel = document.getElementById('sup-store-plan');
@@ -1659,7 +1709,7 @@
       }
       const base = (serverTodayStr || todayIso()).split('-').map(Number);
       const d = new Date(base[0], (base[1] || 1) - 1, base[2] || 1);
-      d.setDate(d.getDate() + Number(days || 30));
+      d.setDate(d.getDate() + Number(days || 7));
       const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       if (el) el.value = iso;
       if (planSel) {
@@ -1678,11 +1728,11 @@
       } else if (plan === 'trial') {
         setCreateExpiryDays(7);
       } else if (plan === 'quarterly') {
-        setCreateExpiryDays(90);
+        setCreateExpiryMonths(3);
       } else if (plan === 'yearly') {
-        setCreateExpiryDays(365);
+        setCreateExpiryMonths(12);
       } else if (plan === 'monthly' && !document.getElementById('sup-store-expiry')?.value) {
-        setCreateExpiryDays(30);
+        setCreateExpiryMonths(1);
       }
     }
 
@@ -2408,7 +2458,7 @@
               <span class="itm-stock-pill ${amtParts.length ? 'is-ok' : 'is-low'} num">${escapeHtml(amtStr)}</span>
             </div>
             <div class="itm-row-l2">
-              <span class="badge badge-info num">+${fmt(p.days_added, 0)} يوم</span>
+              <span class="badge badge-info num">${escapeHtml(formatSubDurationLabel(p.months_added, p.days_added))}</span>
               <span class="text-xs text-muted">${escapeHtml(noteTxt)}</span>
             </div>
           </div>
@@ -2418,7 +2468,7 @@
           <tr>
             <td class="num text-xs">${escapeHtml(paidDt)}</td>
             <td class="font-bold">${escapeHtml(p.store_name)} <span class="text-xs text-muted">(${escapeHtml(p.store_code)})</span></td>
-            <td class="num">+${fmt(p.days_added, 0)} يوم</td>
+            <td class="num">${escapeHtml(formatSubDurationLabel(p.months_added, p.days_added))}</td>
             <td class="num font-bold">${escapeHtml(amtStr)}</td>
             <td class="num text-xs">${escapeHtml(expDt)}</td>
             <td class="text-xs text-muted">${escapeHtml(noteTxt)}</td>
@@ -2522,7 +2572,7 @@
             <td class="num" style="width:30px;">${idx + 1}</td>
             <td class="num">${escapeHtml(String(p.paid_date || '').slice(0, 10))}</td>
             <td class="col-desc"><strong>${escapeHtml(p.store_name)}</strong> (${escapeHtml(p.store_code)})</td>
-            <td class="num">+${fmt(p.days_added, 0)} يوم</td>
+            <td class="num">${escapeHtml(formatSubDurationLabel(p.months_added, p.days_added))}</td>
             <td class="num"><strong>${escapeHtml(amtParts.join(' + ') || 'تمديد مجاني')}</strong></td>
             <td class="num">${escapeHtml(String(p.new_expires_at || '').slice(0, 10))}</td>
             <td class="col-desc">${escapeHtml(p.notes || PLAN_LABELS[p.plan] || '—')}</td>
@@ -2588,17 +2638,30 @@
       document.getElementById('sup-edit-owner-pass').value = '';
     }
 
-    function calcRenewPreviewIso(prevExpStr, days) {
+    function calcRenewPreviewCalendar(storeObj, months) {
       const td = serverTodayStr || todayIso();
-      const baseIso = (prevExpStr && prevExpStr > td) ? prevExpStr : td;
-      const p = baseIso.split('-').map(Number);
-      const d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
-      d.setDate(d.getDate() + Number(days || 30));
-      const newIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      return { baseIso, newIso };
+      const prevExp = storeObj?.expires_at ? String(storeObj.expires_at).slice(0, 10) : '';
+      const grace = Math.max(0, Number(storeObj?.grace_days || 0));
+      let inCycle = false;
+      if (prevExp) {
+        const diffFromPrev = diffIsoDays(prevExp, td);
+        inCycle = (diffFromPrev <= grace);
+      }
+      let baseIso = inCycle ? prevExp : td;
+      let anchorDay = inCycle
+        ? (Number(storeObj?.billing_anchor_day || 0) || Number(prevExp.slice(8, 10)) || Number(td.slice(8, 10)))
+        : Number(td.slice(8, 10));
+      let newIso = addCalendarMonthsIso(baseIso, months, anchorDay);
+      if (!newIso || newIso <= td) {
+        baseIso = td;
+        anchorDay = Number(td.slice(8, 10));
+        newIso = addCalendarMonthsIso(baseIso, months, anchorDay);
+      }
+      const actualDays = Math.max(1, diffIsoDays(baseIso, newIso));
+      return { baseIso, newIso, actualDays, anchorDay };
     }
 
-    async function superQuickRenewStore(days, plan) {
+    async function superQuickRenewStore(months, plan) {
       if (supRenewInFlight) return;
       const storeId = Number(document.getElementById('sup-edit-store-id')?.value || 0);
       if (!storeId) return;
@@ -2613,8 +2676,10 @@
         return;
       }
 
+      const mCnt = Math.max(1, Math.round(Number(months || 1)));
       const prevExp = s?.expires_at ? String(s.expires_at).slice(0, 10) : '';
-      const { baseIso, newIso } = calcRenewPreviewIso(prevExp, days);
+      const { baseIso, newIso, actualDays } = calcRenewPreviewCalendar(s, mCnt);
+      const durLbl = formatSubDurationLabel(mCnt, actualDays);
       const amtParts = [];
       if (usd > 0) amtParts.push(`$${fmt(usd, 2)}`);
       if (syp > 0) amtParts.push(fmtSyp(syp, 0));
@@ -2623,8 +2688,9 @@
       const confirmMsg =
         `المحل: ${s?.name || '#' + storeId} (${s?.code || ''})\n` +
         `المبلغ المقبوض: ${amtSummary}\n` +
+        `المدة: ${durLbl} تقويمي (${fmt(actualDays, 0)} يوماً)\n` +
         `الانتهاء السابق: ${prevExp || 'مفتوح'}\n` +
-        `الانتهاء الجديد (+${fmt(days, 0)} يوم): حتى نهاية ${newIso} (بدءاً من ${baseIso})`;
+        `الانتهاء الجديد: حتى نهاية ${newIso} (بدءاً من ${baseIso})`;
 
       const ok = await skyConfirm(confirmMsg, {
         title: 'تأكيد تجديد الاشتراك',
@@ -2635,7 +2701,7 @@
       if (!ok) return;
 
       // تثبيت معرّف العملية لنفس المحاولة لإعادة استعماله عند ضياع الرد ومنع التمديد المزدوج
-      const attemptKey = `${storeId}|${days}|${plan}|${usd}|${syp}|${notes}|${prevExp}`;
+      const attemptKey = `${storeId}|m${mCnt}|${plan}|${usd}|${syp}|${notes}|${prevExp}`;
       if (pendingSupRenewKey !== attemptKey || !pendingSupRenewReqId) {
         pendingSupRenewKey = attemptKey;
         pendingSupRenewReqId = genUuid();
@@ -2650,17 +2716,18 @@
       try {
         let res = await sb.rpc('rpc_super_renew_store_subscription', {
           p_store_id: storeId,
-          p_days: days,
+          p_days: actualDays,
+          p_months: mCnt,
           p_amount_usd: usd,
           p_amount_syp: syp,
           p_plan: plan,
           p_notes: notes,
           p_client_request_id: reqId
         });
-        if (res.error && /rpc_super_renew_store_subscription|p_client_request_id|function|schema cache/i.test(res.error.message || '')) {
+        if (res.error && /rpc_super_renew_store_subscription|p_months|p_client_request_id|function|schema cache/i.test(res.error.message || '')) {
           res = await sb.rpc('rpc_super_renew_store_subscription', {
             p_store_id: storeId,
-            p_days: days,
+            p_days: actualDays,
             p_amount_usd: usd,
             p_amount_syp: syp,
             p_plan: plan,
@@ -2684,9 +2751,10 @@
       // نجاح مؤكّد: تصفير معرّف المحاولة للسماح بأي تجديد إضافي مقصود لاحقاً
       pendingSupRenewKey = '';
       pendingSupRenewReqId = '';
+      const doneLbl = formatSubDurationLabel(data?.months_added ?? mCnt, data?.days_added ?? actualDays);
       const msg = data?.idempotent_replay
         ? `تم تأكيد التجديد مسبقاً (إيصال #${data.payment_id || ''}) حتى ${data.new_expires_at} — لم يُكرّر التمديد ✓`
-        : `تم تجديد الاشتراك +${fmt(days, 0)} يوم حتى ${data.new_expires_at} ✓`;
+        : `تم تجديد الاشتراك (${doneLbl}) حتى ${data.new_expires_at} ✓`;
       toast(msg, 'success');
       document.getElementById('sup-edit-store-expiry').value = String(data.new_expires_at || '').slice(0, 10);
       document.getElementById('sup-edit-store-active').value = 'true';
